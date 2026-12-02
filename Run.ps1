@@ -197,6 +197,16 @@
     so the Save Editor tab edits saves with the game closed, and the Maps tab reads
     your game folder to draw every map and teleport the party by clicking. Game time
     runs in real time: use GAME > PAUSE in the game while you edit.
+
+.EXAMPLE
+    .\Run.ps1 -Trainer RealmsOfArkania
+    Builds and launches the Realms of Arkania: Blade of Destiny trainer. Start the
+    game in DOSBox and load or begin a game, then click Attach & Auto-Locate -- the
+    trainer finds BLADEM.EXE's DGROUP by its BLADE.DAT archive directory table,
+    resolves guest linear 0 via the emulated BIOS Data Area, and follows the far
+    pointer at DGROUP:0xBC28 to the 7-slot hero buffer (plus DGROUP:0x2B5C for
+    town/coordinates/clock) with no value searching. Its Save Editor mode edits
+    .GAM party saves and .CHR character files offline.
 #>
 [CmdletBinding()]
 param(
