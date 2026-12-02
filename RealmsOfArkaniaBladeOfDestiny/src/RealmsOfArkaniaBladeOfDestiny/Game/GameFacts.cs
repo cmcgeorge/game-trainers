@@ -38,8 +38,8 @@ public static class GameFacts
     public const int SpellCount = 85; // indices 1..85 (slot 0 unused)
     public const int InventorySlotCount = 23;
     public const int EquippedSlotCount = 7; // slots 0..6
-    public const int DiseaseSlotCount = 7;  // indices 1..7 (slot 0 unused)
-    public const int PoisonSlotCount = 10;  // indices 0..9
+    public const int DiseaseSlotCount = 7;  // indices 1..7 (slot 0 unused padding)
+    public const int PoisonSlotCount = 9;   // indices 1..9 (slot 0 unused padding)
 
     public const sbyte MinLevel = 1;
     public const sbyte MaxLevel = 21;
@@ -49,6 +49,7 @@ public static class GameFacts
     public const sbyte MinSkillValue = -20;
     public const sbyte MaxSpellValue = 18;
     public const sbyte MinSpellValue = -20;
+    public const short MinLifeEnergy = -100;
     public const short MaxLifeEnergy = 999;
     public const short MaxAstralEnergy = 999;
     public const int MaxMoneyHeller = 99_999_900; // 999,999 Ducats

@@ -47,6 +47,8 @@ public sealed class SaveGameFile
         if (data.Length < MinGamHeaderSize) return false;
         if (!data.Slice(GamMagicOffset, GamMagicBytes.Length).SequenceEqual(GamMagicBytes))
             return false;
+        if (!data.Slice(GamVersionOffset, GamVersionBytes.Length).SequenceEqual(GamVersionBytes))
+            return false;
 
         uint rawChrOff = BinaryPrimitives.ReadUInt32LittleEndian(data.Slice(GamChrOffsetField, 4));
         if (rawChrOff < MinGamHeaderSize || rawChrOff > data.Length)

@@ -17,19 +17,37 @@ public sealed record ProcessCandidate(int ProcessId, string ProcessName, string 
             : $"{ProcessName} (PID {ProcessId}) — {WindowTitle}";
 }
 
+public sealed record ChoiceOption<T>(T Id, string Name);
+
 public sealed class MainViewModel : ObservableObject, IDisposable
 {
     private static readonly string[] EmulatorProcessNames = ["dosbox", "dosbox-x"];
+    private static readonly IReadOnlyList<ChoiceOption<byte>> SexOptionsList =
+    [
+        new(0, "Male (0)"),
+        new(1, "Female (1)")
+    ];
+    private static readonly IReadOnlyList<ChoiceOption<byte>> DirectionOptionsList =
+    [
+        new(0, "0 — North"),
+        new(1, "1 — East"),
+        new(2, "2 — South"),
+        new(3, "3 — West")
+    ];
 
     private readonly ProcessMemorySource _ownedMemory = new();
     private IMemorySource _memory;
     private readonly GameLocator _locator = new();
     private readonly DispatcherTimer? _pollTimer;
+    private readonly string[] _slotBaselineNames = new string[GameFacts.TotalHeroSlots];
+    private byte _worldBaselineGroup;
+    private int _stalePollTicks;
 
     private LocateResult _locateResult = LocateResult.NotFound("Not attached.");
     private SaveGameFile? _loadedSaveFile;
     private HeroViewModel? _selectedHero;
     private ProcessCandidate? _selectedProcess;
+    private ItemInfo? _selectedReferenceItem;
 
     private string _statusMessage = "Ready. Attach to DOSBox running Realms of Arkania: Blade of Destiny, or open a .GAM / .CHR file.";
     private string _referenceFilter = string.Empty;
@@ -73,10 +91,12 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
         FullHealHeroCommand = new RelayCommand(FullHealSelectedHero, () => CanActOnSelectedHero);
         CureHeroCommand = new RelayCommand(CureSelectedHero, () => CanActOnSelectedHero);
+        RepairAllHeroCommand = new RelayCommand(RepairAllSelectedHeroEquipment, () => CanActOnSelectedHero);
         MaxAttributesHeroCommand = new RelayCommand(MaxAttributesSelectedHero, () => CanActOnSelectedHero);
         MaxSkillsHeroCommand = new RelayCommand(MaxSkillsSelectedHero, () => CanActOnSelectedHero);
         MaxSpellsHeroCommand = new RelayCommand(MaxSpellsSelectedHero, () => CanActOnSelectedHero);
         GiveGrimringHeroCommand = new RelayCommand(GiveGrimringToSelectedHero, () => CanActOnSelectedHero);
+        GiveSelectedReferenceItemCommand = new RelayCommand(GiveSelectedReferenceItemToHero, () => CanGiveSelectedReferenceItem);
         MaxHeroEverythingCommand = new RelayCommand(MaxSelectedHeroEverything, () => CanActOnSelectedHero);
 
         HealPartyCommand = new RelayCommand(HealAllParty, () => CanReadOrWrite);
@@ -85,6 +105,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
         SetMorningCommand = new RelayCommand(() => SetClockPreset(8, 0), () => HasWorldState);
         SetNoonCommand = new RelayCommand(() => SetClockPreset(12, 0), () => HasWorldState);
+
+        _selectedReferenceItem = FilteredItems.FirstOrDefault();
 
         if (startTimer)
         {
@@ -105,6 +127,10 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public IReadOnlyList<ArchetypeInfo> Archetypes => ClassDeityBook.Archetypes;
     public IReadOnlyList<DeityInfo> Deities => ClassDeityBook.Deities;
     public IReadOnlyList<DiseaseInfo> Diseases => ClassDeityBook.Diseases;
+    public IReadOnlyList<PoisonInfo> Poisons => ClassDeityBook.Poisons;
+    public static IReadOnlyList<ChoiceOption<byte>> SharedSexOptions => SexOptionsList;
+    public IReadOnlyList<ChoiceOption<byte>> SexOptions => SexOptionsList;
+    public IReadOnlyList<ChoiceOption<byte>> DirectionOptions => DirectionOptionsList;
 
     public WorldStateRecord World { get; }
 
@@ -119,10 +145,12 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     public RelayCommand FullHealHeroCommand { get; }
     public RelayCommand CureHeroCommand { get; }
+    public RelayCommand RepairAllHeroCommand { get; }
     public RelayCommand MaxAttributesHeroCommand { get; }
     public RelayCommand MaxSkillsHeroCommand { get; }
     public RelayCommand MaxSpellsHeroCommand { get; }
     public RelayCommand GiveGrimringHeroCommand { get; }
+    public RelayCommand GiveSelectedReferenceItemCommand { get; }
     public RelayCommand MaxHeroEverythingCommand { get; }
 
     public RelayCommand HealPartyCommand { get; }
@@ -136,6 +164,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public bool HasLoadedSaveFile => _loadedSaveFile is not null;
     public bool CanReadOrWrite => IsLiveLocated || HasLoadedSaveFile;
     public bool CanActOnSelectedHero => SelectedHero is { IsOccupied: true } && CanReadOrWrite;
+    public bool CanGiveSelectedReferenceItem => CanActOnSelectedHero && SelectedReferenceItem is { Id: > 0 };
     public bool HasWorldState => (IsLiveLocated && _locateResult.WorldStateAddress != 0) || (_loadedSaveFile?.WorldState is not null);
     public bool CanEditTownId => HasLoadedSaveFile || (IsLiveLocated && _locateResult.WorldStateAddress != 0 && World.LocationType == 0);
 
@@ -164,6 +193,16 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         set
         {
             if (SetField(ref _selectedHero, value))
+                RaiseCommandStates();
+        }
+    }
+
+    public ItemInfo? SelectedReferenceItem
+    {
+        get => _selectedReferenceItem;
+        set
+        {
+            if (SetField(ref _selectedReferenceItem, value))
                 RaiseCommandStates();
         }
     }
@@ -340,13 +379,13 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     public void AttachAndLocate()
     {
-        if (!_memory.IsAttached)
+        if (_memory is ProcessMemorySource pms)
         {
-            if (_memory is ProcessMemorySource pms)
-            {
-                if (SelectedProcess is null)
-                    RefreshProcesses();
+            if (SelectedProcess is null)
+                RefreshProcesses();
 
+            if (!_memory.IsAttached || (SelectedProcess is not null && pms.ProcessId != SelectedProcess.ProcessId))
+            {
                 bool attached = SelectedProcess is not null
                     ? pms.Attach(SelectedProcess.ProcessId)
                     : pms.Attach(EmulatorProcessNames);
@@ -358,12 +397,12 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                     return;
                 }
             }
-            else
-            {
-                StatusMessage = "Memory source is not attached.";
-                RaiseStateProperties();
-                return;
-            }
+        }
+        else if (!_memory.IsAttached)
+        {
+            StatusMessage = "Memory source is not attached.";
+            RaiseStateProperties();
+            return;
         }
 
         LocateLiveState();
@@ -380,6 +419,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
         _locateResult = _locator.Locate(_memory);
         _isStale = !_locateResult.Found;
+        _stalePollTicks = 0;
         if (_locateResult.Found)
         {
             _loadedSaveFile = null;
@@ -398,6 +438,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _ownedMemory.Detach();
         _locateResult = LocateResult.NotFound("Detached.");
         _isStale = false;
+        _stalePollTicks = 0;
+        Array.Fill(_slotBaselineNames, string.Empty);
+        _worldBaselineGroup = 0;
         StatusMessage = "Detached from process.";
         RaiseStateProperties();
     }
@@ -410,6 +453,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _ownedMemory.Detach();
         _locateResult = LocateResult.NotFound("Switched to offline file mode.");
         _isStale = false;
+        _stalePollTicks = 0;
         _loadedSaveFile = save;
 
         for (int i = 0; i < GameFacts.TotalHeroSlots; i++)
@@ -418,6 +462,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 Heroes[i].Record.ReplaceFrom(save.Heroes[i].RawBytes, preserveDirty: false);
             else
                 Heroes[i].Record.ReplaceFrom(new byte[HeroFormat.RecordSize], preserveDirty: false);
+            _slotBaselineNames[i] = Heroes[i].Name;
             Heroes[i].RefreshAllProperties();
         }
 
@@ -425,6 +470,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             World.ReplaceFrom(save.WorldState.RawPrefix, preserveDirty: false);
         else
             World.ReplaceFrom(new byte[WorldStateFormat.LivePrefixLength], preserveDirty: false);
+        _worldBaselineGroup = World.CurrentGroup;
 
         NotifyWorldChanged();
         SelectedHero = Heroes.FirstOrDefault(h => h.IsOccupied) ?? Heroes[0];
@@ -441,8 +487,10 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         for (int i = 0; i < _loadedSaveFile.Heroes.Count && i < Heroes.Count; i++)
         {
             _loadedSaveFile.Heroes[i].ReplaceFrom(Heroes[i].Record.RawBytes, preserveDirty: false);
+            _slotBaselineNames[i] = Heroes[i].Name;
         }
         _loadedSaveFile.WorldState?.ReplaceFrom(World.RawPrefix, preserveDirty: false);
+        _worldBaselineGroup = World.CurrentGroup;
 
         string? bak = _loadedSaveFile.Save();
         foreach (var h in Heroes) h.Record.ClearDirty();
@@ -504,10 +552,13 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                     rangesFailed += record.GetDirtyRanges().Count;
                     continue;
                 }
-                if (liveOccupied && !record.IsByteDirty(HeroFormat.NameOffset))
+                if (liveOccupied)
                 {
                     string liveName = HeroFormat.ReadAsciiString(liveSlice.Slice(HeroFormat.NameOffset, HeroFormat.NameFieldLength));
-                    if (!string.Equals(Heroes[slot].Name, liveName, StringComparison.Ordinal))
+                    string expectedLiveName = !string.IsNullOrEmpty(_slotBaselineNames[slot])
+                        ? _slotBaselineNames[slot]
+                        : Heroes[slot].Name;
+                    if (!string.Equals(expectedLiveName, liveName, StringComparison.Ordinal))
                     {
                         rangesFailed += record.GetDirtyRanges().Count;
                         continue;
@@ -521,6 +572,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                     if (_memory.WriteBytes(slotBase + off, slice))
                     {
                         record.ClearDirtyRange(off, len);
+                        if (off <= HeroFormat.NameOffset && HeroFormat.NameOffset < off + len)
+                            _slotBaselineNames[slot] = Heroes[slot].Name;
                         rangesWritten++;
                         bytesWritten += len;
                     }
@@ -533,35 +586,46 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
             if (_locateResult.WorldStateAddress != 0 && World.HasDirtyBytes)
             {
-                bool blockTownWrite = false;
                 byte[]? liveStatus = _memory.ReadBytes(_locateResult.WorldStateAddress, WorldStateFormat.LivePrefixLength);
-                if (liveStatus is not null && liveStatus.Length > WorldStateFormat.LocationTypeRelOffset)
+                if (liveStatus is null || liveStatus.Length < WorldStateFormat.LivePrefixLength)
                 {
-                    blockTownWrite = liveStatus[WorldStateFormat.LocationTypeRelOffset] != 0;
+                    rangesFailed += World.GetDirtyRanges().Count;
                 }
-
-                foreach (var (relOff, len) in World.GetDirtyRanges())
+                else
                 {
-                    int rangeEnd = relOff + len;
-                    bool touchesTown = (relOff <= WorldStateFormat.CurrentTownRelOffset && WorldStateFormat.CurrentTownRelOffset < rangeEnd) ||
-                                       (relOff < WorldStateFormat.GroupTownsRelOffset + GameFacts.GroupCount &&
-                                        rangeEnd > WorldStateFormat.GroupTownsRelOffset);
-                    if (blockTownWrite && touchesTown)
-                    {
-                        rangesFailed++;
-                        continue;
-                    }
+                    bool blockTownWrite = liveStatus[WorldStateFormat.LocationTypeRelOffset] != 0;
+                    byte liveGroup = liveStatus[WorldStateFormat.CurrentGroupRelOffset];
+                    bool blockGroupScopedWrite = liveGroup != _worldBaselineGroup;
 
-                    var slice = World.RawPrefix.Slice(relOff, len);
-                    if (_memory.WriteBytes(_locateResult.WorldStateAddress + relOff, slice))
+                    foreach (var (relOff, len) in World.GetDirtyRanges())
                     {
-                        World.ClearDirtyRange(relOff, len);
-                        rangesWritten++;
-                        bytesWritten += len;
-                    }
-                    else
-                    {
-                        rangesFailed++;
+                        int rangeEnd = relOff + len;
+                        bool touchesTown = (relOff <= WorldStateFormat.CurrentTownRelOffset && WorldStateFormat.CurrentTownRelOffset < rangeEnd) ||
+                                           (relOff < WorldStateFormat.GroupTownsRelOffset + GameFacts.GroupCount &&
+                                            rangeEnd > WorldStateFormat.GroupTownsRelOffset);
+                        bool touchesGroupScoped = touchesTown ||
+                                                  (relOff <= WorldStateFormat.DirectionRelOffset && WorldStateFormat.DirectionRelOffset < rangeEnd) ||
+                                                  (relOff < WorldStateFormat.YTargetRelOffset + 2 && rangeEnd > WorldStateFormat.XTargetRelOffset) ||
+                                                  (relOff < WorldStateFormat.GroupYRelOffset + GameFacts.GroupCount * 2 &&
+                                                   rangeEnd > WorldStateFormat.GroupDirectionsRelOffset);
+
+                        if ((blockTownWrite && touchesTown) || (blockGroupScopedWrite && touchesGroupScoped))
+                        {
+                            rangesFailed++;
+                            continue;
+                        }
+
+                        var slice = World.RawPrefix.Slice(relOff, len);
+                        if (_memory.WriteBytes(_locateResult.WorldStateAddress + relOff, slice))
+                        {
+                            World.ClearDirtyRange(relOff, len);
+                            rangesWritten++;
+                            bytesWritten += len;
+                        }
+                        else
+                        {
+                            rangesFailed++;
+                        }
                     }
                 }
             }
@@ -596,6 +660,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         bool rebindRequired = false;
         if (_isStale || !GameLocator.StillValid(_memory, _locateResult))
         {
+            if (_isStale && (++_stalePollTicks % 4) != 1)
+                return;
+
             nint previousParty = _locateResult.PartyBufferAddress;
             var relocated = _locator.Locate(_memory, allowStructuralFallback: false);
             if (!relocated.Found)
@@ -607,6 +674,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             }
             _locateResult = relocated;
             _isStale = false;
+            _stalePollTicks = 0;
             rebindRequired = relocated.PartyBufferAddress != previousParty;
             RaiseStateProperties();
         }
@@ -654,6 +722,14 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         CommitIfLive("Cured all diseases, poisons, and adverse status flags for " + SelectedHero.Name + ".");
     }
 
+    public void RepairAllSelectedHeroEquipment()
+    {
+        if (SelectedHero is not { IsOccupied: true }) return;
+        SelectedHero.Record.RepairAllEquipment();
+        SelectedHero.RefreshAllProperties();
+        CommitIfLive("Repaired all equipped and knapsack items for " + SelectedHero.Name + ".");
+    }
+
     public void MaxAttributesSelectedHero()
     {
         if (SelectedHero is not { IsOccupied: true }) return;
@@ -681,24 +757,27 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public void GiveGrimringToSelectedHero()
     {
         if (SelectedHero is not { IsOccupied: true }) return;
-        int emptySlot = -1;
-        for (int s = GameFacts.EquippedSlotCount; s < GameFacts.InventorySlotCount; s++)
-        {
-            if (SelectedHero.Record.GetInventoryItemId(s) == 0)
-            {
-                emptySlot = s;
-                break;
-            }
-        }
+        int emptySlot = SelectedHero.Record.GiveItemToKnapsack(GameFacts.GrimringItemId, 1);
         if (emptySlot < 0)
         {
             StatusMessage = $"Cannot give Grimring to {SelectedHero.Name}: all 16 knapsack slots (#7..#22) are full.";
             return;
         }
-        SelectedHero.Record.SetInventoryItemId(emptySlot, GameFacts.GrimringItemId);
-        SelectedHero.Record.RepairInventorySlot(emptySlot);
         SelectedHero.RefreshAllProperties();
         CommitIfLive($"Placed THE SWORD GRIMRING (Item #{GameFacts.GrimringItemId}) into knapsack slot #{emptySlot} of {SelectedHero.Name}.");
+    }
+
+    public void GiveSelectedReferenceItemToHero()
+    {
+        if (SelectedHero is not { IsOccupied: true } || SelectedReferenceItem is not { Id: > 0 } item) return;
+        int slot = SelectedHero.Record.GiveItemToKnapsack(item.Id, 1);
+        if (slot < 0)
+        {
+            StatusMessage = $"Cannot give {item.Name} to {SelectedHero.Name}: all 16 knapsack slots (#7..#22) are full.";
+            return;
+        }
+        SelectedHero.RefreshAllProperties();
+        CommitIfLive($"Placed {item.Name} (Item #{item.Id}) into knapsack slot #{slot} of {SelectedHero.Name}.");
     }
 
     public void MaxSelectedHeroEverything()
@@ -723,10 +802,10 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     {
         foreach (var h in Heroes.Where(h => h.IsOccupied))
         {
-            h.Record.Money = 50_000_000; // 500,000 Ducats
+            h.Record.Money = Math.Max(h.Record.Money, 50_000_000); // At least 500,000 Ducats
             h.RefreshAllProperties();
         }
-        CommitIfLive("Set every active hero's purse to 500,000 Ducats.");
+        CommitIfLive("Set every active hero's purse to at least 500,000 Ducats.");
     }
 
     public void MaxAllPartyEverything()
@@ -768,10 +847,13 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             var hero = Heroes[slot];
             if (hero.IsOccupied != liveOccupied)
                 return true;
-            if (liveOccupied && !hero.Record.IsByteDirty(HeroFormat.NameOffset) &&
-                !string.Equals(hero.Name, liveName, StringComparison.Ordinal))
+            if (liveOccupied)
             {
-                return true;
+                string expectedName = !string.IsNullOrEmpty(_slotBaselineNames[slot])
+                    ? _slotBaselineNames[slot]
+                    : hero.Name;
+                if (!string.Equals(expectedName, liveName, StringComparison.Ordinal))
+                    return true;
             }
         }
         return false;
@@ -788,21 +870,24 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         for (int slot = 0; slot < GameFacts.TotalHeroSlots; slot++)
         {
             var slice = partyBytes.AsSpan(slot * HeroFormat.RecordSize, HeroFormat.RecordSize);
+            bool liveOccupied = HeroFormat.LooksLikeOccupiedHero(slice);
+            string liveName = HeroFormat.ReadAsciiString(slice.Slice(HeroFormat.NameOffset, HeroFormat.NameFieldLength));
             bool slotPreserveDirty = preserveDirty;
             if (preserveDirty && resetChangedHeroSlots)
             {
                 var hero = Heroes[slot];
-                bool liveOccupied = HeroFormat.LooksLikeOccupiedHero(slice);
-                string liveName = HeroFormat.ReadAsciiString(slice.Slice(HeroFormat.NameOffset, HeroFormat.NameFieldLength));
+                string expectedName = !string.IsNullOrEmpty(_slotBaselineNames[slot])
+                    ? _slotBaselineNames[slot]
+                    : hero.Name;
                 if (hero.IsOccupied != liveOccupied ||
-                    (liveOccupied && !hero.Record.IsByteDirty(HeroFormat.NameOffset) &&
-                     !string.Equals(hero.Name, liveName, StringComparison.Ordinal)))
+                    (liveOccupied && !string.Equals(expectedName, liveName, StringComparison.Ordinal)))
                 {
                     slotPreserveDirty = false;
                 }
             }
 
             Heroes[slot].Record.ReplaceFrom(slice, slotPreserveDirty);
+            _slotBaselineNames[slot] = liveOccupied ? liveName : string.Empty;
             Heroes[slot].RefreshAllProperties();
         }
 
@@ -811,7 +896,10 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             byte[]? statusBytes = _memory.ReadBytes(_locateResult.WorldStateAddress, WorldStateFormat.LivePrefixLength);
             if (statusBytes is not null && statusBytes.Length >= WorldStateFormat.LivePrefixLength)
             {
-                World.ReplaceFrom(statusBytes, preserveDirty);
+                byte liveGroup = statusBytes[WorldStateFormat.CurrentGroupRelOffset];
+                bool worldPreserveDirty = preserveDirty && (!World.HasGroupScopedDirtyBytes || liveGroup == _worldBaselineGroup);
+                World.ReplaceFrom(statusBytes, worldPreserveDirty);
+                _worldBaselineGroup = liveGroup;
                 NotifyWorldChanged();
             }
         }
@@ -841,29 +929,34 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 continue;
 
             nint slotBase = _locateResult.PartyBufferAddress + slot * HeroFormat.RecordSize;
-            if (FreezeLe && !hero.Record.IsByteDirty(HeroFormat.LeOffset) && !hero.Record.IsByteDirty(HeroFormat.LeMaxOffset))
+            if (FreezeLe && !hero.Record.IsRangeDirty(HeroFormat.LeOffset, 4))
             {
+                short liveLe = BinaryPrimitives.ReadInt16LittleEndian(liveSlice.Slice(HeroFormat.LeOffset, 2));
                 short liveLeMax = BinaryPrimitives.ReadInt16LittleEndian(liveSlice.Slice(HeroFormat.LeMaxOffset, 2));
-                if (liveLeMax > 0)
+                byte liveFlags1 = liveSlice[HeroFormat.Flags1Offset];
+                bool hasDeadOrUnconscious = (liveFlags1 & (HeroFormat.Flag1Dead | HeroFormat.Flag1Unconscious)) != 0;
+                if (liveLeMax > 0 && (liveLe != liveLeMax || hasDeadOrUnconscious))
                 {
                     hero.Record.LeMax = liveLeMax;
                     hero.Record.Le = liveLeMax;
-                    byte liveFlags1 = liveSlice[HeroFormat.Flags1Offset];
-                    byte revivedFlags1 = (byte)(liveFlags1 & ~(HeroFormat.Flag1Dead | HeroFormat.Flag1Unconscious));
+                    bool flagsDirty = hero.Record.IsByteDirty(HeroFormat.Flags1Offset);
+                    byte baseFlags1 = flagsDirty ? hero.Record.Flags1 : liveFlags1;
+                    byte revivedFlags1 = (byte)(baseFlags1 & ~(HeroFormat.Flag1Dead | HeroFormat.Flag1Unconscious));
                     hero.Record.Flags1 = revivedFlags1;
                     bool okLe = _memory.WriteBytes(slotBase + HeroFormat.LeOffset, hero.Record.RawBytes.Slice(HeroFormat.LeOffset, 4));
                     bool okFl = _memory.WriteBytes(slotBase + HeroFormat.Flags1Offset, hero.Record.RawBytes.Slice(HeroFormat.Flags1Offset, 1));
                     if (okLe)
                         hero.Record.ClearDirtyRange(HeroFormat.LeOffset, 4);
-                    if (okFl)
+                    if (okFl && !flagsDirty)
                         hero.Record.ClearDirtyRange(HeroFormat.Flags1Offset, 1);
                     hero.RefreshAllProperties();
                 }
             }
-            if (FreezeAe && !hero.Record.IsByteDirty(HeroFormat.AeOffset) && !hero.Record.IsByteDirty(HeroFormat.AeMaxOffset))
+            if (FreezeAe && !hero.Record.IsRangeDirty(HeroFormat.AeOffset, 4))
             {
+                short liveAe = BinaryPrimitives.ReadInt16LittleEndian(liveSlice.Slice(HeroFormat.AeOffset, 2));
                 short liveAeMax = BinaryPrimitives.ReadInt16LittleEndian(liveSlice.Slice(HeroFormat.AeMaxOffset, 2));
-                if (liveAeMax > 0)
+                if (liveAeMax > 0 && liveAe != liveAeMax)
                 {
                     hero.Record.AeMax = liveAeMax;
                     hero.Record.Ae = liveAeMax;
@@ -872,22 +965,30 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                     hero.RefreshAllProperties();
                 }
             }
-            if (FreezeMoney && !hero.Record.IsByteDirty(HeroFormat.MoneyOffset))
+            if (FreezeMoney && !hero.Record.IsRangeDirty(HeroFormat.MoneyOffset, 4))
             {
                 int liveMoney = BinaryPrimitives.ReadInt32LittleEndian(liveSlice.Slice(HeroFormat.MoneyOffset, 4));
                 int targetMoney = Math.Max(liveMoney, 1_000_000);
-                hero.Record.Money = targetMoney;
-                if (_memory.WriteBytes(slotBase + HeroFormat.MoneyOffset, hero.Record.RawBytes.Slice(HeroFormat.MoneyOffset, 4)))
-                    hero.Record.ClearDirtyRange(HeroFormat.MoneyOffset, 4);
-                hero.RefreshAllProperties();
+                if (liveMoney != targetMoney)
+                {
+                    hero.Record.Money = targetMoney;
+                    if (_memory.WriteBytes(slotBase + HeroFormat.MoneyOffset, hero.Record.RawBytes.Slice(HeroFormat.MoneyOffset, 4)))
+                        hero.Record.ClearDirtyRange(HeroFormat.MoneyOffset, 4);
+                    hero.RefreshAllProperties();
+                }
             }
-            if (FreezeNoHungerThirst && !hero.Record.IsByteDirty(HeroFormat.HungerOffset) && !hero.Record.IsByteDirty(HeroFormat.ThirstOffset))
+            if (FreezeNoHungerThirst && !hero.Record.IsRangeDirty(HeroFormat.HungerOffset, 2))
             {
-                hero.Record.Hunger = 0;
-                hero.Record.Thirst = 0;
-                if (_memory.WriteBytes(slotBase + HeroFormat.HungerOffset, hero.Record.RawBytes.Slice(HeroFormat.HungerOffset, 2)))
-                    hero.Record.ClearDirtyRange(HeroFormat.HungerOffset, 2);
-                hero.RefreshAllProperties();
+                byte liveHunger = liveSlice[HeroFormat.HungerOffset];
+                byte liveThirst = liveSlice[HeroFormat.ThirstOffset];
+                if (liveHunger != 0 || liveThirst != 0)
+                {
+                    hero.Record.Hunger = 0;
+                    hero.Record.Thirst = 0;
+                    if (_memory.WriteBytes(slotBase + HeroFormat.HungerOffset, hero.Record.RawBytes.Slice(HeroFormat.HungerOffset, 2)))
+                        hero.Record.ClearDirtyRange(HeroFormat.HungerOffset, 2);
+                    hero.RefreshAllProperties();
+                }
             }
         }
     }
@@ -924,6 +1025,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 FilteredItems.Add(item);
             }
         }
+
+        if (SelectedReferenceItem is null || !FilteredItems.Contains(SelectedReferenceItem))
+            SelectedReferenceItem = FilteredItems.FirstOrDefault();
 
         FilteredSpells.Clear();
         foreach (var sp in SpellBook.All)
@@ -992,6 +1096,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(HasLoadedSaveFile));
         OnPropertyChanged(nameof(CanReadOrWrite));
         OnPropertyChanged(nameof(CanActOnSelectedHero));
+        OnPropertyChanged(nameof(CanGiveSelectedReferenceItem));
         OnPropertyChanged(nameof(HasWorldState));
         OnPropertyChanged(nameof(CanEditTownId));
         OnPropertyChanged(nameof(ModeBanner));
@@ -1007,10 +1112,12 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         SaveOfflineFileCommand.RaiseCanExecuteChanged();
         FullHealHeroCommand.RaiseCanExecuteChanged();
         CureHeroCommand.RaiseCanExecuteChanged();
+        RepairAllHeroCommand.RaiseCanExecuteChanged();
         MaxAttributesHeroCommand.RaiseCanExecuteChanged();
         MaxSkillsHeroCommand.RaiseCanExecuteChanged();
         MaxSpellsHeroCommand.RaiseCanExecuteChanged();
         GiveGrimringHeroCommand.RaiseCanExecuteChanged();
+        GiveSelectedReferenceItemCommand.RaiseCanExecuteChanged();
         MaxHeroEverythingCommand.RaiseCanExecuteChanged();
         HealPartyCommand.RaiseCanExecuteChanged();
         MaxPartyMoneyCommand.RaiseCanExecuteChanged();

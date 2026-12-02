@@ -186,6 +186,134 @@ public sealed class SpellSlotViewModel : ObservableObject
     public void RefreshFromRecord() => OnPropertyChanged(nameof(Value));
 }
 
+public sealed class DiseaseSlotViewModel : ObservableObject
+{
+    private readonly HeroRecord _record;
+    private readonly Action _onChanged;
+
+    public DiseaseSlotViewModel(HeroRecord record, DiseaseInfo info, Action onChanged)
+    {
+        _record = record;
+        Info = info;
+        _onChanged = onChanged;
+        CureCommand = new RelayCommand(() =>
+        {
+            _record.SetDiseaseStatus(Id, 0);
+            RefreshFromRecord();
+            _onChanged();
+        });
+    }
+
+    public DiseaseInfo Info { get; }
+    public int Id => Info.Id;
+    public string Name => Info.Name;
+    public string Effect => Info.Effect;
+    public RelayCommand CureCommand { get; }
+
+    public sbyte Status
+    {
+        get => _record.GetDiseaseStatus(Id);
+        set
+        {
+            if (Status == value) return;
+            _record.SetDiseaseStatus(Id, value);
+            RefreshFromRecord();
+            _onChanged();
+        }
+    }
+
+    public bool IsInfected
+    {
+        get => Status < 0;
+        set
+        {
+            sbyte next = value ? (sbyte)-1 : (sbyte)0;
+            if (Status == next) return;
+            _record.SetDiseaseStatus(Id, next);
+            RefreshFromRecord();
+            _onChanged();
+        }
+    }
+
+    public string StatusLabel => Status switch
+    {
+        < 0 => "Infected (-1)",
+        > 0 => $"Recovering ({Status})",
+        _ => "Healthy"
+    };
+
+    public void RefreshFromRecord()
+    {
+        OnPropertyChanged(nameof(Status));
+        OnPropertyChanged(nameof(IsInfected));
+        OnPropertyChanged(nameof(StatusLabel));
+    }
+}
+
+public sealed class PoisonSlotViewModel : ObservableObject
+{
+    private readonly HeroRecord _record;
+    private readonly Action _onChanged;
+
+    public PoisonSlotViewModel(HeroRecord record, PoisonInfo info, Action onChanged)
+    {
+        _record = record;
+        Info = info;
+        _onChanged = onChanged;
+        CureCommand = new RelayCommand(() =>
+        {
+            _record.SetPoisonStatus(Id, 0);
+            RefreshFromRecord();
+            _onChanged();
+        });
+    }
+
+    public PoisonInfo Info { get; }
+    public int Id => Info.Id;
+    public string Name => Info.Name;
+    public string Effect => Info.Effect;
+    public RelayCommand CureCommand { get; }
+
+    public sbyte Status
+    {
+        get => _record.GetPoisonStatus(Id);
+        set
+        {
+            if (Status == value) return;
+            _record.SetPoisonStatus(Id, value);
+            RefreshFromRecord();
+            _onChanged();
+        }
+    }
+
+    public bool IsPoisoned
+    {
+        get => Status < 0;
+        set
+        {
+            sbyte next = value ? (sbyte)-1 : (sbyte)0;
+            if (Status == next) return;
+            _record.SetPoisonStatus(Id, next);
+            RefreshFromRecord();
+            _onChanged();
+        }
+    }
+
+    public string StatusLabel => Status switch
+    {
+        < 0 => "Poisoned (-1)",
+        > 0 => $"Recovering ({Status})",
+        _ => "Clear"
+    };
+
+    public void RefreshFromRecord()
+    {
+        OnPropertyChanged(nameof(Status));
+        OnPropertyChanged(nameof(IsPoisoned));
+        OnPropertyChanged(nameof(StatusLabel));
+    }
+}
+
 public sealed class InventorySlotViewModel : ObservableObject
 {
     private static readonly string[] SlotLabels =

@@ -28,6 +28,14 @@ public sealed class HeroViewModel : ObservableObject
             .Select(sp => new SpellSlotViewModel(Record, sp, NotifyRecordEdited))
             .ToList();
 
+        Diseases = ClassDeityBook.Diseases
+            .Select(d => new DiseaseSlotViewModel(Record, d, NotifyRecordEdited))
+            .ToList();
+
+        Poisons = ClassDeityBook.Poisons
+            .Select(p => new PoisonSlotViewModel(Record, p, NotifyRecordEdited))
+            .ToList();
+
         Inventory = Enumerable.Range(0, GameFacts.InventorySlotCount)
             .Select(idx => new InventorySlotViewModel(Record, idx, NotifyRecordEdited))
             .ToList();
@@ -40,10 +48,13 @@ public sealed class HeroViewModel : ObservableObject
     public IReadOnlyList<WeaponAtPaSlotViewModel> WeaponAtPa { get; }
     public IReadOnlyList<SkillSlotViewModel> Skills { get; }
     public IReadOnlyList<SpellSlotViewModel> Spells { get; }
+    public IReadOnlyList<DiseaseSlotViewModel> Diseases { get; }
+    public IReadOnlyList<PoisonSlotViewModel> Poisons { get; }
     public IReadOnlyList<InventorySlotViewModel> Inventory { get; }
 
     public IReadOnlyList<ArchetypeInfo> Archetypes => ClassDeityBook.Archetypes;
     public IReadOnlyList<DeityInfo> Deities => ClassDeityBook.Deities;
+    public IReadOnlyList<ChoiceOption<byte>> SexOptions => MainViewModel.SharedSexOptions;
 
     public bool IsOccupied => Record.IsOccupied;
 
@@ -324,6 +335,41 @@ public sealed class HeroViewModel : ObservableObject
         set => ToggleFlag1(HeroFormat.Flag1Renegade, value);
     }
 
+    public sbyte Drunk
+    {
+        get => Record.Drunk;
+        set
+        {
+            if (Record.Drunk == value) return;
+            Record.Drunk = value;
+            NotifyRecordEdited();
+        }
+    }
+
+    public bool IsDull
+    {
+        get => (Record.Flags2 & HeroFormat.Flag2Dull) != 0;
+        set => ToggleFlag2(HeroFormat.Flag2Dull, value);
+    }
+
+    public bool IsScared
+    {
+        get => (Record.Flags2 & HeroFormat.Flag2Scared) != 0;
+        set => ToggleFlag2(HeroFormat.Flag2Scared, value);
+    }
+
+    public bool IsDancing
+    {
+        get => (Record.Flags2 & HeroFormat.Flag2Dancing) != 0;
+        set => ToggleFlag2(HeroFormat.Flag2Dancing, value);
+    }
+
+    public bool IsInvisible
+    {
+        get => (Record.Flags2 & HeroFormat.Flag2Invisible) != 0;
+        set => ToggleFlag2(HeroFormat.Flag2Invisible, value);
+    }
+
     public string ConditionSummary
     {
         get
@@ -334,6 +380,10 @@ public sealed class HeroViewModel : ObservableObject
             if (IsPetrified) tags.Add("Petrified");
             if (IsAsleep) tags.Add("Asleep");
             if (IsRenegade) tags.Add("Panicked/Renegade");
+            if (IsDull) tags.Add("Dull");
+            if (IsScared) tags.Add("Scared");
+            if (IsDancing) tags.Add("Dancing");
+            if (IsInvisible) tags.Add("Invisible");
             if (Record.HasAnyDisease()) tags.Add("Diseased");
             if (Record.HasAnyPoison()) tags.Add("Poisoned");
             if (Record.Drunk > 0) tags.Add($"Drunk ({Record.Drunk})");
@@ -367,6 +417,7 @@ public sealed class HeroViewModel : ObservableObject
         OnPropertyChanged(nameof(RsBe));
         OnPropertyChanged(nameof(Hunger));
         OnPropertyChanged(nameof(Thirst));
+        OnPropertyChanged(nameof(Drunk));
         OnPropertyChanged(nameof(SkillUps));
         OnPropertyChanged(nameof(SpellUps));
         OnPropertyChanged(nameof(Load));
@@ -375,12 +426,18 @@ public sealed class HeroViewModel : ObservableObject
         OnPropertyChanged(nameof(IsPetrified));
         OnPropertyChanged(nameof(IsAsleep));
         OnPropertyChanged(nameof(IsRenegade));
+        OnPropertyChanged(nameof(IsDull));
+        OnPropertyChanged(nameof(IsScared));
+        OnPropertyChanged(nameof(IsDancing));
+        OnPropertyChanged(nameof(IsInvisible));
         OnPropertyChanged(nameof(ConditionSummary));
 
         foreach (var a in Attributes) a.RefreshFromRecord();
         foreach (var w in WeaponAtPa) w.RefreshFromRecord();
         foreach (var s in Skills) s.RefreshFromRecord();
         foreach (var sp in Spells) sp.RefreshFromRecord();
+        foreach (var d in Diseases) d.RefreshFromRecord();
+        foreach (var p in Poisons) p.RefreshFromRecord();
         foreach (var inv in Inventory) inv.RefreshFromRecord();
     }
 
@@ -390,6 +447,15 @@ public sealed class HeroViewModel : ObservableObject
         byte next = set ? (byte)(cur | mask) : (byte)(cur & ~mask);
         if (cur == next) return;
         Record.Flags1 = next;
+        NotifyRecordEdited();
+    }
+
+    private void ToggleFlag2(byte mask, bool set)
+    {
+        byte cur = Record.Flags2;
+        byte next = set ? (byte)(cur | mask) : (byte)(cur & ~mask);
+        if (cur == next) return;
+        Record.Flags2 = next;
         NotifyRecordEdited();
     }
 

@@ -73,10 +73,10 @@ public static class HeroFormat
     // Status flags, diseases & poisons
     public const int Flags1Offset = 0x00AA;    // u8 bit0=Dead, bit1=Asleep, bit2=Petrified, bit5=Renegade, bit6=Unconscious
     public const int Flags2Offset = 0x00AB;    // u8 bit0=Dull, bit2=Scared, bit3=Dancing
-    public const int DiseaseOffset = 0x00AE;   // 8 * 5 bytes (0x00AE..0x00D5; indices 1..7 active)
+    public const int DiseaseOffset = 0x00AE;   // 8 * 5 bytes (0x00AE..0x00D5; index 0 unused padding, 1..7 active)
     public const int DiseaseEntryCount = 8;
     public const int DiseaseEntryStride = 5;
-    public const int PoisonOffset = 0x00D6;    // 10 * 5 bytes (0x00D6..0x0107; indices 0..9 active)
+    public const int PoisonOffset = 0x00D6;    // 10 * 5 bytes (0x00D6..0x0107; index 0 unused padding, 1..9 active)
     public const int PoisonEntryCount = 10;
     public const int PoisonEntryStride = 5;
 

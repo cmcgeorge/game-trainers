@@ -119,6 +119,20 @@ public sealed class WorldStateRecord
 
     public bool HasDirtyBytes => Array.IndexOf(_dirty, true) >= 0;
     public bool IsByteDirty(int relOffset) => (uint)relOffset < (uint)_dirty.Length && _dirty[relOffset];
+    public bool IsRangeDirty(int relOffset, int length)
+    {
+        int end = Math.Min(_prefix.Length, relOffset + length);
+        for (int i = Math.Max(0, relOffset); i < end; i++)
+        {
+            if (_dirty[i])
+                return true;
+        }
+        return false;
+    }
+
+    public bool HasGroupScopedDirtyBytes =>
+        IsRangeDirty(WorldStateFormat.DirectionRelOffset, WorldStateFormat.DungeonLevelRelOffset - WorldStateFormat.DirectionRelOffset + 1);
+
     public void ClearDirty() => Array.Clear(_dirty);
 
     public void ClearDirtyRange(int relOffset, int length)
@@ -244,9 +258,9 @@ public sealed class WorldStateRecord
         {
             sbyte clamped = Math.Clamp(value, (sbyte)1, (sbyte)13);
             SetS8(WorldStateFormat.MonthRelOffset, clamped);
+            EnsureNonZeroCalendarTriple();
             if (clamped == 13 && DayOfMonth > 5)
                 SetS8(WorldStateFormat.DayOfMonthRelOffset, 5);
-            EnsureNonZeroCalendarTriple();
         }
     }
 

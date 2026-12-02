@@ -77,9 +77,10 @@ internal static class Program
         AssertEqual(GameFacts.DiseaseSlotCount, 7, "7 active disease slots (1..7)");
         AssertEqual(HeroFormat.DiseaseEntryCount, 8, "8 disease entries in struct (0..7)");
         AssertEqual(HeroFormat.DiseaseEntryStride, 5, "5 bytes per disease entry");
-        AssertEqual(GameFacts.PoisonSlotCount, 10, "10 poison slots (0..9)");
-        AssertEqual(HeroFormat.PoisonEntryCount, 10, "10 poison entries in struct");
+        AssertEqual(GameFacts.PoisonSlotCount, 9, "9 active poison slots (1..9)");
+        AssertEqual(HeroFormat.PoisonEntryCount, 10, "10 poison entries in struct (0..9)");
         AssertEqual(HeroFormat.PoisonEntryStride, 5, "5 bytes per poison entry");
+        AssertEqual(GameFacts.MinLifeEnergy, (short)-100, "MinLifeEnergy is -100");
         AssertEqual(GameFacts.WeaponAtPaCount, 7, "7 melee weapon categories");
 
         AssertEqual(HeroFormat.NameOffset, 0x0000, "NameOffset == 0x0000");
@@ -158,6 +159,12 @@ internal static class Program
         AssertEqual(ClassDeityBook.Diseases[0].Name, "Tetanus", "Disease 1 is Tetanus");
         AssertEqual(ClassDeityBook.Diseases[6].Name, "Rabies", "Disease 7 is Rabies");
 
+        AssertEqual(ClassDeityBook.Poisons.Count, 9, "9 poisons (1..9)");
+        AssertEqual(ClassDeityBook.Poisons[0].Name, "Shurin-Bulb Poison", "Poison 1 is Shurin-Bulb Poison");
+        AssertEqual(ClassDeityBook.Poisons[8].Name, "Bane Dust", "Poison 9 is Bane Dust");
+        Assert(!ClassDeityBook.IsSpellcaster(6), "Dwarf (6) is not a spellcaster");
+        Assert(ClassDeityBook.IsSpellcaster(9), "Magician (9) is a spellcaster");
+
         AssertEqual(SkillBook.All.Count, 52, "SkillBook has 52 skills");
         AssertEqual(SkillBook.All[0].Name, "UNARMED", "Skill 0 is UNARMED");
         AssertEqual(SkillBook.All[3].Name, "SWORDS", "Skill 3 is SWORDS");
@@ -225,21 +232,32 @@ internal static class Program
         hero.ClearDirty();
         Assert(!hero.HasDirtyBytes, "ClearDirty resets dirty state");
 
-        // Test diseases & poisons & CureAllConditions
+        // Test diseases & poisons & CureAllConditions (including preserving index 0 padding and positive recovery state)
         var rawWithConditions = hero.ToArray();
-        rawWithConditions[HeroFormat.DiseaseOffset + 1 * HeroFormat.DiseaseEntryStride] = unchecked((byte)-1);
-        rawWithConditions[HeroFormat.PoisonOffset + 2 * HeroFormat.PoisonEntryStride] = unchecked((byte)-1);
+        rawWithConditions[HeroFormat.DiseaseOffset] = 0x5A; // Index 0 padding
+        rawWithConditions[HeroFormat.PoisonOffset] = 0x6B;  // Index 0 padding
+        rawWithConditions[HeroFormat.DiseaseOffset + 1 * HeroFormat.DiseaseEntryStride] = 1; // +1 = recovering/immune, not active
+        rawWithConditions[HeroFormat.PoisonOffset + 1 * HeroFormat.PoisonEntryStride] = 1;   // +1 = recovering, not active
         hero.ReplaceFrom(rawWithConditions, preserveDirty: false);
+        Assert(!hero.HasAnyDisease(), "HasAnyDisease ignores index 0 padding and positive recovery status (+1)");
+        Assert(!hero.HasAnyPoison(), "HasAnyPoison ignores index 0 padding and positive recovery status (+1)");
+
+        hero.SetDiseaseStatus(1, -1);
+        hero.SetPoisonStatus(2, -1);
         hero.Flags1 = (byte)(HeroFormat.Flag1Dead | HeroFormat.Flag1Petrified | HeroFormat.Flag1Asleep);
         hero.Hunger = 80;
         hero.Thirst = 75;
-        Assert(hero.HasAnyDisease(), "HasAnyDisease returns true when disease 1 is active");
-        Assert(hero.HasAnyPoison(), "HasAnyPoison returns true when poison 2 is active");
+        Assert(hero.HasAnyDisease(), "HasAnyDisease returns true when disease 1 status is -1");
+        Assert(hero.HasAnyPoison(), "HasAnyPoison returns true when poison 2 status is -1");
+        AssertEqual(hero.GetDiseaseStatus(1), (sbyte)-1, "GetDiseaseStatus(1) == -1");
+        AssertEqual(hero.GetPoisonStatus(2), (sbyte)-1, "GetPoisonStatus(2) == -1");
 
         hero.CureAllConditions();
         AssertEqual((byte)(hero.Flags1 & (HeroFormat.Flag1Dead | HeroFormat.Flag1Petrified | HeroFormat.Flag1Asleep)), (byte)0, "CureAllConditions clears adverse Flags1");
-        Assert(!hero.HasAnyDisease(), "CureAllConditions clears all diseases");
-        Assert(!hero.HasAnyPoison(), "CureAllConditions clears all poisons");
+        Assert(!hero.HasAnyDisease(), "CureAllConditions clears all diseases (1..7)");
+        Assert(!hero.HasAnyPoison(), "CureAllConditions clears all poisons (1..9)");
+        AssertEqual(hero.RawBytes[HeroFormat.DiseaseOffset], (byte)0x5A, "CureAllConditions preserves disease index 0 padding byte");
+        AssertEqual(hero.RawBytes[HeroFormat.PoisonOffset], (byte)0x6B, "CureAllConditions preserves poison index 0 padding byte");
         AssertEqual(hero.Hunger, (sbyte)0, "CureAllConditions resets Hunger to 0");
         AssertEqual(hero.Thirst, (sbyte)0, "CureAllConditions resets Thirst to 0");
 
@@ -273,13 +291,23 @@ internal static class Program
         AssertEqual(hero.ItemsNum, (byte)1, "ItemsNum recounted to 1");
         AssertEqual(hero.Load, (ushort)120, "Load recounted to 120 oz (Grimring weight)");
 
-        hero.SetInventoryFlags(0, HeroFormat.ItemFlagBroken);
+        hero.SetInventoryFlags(0, HeroFormat.ItemFlagBroken | HeroFormat.ItemFlagEmpty);
+        hero.SetInventoryQuantity(0, 0);
         hero.SetInventoryBf(0, 5);
         hero.SetInventoryRsLost(0, 2);
         hero.RepairAllEquipment();
         AssertEqual((byte)(hero.GetInventoryFlags(0) & HeroFormat.ItemFlagBroken), (byte)0, "RepairAllEquipment clears broken flag");
+        AssertEqual(hero.GetInventoryQuantity(0), (short)1, "RepairInventorySlot restores Quantity >= 1 when clearing Empty/HalfEmpty");
         AssertEqual(hero.GetInventoryBf(0), (sbyte)0, "RepairAllEquipment clears BF");
         AssertEqual(hero.GetInventoryRsLost(0), (sbyte)0, "RepairAllEquipment clears RS lost");
+
+        // Verify RepairInventorySlot only sets MagicRevealed on magic items
+        hero.SetInventoryItemId(1, 1); // Mundane Sword
+        hero.RepairInventorySlot(1);
+        AssertEqual((byte)(hero.GetInventoryFlags(1) & HeroFormat.ItemFlagMagicRevealed), (byte)0, "RepairInventorySlot does not set MagicRevealed on mundane item");
+        hero.SetInventoryFlags(1, HeroFormat.ItemFlagMagic);
+        hero.RepairInventorySlot(1);
+        AssertEqual((byte)(hero.GetInventoryFlags(1) & HeroFormat.ItemFlagMagicRevealed), HeroFormat.ItemFlagMagicRevealed, "RepairInventorySlot sets MagicRevealed when ItemFlagMagic is present");
 
         // Test SetInventoryItemId resets per-instance fields when item ID changes
         hero.SetInventoryQuantity(0, 12);
@@ -316,13 +344,17 @@ internal static class Program
         elf.Deity = 0;
         AssertEqual(elf.Deity, (byte)0, "HeroRecord.Deity accepts 0 (None)");
 
-        // Test Le / LeMax and Ae / AeMax coordination so LooksLikeOccupiedHero remains valid
+        // Test Le / LeMax and Ae / AeMax coordination so LooksLikeOccupiedHero remains valid, without destructively clamping Le when typing LeMax
         elf.LeMax = 40;
         elf.Le = 900;
         AssertEqual(elf.LeMax, (short)900, "Setting Le > LeMax raises LeMax to keep hero valid");
         Assert(HeroFormat.LooksLikeOccupiedHero(elf.RawBytes), "Hero with raised Le/LeMax still passes LooksLikeOccupiedHero");
-        elf.LeMax = 120;
-        AssertEqual(elf.Le, (short)120, "Lowering LeMax below Le clamps Le down to LeMax");
+        elf.Le = 40;
+        elf.LeMax = 2; // Simulate intermediate keystroke '2' while typing '250'
+        elf.LeMax = 250;
+        AssertEqual(elf.Le, (short)40, "Typing intermediate LeMax ('2' -> '250') does not destructively clamp Le down to 2");
+        elf.Le = -5;
+        AssertEqual(elf.Le, (short)-5, "HeroRecord.Le allows negative LE down to -100 for dying heroes");
 
         // Test inventory sub-setters no-op on empty slot (ItemId == 0)
         elf.SetInventoryItemId(10, 0);
@@ -377,10 +409,15 @@ internal static class Program
         invalidNameless[WorldStateFormat.DayOfMonthRelOffset] = 6;
         Assert(!WorldStateFormat.LooksLikeStatusPrefix(invalidNameless), "Month 13 Day 6 is rejected by LooksLikeStatusPrefix");
 
-        // Test single-field calendar edit from 0/0/0 initializes a complete valid date
+        // Test single-field calendar edit from 0/0/0 initializes a complete valid date (including Month = 13 Nameless Days)
         var zeroCalendar = new WorldStateRecord(new byte[WorldStateFormat.LivePrefixLength]);
         zeroCalendar.DayOfMonth = 12;
         Assert(WorldStateFormat.LooksLikeStatusPrefix(zeroCalendar.RawPrefix), "Editing DayOfMonth from 0/0/0 initializes Month/Year so LooksLikeStatusPrefix passes");
+
+        var zeroNameless = new WorldStateRecord(new byte[WorldStateFormat.LivePrefixLength]);
+        zeroNameless.Month = 13;
+        AssertEqual(zeroNameless.DayOfMonth, (sbyte)5, "Setting Month = 13 from 0/0/0 clamps default DayOfMonth (17) to 5");
+        Assert(WorldStateFormat.LooksLikeStatusPrefix(zeroNameless.RawPrefix), "Setting Month = 13 from 0/0/0 produces a valid status prefix");
 
         // Test partial ClearDirtyRange
         world.ClearDirty();
@@ -579,6 +616,12 @@ internal static class Program
         Assert(fallbackLocate.UsedStructuralFallback, "Fallback reports UsedStructuralFallback == true");
         AssertEqual(fallbackLocate.PartyBufferAddress, regionBase + 0x8000, "Structural fallback finds exact buffer offset");
         AssertEqual(fallbackLocate.OccupiedHeroCount, 6, "Structural fallback finds 6 occupied heroes");
+        Assert(GameLocator.StillValid(structuralMem, fallbackLocate), "StillValid returns true when structural fallback party has occupied heroes");
+
+        // Zeroing all slots of a structural fallback party causes StillValid to return false
+        byte[] zeroedStructuralRam = new byte[0x50000];
+        var zeroedStructuralMem = new FakeMemorySource((regionBase, zeroedStructuralRam));
+        Assert(!GameLocator.StillValid(zeroedStructuralMem, fallbackLocate), "StillValid returns false when structural fallback buffer becomes all-zero");
 
         // Test that a DGROUP-backed locate with fewer occupied heroes outranks a structural fallback with more occupied heroes
         byte[] oneHeroDgroupRam = new byte[0x70000];
@@ -679,6 +722,29 @@ internal static class Program
         liveVm.GiveGrimringHeroCommand.Execute(null);
         Assert(liveVm.StatusMessage.Contains("full", StringComparison.OrdinalIgnoreCase), "GiveGrimring reports full knapsack when slots 7..22 are occupied");
         AssertEqual(liveVm.SelectedHero.Inventory[3].ItemId, (ushort)1, "Full knapsack refusal leaves slot 3 untouched");
+
+        // Test GiveSelectedReferenceItemCommand places selected item into first freed knapsack slot
+        liveVm.SelectedHero.Inventory[8].ClearSlotCommand.Execute(null);
+        liveVm.SelectedReferenceItem = ItemBook.FindById(221); // RED RING
+        Assert(liveVm.CanGiveSelectedReferenceItem, "CanGiveSelectedReferenceItem is true when RED RING is selected");
+        liveVm.GiveSelectedReferenceItemCommand.Execute(null);
+        AssertEqual(liveVm.SelectedHero.Inventory[8].ItemId, (ushort)221, "GiveSelectedReferenceItemCommand places RED RING (#221) in knapsack slot #8");
+
+        // Test RepairAllHeroCommand repairs broken knapsack/equipped items
+        liveVm.SelectedHero.Inventory[3].IsBroken = true;
+        liveVm.RepairAllHeroCommand.Execute(null);
+        Assert(!liveVm.SelectedHero.Inventory[3].IsBroken, "RepairAllHeroCommand clears Broken flag on equipped item");
+
+        // Test baseline slot identity guard when user renames hero AND live slot changes underneath before WriteChanges
+        liveVm.AutoRefresh = false;
+        liveVm.SelectedHero.Name = "RENAMED";
+        HeroFormat.WriteAsciiString(liveRam.AsSpan( guestPad + heroLinear + HeroFormat.NameOffset, HeroFormat.NameFieldLength), "IMPOSTOR");
+        bool renameWriteOk = liveVm.WriteChanges();
+        Assert(!renameWriteOk, "WriteChanges refuses write when live slot name changed from baseline even if Name is dirty");
+        HeroFormat.WriteAsciiString(liveRam.AsSpan(guestPad + heroLinear + HeroFormat.NameOffset, HeroFormat.NameFieldLength), "ARBOSH");
+        Assert(liveVm.WriteChanges(), "WriteChanges succeeds when live slot still matches baseline name");
+        AssertEqual(HeroFormat.ReadAsciiString(liveRam.AsSpan(guestPad + heroLinear + HeroFormat.NameOffset, HeroFormat.NameFieldLength)), "RENAMED", "Live hero name updated to RENAMED");
+        liveVm.AutoRefresh = true;
 
         // Test live CurrentTown guard when LocationType != 0 (inside building/temple/dungeon)
         liveRam[statusOff + WorldStateFormat.LocationTypeRelOffset] = 2; // Temple

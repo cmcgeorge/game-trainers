@@ -46,6 +46,17 @@ public sealed class HeroRecord
 
     public bool IsByteDirty(int offset) => (uint)offset < (uint)_dirtyBytes.Length && _dirtyBytes[offset];
 
+    public bool IsRangeDirty(int offset, int length)
+    {
+        int end = Math.Min(HeroFormat.RecordSize, offset + length);
+        for (int i = Math.Max(0, offset); i < end; i++)
+        {
+            if (_dirtyBytes[i])
+                return true;
+        }
+        return false;
+    }
+
     public void ClearDirty() => Array.Clear(_dirtyBytes);
 
     public void MarkDirtyRange(int offset, int length)
@@ -203,7 +214,7 @@ public sealed class HeroRecord
         get => BinaryPrimitives.ReadInt16LittleEndian(_data.AsSpan(HeroFormat.LeOffset, 2));
         set
         {
-            short clamped = Math.Clamp(value, (short)0, GameFacts.MaxLifeEnergy);
+            short clamped = Math.Clamp(value, GameFacts.MinLifeEnergy, GameFacts.MaxLifeEnergy);
             SetI16(HeroFormat.LeOffset, clamped);
             if (clamped > LeMax)
                 SetI16(HeroFormat.LeMaxOffset, clamped);
@@ -217,8 +228,6 @@ public sealed class HeroRecord
         {
             short clamped = Math.Clamp(value, (short)1, GameFacts.MaxLifeEnergy);
             SetI16(HeroFormat.LeMaxOffset, clamped);
-            if (Le > clamped)
-                SetI16(HeroFormat.LeOffset, clamped);
         }
     }
 
@@ -241,8 +250,6 @@ public sealed class HeroRecord
         {
             short clamped = Math.Clamp(value, (short)0, GameFacts.MaxAstralEnergy);
             SetI16(HeroFormat.AeMaxOffset, clamped);
-            if (Ae > clamped)
-                SetI16(HeroFormat.AeOffset, clamped);
         }
     }
 
@@ -410,12 +417,12 @@ public sealed class HeroRecord
         SetS8(HeroFormat.SpellsOffset + spellId, Math.Clamp(value, GameFacts.MinSpellValue, GameFacts.MaxSpellValue));
     }
 
-    // Diseases (1..7) and Poisons (0..9)
+    // Diseases (1..7) and Poisons (1..9; index 0 is unused padding for both)
     public bool HasAnyDisease()
     {
         for (int d = 1; d <= GameFacts.DiseaseSlotCount; d++)
         {
-            if ((sbyte)_data[HeroFormat.DiseaseOffset + d * HeroFormat.DiseaseEntryStride] != 0)
+            if (GetDiseaseStatus(d) < 0)
                 return true;
         }
         return false;
@@ -423,9 +430,9 @@ public sealed class HeroRecord
 
     public bool HasAnyPoison()
     {
-        for (int p = 0; p < GameFacts.PoisonSlotCount; p++)
+        for (int p = 1; p <= GameFacts.PoisonSlotCount; p++)
         {
-            if ((sbyte)_data[HeroFormat.PoisonOffset + p * HeroFormat.PoisonEntryStride] != 0)
+            if (GetPoisonStatus(p) < 0)
                 return true;
         }
         return false;
@@ -435,6 +442,36 @@ public sealed class HeroRecord
     {
         if (diseaseId < 1 || diseaseId > GameFacts.DiseaseSlotCount) throw new ArgumentOutOfRangeException(nameof(diseaseId));
         return (sbyte)_data[HeroFormat.DiseaseOffset + diseaseId * HeroFormat.DiseaseEntryStride];
+    }
+
+    public void SetDiseaseStatus(int diseaseId, sbyte status)
+    {
+        if (diseaseId < 1 || diseaseId > GameFacts.DiseaseSlotCount) throw new ArgumentOutOfRangeException(nameof(diseaseId));
+        int entryOffset = HeroFormat.DiseaseOffset + diseaseId * HeroFormat.DiseaseEntryStride;
+        SetS8(entryOffset, status);
+        if (status == 0)
+        {
+            for (int b = 1; b < HeroFormat.DiseaseEntryStride; b++)
+                SetU8(entryOffset + b, 0);
+        }
+    }
+
+    public sbyte GetPoisonStatus(int poisonId)
+    {
+        if (poisonId < 1 || poisonId > GameFacts.PoisonSlotCount) throw new ArgumentOutOfRangeException(nameof(poisonId));
+        return (sbyte)_data[HeroFormat.PoisonOffset + poisonId * HeroFormat.PoisonEntryStride];
+    }
+
+    public void SetPoisonStatus(int poisonId, sbyte status)
+    {
+        if (poisonId < 1 || poisonId > GameFacts.PoisonSlotCount) throw new ArgumentOutOfRangeException(nameof(poisonId));
+        int entryOffset = HeroFormat.PoisonOffset + poisonId * HeroFormat.PoisonEntryStride;
+        SetS8(entryOffset, status);
+        if (status == 0)
+        {
+            for (int b = 1; b < HeroFormat.PoisonEntryStride; b++)
+                SetU8(entryOffset + b, 0);
+        }
     }
 
     // Inventory slots (0..22)
@@ -537,12 +574,38 @@ public sealed class HeroRecord
     public void RepairInventorySlot(int slot)
     {
         ValidateInventorySlot(slot);
-        if (GetInventoryItemId(slot) == 0) return;
+        ushort id = GetInventoryItemId(slot);
+        if (id == 0) return;
         byte flags = GetInventoryFlags(slot);
-        flags = (byte)((flags & ~(HeroFormat.ItemFlagBroken | HeroFormat.ItemFlagHalfEmpty | HeroFormat.ItemFlagEmpty)) | HeroFormat.ItemFlagMagicRevealed);
+        flags = (byte)(flags & ~(HeroFormat.ItemFlagBroken | HeroFormat.ItemFlagHalfEmpty | HeroFormat.ItemFlagEmpty));
+        var info = ItemBook.FindById(id);
+        if (info is { IsMagic: true } || (flags & HeroFormat.ItemFlagMagic) != 0)
+            flags |= HeroFormat.ItemFlagMagicRevealed;
         SetInventoryFlags(slot, flags);
+        if (GetInventoryQuantity(slot) <= 0)
+            SetInventoryQuantity(slot, 1);
         SetInventoryBf(slot, 0);
         SetInventoryRsLost(slot, 0);
+    }
+
+    /// <summary>
+    /// Places <paramref name="itemId"/> into the first empty knapsack slot (7..22) without touching
+    /// equipped body slots (0..6). Returns the assigned slot index, or -1 if the knapsack is full.
+    /// </summary>
+    public int GiveItemToKnapsack(ushort itemId, short quantity = 1)
+    {
+        if (itemId == 0 || itemId > 253) return -1;
+        for (int s = GameFacts.EquippedSlotCount; s < GameFacts.InventorySlotCount; s++)
+        {
+            if (GetInventoryItemId(s) == 0)
+            {
+                SetInventoryItemId(s, itemId);
+                if (quantity > 1)
+                    SetInventoryQuantity(s, quantity);
+                return s;
+            }
+        }
+        return -1;
     }
 
     public void RecountInventoryAndWeight()
@@ -589,10 +652,10 @@ public sealed class HeroRecord
             if (LeMax < 1) LeMax = 30;
             Le = 1;
         }
-        for (int i = 0; i < HeroFormat.DiseaseEntryCount * HeroFormat.DiseaseEntryStride; i++)
-            SetU8(HeroFormat.DiseaseOffset + i, 0);
-        for (int i = 0; i < HeroFormat.PoisonEntryCount * HeroFormat.PoisonEntryStride; i++)
-            SetU8(HeroFormat.PoisonOffset + i, 0);
+        for (int d = 1; d <= GameFacts.DiseaseSlotCount; d++)
+            SetDiseaseStatus(d, 0);
+        for (int p = 1; p <= GameFacts.PoisonSlotCount; p++)
+            SetPoisonStatus(p, 0);
         Hunger = 0;
         Thirst = 0;
         Drunk = 0;
@@ -636,7 +699,7 @@ public sealed class HeroRecord
     {
         for (int sp = 1; sp <= GameFacts.SpellCount; sp++)
             SetSpell(sp, GameFacts.MaxSpellValue);
-        if ((Archetype >= 7 || AeMax > 0) && AeMax < 250)
+        if ((ClassDeityBook.IsSpellcaster(Archetype) || AeMax > 0) && AeMax < 250)
         {
             AeMax = 250;
             Ae = 250;
@@ -656,11 +719,11 @@ public sealed class HeroRecord
     {
         MaxAttributes();
         MaxSkills();
-        if (Archetype >= 7 || AeMax > 0)
+        if (ClassDeityBook.IsSpellcaster(Archetype) || AeMax > 0)
             MaxSpells();
         LeMax = Math.Max(LeMax, (short)250);
         Le = LeMax;
-        if (Archetype >= 7 || AeMax > 0)
+        if (ClassDeityBook.IsSpellcaster(Archetype) || AeMax > 0)
         {
             AeMax = Math.Max(AeMax, (short)250);
             Ae = AeMax;

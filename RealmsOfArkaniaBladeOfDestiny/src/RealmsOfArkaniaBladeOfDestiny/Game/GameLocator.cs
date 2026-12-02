@@ -213,7 +213,7 @@ public sealed class GameLocator
         }
 
         byte[]? party = memory.ReadBytes(located.PartyBufferAddress, GameFacts.PartyBufferSize);
-        if (party is null || !HeroFormat.LooksLikePartyBuffer(party, requireOccupied: false))
+        if (party is null || !HeroFormat.LooksLikePartyBuffer(party, requireOccupied: located.UsedStructuralFallback))
             return false;
 
         return true;
@@ -345,7 +345,7 @@ public sealed class GameLocator
             if (arch < 1 || arch > 12) continue;
 
             byte firstChar = span[i + HeroFormat.NameOffset];
-            if (firstChar < (byte)'A' || firstChar > (byte)'z') continue;
+            if (!char.IsAsciiLetter((char)firstChar)) continue;
 
             byte sex = span[i + HeroFormat.SexOffset];
             if (sex > 1) continue;

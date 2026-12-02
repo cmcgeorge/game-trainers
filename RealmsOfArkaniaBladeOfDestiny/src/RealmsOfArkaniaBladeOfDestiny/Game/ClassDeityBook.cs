@@ -3,6 +3,7 @@ namespace RealmsOfArkaniaBladeOfDestiny.Game;
 public sealed record ArchetypeInfo(byte Id, string Name, bool IsSpellcaster, string Summary);
 public sealed record DeityInfo(byte Id, string Name, string Domain);
 public sealed record DiseaseInfo(int Id, string Name, string Effect);
+public sealed record PoisonInfo(int Id, string Name, string Effect);
 
 public static class ClassDeityBook
 {
@@ -52,6 +53,22 @@ public static class ClassDeityBook
         new(6, "Frostbite",         "Tissue damage from freezing exposure without winter coats/blankets."),
         new(7, "Rabies",            "Transmitted by diseased wolves/rats/bats; causes berserk fits and LE loss.")
     ];
+
+    public static readonly IReadOnlyList<PoisonInfo> Poisons =
+    [
+        new(1, "Shurin-Bulb Poison", "Weapon venom extracted from Shurin-Bulbs; drains Life Energy and Strength."),
+        new(2, "Arax Poison",        "Paralytic spider venom; reduces Agility, Dexterity, and AT/PA."),
+        new(3, "Fear Poison",        "Hallucinogenic toxin that spikes Negative Phobias and reduces Courage."),
+        new(4, "Sleeping Poison",    "Sedative toxin that induces unconsciousness and deep sleep."),
+        new(5, "Golden Glue",        "Sticky alchemical contact toxin that immobilizes and lowers Agility."),
+        new(6, "Toadstool Poison",   "Fungal toxin from Slimy Toadstools; causes nausea and continuous LE damage."),
+        new(7, "Lotus Poison",       "Potent Black Lotus toxin; rapidly drains Astral and Life Energy."),
+        new(8, "Kukris",             "Deadly assassin's blade venom; causes severe ongoing Life Energy loss."),
+        new(9, "Bane Dust",          "Alchemical dust fatal to magic and vitality; severe LE and attribute drain.")
+    ];
+
+    public static bool IsSpellcaster(byte archetypeId) =>
+        archetypeId < Archetypes.Count && Archetypes[archetypeId].IsSpellcaster;
 
     public static string GetArchetypeName(byte id) =>
         id < Archetypes.Count ? Archetypes[id].Name : $"Unknown ({id})";

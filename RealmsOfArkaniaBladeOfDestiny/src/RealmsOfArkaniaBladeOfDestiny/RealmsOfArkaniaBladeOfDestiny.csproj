@@ -21,7 +21,6 @@
   <ItemGroup>
     <Using Include="GameTrainers.Common.Memory" />
     <Using Include="GameTrainers.Common.Mvvm" />
-    <Using Include="GameTrainers.Common.Documents" />
   </ItemGroup>
 
   <ItemGroup>
