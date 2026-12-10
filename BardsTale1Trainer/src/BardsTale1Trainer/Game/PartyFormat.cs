@@ -61,7 +61,16 @@ public static class PartyFormat
     public const int OffLevel = 0x3D;          // u16
     public const int OffLevelMax = 0x3F;       // u16 (best-effort: highest level attained?)
 
-    /// <summary>Four spell-class levels (0–7), one byte each: Magician, Conjurer, Sorcerer, Wizard.</summary>
+    /// <summary>
+    /// Four spell-class levels (0–7), one byte each, labelled Magician, Conjurer, Sorcerer,
+    /// Wizard. Byte 1 = Conjurer is confirmed (CHRISTOPHER-64.TPW, a level-2 Conjurer, holds
+    /// 00 01 00 00); byte 3 = Wizard is assumed. Bytes 0 and 2 are <b>unconfirmed</b>: a PC
+    /// hex-editing guide (rpgclassics.com, 2005) gives the order Sorcerer, Conjurer, Magician,
+    /// Wizard, and the spell list extracted from the data segment runs in that order too —
+    /// so the Magician and Sorcerer labels may be swapped. Neither source was
+    /// checked against a character whose Magician and Sorcerer levels differ, so the
+    /// labels are left as they were until one is.
+    /// </summary>
     public const int OffSpellLevels = 0x41;    // 4 bytes -> 0x41..0x44
     public const int SpellClassCount = 4;
 
@@ -112,7 +121,8 @@ public static class PartyFormat
     public static readonly string[] Races =
         { "Human", "Elf", "Dwarf", "Hobbit", "Half-Elf", "Half-Orc", "Gnome" };
 
-    /// <summary>Record byte order of the four per-class spell levels (matches the game's spell tables).</summary>
+    /// <summary>Labels of the four spell-level bytes at <see cref="OffSpellLevels"/>, in byte
+    /// order. Only index 1 (Conjurer) is confirmed; 0 and 2 may be swapped (see there).</summary>
     public static readonly string[] SpellClasses = { "Magician", "Conjurer", "Sorcerer", "Wizard" };
 
     public static string ClassName(int c) => c >= 0 && c < Classes.Length ? Classes[c] : $"?({c})";
@@ -120,8 +130,8 @@ public static class PartyFormat
 
     /// <summary>
     /// Index into the four spell-level bytes for a caster class, or -1 for non-casters.
-    /// Class ids: 6=Conjurer, 7=Magician, 8=Sorcerer, 9=Wizard; byte order is
-    /// Magician, Conjurer, Sorcerer, Wizard.
+    /// Class ids: 6=Conjurer, 7=Magician, 8=Sorcerer, 9=Wizard; byte order as labelled in
+    /// <see cref="SpellClasses"/> (Magician/Sorcerer unconfirmed — see <see cref="OffSpellLevels"/>).
     /// </summary>
     public static int SpellLevelIndexForClass(int classId) => classId switch
     {

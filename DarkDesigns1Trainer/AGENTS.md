@@ -127,7 +127,12 @@ squares the game hard-codes by coordinate, real room names decoded out of the sh
 thing that can pin the text-line indexing, since the synthetic fixture is built with the decoder's
 own convention), and — the regression a live run caught and 537 synthetic checks did not — that of
 the **129** shifted windows over a real level which fool wall reciprocity, exactly one survives the
-full check. It runs **546 checks** with the game files present. Add new checks there and keep it exiting 0. Any parser/format
+full check. It also pins the status byte (`+0x3D`) and the creature kind (`+0x0F`): the offsets, the
+0–4 codes and their names, the clamp, `RestoreKind`, the freeze and heal landing on `+0x3D` in both
+copies without touching the kind, and — when the git-ignored `.docs/DARKDES_UNPACKED.EXE` is present —
+the status-line printer, the create routine and the four kind tests as byte patterns in the game's own
+code. It runs **582 checks** with the game files and the unpacked EXE present (576 without the EXE).
+Add new checks there and keep it exiting 0. Any parser/format
 change must keep the assertions green.
 
 ## Commit & Pull Request Guidelines
@@ -139,7 +144,7 @@ or the sample `DDCHARS.DAT`. No PR template exists.
 ## Domain Notes
 
 The roster is **15 × 72-byte** slots (only the first few are occupied); occupied slots are validated
-by exists flag = 1, name length 1–12, ASCII name starting with a letter, status 1–5, class 1–3, five
+by exists flag = 1, name length 1–12, ASCII name starting with a letter, kind 1–5, status 0–4, class 1–3, five
 uint16 LE attributes in 1..999, level 1–99, and body max > 0. Empty slots have exists flag = 0 (the
 game may leave stale data in other fields, so only the flag is checked). Names are plain ASCII. The
 file header's first 16 bytes are the four party roster slots and the party position (level, X, Y,
@@ -149,9 +154,19 @@ with a BSS-allocated character buffer.
 
 Record size 72 and the field offsets are settled by disassembly, not inference: the game multiplies
 a character index by `0x48` at ~300 sites and by 54 at none, and its own character-sheet printer,
-rest/heal code and built-in max-character routine pin each field. Status is at `+0x0F`, class at
-`+0x10` and level at `+0x1B` — the sample character reads 1 for all three, which is how an earlier
-pass got them in the wrong order. See `docs/ReverseEngineering.md` §4.2.
+rest/heal code and built-in max-character routine pin each field. Class is at `+0x10` and level at
+`+0x1B` — the sample character reads 1 for both and for `+0x0F`, which is how an earlier pass got
+them in the wrong order. See `docs/ReverseEngineering.md` §4.2.
+
+**Status is `+0x3D` (0 fine, 1 KO, 2 STUNED, 3 STONE, 4 DEAD), not `+0x0F`.** The status-line printer
+switches on `es:[di+0x3D]`, and the damage, stun and petrify code write those values there. `+0x0F`
+is the **creature kind** (0 beast, 1 humanoid, 2 undead, 3 demon, 4 golem, 5 chaos avatar) that the
+spell and damage code test on a *target*; the create routine writes 1 and nothing else writes it.
+Both readings print "fine" for the sample (kind 1, status 0), which is how the wrong one survived
+"live confirmation". Never write status codes to `+0x0F` — 4 makes the character a golem, 5 a chaos
+avatar. `CharacterRecord.RestoreKind` (called by Full Heal / Max Everything) repairs records that
+older builds damaged, and `LooksLikeRecord` still accepts kind 1–5 so they stay locatable. See
+`docs/ReverseEngineering.md` §4.2.1; `FormatCheck` pins it against `.docs/DARKDES_UNPACKED.EXE`.
 
 **There are no item charges.** On `(U)se` the game applies the effect, rolls `random(256)` and
 destroys the item unless the item table's *potency* word beats the roll; the same test fires a magic
@@ -179,7 +194,7 @@ stale during play, which is what the freeze toggles react to.
 
 The layout is **live-verified** (`docs/ReverseEngineering.md` §4.7): items written into pack slots
 came back out of the game's own item screen with the right names, and the party status line
-independently confirms body cur/max, status, class, and magic as a cur/max pair. Note the item
+independently confirms body cur/max, status (`+0x3D`), class, and magic as a cur/max pair. Note the item
 screen does not repaint on a write — leave and re-enter it.
 
 Each castle level is **12,648 bytes** — a `DDMAP<n>.DAT` the game reads *verbatim* into one buffer at

@@ -164,7 +164,7 @@ All multi-byte fields are little-endian. Offsets are record-relative (add `0x10`
 | `0x35` | 4 | Experience (u32) |
 | `0x39` | 4 | Gold (u32) |
 | `0x3D` / `0x3F` | 2 / 2 | Level / level max (u16) |
-| `0x41` | 4 | Spell mastery level (0–7) per art: Magician, Conjurer, Sorcerer, Wizard |
+| `0x41` | 4 | Spell mastery level (0–7) per art, labelled Magician, Conjurer, Sorcerer, Wizard — only Conjurer (byte 1) is confirmed; bytes 0 and 2 may be Sorcerer and Magician (see below) |
 | `0x59` | 1 | Race (0=Human 1=Elf 2=Dwarf 3=Hobbit 4=Half-Elf 5=Half-Orc 6=Gnome) |
 
 The friendly editors cover all of the above; the **Raw Bytes** tab annotates each known
@@ -189,7 +189,21 @@ Run the checks any time with:
 
 The item table (126 entries) and spell list (79 spells, 4-letter codes) are extracted
 verbatim from the running game's data segment and baked into `Game/ItemBook.cs` and
-`Game/Spellbook.cs`.
+`Game/Spellbook.cs`. Which art each spell belongs to comes from the DOS manual's spell
+lists: **Magicians** enchant objects (Vorpal Plating, Mystic Shield, Phase Door,
+Restoration, Deathstrike), **Sorcerers** cast illusions and sight spells (Mind Jab, the
+Wind illusions, Second Sight, Sorcerer Sight). Earlier versions had these two arts
+swapped. The spell list, as it was extracted from the data segment, runs Sorcerer,
+Conjurer, Magician, Wizard.
+
+**Spell-level bytes — open question.** The four bytes at `0x41` are labelled Magician,
+Conjurer, Sorcerer, Wizard, but only byte 1 (Conjurer) is confirmed: CHRISTOPHER, a
+level-2 Conjurer, holds `00 01 00 00`. A PC hex-editing guide (rpgclassics.com, 2005)
+gives the order **Sorcerer, Conjurer, Magician, Wizard**, which is also the order of the
+spell table, so bytes 0 and 2 may be swapped. The labels stay as they are until a
+character whose Magician and Sorcerer levels differ (a pure Magician, say) settles it.
+Until then, check with the **Raw Bytes** tab before you rely on the Magician or
+Sorcerer spell-level editor.
 
 ### The bestiary (and what's still undecoded)
 

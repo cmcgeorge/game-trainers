@@ -1,80 +1,351 @@
 namespace MoriaTrainer.Game;
 
 /// <summary>
-/// One creature in UMoria's <c>c_list[279]</c>. The trainer ships a curated subset of the roster
-/// (the early monsters a new player meets, the spoiler monsters a deep-delve player wants to look
-/// up, and the Balrog). The live <c>c_list</c> table has 279 entries (Confirmed from the source);
-/// a future revision that locates the COFF image base can render all 279 with their live stats.
+/// One creature of UMoria 5.5.2's <c>c_list[279]</c>, generated from <c>source/monsters.c</c> (the
+/// <c>c_list</c> and <c>monster_attacks</c> tables). <see cref="Id"/> is the <c>c_list</c> index, which is
+/// also the index into the live <c>c_recall[]</c> monster-memory array. Attack, movement, spell and
+/// weakness wording follows the <c>desc_*</c> tables in <c>source/recall.c</c>.
 /// </summary>
 public sealed record CreatureInfo(
-    int Id,
+    int Id,            // c_list index (0..278)
     string Name,
-    string Symbol,    // display character
-    int Level,        // first dungeon depth the creature appears on
+    string Symbol,     // display character (cchar)
+    int Level,         // c_list level: the native depth; 0 = town. Can be met deeper, and occasionally
+                       // shallower-than-native ("out of depth", misc1.c get_mons_num). The two win-level
+                       // creatures (Evil Iggy 50, Balrog 100) are only placed by place_win_monster.
     int ArmorClass,
-    string HitDice,   // e.g. "1d6" or "8d8"
-    string Attacks,   // e.g. "claw:1d4, claw:1d4, bite:2d6"
-    int Exp,
-    string Speed,     // "normal", "fast (+1)", etc.
-    string Flags,     // comma-separated: evil, undead, dragon, invisible, breathes fire, ...
-    string Recall)    // the recall-paragraph text shown in-game
+    string HitDice,    // hd[0] d hd[1]; "max HP" in Flags means the creature always gets the maximum
+    string Attacks,    // decoded monster_attacks[] entries: method, effect, damage dice
+    int Exp,           // mexp: experience value (the game scales it by creature level / your level)
+    string Speed,      // recall.c wording of (speed - 10): normal = 1 move per player turn
+    string Flags,      // decoded cmove / spells / cdefense bits (evil, undead, breathes ..., hurt by ...)
+    string Recall = "") // short source-backed note for the creatures a player looks up most
 {
-    public bool IsBalrog => Name.Contains("Balrog", StringComparison.OrdinalIgnoreCase);
+    /// <summary>The single creature whose death wins the game (<c>CM_WIN</c> in <c>cmove</c>).</summary>
+    public bool IsBalrog => Id == MonsterBook.BalrogId;
+
+    /// <summary>The two creatures placed only by <c>place_win_monster</c> from level 50 on.</summary>
+    public bool IsWinLevelCreature => Id >= MonsterBook.FirstWinLevelId;
 }
 
 /// <summary>
-/// The 279-creature roster is far too large to ship verbatim; this book holds the creatures a
-/// player actually looks up: the early-game roster (depths 1-5), the dangerous mid-game casters
-/// and dragons, and the endgame uniques including the Balrog. Each entry's recall text mirrors
-/// what the in-game <c>/</c> and <c>l</c> commands print from <c>c_recall</c>.
+/// The full 279-creature roster of UMoria 5.5.2, in <c>c_list</c> order (generated from
+/// <c>source/monsters.c</c>; regenerate rather than hand-edit). The last two entries are the "win" pair:
+/// <c>main.c</c> <c>init_m_level</c> leaves them out of normal monster generation, and from dungeon level
+/// <c>WIN_MON_APPEAR</c> = 50 on (<c>generate.c</c>) every newly generated level gets one of them at even odds
+/// (<c>misc1.c</c> <c>place_win_monster</c>), until the Balrog has been killed.
 /// </summary>
 public static class MonsterBook
 {
-    public const int BalrogId = 23; // the canonical c_list index for the Balrog of Moria (Confirmed)
+    /// <summary><c>c_list</c> index of the Balrog, the last entry (Confirmed: <c>monsters.c</c>).</summary>
+    public const int BalrogId = 278;
 
-    public static readonly IReadOnlyList<CreatureInfo> Creatures = new[]
+    /// <summary><c>c_list</c> index of Evil Iggy, the first of the two win-level creatures.</summary>
+    public const int FirstWinLevelId = 277;
+
+    /// <summary>Dungeon level from which a win-level creature is placed on every new level (<c>constant.h</c> <c>WIN_MON_APPEAR</c>).</summary>
+    public const int WinCreatureDepth = 50;
+
+    /// <summary>Deepest native level of an ordinary creature (<c>constant.h</c> <c>MAX_MONS_LEVEL</c>).</summary>
+    public const int MaxMonsterLevel = 40;
+
+    private static readonly Dictionary<int, string> Notes = new()
     {
-        // --- early game (town + dungeon levels 1-3) ----------------------------
-        new CreatureInfo( 1, "Mouse",          "r", 1,  7, "1d1", "bite:1",        0,  "normal", "animal", "Harmless. Often the first thing you meet."),
-        new CreatureInfo( 2, "Kobold",         "k", 1,  6, "1d1", "club:1d3",      2,  "normal", "evil",  "Weak humanoid. Carries a little treasure."),
-        new CreatureInfo( 3, "Centipede",      "c", 1,  5, "1d1", "sting:1",       1,  "normal", "animal", "Poisonous sting; weak but can poison a low-CON character."),
-        new CreatureInfo( 4, "Jackal",         "h", 1,  6, "1d1", "bite:1d2",      1,  "normal", "animal", "Comes in packs."),
-        new CreatureInfo( 5, "Street Urchin",  "p", 0, 10, "1d1", "hit:1",         0,  "normal", "town",  "Town-only. Mobs you for money. No XP for killing in town."),
-        new CreatureInfo( 6, "Sneaky Rogue",   "p", 0,  7, "1d4", "hit:1d4",       0,  "normal", "town, evil", "Town-only. Pickpockets items from your inventory."),
-        new CreatureInfo( 7, "Blue Jelly",     "J", 2,  9, "1d4", "touch:1",       3,  "normal", "immobile, cold", "Stays put. Drains a little."),
-        new CreatureInfo( 8, "Giant Centipede","c", 2,  5, "1d4", "sting:1d3",     4,  "normal", "animal, poison", "Bigger centipede; poison is more dangerous."),
-        new CreatureInfo( 9, "Skeleton",       "s", 2,  6, "1d2", "hit:1, hit:1",  4,  "normal", "undead", "First undead. Holy weapons/slay-undead help."),
-        new CreatureInfo(10, "Orc",            "o", 3,  6, "1d4", "weapon:1d6",   10,  "normal", "evil",  "First real melee threat. Carries decent gold."),
-
-        // --- mid game (levels 4-15) -------------------------------------------
-        new CreatureInfo(11, "Giant Ant",      "a", 4,  5, "1d4", "bite:1d4, sting:1",   12, "normal", "animal, poison", "Can be dangerous in groups."),
-        new CreatureInfo(12, "Yellow Mushroom","m", 4,  9, "1d4", "spore:1",        5,  "normal", "immobile, hallucinatory", "Causes hallucination. Kill at range."),
-        new CreatureInfo(13, "Cave Spider",    "S", 5,  4, "1d6", "bite:1d3, bite:1d3", 18, "fast",   "animal, poison", "Fast and poisonous. Watch your HP."),
-        new CreatureInfo(14, "Ogre",           "O", 5,  4, "4d4", "club:2d4",     120,  "normal", "evil", "First big bruiser. Bring a real weapon."),
-        new CreatureInfo(15, "Giant Tick",     "t", 6,  4, "1d4", "bite:1d3, blood:1d2", 25, "normal", "animal, drains HP", "Drains HP to heal itself. Kill fast."),
-        new CreatureInfo(16, "Wraith",         "W", 7,  4, "2d4", "touch:1d6",    150,  "normal", "undead, evil, drains XP", "Drains experience on hit. Slay-undead essential."),
-        new CreatureInfo(17, "Giant Skeleton", "s", 8,  4, "3d4", "hit:1d6, hit:1d6", 90, "normal", "undead", "Bigger skeleton. Slow but hits hard."),
-        new CreatureInfo(18, "Vampire",        "V", 9,  4, "3d4", "bite:1d6, hit:1d6", 220, "normal", "undead, evil, drains XP, regenerate", "Drains XP and regenerates. Slay-undead + see-invisible."),
-        new CreatureInfo(19, "Young Dragon",   "d", 10, 4, "4d4", "claw:2d4, bite:3d4", 600, "normal", "dragon", "First dragon. Slay-dragon weapon recommended."),
-
-        // --- dragons (the major threats) --------------------------------------
-        new CreatureInfo(20, "White Dragon",   "d", 14, 4, "5d4", "claw:2d4, bite:3d4, breath:cold",  1200, "normal", "dragon, breathes cold, resists cold",    "Breathes cold. Resist cold item advised."),
-        new CreatureInfo(21, "Blue Dragon",    "d", 18, 4, "6d4", "claw:3d4, bite:3d4, breath:lightning", 1800, "normal", "dragon, breathes lightning, resists lightning", "Lightning breath destroys items. Resist lightning."),
-        new CreatureInfo(22, "Red Dragon",     "d", 22, 4, "7d4", "claw:3d4, bite:4d4, breath:fire",   2400, "normal", "dragon, breathes fire, resists fire",    "Fire breath is very hot. Resist fire essential."),
-        new CreatureInfo(29, "Black Dragon",   "d", 26, 4, "8d4", "claw:4d4, bite:5d4, breath:acid",   3000, "normal", "dragon, breathes acid, resists acid",    "Acid breath corrodes armor. Body armor soaks some."),
-        new CreatureInfo(24, "Green Dragon",   "d", 30, 4, "8d4", "claw:4d4, bite:5d4, breath:poison", 3600, "normal", "dragon, breathes poison gas, resists poison", "No resistance to poison gas. Cure poison ready."),
-        new CreatureInfo(25, "Ancient Multi-Hued Dragon", "D", 40, 2, "12d8", "claw:5d4, bite:6d4, breath:all", 12000, "fast", "dragon, breathes all elements, resists all", "The deadliest random dragon. Pillar-dance at speed 3."),
-
-        // --- liches (the caster threat) ---------------------------------------
-        new CreatureInfo(26, "Lich",           "L", 25, 2, "4d4", "touch:1d6, cast spells", 1500, "normal", "undead, evil, casts spells, drains mana", "Casts bolt/ball spells. Free action + see invisible."),
-        new CreatureInfo(27, "Archlich",       "L", 35, 2, "6d4", "touch:1d6, cast spells", 4000, "normal", "undead, evil, casts spells, drains mana", "More HP and nastier spells than a lich."),
-        new CreatureInfo(28, "Emperor Lich",   "L", 45, 2, "8d4", "touch:1d6, cast spells, drain charges", 9000, "fast", "undead, evil, casts spells, drains mana & charges", "1520+ HP. Drains wands for 40HP/charge. See emperor-lich tactic in the strategy guide."),
-
-        // --- the Balrog and endgame -------------------------------------------
-        new CreatureInfo(BalrogId, "Balrog of Moria", "B", 49, 2, "10d10", "flaming sword:8d8, whip:6d6, cast spells, breath:fire", 50000, "fast", "unique, evil, breathes fire, resists fire, immune to sleep/poly/confuse/genocide/destruction",
-            "The endgame boss. Spawns on most levels from 49 onward. Cannot be bashed, polymorphed, slept, confused, genocided, or destroyed by Word of Destruction (it teleports to another level and heals). Kill with weapons and direct-damage spells (frost/fire/lightning ball). Pillar-dance at speed >= 3."),
+        [BalrogId] = "The win creature. Placed only from dungeon level 50 on (never by normal generation). Killing it wins at once: " +
+                     "\"You cannot save this game, but you may retire when ready\" (moria3.c). Genocide and Mass Genocide skip it; " +
+                     "Word of Destruction removes it from the level without killing it (spells.c). Sleep, confusion and polymorph " +
+                     "fail because its level (100) is above MAX_MONS_LEVEL. Always has maximum hit points (3000).",
+        [FirstWinLevelId] = "Not a win creature (no CM_WIN flag; monsters.c says so), but it shares the level-50+ slot with the Balrog at even odds.",
+        [276] = "Breathes all five elements; resists all five.",
+        [275] = "Touch drains experience and absorbs wand/staff charges; casts 1 in 2, including mana drain.",
     };
 
-    public static CreatureInfo? ById(int id) => Creatures.FirstOrDefault(c => c.Id == id);
-    public static CreatureInfo? Balrog => ById(BalrogId);
+    public static readonly IReadOnlyList<CreatureInfo> Creatures = Build(new CreatureInfo[]
+    {
+        new(  0, "Filthy Street Urchin", "p", 0, 1, "1d4", "beg, touch to steal money", 0, "normal", "evil, moves a bit erratically, opens doors, picks up objects, hurt by frost/fire, infravisible"),
+        new(  1, "Blubbering Idiot", "p", 0, 1, "1d2", "drool", 0, "normal", "moves a bit erratically, opens doors, picks up objects, hurt by frost/fire, infravisible"),
+        new(  2, "Pitiful-Looking Beggar", "p", 0, 1, "1d4", "beg", 0, "normal", "moves a bit erratically, opens doors, picks up objects, hurt by frost/fire, infravisible"),
+        new(  3, "Mangy-Looking Leper", "p", 0, 1, "1d1", "beg", 0, "normal", "moves a bit erratically, opens doors, picks up objects, hurt by frost/fire, infravisible"),
+        new(  4, "Squint-Eyed Rogue", "p", 0, 8, "2d8", "hit 1d6, touch to steal things", 0, "normal", "evil, opens doors, picks up objects, hurt by frost/fire, infravisible"),
+        new(  5, "Singing, Happy Drunk", "p", 0, 1, "2d3", "beg", 0, "normal", "moves extremely erratically, opens doors, picks up objects, hurt by frost/fire, infravisible"),
+        new(  6, "Mean-Looking Mercenary", "p", 0, 20, "5d8", "hit 1d10", 0, "normal", "evil, moves a bit erratically, opens doors, picks up objects, hurt by frost/fire, infravisible"),
+        new(  7, "Battle-Scarred Veteran", "p", 0, 30, "7d8", "hit 2d6", 0, "normal", "moves a bit erratically, opens doors, picks up objects, hurt by frost/fire, infravisible"),
+        new(  8, "Grey Mushroom patch", ",", 1, 1, "1d2", "release spores to confuse 1d4", 1, "normal", "never moves, hurt by fire/acid, no sleep"),
+        new(  9, "Giant Yellow Centipede", "c", 1, 12, "2d6", "bite 1d3, sting 1d3", 2, "normal", "animal"),
+        new( 10, "Giant White Centipede", "c", 1, 10, "3d5", "bite 1d2, sting 1d2", 2, "normal", "animal, moves a bit erratically"),
+        new( 11, "White Icky-Thing", "i", 1, 7, "3d5", "touch 1d2", 2, "normal", "moves erratically, hurt by fire"),
+        new( 12, "Clear Icky-Thing", "i", 1, 6, "2d5", "touch 1d2", 1, "normal", "moves erratically, moves invisibly, hurt by fire"),
+        new( 13, "Giant White Mouse", "r", 1, 4, "1d3", "bite 1d2", 1, "normal", "animal, moves a bit erratically, breeds explosively, hurt by frost/fire/poison, infravisible"),
+        new( 14, "Large Brown Snake", "R", 1, 35, "4d6", "bite 1d3, crush 1d4", 3, "slow (+0)", "animal, moves a bit erratically, hurt by frost/fire/acid"),
+        new( 15, "Large White Snake", "R", 1, 30, "3d6", "bite 1d1", 2, "normal", "animal, moves erratically, hurt by frost/fire/acid"),
+        new( 16, "Kobold", "k", 1, 16, "3d7", "hit 1d6", 5, "normal", "opens doors, hurt by frost/fire, infravisible"),
+        new( 17, "White Worm mass", "w", 1, 1, "4d4", "crawl on you to poison 1d2", 2, "slow (+0)", "animal, moves very erratically, breeds explosively, hurt by frost/fire/acid/bright light"),
+        new( 18, "Floating Eye", "e", 1, 6, "3d6", "gaze to paralyse", 1, "normal", "never moves, casts 1 in 13: drain mana, hurt by bright light, infravisible"),
+        new( 19, "Shrieker Mushroom patch", ",", 2, 1, "1d1", "wail to call for help", 1, "normal", "never moves, hurt by fire/acid, no sleep"),
+        new( 20, "Blubbering Icky-Thing", "i", 2, 4, "5d8", "crawl on you to poison 1d4, crawl on you to eat your food", 8, "normal", "moves erratically, kills weaker creatures, picks up objects, hurt by fire"),
+        new( 21, "Metallic Green Centipede", "c", 2, 4, "4d4", "crawl on you 1d1", 3, "fast (+2)", "animal, moves erratically"),
+        new( 22, "Novice Warrior", "p", 2, 16, "9d4", "hit 1d7", 6, "normal", "opens doors, hurt by frost/fire, infravisible"),
+        new( 23, "Novice Rogue", "p", 2, 12, "8d4", "hit 1d6, touch to steal money", 6, "normal", "evil, opens doors, picks up objects, hurt by frost/fire, infravisible"),
+        new( 24, "Novice Priest", "p", 2, 10, "7d4", "hit 1d5", 7, "normal", "opens doors, casts 1 in 12: cause light wounds, terrify, hurt by frost/fire, infravisible"),
+        new( 25, "Novice Mage", "p", 2, 6, "6d4", "hit 1d4", 7, "normal", "opens doors, casts 1 in 12: blink, cause light wounds, confuse, hurt by frost/fire, infravisible"),
+        new( 26, "Yellow Mushroom patch", ",", 2, 1, "1d1", "release spores to terrify 1d6", 2, "normal", "never moves, hurt by fire/acid, no sleep"),
+        new( 27, "White Jelly", "J", 2, 1, "8d8", "touch to poison 1d2", 10, "fast (+2)", "never moves, hurt by fire/acid/bright light, no sleep"),
+        new( 28, "Giant Green Frog", "f", 2, 8, "2d8", "bite 1d3", 6, "normal", "animal, moves a bit erratically, hurt by fire/acid"),
+        new( 29, "Giant Black Ant", "a", 2, 20, "3d6", "bite 1d4", 8, "normal", "animal, moves a bit erratically"),
+        new( 30, "White Harpy", "h", 2, 17, "2d5", "claw 1d1, claw 1d1, bite 1d2", 5, "normal", "evil, moves erratically, hurt by frost/fire, infravisible"),
+        new( 31, "Blue Yeek", "y", 2, 14, "2d6", "hit 1d5", 4, "normal", "opens doors, hurt by frost/fire, infravisible"),
+        new( 32, "Green Worm mass", "w", 2, 3, "6d4", "crawl on you to corrode 1d3", 3, "slow (+0)", "animal, moves very erratically, breeds explosively, hurt by frost/fire/bright light"),
+        new( 33, "Large Black Snake", "R", 2, 38, "4d8", "bite 1d4, crush 1d6", 9, "slow (+0)", "animal, moves a bit erratically, hurt by frost/fire/acid"),
+        new( 34, "Poltergeist", "G", 3, 15, "2d5", "hit to terrify 1d1", 6, "very fast (+3)", "evil, undead, moves extremely erratically, moves invisibly, passes through walls, picks up objects, casts 1 in 15: blink, hurt by bright light, no sleep"),
+        new( 35, "Metallic Blue Centipede", "c", 3, 6, "4d5", "crawl on you 1d2", 7, "fast (+2)", "animal, moves erratically"),
+        new( 36, "Giant White Louse", "l", 3, 5, "1d1", "bite 1d1", 1, "fast (+2)", "animal, moves very erratically, breeds explosively, hurt by frost/fire/poison/acid/bright light"),
+        new( 37, "Black Naga", "n", 3, 40, "6d8", "crush 1d8", 20, "normal", "evil, moves a bit erratically, picks up objects, hurt by fire/poison/acid, infravisible"),
+        new( 38, "Spotted Mushroom patch", ",", 3, 1, "1d1", "release spores to poison 2d4", 3, "normal", "never moves, hurt by fire/acid, no sleep"),
+        new( 39, "Yellow Jelly", "J", 3, 1, "10d8", "touch to poison 1d3", 12, "fast (+2)", "never moves, casts 1 in 15: drain mana, hurt by fire/acid/bright light, no sleep"),
+        new( 40, "Scruffy-Looking Hobbit", "p", 3, 8, "3d5", "hit 1d4, touch to steal money", 4, "normal", "evil, opens doors, picks up objects, hurt by frost/fire, infravisible"),
+        new( 41, "Huge Brown Bat", "b", 3, 12, "2d6", "bite 1d2", 4, "very fast (+3)", "animal, moves very erratically, hurt by fire/poison/bright light, infravisible"),
+        new( 42, "Giant White Ant", "a", 3, 16, "3d6", "bite 1d4", 7, "normal", "animal"),
+        new( 43, "Yellow Mold", "m", 3, 10, "8d8", "hit 1d4", 9, "normal", "never moves, hurt by fire/acid, no sleep"),
+        new( 44, "Metallic Red Centipede", "c", 3, 9, "4d8", "crawl on you 1d2", 12, "fast (+2)", "animal, moves a bit erratically"),
+        new( 45, "Yellow Worm mass", "w", 3, 4, "4d8", "crawl on you to reduce dexterity 1d3", 4, "slow (+0)", "animal, moves very erratically, breeds explosively, hurt by frost/fire/acid/bright light"),
+        new( 46, "Large Green Snake", "R", 3, 40, "6d8", "bite 1d4, crush 1d6", 10, "slow (+0)", "animal, moves a bit erratically, hurt by frost/fire/acid"),
+        new( 47, "Radiation Eye", "e", 3, 6, "3d6", "gaze to weaken 1d6", 6, "normal", "never moves, casts 1 in 11: drain mana, hurt by bright light, infravisible"),
+        new( 48, "Drooling Harpy", "h", 3, 22, "2d8", "claw 1d1, claw 1d1, bite 1d2, drool", 7, "normal", "evil, moves erratically, hurt by frost/fire, infravisible"),
+        new( 49, "Silver Mouse", "r", 4, 5, "1d1", "hit to absorb light 1d1", 1, "normal", "animal, moves a bit erratically, breeds explosively, hurt by frost/fire/poison"),
+        new( 50, "Black Mushroom patch", ",", 4, 1, "8d8", "release spores 1d3", 8, "normal", "never moves, hurt by fire/acid, no sleep"),
+        new( 51, "Blue Jelly", "J", 4, 1, "12d8", "touch to freeze 1d6", 14, "normal", "never moves, resists frost, hurt by fire/acid/bright light, no sleep"),
+        new( 52, "Creeping Copper Coins", "$", 4, 24, "7d8", "hit 1d4, touch to poison 2d4", 9, "slow (+0)", "no sleep"),
+        new( 53, "Giant White Rat", "r", 4, 7, "2d2", "bite to poison 1d3", 1, "normal", "animal, moves a bit erratically, breeds explosively, hurt by frost/fire/poison, infravisible"),
+        new( 54, "Giant Black Centipede", "c", 4, 20, "5d8", "bite 1d2, sting 1d2", 11, "normal", "animal, moves a bit erratically"),
+        new( 55, "Giant Blue Centipede", "c", 4, 20, "4d8", "bite 1d3, sting 1d4", 10, "normal", "animal"),
+        new( 56, "Blue Worm mass", "w", 4, 12, "5d8", "crawl on you to freeze 1d4", 5, "slow (+0)", "animal, moves very erratically, breeds explosively, resists frost, hurt by fire/acid/bright light"),
+        new( 57, "Large Grey Snake", "R", 4, 41, "6d8", "bite 1d5, crush 1d8", 14, "slow (+0)", "animal, moves a bit erratically, hurt by frost/fire/acid"),
+        new( 58, "Jackal", "j", 4, 16, "3d8", "bite 1d6", 8, "normal", "animal, moves erratically, hurt by frost/fire, infravisible"),
+        new( 59, "Green Naga", "n", 5, 40, "9d8", "crush 1d8, spit to shoot acid 2d6", 30, "normal", "evil, moves a bit erratically, picks up objects, resists acid, hurt by fire/poison, infravisible"),
+        new( 60, "Green Glutton Ghost", "G", 5, 20, "3d6", "slime you to eat your food 1d1", 15, "very fast (+3)", "evil, undead, moves highly erratically, moves invisibly, passes through walls, picks up objects, casts 1 in 15: blink, teleport, hurt by bright light, no sleep"),
+        new( 61, "White Mushroom patch", ",", 5, 1, "1d1", "release spores to paralyse 2d4", 5, "normal", "never moves, hurt by fire/acid, no sleep"),
+        new( 62, "Green Jelly", "J", 5, 1, "22d8", "touch to corrode 1d2", 18, "fast (+2)", "never moves, resists acid, hurt by fire/bright light, no sleep"),
+        new( 63, "Skeleton Kobold", "s", 5, 26, "5d8", "hit 1d6", 12, "normal", "evil, undead, opens doors, no sleep"),
+        new( 64, "Silver Jelly", "J", 5, 25, "20d8", "touch to absorb light 1d3", 15, "normal", "never moves, hurt by fire/acid, no sleep"),
+        new( 65, "Giant Black Frog", "f", 5, 18, "4d8", "bite 1d6", 12, "normal", "animal, moves a bit erratically, hurt by fire/acid"),
+        new( 66, "Grey Icky-Thing", "i", 5, 12, "4d8", "touch 1d5", 10, "normal", "moves erratically, hurt by fire"),
+        new( 67, "Disenchanter Eye", "e", 5, 10, "7d8", "gaze to disenchant", 20, "slow (+0)", "never moves, casts 1 in 9: drain mana, hurt by bright light, infravisible"),
+        new( 68, "Black Yeek", "y", 5, 16, "2d8", "hit 1d5", 8, "normal", "opens doors, hurt by frost/fire, infravisible"),
+        new( 69, "Red Worm mass", "w", 5, 12, "5d8", "crawl on you to shoot flames 1d6", 6, "slow (+0)", "animal, moves very erratically, breeds explosively, resists fire, hurt by frost/acid/bright light, infravisible"),
+        new( 70, "Giant House Fly", "F", 5, 16, "3d8", "bite 1d2", 10, "very fast (+3)", "animal, moves very erratically, hurt by fire/poison"),
+        new( 71, "Copperhead Snake", "R", 5, 20, "4d6", "bite to poison 2d4", 15, "normal", "animal, moves erratically, hurt by frost/fire/acid"),
+        new( 72, "Rot Jelly", "J", 5, 30, "20d8", "touch to eat your food 2d3", 15, "normal", "never moves, hurt by fire/acid, no sleep"),
+        new( 73, "Purple Mushroom patch", ",", 6, 1, "1d1", "release spores to reduce constitution 1d2", 12, "fast (+2)", "never moves, hurt by fire/acid, no sleep"),
+        new( 74, "Brown Mold", "m", 6, 12, "15d8", "hit to confuse 1d4", 20, "normal", "never moves, hurt by fire/acid, no sleep"),
+        new( 75, "Giant Brown Bat", "b", 6, 15, "3d8", "bite 1d3", 10, "very fast (+3)", "animal, moves quite erratically, hurt by fire/poison/bright light, infravisible"),
+        new( 76, "Creeping Silver Coins", "$", 6, 30, "12d8", "hit 1d6, touch to poison 2d6", 18, "slow (+0)", "no sleep"),
+        new( 77, "Orc", "o", 6, 32, "9d8", "hit 1d8", 16, "normal", "evil, opens doors, hurt by frost/fire, infravisible"),
+        new( 78, "Grey Harpy", "h", 6, 20, "3d8", "claw 1d2, claw 1d2, bite 1d2", 14, "fast (+2)", "evil, moves erratically, hurt by frost/fire, infravisible"),
+        new( 79, "Blue Icky-Thing", "i", 6, 14, "4d8", "touch to freeze 2d3", 12, "normal", "moves erratically, resists frost, hurt by fire"),
+        new( 80, "Rattlesnake", "R", 6, 24, "6d7", "bite to poison 2d5", 20, "normal", "animal, moves erratically, hurt by frost/fire/acid"),
+        new( 81, "Bloodshot Eye", "e", 7, 6, "4d8", "gaze to blind 2d6", 15, "normal", "never moves, casts 1 in 7: drain mana, hurt by bright light, infravisible"),
+        new( 82, "Red Naga", "n", 7, 40, "11d8", "crush 1d10, bite to weaken 1d4", 40, "normal", "evil, moves a bit erratically, picks up objects, hurt by fire/poison/acid, infravisible"),
+        new( 83, "Red Jelly", "J", 7, 1, "26d8", "touch to weaken 1d5", 26, "normal", "never moves, hurt by fire/acid/bright light, no sleep"),
+        new( 84, "Giant Red Frog", "f", 7, 16, "5d8", "bite to weaken 2d4", 16, "normal", "animal, moves a bit erratically, hurt by fire/acid"),
+        new( 85, "Green Icky-Thing", "i", 7, 12, "5d8", "touch to corrode 2d5", 18, "normal", "moves erratically, hurt by fire"),
+        new( 86, "Zombie Kobold", "z", 7, 14, "6d8", "hit 1d2, hit 1d2", 14, "normal", "evil, undead, opens doors, hurt by fire, no sleep"),
+        new( 87, "Lost Soul", "G", 7, 10, "2d8", "hit 2d2, touch to drain wisdom", 18, "normal", "evil, undead, moves quite erratically, moves invisibly, passes through walls, picks up objects, casts 1 in 15: teleport, drain mana, hurt by bright light, no sleep"),
+        new( 88, "Greedy Little Gnome", "p", 7, 14, "3d8", "hit 1d7, touch to steal things", 13, "normal", "evil, opens doors, picks up objects, hurt by frost/fire, infravisible"),
+        new( 89, "Giant Green Fly", "F", 7, 14, "3d8", "bite 1d4", 15, "fast (+2)", "animal, moves very erratically, hurt by fire/poison"),
+        new( 90, "Brown Yeek", "y", 8, 18, "3d8", "hit 1d6", 11, "normal", "opens doors, hurt by frost/fire, infravisible"),
+        new( 91, "Green Mold", "m", 8, 14, "21d8", "hit to terrify 1d4", 28, "normal", "never moves, hurt by fire/acid, no sleep"),
+        new( 92, "Skeleton Orc", "s", 8, 36, "10d8", "hit 2d5", 26, "normal", "evil, undead, opens doors, no sleep"),
+        new( 93, "Seedy Looking Human", "p", 8, 26, "8d8", "hit 3d4", 22, "normal", "evil, opens doors, hurt by frost/fire, infravisible"),
+        new( 94, "Red Icky-Thing", "i", 8, 18, "4d8", "touch 1d3, breathe to shoot acid 1d5", 22, "fast (+2)", "moves erratically, resists acid, hurt by fire"),
+        new( 95, "Bandit", "p", 8, 24, "8d8", "hit 2d4, touch to steal money", 26, "normal", "evil, opens doors, picks up objects, hurt by frost/fire, infravisible"),
+        new( 96, "Yeti", "Y", 9, 24, "11d8", "claw 1d3, claw 1d3, bite 1d4", 30, "normal", "evil, opens doors, resists frost, hurt by fire, infravisible"),
+        new( 97, "Bloodshot Icky-Thing", "i", 9, 18, "7d8", "touch 1d4, breathe to corrode 2d4", 24, "normal", "moves erratically, casts 1 in 11: drain mana, hurt by fire"),
+        new( 98, "Giant Grey Rat", "r", 9, 12, "2d3", "bite to poison 1d4", 2, "normal", "animal, moves a bit erratically, breeds explosively, hurt by frost/fire/poison, infravisible"),
+        new( 99, "Black Harpy", "h", 9, 22, "3d8", "claw 1d2, claw 1d2, bite 1d3", 19, "fast (+2)", "evil, moves a bit erratically, hurt by frost/fire, infravisible"),
+        new(100, "Giant Black Bat", "b", 9, 18, "2d8", "bite 1d6", 16, "very fast (+3)", "animal, moves erratically, hurt by fire/poison/bright light, infravisible"),
+        new(101, "Clear Yeek", "y", 9, 24, "3d6", "hit 1d5", 14, "normal", "moves invisibly, opens doors, hurt by frost/fire"),
+        new(102, "Orc Shaman", "o", 9, 15, "7d8", "hit 1d6", 30, "normal", "evil, opens doors, casts 1 in 5: cause light wounds, slow, hurt by frost/fire, infravisible"),
+        new(103, "Giant Red Ant", "a", 9, 34, "4d8", "bite 1d4, sting to weaken 1d4", 22, "normal", "animal"),
+        new(104, "King Cobra", "R", 9, 30, "8d8", "spit to blind 1d2, bite to poison 3d4", 28, "normal", "animal, moves erratically, hurt by frost/fire/acid"),
+        new(105, "Clear Mushroom patch", ",", 10, 1, "1d1", "release spores 1d1", 1, "fast (+2)", "never moves, moves invisibly, breeds explosively, hurt by fire/acid, no sleep"),
+        new(106, "Giant White Tick", "t", 10, 40, "15d8", "bite to poison 2d6", 27, "slow (+0)", "animal, moves a bit erratically, hurt by fire"),
+        new(107, "Hairy Mold", "m", 10, 15, "15d8", "hit to poison 1d3", 32, "normal", "never moves, hurt by fire/acid, no sleep"),
+        new(108, "Disenchanter Mold", "m", 10, 20, "16d8", "touch to disenchant 1d6", 40, "normal", "never moves, casts 1 in 11: drain mana, hurt by fire/acid, no sleep"),
+        new(109, "Giant Red Centipede", "c", 10, 26, "3d8", "bite 1d2, sting to poison 1d2", 24, "fast (+2)", "animal"),
+        new(110, "Creeping Gold Coins", "$", 10, 36, "18d8", "hit 2d5, touch to poison 3d5", 32, "slow (+0)", "no sleep"),
+        new(111, "Giant Fruit Fly", "F", 10, 14, "2d2", "bite 1d2", 4, "fast (+2)", "animal, moves very erratically, breeds explosively, hurt by fire/poison"),
+        new(112, "Brigand", "p", 10, 32, "9d8", "hit 2d4, touch to steal things", 35, "normal", "evil, opens doors, picks up objects, hurt by frost/fire, infravisible"),
+        new(113, "Orc Zombie", "z", 11, 24, "11d8", "hit 1d4, hit 1d4", 30, "normal", "evil, undead, opens doors, hurt by fire, no sleep"),
+        new(114, "Orc Warrior", "o", 11, 36, "11d8", "hit 2d6", 34, "normal", "evil, opens doors, hurt by frost/fire, infravisible"),
+        new(115, "Vorpal Bunny", "r", 11, 10, "2d3", "bite 1d5", 2, "fast (+2)", "animal, moves a bit erratically, breeds explosively, hurt by frost/fire/poison, infravisible"),
+        new(116, "Nasty Little Gnome", "p", 11, 10, "4d8", "hit 1d5", 32, "normal", "evil, opens doors, casts 1 in 5: blink, teleport, cause light wounds, summon monster, hurt by frost/fire, infravisible"),
+        new(117, "Hobgoblin", "H", 11, 38, "12d8", "hit 1d10", 38, "normal", "evil, opens doors, hurt by frost/fire, infravisible"),
+        new(118, "Black Mamba", "R", 12, 32, "10d8", "bite to poison 4d4", 40, "fast (+2)", "animal, moves erratically, hurt by frost/fire/acid"),
+        new(119, "Grape Jelly", "J", 12, 1, "52d8", "touch to lower experience 5d8", 60, "normal", "never moves, casts 1 in 11: drain mana, hurt by fire/acid/bright light, no sleep"),
+        new(120, "Master Yeek", "y", 12, 24, "5d8", "hit 1d8", 28, "normal", "opens doors, casts 1 in 8: blink, slow, hurt by frost/fire, infravisible"),
+        new(121, "Priest", "p", 12, 22, "7d8", "hit 2d3", 36, "normal", "opens doors, casts 1 in 5: cause light wounds, paralyse, hurt by frost/fire, infravisible"),
+        new(122, "Giant Clear Ant", "a", 12, 18, "3d7", "bite 1d4", 24, "normal", "animal, moves invisibly"),
+        new(123, "Air Spirit", "E", 12, 20, "5d8", "hit 1d3", 40, "very fast (+3)", "moves very erratically, moves invisibly, opens doors, no sleep"),
+        new(124, "Skeleton Human", "s", 12, 30, "12d8", "hit 1d8", 38, "normal", "evil, undead, opens doors, no sleep"),
+        new(125, "Human Zombie", "z", 12, 24, "11d8", "hit 1d4, hit 1d4", 34, "normal", "evil, undead, opens doors, hurt by fire, no sleep"),
+        new(126, "Moaning Spirit", "G", 12, 20, "4d8", "wail to terrify, touch to reduce dexterity 1d8", 44, "normal", "evil, undead, moves a bit erratically, moves invisibly, passes through walls, picks up objects, casts 1 in 15: teleport, drain mana, hurt by bright light, no sleep"),
+        new(127, "Swordsman", "p", 12, 34, "11d8", "hit 3d5", 40, "normal", "opens doors, hurt by frost/fire, infravisible"),
+        new(128, "Killer Brown Beetle", "K", 13, 40, "13d8", "bite 3d4", 38, "normal", "animal, moves a bit erratically"),
+        new(129, "Ogre", "o", 13, 32, "13d8", "hit 2d8", 42, "normal", "evil, opens doors, hurt by frost/fire, infravisible"),
+        new(130, "Giant Red Speckled Frog", "f", 13, 20, "6d8", "bite 3d4", 32, "normal", "animal, moves a bit erratically, hurt by fire/acid"),
+        new(131, "Magic User", "p", 13, 10, "7d8", "hit 2d2", 35, "normal", "opens doors, casts 1 in 3: blink, blind, summon monster, hurt by frost/fire, infravisible"),
+        new(132, "Black Orc", "o", 13, 36, "12d8", "hit 3d4", 40, "normal", "evil, opens doors, hurt by frost/fire, infravisible"),
+        new(133, "Giant Long-Eared Bat", "b", 13, 20, "5d8", "bite 1d4, claw 1d2, claw 1d2", 20, "very fast (+3)", "animal, moves erratically, hurt by fire/poison/bright light, infravisible"),
+        new(134, "Giant Gnat", "F", 13, 4, "1d2", "bite 1d1", 1, "very fast (+3)", "animal, moves very erratically, breeds explosively, hurt by fire/poison"),
+        new(135, "Killer Green Beetle", "K", 14, 45, "16d8", "bite 4d4", 46, "normal", "animal, moves a bit erratically"),
+        new(136, "Giant Flea", "F", 14, 25, "2d2", "bite 1d2", 1, "fast (+2)", "animal, moves very erratically, breeds explosively, hurt by fire/poison"),
+        new(137, "Giant White Dragon Fly", "F", 14, 20, "5d8", "bite to freeze 1d6", 54, "normal", "animal, moves erratically, breathes frost, casts 1 in 10, hurt by fire/poison"),
+        new(138, "Hill Giant", "P", 14, 36, "16d8", "hit 3d6", 52, "normal", "evil, opens doors, hurt by frost/fire, infravisible"),
+        new(139, "Skeleton Hobgoblin", "s", 14, 34, "13d8", "hit 2d5", 46, "normal", "evil, undead, opens doors, no sleep"),
+        new(140, "Flesh Golem", "g", 14, 10, "12d8", "hit 1d6, hit 1d6", 48, "normal", "hurt by frost/fire, no sleep"),
+        new(141, "White Dragon Bat", "b", 14, 20, "2d6", "bite to freeze 1d3", 40, "very fast (+3)", "animal, moves erratically, breathes frost, casts 1 in 4, hurt by fire/poison/bright light"),
+        new(142, "Giant Black Louse", "l", 14, 7, "1d1", "bite 1d2", 1, "fast (+2)", "animal, moves erratically, breeds explosively, hurt by frost/fire/poison/acid/bright light"),
+        new(143, "Guardian Naga", "n", 15, 50, "24d8", "crush 2d8, bite 1d8", 60, "normal", "evil, moves a bit erratically, picks up objects, hurt by fire/poison/acid, infravisible"),
+        new(144, "Giant Grey Bat", "b", 15, 22, "4d8", "bite 1d6, claw 1d2, claw 1d2", 22, "very fast (+3)", "animal, moves erratically, hurt by fire/poison/bright light, infravisible"),
+        new(145, "Giant Clear Centipede", "c", 15, 30, "5d8", "bite 2d4, sting 2d4", 30, "normal", "animal, moves invisibly"),
+        new(146, "Giant Yellow Tick", "t", 15, 48, "20d8", "bite to poison 3d9", 48, "slow (+0)", "animal, moves a bit erratically, hurt by fire"),
+        new(147, "Giant Ebony Ant", "a", 15, 24, "3d4", "bite 2d3", 3, "normal", "animal, breeds explosively"),
+        new(148, "Frost Giant", "P", 15, 38, "17d8", "hit to freeze 3d6", 54, "normal", "evil, opens doors, resists frost, hurt by fire"),
+        new(149, "Clay Golem", "g", 15, 20, "14d8", "hit 1d8, hit 1d8", 50, "normal", "hurt by rock remover, no sleep"),
+        new(150, "Huge White Bat", "b", 15, 12, "3d8", "bite 1d6", 3, "fast (+2)", "animal, moves erratically, breeds explosively, hurt by fire/poison/bright light, infravisible"),
+        new(151, "Giant Tan Bat", "b", 15, 18, "3d8", "bite to terrify 1d2, claw 1d1, claw 1d1", 18, "fast (+2)", "animal, moves erratically, hurt by fire/poison/bright light, infravisible"),
+        new(152, "Violet Mold", "m", 15, 15, "17d8", "hit to paralyse 1d2", 50, "normal", "never moves, casts 1 in 9: drain mana, hurt by fire/acid, no sleep"),
+        new(153, "Umber Hulk", "U", 16, 20, "20d8", "gaze to confuse, hit 1d6, hit 1d6, bite 2d6", 75, "normal", "evil, opens doors, hurt by fire/bright light, infravisible"),
+        new(154, "Gelatinous Cube", "C", 16, 18, "45d8", "touch to shoot acid 1d10", 36, "slow (+0)", "moves a bit erratically, kills weaker creatures, picks up objects, resists acid, hurt by fire, no sleep"),
+        new(155, "Giant Black Rat", "r", 16, 16, "3d4", "bite to poison 1d5", 3, "normal", "animal, moves a bit erratically, breeds explosively, hurt by frost/fire/poison, infravisible"),
+        new(156, "Giant Green Dragon Fly", "F", 16, 20, "5d8", "bite to poison 1d6", 58, "normal", "animal, moves erratically, breathes poison gas, casts 1 in 10, hurt by frost/fire"),
+        new(157, "Fire Giant", "P", 16, 40, "20d8", "hit to shoot flames 3d7", 62, "normal", "evil, opens doors, resists fire, hurt by frost, infravisible"),
+        new(158, "Green Dragon Bat", "b", 16, 22, "2d7", "bite to poison 1d3", 44, "very fast (+3)", "animal, moves erratically, breathes poison gas, casts 1 in 4, hurt by frost/bright light, infravisible"),
+        new(159, "Quasit", "q", 16, 30, "5d8", "bite to reduce dexterity 1d6, claw 1d3, claw 1d3", 48, "normal", "evil, moves a bit erratically, moves invisibly, opens doors, casts 1 in 10: blink, teleport, teleport-to, cause light wounds, terrify, no sleep"),
+        new(160, "Troll", "T", 17, 40, "17d8", "hit 1d4, hit 1d4, bite 1d6", 64, "normal", "evil, opens doors, hurt by fire, infravisible"),
+        new(161, "Water Spirit", "E", 17, 28, "8d8", "hit 2d4", 58, "fast (+2)", "moves a bit erratically, hurt by fire, no sleep"),
+        new(162, "Giant Brown Scorpion", "S", 17, 44, "11d8", "bite 2d4, sting to weaken 1d7", 62, "normal", "animal, moves a bit erratically"),
+        new(163, "Earth Spirit", "E", 17, 40, "13d8", "hit 1d8, hit 1d8", 64, "normal", "moves a bit erratically, opens doors, passes through walls, picks up objects, hurt by rock remover, no sleep"),
+        new(164, "Fire Spirit", "E", 18, 30, "10d8", "hit to shoot flames 2d6", 66, "fast (+2)", "moves a bit erratically, resists fire, hurt by frost, no sleep, infravisible"),
+        new(165, "Uruk-Hai Orc", "o", 18, 42, "14d8", "hit 3d5", 68, "normal", "evil, opens doors, hurt by frost/fire, infravisible"),
+        new(166, "Stone Giant", "P", 18, 40, "22d8", "hit 3d8", 80, "normal", "evil, opens doors, hurt by rock remover, infravisible"),
+        new(167, "Stone Golem", "g", 19, 75, "28d8", "hit 1d10, hit 1d10", 100, "slow (+0)", "hurt by rock remover, no sleep"),
+        new(168, "Grey Ooze", "O", 19, 10, "6d8", "touch to freeze 2d6", 40, "normal", "moves very erratically, kills weaker creatures, picks up objects, resists frost, hurt by fire/acid, no sleep"),
+        new(169, "Disenchanter Ooze", "O", 19, 15, "6d8", "touch to disenchant", 50, "normal", "moves very erratically, kills weaker creatures, picks up objects, hurt by frost/fire/acid, no sleep"),
+        new(170, "Giant Spotted Rat", "r", 19, 20, "4d3", "bite to poison 1d5", 3, "normal", "animal, moves a bit erratically, breeds explosively, hurt by frost/fire/poison, infravisible"),
+        new(171, "Mummified Kobold", "M", 19, 24, "13d8", "hit 1d6, hit 1d6", 46, "normal", "evil, undead, opens doors, hurt by fire, no sleep"),
+        new(172, "Killer Black Beetle", "K", 19, 46, "18d8", "bite 4d5", 75, "normal", "animal, moves a bit erratically"),
+        new(173, "Red Mold", "m", 19, 16, "17d8", "touch to shoot flames 4d4", 64, "normal", "never moves, resists fire, hurt by frost/acid, no sleep, infravisible"),
+        new(174, "Quylthulg", "Q", 20, 1, "4d8", "", 200, "normal", "moves and attacks only by magic, moves invisibly, casts 1 in 7: blink, summon monster, no sleep, max HP"),
+        new(175, "Giant Red Bat", "b", 20, 24, "5d8", "bite 1d7, claw 1d3, claw 1d3", 40, "fast (+2)", "animal, moves erratically, hurt by fire/poison/bright light, infravisible"),
+        new(176, "Giant Black Dragon Fly", "F", 20, 22, "4d8", "bite to blind 1d6", 58, "normal", "animal, moves erratically, breathes acid, casts 1 in 9, hurt by frost/fire/poison"),
+        new(177, "Cloud Giant", "P", 20, 44, "24d8", "hit to shoot lightning 3d8", 125, "normal", "evil, opens doors, resists lightning, hurt by frost/fire, infravisible"),
+        new(178, "Black Dragon Bat", "b", 21, 24, "2d8", "bite to shoot acid 1d3", 50, "very fast (+3)", "animal, moves erratically, breathes acid, casts 1 in 4, hurt by frost/poison/bright light, infravisible"),
+        new(179, "Blue Dragon Bat", "b", 21, 26, "3d6", "bite to shoot lightning 1d3", 54, "very fast (+3)", "animal, moves erratically, breathes lightning, casts 1 in 4, hurt by frost/poison, infravisible"),
+        new(180, "Mummified Orc", "M", 21, 28, "14d8", "hit 2d4, hit 2d4", 56, "normal", "evil, undead, opens doors, hurt by fire, no sleep"),
+        new(181, "Killer Boring Beetle", "K", 21, 48, "18d8", "bite 4d5", 70, "normal", "animal, moves a bit erratically"),
+        new(182, "Killer Stag Beetle", "K", 22, 50, "20d8", "bite 3d4, hit 1d12", 80, "normal", "animal, moves a bit erratically"),
+        new(183, "Black Mold", "m", 22, 18, "15d8", "hit 4d3", 68, "normal", "never moves, hurt by fire/acid, no sleep"),
+        new(184, "Iron Golem", "g", 22, 99, "80d8", "hit 1d12, hit 1d12", 160, "very slow (-1)", "hurt by acid, no sleep"),
+        new(185, "Giant Yellow Scorpion", "S", 22, 38, "12d8", "bite 1d8, sting to poison 2d5", 60, "normal", "animal, moves a bit erratically"),
+        new(186, "Green Ooze", "O", 22, 5, "4d8", "touch to shoot acid 2d3", 6, "slow (+0)", "moves erratically, opens doors, kills weaker creatures, picks up objects, breeds explosively, resists acid, hurt by frost/fire, no sleep"),
+        new(187, "Black Ooze", "O", 23, 6, "6d8", "touch to corrode 2d6", 7, "very slow (-1)", "moves erratically, opens doors, kills weaker creatures, picks up objects, breeds explosively, casts 1 in 11: drain mana, hurt by frost/fire, no sleep"),
+        new(188, "Warrior", "p", 23, 40, "15d8", "hit 3d5", 60, "normal", "opens doors, hurt by frost/fire, infravisible"),
+        new(189, "Red Dragon Bat", "b", 23, 28, "3d8", "bite to shoot flames 1d3", 60, "very fast (+3)", "animal, moves erratically, breathes fire, casts 1 in 4, hurt by frost/poison/bright light, infravisible"),
+        new(190, "Killer Blue Beetle", "K", 23, 50, "20d8", "bite 4d5", 85, "normal", "animal, moves a bit erratically"),
+        new(191, "Giant Silver Ant", "a", 23, 38, "6d8", "bite to shoot acid 4d4", 45, "normal", "animal, moves a bit erratically, resists acid"),
+        new(192, "Crimson Mold", "m", 23, 18, "16d8", "hit 1d3, touch to terrify", 65, "normal", "never moves, hurt by fire/acid, no sleep"),
+        new(193, "Forest Wight", "W", 24, 30, "12d8", "hit 1d6, hit 1d6, touch to lower experience 12d8", 140, "normal", "evil, undead, moves a bit erratically, opens doors, casts 1 in 15: terrify, hurt by fire/bright light, no sleep"),
+        new(194, "Berzerker", "p", 24, 20, "15d8", "hit 1d8, hit 1d8", 65, "normal", "opens doors, hurt by frost/fire, infravisible"),
+        new(195, "Mummified Human", "M", 24, 34, "17d8", "hit 2d4, hit 2d4", 70, "normal", "evil, undead, opens doors, hurt by fire, no sleep"),
+        new(196, "Banshee", "G", 24, 24, "6d8", "wail to terrify, touch to lower experience 14d8", 60, "fast (+2)", "evil, undead, moves quite erratically, moves invisibly, passes through walls, picks up objects, casts 1 in 15: teleport, drain mana, hurt by bright light, no sleep"),
+        new(197, "Giant Troll", "T", 25, 40, "19d8", "hit 1d6, hit 1d6, bite 3d4", 85, "normal", "evil, opens doors, hurt by fire, infravisible"),
+        new(198, "Giant Brown Tick", "t", 25, 50, "18d8", "bite to poison 1d10, sting to blind 1d1", 70, "slow (+0)", "animal, moves a bit erratically, hurt by fire"),
+        new(199, "Killer Red Beetle", "K", 25, 50, "20d8", "bite to weaken 4d4", 85, "normal", "animal, moves a bit erratically"),
+        new(200, "Wooden Mold", "m", 25, 50, "25d8", "touch to poison 2d6", 100, "normal", "never moves, hurt by fire/acid, no sleep"),
+        new(201, "Giant Blue Dragon Fly", "F", 25, 24, "6d8", "bite 1d6", 75, "normal", "animal, moves erratically, breathes lightning, casts 1 in 9, hurt by frost/fire/poison"),
+        new(202, "Giant Grey Ant Lion", "A", 26, 40, "19d8", "bite 2d12", 90, "normal", "animal, moves a bit erratically, kills weaker creatures, hurt by frost/fire"),
+        new(203, "Disenchanter Bat", "b", 26, 24, "4d8", "hit to disenchant", 75, "very fast (+3)", "animal, moves erratically, hurt by fire/poison/bright light, infravisible"),
+        new(204, "Giant Fire Tick", "t", 26, 54, "16d8", "spit to shoot flames 3d7", 90, "normal", "animal, moves a bit erratically, resists fire, hurt by frost, infravisible"),
+        new(205, "White Wraith", "W", 26, 40, "15d8", "hit 1d6, hit 1d6, touch to lower experience 15d8", 165, "normal", "evil, undead, moves a bit erratically, opens doors, casts 1 in 12: terrify, hurt by fire/bright light, no sleep"),
+        new(206, "Giant Black Scorpion", "S", 26, 50, "13d8", "bite 1d10, sting to poison 2d5", 85, "normal", "animal, moves a bit erratically"),
+        new(207, "Clear Ooze", "O", 26, 14, "4d8", "touch to confuse 1d8", 12, "normal", "moves a bit erratically, moves invisibly, kills weaker creatures, picks up objects, hurt by frost/fire/acid, no sleep"),
+        new(208, "Killer Fire Beetle", "K", 27, 45, "13d8", "bite 3d4, spit to shoot flames 4d5", 95, "normal", "animal, moves a bit erratically, resists fire, hurt by frost, infravisible"),
+        new(209, "Vampire", "V", 27, 45, "20d8", "hit 1d6, hit 1d6, touch to lower experience 18d8", 175, "normal", "evil, undead, opens doors, casts 1 in 9: paralyse, terrify, hurt by fire/bright light, no sleep"),
+        new(210, "Giant Red Dragon Fly", "F", 27, 24, "7d8", "bite to terrify 1d6", 75, "normal", "animal, moves erratically, breathes fire, casts 1 in 8, hurt by frost/poison, infravisible"),
+        new(211, "Shimmering Mold", "m", 27, 24, "32d8", "touch to shoot lightning 5d4", 180, "normal", "never moves, resists lightning, hurt by fire/acid, no sleep"),
+        new(212, "Black Knight", "p", 28, 60, "25d8", "hit 5d5", 140, "normal", "evil, opens doors, casts 1 in 15: cause serious wounds, hurt by frost/fire, infravisible"),
+        new(213, "Mage", "p", 28, 30, "10d8", "hit 2d5", 150, "normal", "opens doors, casts 1 in 3: blink, teleport, teleport-to, blind, confuse, summon monster, hurt by frost/fire, infravisible"),
+        new(214, "Ice Troll", "T", 28, 46, "22d8", "hit 1d5, hit 1d5, bite to freeze 3d6", 160, "normal", "evil, opens doors, resists frost, hurt by fire"),
+        new(215, "Giant Purple Worm", "w", 29, 65, "65d8", "hit 1d8, bite to shoot acid 2d8, sting to poison 1d8", 400, "normal", "animal, moves a bit erratically, resists acid, hurt by frost/fire, infravisible"),
+        new(216, "Young Blue Dragon", "d", 29, 50, "33d8", "claw 1d4, claw 1d4, bite 1d6", 300, "normal", "evil, dragon, moves a bit erratically, breathes lightning, casts 1 in 11: terrify, infravisible"),
+        new(217, "Young White Dragon", "d", 29, 50, "32d8", "claw 1d4, claw 1d4, bite 1d6", 275, "normal", "evil, dragon, moves a bit erratically, breathes frost, casts 1 in 11: terrify, hurt by fire"),
+        new(218, "Young Green Dragon", "d", 29, 50, "32d8", "claw 1d4, claw 1d4, bite 1d6", 290, "normal", "evil, dragon, moves a bit erratically, breathes poison gas, casts 1 in 11: terrify, infravisible"),
+        new(219, "Giant Fire Bat", "b", 29, 30, "5d8", "bite to shoot flames 3d6, claw 1d4, claw 1d4", 85, "fast (+2)", "animal, moves erratically, resists fire, hurt by frost/poison/bright light, infravisible"),
+        new(220, "Giant Glowing Rat", "r", 29, 24, "3d3", "bite to shoot lightning 2d6", 4, "normal", "animal, moves a bit erratically, breeds explosively, resists lightning, hurt by frost/fire/poison, infravisible"),
+        new(221, "Skeleton Troll", "s", 30, 55, "14d8", "hit 1d6, hit 1d6, bite 3d4", 225, "normal", "evil, undead, opens doors, no sleep, max HP"),
+        new(222, "Giant Lightning Bat", "b", 30, 34, "8d8", "bite to shoot lightning 3d8, claw 1d5, claw 1d5", 80, "fast (+2)", "animal, moves erratically, resists lightning, hurt by poison, infravisible"),
+        new(223, "Giant Static Ant", "a", 30, 40, "8d8", "bite to shoot lightning 5d5", 80, "normal", "animal, moves a bit erratically, resists lightning"),
+        new(224, "Grave Wight", "W", 30, 35, "12d8", "hit 1d7, hit 1d7, touch to lower experience 20d8", 325, "normal", "evil, undead, moves a bit erratically, opens doors, casts 1 in 10: cause serious wounds, terrify, hurt by fire/bright light, no sleep, max HP"),
+        new(225, "Killer Slicer Beetle", "K", 30, 55, "22d8", "bite 5d8", 200, "normal", "animal, moves a bit erratically"),
+        new(226, "Giant White Ant Lion", "A", 30, 45, "20d8", "bite to freeze 3d10", 175, "normal", "animal, moves a bit erratically, kills weaker creatures, resists frost, hurt by fire"),
+        new(227, "Ghost", "G", 31, 30, "13d8", "wail to terrify, touch to lower experience 22d8, claw to drain intelligence 1d10", 350, "fast (+2)", "evil, undead, moves a bit erratically, moves invisibly, passes through walls, picks up objects, casts 1 in 15: teleport, drain mana, hurt by bright light, no sleep, max HP"),
+        new(228, "Giant Black Ant Lion", "A", 31, 45, "23d8", "bite 2d12, spit to shoot acid 3d6", 170, "normal", "animal, moves a bit erratically, kills weaker creatures, resists acid, hurt by frost/fire"),
+        new(229, "Death Watch Beetle", "K", 31, 60, "25d8", "bite 5d4, wail 5d6", 190, "normal", "animal, moves a bit erratically"),
+        new(230, "Ogre Mage", "o", 31, 42, "14d8", "hit 3d6", 250, "normal", "evil, opens doors, casts 1 in 5: blink, teleport-to, cause serious wounds, paralyse, summon monster, slow, hurt by frost/fire, infravisible, max HP"),
+        new(231, "Two-Headed Troll", "T", 32, 48, "14d8", "hit 1d8, hit 1d8, bite 1d6, bite 1d6", 275, "normal", "evil, opens doors, hurt by fire, infravisible, max HP"),
+        new(232, "Invisible Stalker", "E", 32, 46, "19d8", "hit 1d6", 200, "very fast (+3)", "moves very erratically, moves invisibly, opens doors, no sleep"),
+        new(233, "Giant Hunter Ant", "a", 32, 40, "12d8", "bite 4d8", 150, "normal", "animal"),
+        new(234, "Ninja", "p", 32, 65, "15d8", "hit to poison 3d4, hit to weaken 3d4", 300, "normal", "evil, opens doors, hurt by frost/fire, infravisible, max HP"),
+        new(235, "Barrow Wight", "W", 33, 40, "13d8", "hit 1d8, hit 1d8, touch to lower experience 26d8", 375, "normal", "evil, undead, moves a bit erratically, opens doors, casts 1 in 8: cause serious wounds, paralyse, terrify, hurt by fire/bright light, no sleep, max HP"),
+        new(236, "Skeleton 2-Headed Troll", "s", 33, 48, "20d8", "hit 1d9, hit 1d9, bite 1d5, bite 1d5", 325, "normal", "evil, undead, opens doors, no sleep, max HP"),
+        new(237, "Water Elemental", "E", 33, 36, "25d8", "hit 1d10, hit 1d10", 325, "normal", "moves a bit erratically, kills weaker creatures, hurt by fire, no sleep"),
+        new(238, "Fire Elemental", "E", 33, 40, "25d8", "hit to shoot flames 4d6", 350, "slow (+0)", "moves a bit erratically, kills weaker creatures, resists fire, hurt by frost, no sleep, infravisible"),
+        new(239, "Lich", "L", 34, 50, "25d8", "touch to reduce dexterity 2d8, touch to lower experience 30d8, touch to absorb charges", 750, "normal", "evil, undead, opens doors, casts 1 in 5: blink, teleport, teleport-to, cause serious wounds, paralyse, blind, confuse, terrify, slow, drain mana, hurt by bright light, no sleep, max HP"),
+        new(240, "Master Vampire", "V", 34, 55, "23d8", "hit 1d6, hit 1d6, touch to lower experience 32d8", 700, "normal", "evil, undead, opens doors, casts 1 in 7: cause serious wounds, paralyse, terrify, hurt by fire/bright light, no sleep, max HP"),
+        new(241, "Spirit Troll", "G", 34, 40, "15d8", "claw 1d5, claw 1d5, bite 1d6, touch to drain wisdom", 425, "normal", "evil, undead, moves invisibly, passes through walls, picks up objects, hurt by bright light, no sleep, max HP"),
+        new(242, "Giant Red Scorpion", "S", 34, 50, "18d8", "bite 1d6, sting to poison 1d4", 275, "fast (+2)", "animal, moves a bit erratically"),
+        new(243, "Earth Elemental", "E", 34, 60, "30d8", "hit 4d6, hit 4d6", 375, "slow (+0)", "moves a bit erratically, opens doors, passes through walls, kills weaker creatures, picks up objects, hurt by rock remover, no sleep"),
+        new(244, "Young Black Dragon", "d", 35, 55, "32d8", "claw 1d5, claw 1d5, bite 1d6", 600, "normal", "evil, dragon, moves a bit erratically, breathes acid, casts 1 in 11: terrify, infravisible, max HP"),
+        new(245, "Young Red Dragon", "d", 35, 60, "36d8", "claw 1d8, claw 1d8, bite 2d8", 650, "normal", "evil, dragon, moves a bit erratically, breathes fire, casts 1 in 10: terrify, hurt by frost, infravisible, max HP"),
+        new(246, "Necromancer", "p", 35, 40, "17d8", "hit 2d6", 600, "normal", "opens doors, casts 1 in 3: teleport, teleport-to, cause serious wounds, paralyse, blind, terrify, summon undead, hurt by frost/fire, infravisible, max HP"),
+        new(247, "Mummified Troll", "M", 35, 38, "18d8", "hit 2d6, hit 2d6", 400, "normal", "evil, undead, opens doors, hurt by fire, no sleep, max HP"),
+        new(248, "Giant Red Ant Lion", "A", 35, 48, "23d8", "bite to shoot flames 3d12", 350, "normal", "animal, moves a bit erratically, kills weaker creatures, resists fire, hurt by frost, infravisible"),
+        new(249, "Mature White Dragon", "d", 35, 65, "48d8", "claw 1d8, claw 1d8, bite 2d8", 1000, "normal", "evil, dragon, moves a bit erratically, breathes frost, casts 1 in 10: terrify, hurt by fire, max HP"),
+        new(250, "Xorn", "X", 36, 80, "20d8", "hit 1d6, hit 1d6, hit 1d6", 650, "normal", "opens doors, passes through walls, picks up objects, hurt by rock remover, max HP"),
+        new(251, "Giant Mottled Ant Lion", "A", 36, 50, "24d8", "bite 2d10", 350, "fast (+2)", "animal, moves a bit erratically, kills weaker creatures, hurt by frost/fire"),
+        new(252, "Grey Wraith", "W", 36, 50, "23d8", "hit 1d10, hit 1d10, touch to lower experience 34d8", 700, "normal", "evil, undead, moves a bit erratically, opens doors, casts 1 in 8: cause serious wounds, paralyse, terrify, hurt by fire/bright light, no sleep, max HP"),
+        new(253, "Young Multi-Hued Dragon", "d", 36, 55, "40d8", "claw 1d9, claw 1d9, bite 2d10", 1250, "normal", "evil, dragon, moves a bit erratically, breathes lightning/poison gas/acid/frost/fire, casts 1 in 5: terrify, infravisible, max HP"),
+        new(254, "Mature Blue Dragon", "d", 36, 75, "48d8", "claw 1d8, claw 1d8, bite 2d10", 1200, "normal", "evil, dragon, moves a bit erratically, breathes lightning, casts 1 in 9: terrify, infravisible, max HP"),
+        new(255, "Mature Green Dragon", "d", 36, 70, "48d8", "claw 1d4, claw 1d4, bite 1d6", 1100, "normal", "evil, dragon, moves a bit erratically, breathes poison gas, casts 1 in 10: terrify, infravisible, max HP"),
+        new(256, "Iridescent Beetle", "K", 37, 60, "32d8", "bite 4d6, hit 1d12, gaze to paralyse", 850, "normal", "animal, moves a bit erratically"),
+        new(257, "King Vampire", "V", 37, 65, "38d8", "hit 1d6, hit 1d6, touch to lower experience 38d8", 1000, "normal", "evil, undead, opens doors, casts 1 in 7: cause serious wounds, paralyse, terrify, hurt by fire/bright light, no sleep, max HP"),
+        new(258, "King Lich", "L", 37, 65, "52d8", "touch to reduce dexterity 2d10, touch to lower experience 36d8, touch to absorb charges", 1400, "normal", "evil, undead, opens doors, casts 1 in 3: blink, teleport, teleport-to, cause serious wounds, paralyse, blind, confuse, terrify, slow, drain mana, hurt by bright light, no sleep, max HP"),
+        new(259, "Mature Red Dragon", "d", 37, 80, "60d8", "claw 1d10, claw 1d10, bite 2d12", 1400, "normal", "evil, dragon, moves a bit erratically, breathes fire, casts 1 in 8: confuse, terrify, hurt by frost, infravisible, max HP"),
+        new(260, "Mature Black Dragon", "d", 37, 55, "58d8", "claw 1d8, claw 1d8, bite 2d10", 1350, "normal", "evil, dragon, moves a bit erratically, breathes acid, casts 1 in 9: terrify, infravisible, max HP"),
+        new(261, "Mature Multi-Hued Dragon", "d", 38, 65, "80d8", "claw 1d10, claw 1d10, bite 2d12", 1650, "normal", "evil, dragon, moves a bit erratically, breathes lightning/poison gas/acid/frost/fire, casts 1 in 5: paralyse, confuse, terrify, infravisible, max HP"),
+        new(262, "Ancient White Dragon", "D", 38, 80, "88d8", "claw 1d8, claw 1d8, bite 2d8", 1500, "fast (+2)", "evil, dragon, breathes frost, casts 1 in 9: paralyse, confuse, terrify, hurt by fire, max HP"),
+        new(263, "Emperor Wight", "W", 38, 40, "48d8", "hit 1d12, hit 1d12, touch to lower experience 42d8", 1600, "fast (+2)", "evil, undead, moves a bit erratically, opens doors, casts 1 in 6: cause serious wounds, paralyse, terrify, hurt by fire/bright light, no sleep, max HP"),
+        new(264, "Black Wraith", "W", 38, 55, "50d8", "hit 1d12, hit 1d12, touch to lower experience 44d8", 1700, "normal", "evil, undead, moves a bit erratically, opens doors, casts 1 in 7: cause serious wounds, paralyse, terrify, hurt by fire/bright light, no sleep, max HP"),
+        new(265, "Nether Wraith", "W", 39, 55, "58d8", "hit 1d12, hit 1d12, touch to lower experience 52d8", 2100, "normal", "evil, undead, moves a bit erratically, moves invisibly, opens doors, passes through walls, casts 1 in 6: blink, cause serious wounds, paralyse, terrify, summon undead, hurt by fire/bright light, no sleep, max HP"),
+        new(266, "Sorcerer", "p", 39, 50, "30d8", "hit 2d8", 2150, "fast (+2)", "opens doors, casts 1 in 3: blink, teleport, teleport-to, cause serious wounds, paralyse, blind, confuse, terrify, summon monster, summon undead, slow, hurt by frost/fire, infravisible, max HP"),
+        new(267, "Ancient Blue Dragon", "D", 39, 90, "87d8", "claw 1d9, claw 1d9, bite 2d12", 2500, "fast (+2)", "evil, dragon, breathes lightning, casts 1 in 8: paralyse, confuse, terrify, infravisible, max HP"),
+        new(268, "Ancient Green Dragon", "D", 39, 85, "90d8", "claw 1d8, claw 1d8, bite 2d10", 2400, "fast (+2)", "evil, dragon, breathes poison gas, casts 1 in 9: paralyse, confuse, terrify, infravisible, max HP"),
+        new(269, "Ancient Black Dragon", "D", 39, 90, "90d8", "claw 1d9, claw 1d9, bite 2d10", 2500, "fast (+2)", "evil, dragon, breathes acid, casts 1 in 7: paralyse, confuse, terrify, infravisible, max HP"),
+        new(270, "Crystal Ooze", "O", 40, 30, "12d8", "touch to freeze 4d4", 8, "very slow (-1)", "moves a bit erratically, moves invisibly, opens doors, kills weaker creatures, picks up objects, breeds explosively, resists frost, hurt by fire/acid, no sleep"),
+        new(271, "Disenchanter Worm", "w", 40, 5, "10d8", "crawl on you to disenchant 1d4", 30, "slow (+0)", "animal, moves very erratically, breeds explosively, hurt by frost/fire/acid/bright light"),
+        new(272, "Rotting Quylthulg", "Q", 40, 1, "12d8", "", 1000, "fast (+2)", "moves and attacks only by magic, moves invisibly, casts 1 in 4: blink, summon undead, no sleep, max HP"),
+        new(273, "Ancient Red Dragon", "D", 40, 100, "105d8", "claw 1d10, claw 1d10, bite 2d14", 2750, "fast (+2)", "evil, dragon, breathes fire, casts 1 in 6: paralyse, blind, confuse, terrify, hurt by frost, infravisible, max HP"),
+        new(274, "Death Quasit", "q", 40, 80, "55d8", "bite to reduce dexterity 3d6, claw 3d3, claw 3d3", 1000, "very fast (+3)", "evil, moves a bit erratically, moves invisibly, opens doors, casts 1 in 10: blink, teleport, teleport-to, cause light wounds, terrify, no sleep"),
+        new(275, "Emperor Lich", "L", 40, 75, "38d40", "touch to reduce dexterity 2d12, touch to lower experience 46d8, touch to absorb charges", 10000, "fast (+2)", "evil, undead, opens doors, casts 1 in 2: blink, teleport, teleport-to, cause serious wounds, paralyse, blind, confuse, terrify, slow, drain mana, hurt by bright light, no sleep, max HP"),
+        new(276, "Ancient Multi-Hued Dragon", "D", 40, 100, "52d40", "claw 1d12, claw 1d12, bite 3d12", 12000, "fast (+2)", "evil, dragon, breathes lightning/poison gas/acid/frost/fire, casts 1 in 5: paralyse, blind, confuse, terrify, slow, infravisible, max HP"),
+        new(277, "Evil Iggy", "p", 50, 80, "60d40", "hit to weaken 4d6, insult to steal things", 18000, "fast (+2)", "evil, moves invisibly, opens doors, picks up objects, casts 1 in 3: blink, cause serious wounds, paralyse, blind, terrify, summon undead, slow, drain mana, no sleep, max HP"),
+        new(278, "Balrog", "B", 100, 125, "75d40", "hit to shoot flames 10d12, trample 8d12, touch to absorb charges", 55000, "very fast (+3)", "win creature, evil, moves invisibly, opens doors, passes through walls, kills weaker creatures, picks up objects, breathes fire, casts 1 in 3: teleport-to, cause serious wounds, paralyse, blind, summon undead, slow, drain mana, no sleep, max HP"),
+    });
+
+    private static IReadOnlyList<CreatureInfo> Build(CreatureInfo[] rows) =>
+        rows.Select(c => Notes.TryGetValue(c.Id, out var note) ? c with { Recall = note } : c).ToArray();
+
+    public static CreatureInfo? ById(int id) => id >= 0 && id < Creatures.Count ? Creatures[id] : null;
+    public static CreatureInfo Balrog => Creatures[BalrogId];
 }

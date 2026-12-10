@@ -51,7 +51,7 @@ The trainer decodes the full **72-byte** Dark Designs I character record:
 - **Attributes** — Strength, Dexterity, Constitution, Intelligence, Piety (uint16 LE).
 - **Vitals** — Body current/max (HP), Magic current/max (MP).
 - **Progression** — Experience and next-level threshold (uint32 LE), Gold (uint16 LE).
-- **Status** — fine, KO, STUNED, STONE, DEAD.
+- **Status** — fine, KO, STUNED, STONE, DEAD (record byte `+0x3D`, 0–4).
 - **Readied equipment** — right hand, left hand, armor, ring.
 - **Carried pack** — the ten slots the game's item screen lists as `A`–`J`.
 
@@ -313,8 +313,10 @@ stairs, chests, room text, the mapped bit, reveal-all), and every way a buffer c
 level — a one-sided wall edit, an out-of-range wall byte, a content byte with bit 6 set, a blank
 buffer. `MapLocator` runs over a synthetic address space that a real process could not be made to
 produce: the map straddling a scan seam, sitting near address zero, one record away from where it
-should be, or missing entirely, plus cancellation. It runs **546 checks** with the game files
-present and skips the shipped-map and sample-save groups with a note when they are absent.
+should be, or missing entirely, plus cancellation. It also pins the status byte (`+0x3D`) against
+the creature-kind byte (`+0x0F`), including byte patterns from the unpacked EXE when the git-ignored
+`.docs/DARKDES_UNPACKED.EXE` is present. It runs **582 checks** with the game files and the unpacked
+EXE present and skips the shipped-map, sample-save and EXE groups with a note when they are absent.
 
 ---
 
@@ -370,8 +372,12 @@ the shared `GameTrainers.Common` library rather than being duplicated here.
   desynchronise the two.
 - The map's 2,320-byte span at offset `0x1480` is not decoded and is never written. Nothing the
   trainer does needs it.
-- The status field encoding (KO/STUNED/STONE/DEAD) follows the game's own 5-entry status string
-  table and its `status == 5` death check, but has not been observed on a character in those states.
+- Status is the record byte `+0x3D` (0 fine, 1 KO, 2 STUNED, 3 STONE, 4 DEAD), pinned by the game's
+  status-line printer and by the code that sets each value, but not yet observed live on a character
+  in a non-fine state. Earlier builds edited `+0x0F` instead — the creature *kind* (1 = humanoid;
+  4 makes a golem, 5 a chaos avatar that reflects spells) — so **Freeze Status** never did anything
+  and a status edit could change what the character *is*. Full Heal / Max Everything put a damaged
+  kind back to humanoid.
 - Item ids 41–59 (monster hides, claws and bites) are real, writable ids but aren't player gear;
   they're kept out of the dropdowns and only shown if the game already put one in a slot.
 - The item screen is painted when you open it and is **not** repainted when the bytes change

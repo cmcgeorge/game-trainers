@@ -38,7 +38,52 @@ Check("Spell code GRSU is GREATER SUMMON (Wizard L7)",
     Spellbook.All.Any(s => s.Code == "GRSU" && s.Class == SpellClass.Wizard && s.Level == 7));
 Check("Conjurer class id 6 maps to Conjurer art", Spellbook.ArtForClass(6) == SpellClass.Conjurer);
 Check("Warrior class id 0 is a non-caster", Spellbook.ArtForClass(0) == SpellClass.None);
-// Spell-mastery bytes at 0x41 are ordered Magician, Conjurer, Sorcerer, Wizard.
+
+// Spell → art, pinned to the DOS manual's spell lists ("MAGICIAN SPELLS": VOPL … DEST;
+// "SORCERER SPELLS": MIJA … SOSI). These two arts were once swapped in the Spellbook.
+bool IsSpell(string code, SpellClass art, int level) =>
+    Spellbook.All.Count(s => s.Code == code) == 1
+    && Spellbook.All.Single(s => s.Code == code) is { } sp && sp.Class == art && sp.Level == level;
+Check("Magician spells per manual: VOPL/AIAR/STLI/SCSI L1, PHDO/YMCA L6, REST/DEST L7",
+    IsSpell("VOPL", SpellClass.Magician, 1) && IsSpell("AIAR", SpellClass.Magician, 1)
+    && IsSpell("STLI", SpellClass.Magician, 1) && IsSpell("SCSI", SpellClass.Magician, 1)
+    && IsSpell("PHDO", SpellClass.Magician, 6) && IsSpell("YMCA", SpellClass.Magician, 6)
+    && IsSpell("REST", SpellClass.Magician, 7) && IsSpell("DEST", SpellClass.Magician, 7));
+Check("Sorcerer spells per manual: MIJA/PHBL/LOTR/HYIM L1, WIWO L3, WIDR L6, WIGI/SOSI L7",
+    IsSpell("MIJA", SpellClass.Sorcerer, 1) && IsSpell("PHBL", SpellClass.Sorcerer, 1)
+    && IsSpell("LOTR", SpellClass.Sorcerer, 1) && IsSpell("HYIM", SpellClass.Sorcerer, 1)
+    && IsSpell("WIWO", SpellClass.Sorcerer, 3) && IsSpell("WIDR", SpellClass.Sorcerer, 6)
+    && IsSpell("WIGI", SpellClass.Sorcerer, 7) && IsSpell("SOSI", SpellClass.Sorcerer, 7));
+Check("Conjurer spells per manual: SOSH L1 (a Conjurer spell despite its name), APAR L7",
+    IsSpell("SOSH", SpellClass.Conjurer, 1) && IsSpell("APAR", SpellClass.Conjurer, 7));
+Check("every WIND illusion and MIND attack is a Sorcerer spell",
+    Spellbook.All.Where(s => s.Name.StartsWith("WIND") || s.Name.StartsWith("MIND"))
+        .All(s => s.Class == SpellClass.Sorcerer)
+    && Spellbook.All.Count(s => s.Name.StartsWith("WIND")) == 5);
+Check("spell counts per art: Magician 22, Conjurer 22, Sorcerer 22, Wizard 13",
+    Spellbook.For(SpellClass.Magician).Count() == 22 && Spellbook.For(SpellClass.Conjurer).Count() == 22
+    && Spellbook.For(SpellClass.Sorcerer).Count() == 22 && Spellbook.For(SpellClass.Wizard).Count() == 13);
+Check("spell codes are unique", Spellbook.All.Select(s => s.Code).Distinct().Count() == Spellbook.All.Count);
+// A caster's class description names example spells in capitals; each must belong to that
+// class's own art (a whole name, or a prefix such as "WIND" for the Wind illusions).
+var namedSpells = ClassBook.Classes.Where(c => Spellbook.ArtForClass(c.Id) != SpellClass.None)
+    .SelectMany(c => System.Text.RegularExpressions.Regex.Matches(c.Description, @"\b[A-Z]{3,}(?: [A-Z]{2,})*\b")
+        .Select(m => (c, m.Value)))
+    .ToList();
+var misnamed = namedSpells
+    .Where(t => !Spellbook.For(Spellbook.ArtForClass(t.c.Id)).Any(s => s.Name.StartsWith(t.Value)))
+    .Select(t => $"{t.c.Name}: {t.Value}").ToList();
+Check($"ClassBook's example spells belong to each caster's own art ({namedSpells.Count} named)",
+    misnamed.Count == 0 && namedSpells.Select(t => t.c.Id).Distinct().Count() == 4,
+    misnamed.Count == 0 ? null : string.Join(", ", misnamed));
+Check("ClassBook: Magician is a starting class, Sorcerer and Wizard need other arts first",
+    ClassBook.Classes[7].Description.Contains("starting")
+    && ClassBook.Classes[8].Description.Contains("one other art")
+    && ClassBook.Classes[9].Description.Contains("two other arts"));
+
+// Spell-mastery bytes at 0x41 are labelled Magician, Conjurer, Sorcerer, Wizard. Only byte 1 =
+// Conjurer is confirmed (CHRISTOPHER below); bytes 0 and 2 are unconfirmed — a PC hex guide
+// says Sorcerer, Conjurer, Magician, Wizard (see PartyFormat.OffSpellLevels).
 Check("SpellLevelIndexForClass maps casters to their mastery byte (Mag0/Con1/Sor2/Wiz3)",
     PartyFormat.SpellLevelIndexForClass(7) == 0 && PartyFormat.SpellLevelIndexForClass(6) == 1
     && PartyFormat.SpellLevelIndexForClass(8) == 2 && PartyFormat.SpellLevelIndexForClass(9) == 3,

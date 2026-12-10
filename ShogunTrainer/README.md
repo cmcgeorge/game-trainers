@@ -26,7 +26,7 @@ there's a player's guide with a world map in
 | **Force following (open contest)** | Pushes your following tally (`0x15A0[0]`) past 19 every tick — the gate that opens the become‑Shōgun contest. Pick up any object afterwards to trigger it. |
 | **Place 3 relics at the palace (win)** | Once the contest is open, writes Buddha/Scroll/Mirror (caste `0xC0`) into the world‑object table at the contest palace (`0xD0D0`), keeping the table sorted. Pick up any object there → *"WELL DONE! SHOGUN."* |
 | **Give 3 relics (pockets)** | Puts the relics in your inventory. Handy to carry, but see the caveat — it does **not** win on its own. |
-| **Go to area → Route** | Type a screen number and get **turn‑by‑turn** directions from your current area, routed around impassable screens (BFS over the world's 128‑screen grid). Falls back to a straight‑line hint if the target is on a disconnected part of the map. |
+| **Go to area → Route** | Type a screen number and get **turn‑by‑turn** directions from your current area, routed around impassable screens (BFS over the world's overview grid: **32 screens wide × 8 tall**, 128 of them real; area = row × 32 + column, so east +1, west −1, south +32, north −32). Falls back to a straight‑line hint if either end is not a screen on the grid. |
 | **Go to area → Teleport** | *Experimental.* Warps you to that screen by writing the current‑area global + your location byte. Save first — an unreachable screen could strand you. |
 
 The panel also shows live readouts: current area, fail‑timer value, and contest
@@ -61,7 +61,13 @@ Or straight through `dotnet`:
 
 ```powershell
 dotnet build src\ShogunTrainer\ShogunTrainer.csproj -c Release
+dotnet run --project test\FormatCheck      # or .\Run.ps1 -Test -NoRun
 ```
+
+`test/FormatCheck` is a small headless harness for the game‑knowledge layer: it pins the
+overview grid (32 × 8, 128 screens, every region a compact block — and checks that the old
+17‑wide reading scatters them), its agreement with the manual's general map, and the
+router (every screen reachable, every step a legal E/W or ±32 move). It exits 0 on pass.
 
 The build is **x64** (so it can read the 64‑bit DOSBox‑X address space) and its
 manifest requests **Administrator** — reading/writing another process's memory needs
@@ -141,6 +147,7 @@ src/ShogunTrainer/
   Game/TrainerEngine.cs     attach, locate the table + globals, apply cheats, enforce freezes
   MainWindow.xaml(.cs)      the UI
   App.xaml(.cs)             app shell
+test/FormatCheck/           headless checks of ShogunGame.cs (overview grid + router)
 run.ps1                     build/run helper
 ```
 

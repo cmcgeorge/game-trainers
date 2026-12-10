@@ -162,14 +162,14 @@
                     <Border DockPanel.Dock="Top" Background="#F6F6F6" Padding="6">
                         <StackPanel>
                             <TextBlock Style="{StaticResource Header}"
-                                       Text="Live inventory editor (Candidate confidence — struct offsets from source, not Ghidra-confirmed). Verify before editing."/>
+                                       Text="Live inventory editor. Layout from the game source (types.h inven_type: 44-byte slots, tval at byte 20), not yet checked on a running game: verify the slots match your pack before editing."/>
                             <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
                                 <TextBlock Text="Slot letter:" VerticalAlignment="Center" Margin="0,0,4,0"/>
                                 <TextBox Width="30" Text="{Binding LiveInventory.HintSlot, UpdateSourceTrigger=PropertyChanged}"
                                          ToolTip="Pack slot letter of the anchor item (a–v)."/>
                                 <TextBlock Text="tval:" VerticalAlignment="Center" Margin="10,0,4,0"/>
                                 <TextBox Width="60" Text="{Binding LiveInventory.HintTval, UpdateSourceTrigger=PropertyChanged}"
-                                         ToolTip="Item type byte for the anchor item. See Items reference tab (e.g. sword=5, potion=26, scroll=25)."/>
+                                         ToolTip="Item type byte for the anchor item. See Items reference tab (e.g. sword=23, potion=75 or 76, scroll=70 or 71)."/>
                                 <Button Content="Locate" Command="{Binding LiveInventory.LocateCommand}" Margin="8,0,2,0"
                                         ToolTip="Scan memory for the inventory array using the anchor tval."/>
                                 <Button Content="Reset" Command="{Binding LiveInventory.ResetCommand}"/>
@@ -210,14 +210,14 @@
                     <Border DockPanel.Dock="Top" Background="#F6F6F6" Padding="6">
                         <StackPanel>
                             <TextBlock Style="{StaticResource Header}"
-                                       Text="Locate cave[66][198] by its permanent-wall boundary signature, then set fm=1 on all cells to reveal the full level."/>
+                                       Text="Locate cave[66][198] by its boundary-wall shape, then magic-map the whole level (the game's own map_area, applied everywhere)."/>
                             <TextBlock Margin="0,2,0,6" Foreground="#555" TextWrapping="Wrap"
                                        Text="Must be inside a dungeon level (not the town). After descending a staircase, Reset and Locate Cave again."/>
                             <StackPanel Orientation="Horizontal">
                                 <Button Content="Locate Cave" Command="{Binding DungeonMap.LocateCaveCommand}"
-                                        ToolTip="Scan memory for the cave[] grid using the row-0 FvalPermWall signature."/>
+                                        ToolTip="Scan memory for a 66x198 grid whose border is BOUNDARY_WALL (15) and whose interior is floor or rock."/>
                                 <Button Content="Reveal Map" Command="{Binding DungeonMap.RevealMapCommand}" Margin="4,0,0,0"
-                                        ToolTip="Write fm=1 to all cells; then press 'm' in-game to see the full level."/>
+                                        ToolTip="OR the pl bit into walls next to floor and the fm bit into cells holding objects; then press 'm' in-game."/>
                                 <Button Content="Reset" Command="{Binding DungeonMap.ResetCommand}" Margin="4,0,0,0"/>
                                 <TextBlock VerticalAlignment="Center" Margin="12,0,0,0" Foreground="#555">
                                     <Run Text="cave[] address: "/>
@@ -231,7 +231,7 @@
                     </Border>
                     <TextBlock Margin="12" Foreground="#888" TextWrapping="Wrap" FontSize="13">
                         <Run FontWeight="Bold">How it works: </Run>
-                        <Run Text="The dungeon is stored as a 66×198 grid of 4-byte cells (fval / lr / fm / tl). Setting 'fm' (field-mark) to 1 on every cell tells the game the player has already seen that cell. Press 'm' in-game to view the full map. Cell contents (monsters, items) are not changed. The cave grid is regenerated each time you enter a new level, so you need to click Reveal Map again after every staircase or Word of Recall."/>
+                        <Run Text="The dungeon is a 66×198 grid of 4-byte cells (source/types.h cave_type): creature index, object index, terrain (fval), then one byte of flags (lr, fm, pl, tl). Reveal does what a Magic Mapping scroll does, over the whole level: every wall next to a floor gets 'pl' (drawn on the map) and every cell holding a door, stair or item gets 'fm' (known). Each flag byte is read and only those bits are added; terrain, creatures and objects are never written. Invisible traps stay hidden. Press 'm' in-game to view the map. The grid is regenerated on every level change, so Reset and Locate again after a staircase or Word of Recall."/>
                     </TextBlock>
                 </DockPanel>
             </TabItem>
@@ -507,7 +507,7 @@
                                   IsReadOnly="True" HeadersVisibility="Column">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="Race" Binding="{Binding Name}" Width="100"/>
-                                <DataGridTextColumn Header="Classes" Binding="{Binding AllowedClasses}" Width="120"/>
+                                <DataGridTextColumn Header="Classes" Binding="{Binding AllowedClasses}" Width="160"/>
                                 <DataGridTextColumn Header="Adjustments" Binding="{Binding KeyAdjustments}" Width="*"/>
                                 <DataGridCheckBoxColumn Header="Infravision" Binding="{Binding Infravision}" Width="80"/>
                                 <DataGridTextColumn Header="Notes" Binding="{Binding Notes}" Width="*"/>
@@ -520,10 +520,11 @@
                                   IsReadOnly="True" HeadersVisibility="Column">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="Class" Binding="{Binding Name}" Width="90"/>
-                                <DataGridTextColumn Header="Prime" Binding="{Binding PrimeStat}" Width="60"/>
-                                <DataGridTextColumn Header="Hit Die" Binding="{Binding HitDie}" Width="60"/>
+                                <DataGridTextColumn Header="Primary" Binding="{Binding PrimeStat}" Width="70"/>
+                                <DataGridTextColumn Header="Hit Die" Binding="{Binding HitDie}" Width="70"/>
                                 <DataGridTextColumn Header="Mana" Binding="{Binding ManaBasis}" Width="100"/>
-                                <DataGridTextColumn Header="Skill Gain (Fight/Bow/Device/Disarm/Throw)" Binding="{Binding SkillRow}" Width="240"/>
+                                <DataGridTextColumn Header="Exp +%" Binding="{Binding ExpFactor}" Width="55"/>
+                                <DataGridTextColumn Header="Skill Gain (Fight/Bow/Device/Disarm/Save)" Binding="{Binding SkillRow}" Width="240"/>
                                 <DataGridTextColumn Header="Notes" Binding="{Binding Notes}" Width="*"/>
                             </DataGrid.Columns>
                         </DataGrid>
@@ -537,9 +538,11 @@
                                 <DataGridTextColumn Header="Spell" Binding="{Binding Name}" Width="180"/>
                                 <DataGridTextColumn Header="Lvl" Binding="{Binding MinLevel}" Width="40"/>
                                 <DataGridTextColumn Header="Mana" Binding="{Binding ManaCost}" Width="50"/>
+                                <DataGridTextColumn Header="Fail %" Binding="{Binding BaseFail}" Width="50"/>
                                 <DataGridTextColumn Header="Book" Binding="{Binding Book}" Width="*"/>
                                 <DataGridTextColumn Header="Effect" Binding="{Binding Effect}" Width="*"/>
                                 <DataGridTextColumn Header="Damage" Binding="{Binding Damage}" Width="70"/>
+                                <DataGridTextColumn Header="Other classes (lvl/mana)" Binding="{Binding OtherClasses}" Width="150"/>
                                 <DataGridTemplateColumn Header="Copy" Width="48">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
@@ -563,9 +566,11 @@
                                 <DataGridTextColumn Header="Prayer" Binding="{Binding Name}" Width="180"/>
                                 <DataGridTextColumn Header="Lvl" Binding="{Binding MinLevel}" Width="40"/>
                                 <DataGridTextColumn Header="Mana" Binding="{Binding ManaCost}" Width="50"/>
+                                <DataGridTextColumn Header="Fail %" Binding="{Binding BaseFail}" Width="50"/>
                                 <DataGridTextColumn Header="Book" Binding="{Binding Book}" Width="*"/>
                                 <DataGridTextColumn Header="Effect" Binding="{Binding Effect}" Width="*"/>
                                 <DataGridTextColumn Header="Damage" Binding="{Binding Damage}" Width="70"/>
+                                <DataGridTextColumn Header="Other classes (lvl/mana)" Binding="{Binding OtherClasses}" Width="150"/>
                                 <DataGridTemplateColumn Header="Copy" Width="48">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>

@@ -92,8 +92,29 @@ public sealed class CharacterRecord
     public long NextLevel { get => U32(CharacterFormat.OffNextLevel); set => U32(CharacterFormat.OffNextLevel, value); }
     public int Gold { get => U16(CharacterFormat.OffGold); set => U16(CharacterFormat.OffGold, value); }
 
-    // --- status --------------------------------------------------------------
-    public int Status { get => U8(CharacterFormat.OffStatus); set => U8(CharacterFormat.OffStatus, value); }
+    // --- status / kind -------------------------------------------------------
+    /// <summary>Status byte at +0x3D: 0 fine … 4 DEAD; writes are clamped to that range.</summary>
+    public int Status
+    {
+        get => U8(CharacterFormat.OffStatus);
+        set => U8(CharacterFormat.OffStatus, Math.Clamp(value, CharacterFormat.StatusFine, CharacterFormat.StatusDead));
+    }
+
+    /// <summary>Creature-kind byte at +0x0F; 1 (humanoid) for every character the game creates.</summary>
+    public int Kind => U8(CharacterFormat.OffKind);
+
+    /// <summary>
+    /// Puts the kind byte back to humanoid if it is anything else, and reports whether it wrote.
+    /// The game never changes it after creation, but earlier builds of this trainer stored status
+    /// codes there — 4 makes a character a golem ("unharmed by the attack"), 5 a chaos
+    /// avatar that reflects spells — so the heal actions repair it.
+    /// </summary>
+    public bool RestoreKind()
+    {
+        if (Kind == CharacterFormat.KindHumanoid) return false;
+        U8(CharacterFormat.OffKind, CharacterFormat.KindHumanoid);
+        return true;
+    }
 
     // --- readied equipment ---------------------------------------------------
     public int RightHand { get => U8(CharacterFormat.OffReadyRightHand); set => U8(CharacterFormat.OffReadyRightHand, value); }

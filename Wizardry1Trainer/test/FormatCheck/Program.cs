@@ -1,3 +1,4 @@
+using System.IO;
 using Wizardry1Trainer.Game;
 
 namespace FormatCheck;
@@ -17,6 +18,58 @@ internal static class Program
     private static void Section(string name)
     {
         Console.WriteLine($"--- {name} ---");
+    }
+
+    private static bool Throws(Action action)
+    {
+        try { action(); return false; }
+        catch (ArgumentOutOfRangeException) { return true; }
+    }
+
+    /// <summary>
+    /// The trainer's own extraction of the game disk (<c>.docs/extracted/SCENARIO.DATA</c>,
+    /// git-ignored), found by walking up from the harness binary. Null when absent.
+    /// </summary>
+    private static string? FindScenarioData()
+    {
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
+        {
+            foreach (var candidate in new[]
+            {
+                Path.Combine(dir.FullName, ".docs", "extracted", "SCENARIO.DATA"),
+                Path.Combine(dir.FullName, "Wizardry1Trainer", ".docs", "extracted", "SCENARIO.DATA"),
+            })
+            {
+                if (File.Exists(candidate)) return candidate;
+            }
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// Decodes the <c>ZEXP</c> record straight from SCENARIO.DATA: the table of contents
+    /// (<c>TSCNTOC</c>: a 42-byte STRING[40], then four 8-word arrays, <c>BLOFF</c> at byte 90)
+    /// gives its 512-byte block; the record is 8 x 13 TWIZLONGs (LOW + MID*10^4 + HIGH*10^8).
+    /// </summary>
+    private static long[][]? ReadExperienceTable(byte[] d)
+    {
+        const int BlockOffsetsAt = 90, ZExp = 7, Size = 8 * 13 * 6;
+        if (d.Length < BlockOffsetsAt + 16) return null;
+        int start = BitConverter.ToInt16(d, BlockOffsetsAt + ZExp * 2) * 512;
+        if (start <= 0 || start + Size > d.Length) return null;
+        var table = new long[8][];
+        for (int c = 0; c < 8; c++)
+        {
+            table[c] = new long[13];
+            for (int n = 0; n < 13; n++)
+            {
+                int o = start + (c * 13 + n) * 6;
+                table[c][n] = BitConverter.ToInt16(d, o)
+                            + BitConverter.ToInt16(d, o + 2) * 10_000L
+                            + BitConverter.ToInt16(d, o + 4) * 100_000_000L;
+            }
+        }
+        return table;
     }
 
     private static int Main()
@@ -286,6 +339,51 @@ internal static class Program
         Check("Class 7 = Ninja", CharacterFormat.ClassName(7) == "Ninja");
         Check("Align 1 = Good", CharacterFormat.AlignmentName(1) == "Good");
         Check("Align 3 = Evil", CharacterFormat.AlignmentName(3) == "Evil");
+
+        // --- Experience table (scenario record ZEXP) ---------------------------
+        // Values pinned to SCENARIO.DATA block 72 (TSCNTOC.BLOFF[ZEXP]), the table CHNEWLEV reads.
+        Section("Experience Table (ZEXP)");
+        Check("8 class rows", GameFacts.ExperienceTable.Length == 8);
+        Check("13 columns per row", GameFacts.ExperienceTable.All(r => r.Length == GameFacts.ExperienceColumns));
+        Check("Columns 1..12 rise strictly in every row",
+            GameFacts.ExperienceTable.All(r => Enumerable.Range(2, 11).All(c => r[c] > r[c - 1])));
+        Check("Fighter L1 needs 0", GameFacts.ExperienceForLevel(0, 1) == 0);
+        Check("Fighter L2 = 1,000", GameFacts.ExperienceForLevel(0, 2) == 1_000);
+        Check("Thief L2 = 900", GameFacts.ExperienceForLevel(3, 2) == 900);
+        Check("Ninja L2 = 1,450", GameFacts.ExperienceForLevel(7, 2) == 1_450);
+        Check("Mage L3 = 1,896", GameFacts.ExperienceForLevel(1, 3) == 1_896);
+        Check("Priest L5 = 5,379", GameFacts.ExperienceForLevel(2, 5) == 5_379);
+        Check("Lord L4 = 4,000", GameFacts.ExperienceForLevel(6, 4) == 4_000);
+        Check("Bishop L10 = 107,642", GameFacts.ExperienceForLevel(4, 10) == 107_642);
+        Check("Samurai L12 = 345,000", GameFacts.ExperienceForLevel(5, 12) == 345_000);
+        Check("Fighter L13 = 400,075", GameFacts.ExperienceForLevel(0, 13) == 400_075);
+        Check("Ninja L13 = 702,236", GameFacts.ExperienceForLevel(7, 13) == 702_236);
+        Check("Fighter step beyond 13 = 289,709", GameFacts.ExperienceTable[0][0] == 289_709);
+        Check("Fighter L14 = L13 + one step (689,784)", GameFacts.ExperienceForLevel(0, 14) == 689_784);
+        Check("Thief L20 = 359,931 + 7 x 260,639", GameFacts.ExperienceForLevel(3, 20) == 359_931 + 7L * 260_639);
+        Check("Ninja L99 fits a TWIZLONG",
+            GameFacts.ExperienceForLevel(7, CharacterFormat.MaxLevel) <= CharacterFormat.MaxExperience);
+        Check("Class 8 is rejected", Throws(() => GameFacts.ExperienceForLevel(8, 2)));
+        Check("Class -1 is rejected", Throws(() => GameFacts.ExperienceForLevel(-1, 2)));
+
+        string? scenario = FindScenarioData();
+        if (scenario is null)
+        {
+            Console.WriteLine("  (skipped: SCENARIO.DATA not found under .docs/extracted -- the baked table is still pinned above)");
+        }
+        else
+        {
+            var fromDisk = ReadExperienceTable(File.ReadAllBytes(scenario));
+            Check("SCENARIO.DATA ZEXP record parses", fromDisk is not null);
+            if (fromDisk is not null)
+            {
+                bool same = true;
+                for (int c = 0; c < 8; c++)
+                    for (int n = 0; n < GameFacts.ExperienceColumns; n++)
+                        same &= fromDisk[c][n] == GameFacts.ExperienceTable[c][n];
+                Check("Baked table equals SCENARIO.DATA's ZEXP record (all 104 cells)", same);
+            }
+        }
 
         // --- Summary ----------------------------------------------------------
         Console.WriteLine();

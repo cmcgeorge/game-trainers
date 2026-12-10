@@ -1,6 +1,6 @@
-// Headless verification for the UMoria trainer. Exercises the game-knowledge layer (the Confirmed
-// stat encoding, the cave cell constants, the roster/level/item counts, the curated monster roster
-// including the Balrog) plus the pure value-scanner helpers (ScanValue parse / width-fit / canonicalize,
+// Headless verification for the UMoria trainer. Exercises the game-knowledge layer (the one-byte
+// stat encoding and the player_type offsets from source/types.h, the cave cell constants, the 279-creature
+// roster, spells, races and classes pinned to values in the UMoria 5.5.2 source) plus the pure value-scanner helpers (ScanValue parse / width-fit / canonicalize,
 // FrozenValue width guard, ScanRecipe ranges). Exits 0 on success, 1 on any failure so it can gate
 // the build (Run.ps1 -Test). No live process, emulator, or copyrighted game file is touched.
 
@@ -38,119 +38,343 @@ Check("cave grid bytes is 66*198*4", PlayerFormat.CaveBytes, 66 * 198 * 4);
 Check("wield slot is 22", PlayerFormat.InvenWield, 22);
 Check("body slot is 25", PlayerFormat.InvenBody, 25);
 Check("feet slot is 30", PlayerFormat.InvenFeet, 30);
+Check("ring slots are INVEN_RIGHT 28 / INVEN_LEFT 29", (PlayerFormat.InvenRight, PlayerFormat.InvenLeft), (28, 29));
+Check("outer/light/aux slots are 31/32/33", (PlayerFormat.InvenOuter, PlayerFormat.InvenLight, PlayerFormat.InvenAux), (31, 32, 33));
+Check("slot 33 is labelled Aux, 28 Ring R", (new InvenSlot(33).SlotLabel, new InvenSlot(28).SlotLabel), ("Aux", "Ring R"));
 Console.WriteLine();
 
-Console.WriteLine("Cave fval constants (Confirmed from constant.h):");
-Check("quartz vein fval is 1", PlayerFormat.FvalQuartzVein, (byte)1);
-Check("granite wall fval is 3", PlayerFormat.FvalGraniteWall, (byte)3);
-Check("floor fval is 5", PlayerFormat.FvalFloor, (byte)5);
-Check("stair floor fval is 10", PlayerFormat.FvalStairFloor, (byte)10);
-Check("rubble fval is 14", PlayerFormat.FvalRubble, (byte)14);
+Console.WriteLine("Cave cell (types.h cave_type, constant.h fval values):");
+Check("cell is cptr/tptr/fval/flags at 0/1/2/3", (CaveFormat.CptrOff, CaveFormat.TptrOff, CaveFormat.FvalOff, CaveFormat.FlagsOff), (0, 1, 2, 3));
+Check("flag bits lr/fm/pl/tl = 1/2/4/8 (declaration order from bit 0)", (CaveFormat.FlagLr, CaveFormat.FlagFm, CaveFormat.FlagPl, CaveFormat.FlagTl), ((byte)1, (byte)2, (byte)4, (byte)8));
+Check("floors 1..4 (MAX_CAVE_FLOOR 4)", (CaveFormat.FvalDarkFloor, CaveFormat.FvalLightFloor, CaveFormat.FvalCorrFloor, CaveFormat.FvalBlockedFloor), ((byte)1, (byte)2, (byte)3, (byte)4));
+Check("granite/magma/quartz 12/13/14", (CaveFormat.FvalGraniteWall, CaveFormat.FvalMagmaWall, CaveFormat.FvalQuartzWall), ((byte)12, (byte)13, (byte)14));
+Check("boundary wall is 15", CaveFormat.FvalBoundaryWall, (byte)15);
+Check("temporary walls 8/9 are not interior terrain", CaveFormat.IsInteriorTerrain(8) || CaveFormat.IsInteriorTerrain(9) || CaveFormat.IsInteriorTerrain(0), false);
+
+// Synthetic dungeon: boundary wall round the edge, granite inside, one 3x3 room at rows 10..12, cols 20..22,
+// with a door object (tptr 5) on (11, 23) - a blocked floor - and a lit flag already set on one wall.
+static byte[] MakeCave()
+{
+    var g = new byte[PlayerFormat.CaveBytes];
+    for (int r = 0; r < PlayerFormat.CaveRows; r++)
+        for (int c = 0; c < PlayerFormat.CaveCols; c++)
+        {
+            bool border = r == 0 || r == PlayerFormat.CaveRows - 1 || c == 0 || c == PlayerFormat.CaveCols - 1;
+            g[CaveFormat.CellOffset(r, c) + CaveFormat.FvalOff] = border ? CaveFormat.FvalBoundaryWall : CaveFormat.FvalGraniteWall;
+        }
+    for (int r = 10; r <= 12; r++)
+        for (int c = 20; c <= 22; c++)
+            g[CaveFormat.CellOffset(r, c) + CaveFormat.FvalOff] = CaveFormat.FvalDarkFloor;
+    g[CaveFormat.CellOffset(11, 23) + CaveFormat.FvalOff] = CaveFormat.FvalBlockedFloor;
+    g[CaveFormat.CellOffset(11, 23) + CaveFormat.TptrOff] = 5;
+    g[CaveFormat.CellOffset(11, 21) + CaveFormat.CptrOff] = 1;                     // the player
+    g[CaveFormat.CellOffset(9, 20) + CaveFormat.FlagsOff] = (byte)(CaveFormat.FlagLr | CaveFormat.FlagTl);
+    g[CaveFormat.CellOffset(9, 21) + CaveFormat.FlagsOff] = CaveFormat.FlagPl;      // already mapped
+    return g;
+}
+var cave = MakeCave();
+Check("synthetic level looks like a dungeon", CaveFormat.LooksLikeDungeon(cave), true);
+var shifted = new byte[PlayerFormat.CaveBytes + 1];
+cave.CopyTo(shifted, 1);
+Check("grid read one byte off is rejected", CaveFormat.LooksLikeDungeon(shifted), false);
+Check("grid read one byte off at its true start is accepted", CaveFormat.LooksLikeDungeon(shifted.AsSpan(1)), true);
+var oldLayout = new byte[PlayerFormat.CaveBytes];                          // the old trainer's guess: fval at byte 0
+for (int i = 0; i < oldLayout.Length; i += 4) oldLayout[i] = cave[i + CaveFormat.FvalOff];
+Check("grid with fval at byte 0 (old layout) is rejected", CaveFormat.LooksLikeDungeon(oldLayout), false);
+var town = (byte[])cave.Clone();
+town[CaveFormat.CellOffset(30, 100) + CaveFormat.FvalOff] = 0;             // a cell outside a 22x66 town
+Check("grid with a NULL_WALL inside (town / mid-generation) is rejected", CaveFormat.LooksLikeDungeon(town), false);
+var noBorder = (byte[])cave.Clone();
+noBorder[CaveFormat.CellOffset(65, 197) + CaveFormat.FvalOff] = CaveFormat.FvalGraniteWall;
+Check("grid missing one boundary cell is rejected", CaveFormat.LooksLikeDungeon(noBorder), false);
+
+var reveal = CaveFormat.RevealBits(cave);
+var revealByCell = reveal.ToDictionary(x => x.Cell, x => x.Bits);
+int Cell(int r, int c) => r * PlayerFormat.CaveCols + c;
+Check("walls next to floor get pl: 16-cell ring - door + 3 walls beyond the door (it is a floor too) - 1 pre-mapped", reveal.Count(x => x.Bits == CaveFormat.FlagPl), 16 - 1 + 3 - 1);
+Check("wall beyond the door (11,24) gets pl", revealByCell.GetValueOrDefault(Cell(11, 24)), CaveFormat.FlagPl);
+Check("wall (9,20) gets pl only", revealByCell.GetValueOrDefault(Cell(9, 20)), CaveFormat.FlagPl);
+Check("already-mapped wall (9,21) is not rewritten", revealByCell.ContainsKey(Cell(9, 21)), false);
+Check("door cell (11,23) gets fm", revealByCell.GetValueOrDefault(Cell(11, 23)), CaveFormat.FlagFm);
+Check("floor cells without objects are untouched", revealByCell.ContainsKey(Cell(11, 21)), false);
+Check("rock far from any floor is untouched", revealByCell.ContainsKey(Cell(40, 100)), false);
+Check("boundary wall next to no floor is untouched", revealByCell.ContainsKey(Cell(0, 0)), false);
+Check("only pl/fm bits are ever added", reveal.All(x => (x.Bits & ~(CaveFormat.FlagPl | CaveFormat.FlagFm)) == 0), true);
+// Apply the reveal the way the trainer does (OR into the flag byte) and prove nothing else moved.
+var applied = (byte[])cave.Clone();
+foreach (var (cellIx, bits) in reveal) applied[cellIx * 4 + CaveFormat.FlagsOff] |= bits;
+bool othersSame = true;
+for (int i = 0; i < cave.Length; i++)
+    if (i % 4 != CaveFormat.FlagsOff && applied[i] != cave[i]) othersSame = false;
+Check("reveal leaves cptr/tptr/fval bytes unchanged", othersSame, true);
+Check("reveal keeps existing lr/tl bits on (9,20)", applied[CaveFormat.CellOffset(9, 20) + CaveFormat.FlagsOff], (byte)(CaveFormat.FlagLr | CaveFormat.FlagTl | CaveFormat.FlagPl));
+Check("a second reveal has nothing left to do", CaveFormat.RevealBits(applied).Count, 0);
 Console.WriteLine();
 
-Console.WriteLine("Stat encoding (3..18/100, Confirmed):");
-Check("decode 3 -> 3", PlayerFormat.DecodeStat(3, 0), 3);
-Check("decode 18/00 -> 18", PlayerFormat.DecodeStat(18, 0), 18);
-Check("decode 18/40 -> 58", PlayerFormat.DecodeStat(18, 40), 58);
-Check("decode 18/100 -> 118", PlayerFormat.DecodeStat(18, 100), 118);
-Check("encode 3 -> (3,0)", PlayerFormat.EncodeStat(3), (3, 0));
-Check("encode 18 -> (18,0)", PlayerFormat.EncodeStat(18), (18, 0));
-Check("encode 58 -> (18,40)", PlayerFormat.EncodeStat(58), (18, 40));
-Check("encode 118 -> (18,100)", PlayerFormat.EncodeStat(118), (18, 100));
-Check("encode 200 clamps to (18,100)", PlayerFormat.EncodeStat(200), (18, 100));
+Console.WriteLine("inven_type (types.h, DJGPP layout):");
+Check("struct size is 44", InvenTypeFormat.StructSize, 44);
+Check("index/name2/inscrip/flags at 0/2/3/16", (InvenTypeFormat.IndexOff, InvenTypeFormat.Name2Off, InvenTypeFormat.InscripOff, InvenTypeFormat.FlagsOff), (0, 2, 3, 16));
+Check("tval/tchar/p1/cost at 20/21/22/24", (InvenTypeFormat.TvalOff, InvenTypeFormat.TcharOff, InvenTypeFormat.P1Off, InvenTypeFormat.CostOff), (20, 21, 22, 24));
+Check("subval/number/weight at 28/29/30", (InvenTypeFormat.SubValOff, InvenTypeFormat.NumberOff, InvenTypeFormat.WeightOff), (28, 29, 30));
+Check("tohit/todam/ac/toac at 32/34/36/38", (InvenTypeFormat.ToHitOff, InvenTypeFormat.ToDamOff, InvenTypeFormat.AcOff, InvenTypeFormat.ToAcOff), (32, 34, 36, 38));
+Check("damage/level/ident at 40/42/43", (InvenTypeFormat.DamageOff, InvenTypeFormat.LevelOff, InvenTypeFormat.IdentOff), (40, 42, 43));
+Check("array is 34 x 44 bytes", InvenTypeFormat.ArrayBytes, 34 * 44);
+Check("OBJ_NOTHING is 417", InvenTypeFormat.ObjNothing, 417);
+
+// Synthetic inventory: a Food Ration (object 344, tval 80) x5 in slot a, a Dagger (Stiletto) (object 30, tval 23) in
+// slot b, the rest of the pack empty, Soft Leather Armor (object 103, tval 36) worn on the body.
+static void PutSlot(byte[] arr, int slot, int index, byte tval, byte number, short p1)
+{
+    int o = slot * InvenTypeFormat.StructSize;
+    arr[o + InvenTypeFormat.IndexOff] = (byte)index; arr[o + InvenTypeFormat.IndexOff + 1] = (byte)(index >> 8);
+    arr[o + InvenTypeFormat.TvalOff] = tval;
+    arr[o + InvenTypeFormat.NumberOff] = number;
+    arr[o + InvenTypeFormat.P1Off] = (byte)p1; arr[o + InvenTypeFormat.P1Off + 1] = (byte)(p1 >> 8);
+}
+static byte[] MakeInventory()
+{
+    var arr = new byte[InvenTypeFormat.ArrayBytes];
+    for (int i = 0; i < PlayerFormat.InvenArraySize; i++) PutSlot(arr, i, InvenTypeFormat.ObjNothing, 0, 0, 0);
+    PutSlot(arr, 0, 344, 80, 5, 0);
+    PutSlot(arr, 1, 30, 23, 1, 0);
+    PutSlot(arr, PlayerFormat.InvenBody, 103, 36, 1, 0);
+    return arr;
+}
+var inv = MakeInventory();
+Check("synthetic inventory is accepted with anchor a = Food (80)", InvenTypeFormat.LooksLikeInventory(inv, 0, 80), true);
+Check("anchor b = Sword (23) accepted", InvenTypeFormat.LooksLikeInventory(inv, 1, 23), true);
+Check("wrong anchor tval rejected", InvenTypeFormat.LooksLikeInventory(inv, 0, 23), false);
+var invShift = new byte[InvenTypeFormat.ArrayBytes + 20];
+inv.CopyTo(invShift, 20);
+Check("array seen through the old tval-at-0 guess is rejected", InvenTypeFormat.LooksLikeInventory(invShift, 0, 80), false);
+var gap = MakeInventory();
+PutSlot(gap, 0, InvenTypeFormat.ObjNothing, 0, 0, 0);
+Check("pack with an item after an empty slot is rejected", InvenTypeFormat.LooksLikeInventory(gap, 1, 23), false);
+var badTval = MakeInventory();
+PutSlot(badTval, 5, 200, 99, 1, 0);
+Check("slot with an unknown tval (99) is rejected", InvenTypeFormat.LooksLikeInventory(badTval, 0, 80), false);
+var badEmpty = MakeInventory();
+PutSlot(badEmpty, 30, 12, 0, 0, 0);
+Check("empty slot that is not OBJ_NOTHING is rejected", InvenTypeFormat.LooksLikeInventory(badEmpty, 0, 80), false);
+var zeroStack = MakeInventory();
+PutSlot(zeroStack, 0, 344, 80, 0, 0);
+Check("occupied slot with a zero stack is rejected", InvenTypeFormat.LooksLikeInventory(zeroStack, 0, 80), false);
+Check("IsValidSlot accepts the food slot", InvenTypeFormat.IsValidSlot(inv.AsSpan(0, 44)), true);
+Console.WriteLine();
+
+
+Console.WriteLine("Stat encoding (one byte, 3..118; misc3.c cnv_stat / modify_stat):");
+Check("stat min is 3", PlayerFormat.StatMin, 3);
+Check("stat max is 118 (18/100)", PlayerFormat.StatMax, 118);
 Check("format 3 -> '3'", PlayerFormat.FormatStat(3), "3");
 Check("format 18 -> '18'", PlayerFormat.FormatStat(18), "18");
+Check("format 19 -> '18/01'", PlayerFormat.FormatStat(19), "18/01");
 Check("format 58 -> '18/40'", PlayerFormat.FormatStat(58), "18/40");
 Check("format 118 -> '18/100'", PlayerFormat.FormatStat(118), "18/100");
+Check("parse '16' -> 16", PlayerFormat.ParseStat("16"), (int?)16);
+Check("parse '18' -> 18", PlayerFormat.ParseStat("18"), (int?)18);
+Check("parse '18/50' -> 68 (one byte, 18 + xx)", PlayerFormat.ParseStat("18/50"), (int?)68);
+Check("parse '18/100' -> 118", PlayerFormat.ParseStat("18/100"), (int?)118);
+Check("parse '19' -> null (19 prints as 18/01)", PlayerFormat.ParseStat("19"), (int?)null);
+Check("parse '17/50' -> null", PlayerFormat.ParseStat("17/50"), (int?)null);
+Check("parse '18/101' -> null", PlayerFormat.ParseStat("18/101"), (int?)null);
+Check("every stat 3..118 round-trips through Format/Parse",
+    Enumerable.Range(3, 116).All(v => PlayerFormat.ParseStat(PlayerFormat.FormatStat(v)) == v), true);
+Check("118 fits one byte", ScanValue.FitsWidth(PlayerFormat.StatMax, ScanWidth.Byte), true);
 Console.WriteLine();
 
-Console.WriteLine("Monster book (curated roster, Confirmed Balrog id):");
-Check("Balrog id is 23", MonsterBook.BalrogId, 23);
-Check("Balrog entry exists", MonsterBook.Balrog is not null, true);
-Check("Balrog name", MonsterBook.Balrog!.Name, "Balrog of Moria");
-Check("Balrog is on depth 49", MonsterBook.Balrog.Level, 49);
-Check("Balrog is a Balrog", MonsterBook.Balrog.IsBalrog, true);
-Check("roster has at least 25 entries", MonsterBook.Creatures.Count >= 25, true);
-Check("Balrog is the last entry", MonsterBook.Creatures[^1].Id, MonsterBook.BalrogId);
+Console.WriteLine("player_type offsets (types.h under the DJGPP i386 ABI):");
+Check("misc.au (gold) at 28 (after name[27] + male)", PlayerFormat.MiscAuOff, 28);
+Check("misc.max_exp at 32", PlayerFormat.MiscMaxExpOff, 32);
+Check("misc.exp at 36", PlayerFormat.MiscExpOff, 36);
+Check("misc.lev at 48", PlayerFormat.MiscLevOff, 48);
+Check("misc.mana (max mana) at 60", PlayerFormat.MiscManaOff, 60);
+Check("misc.mhp (max HP) at 62", PlayerFormat.MiscMhpOff, 62);
+Check("misc.pclass at 88 / prace at 89", (PlayerFormat.MiscPclassOff, PlayerFormat.MiscPraceOff), (88, 89));
+Check("misc.cmana at 92", PlayerFormat.MiscCmanaOff, 92);
+Check("misc.chp at 96", PlayerFormat.MiscChpOff, 96);
+Check("misc size is 340 (history[4][60] at 100)", PlayerFormat.MiscSize, 100 + 4 * 60);
+Check("stats.max_stat at 340", PlayerFormat.StatsMaxOff, 340);
+Check("stats.cur_stat at 346", PlayerFormat.StatsCurOff, 346);
+Check("stats.mod_stat at 352", PlayerFormat.StatsModOff, 352);
+Check("stats.use_stat at 364", PlayerFormat.StatsUseOff, 364);
+Check("flags at 372 (370 rounded to 4)", PlayerFormat.FlagsOff, 372);
+Check("flags.food at 384", PlayerFormat.FlagsFoodOff, 384);
+Check("stat names in A_STR..A_CHR order", string.Join(",", PlayerFormat.StatNames), "STR,INT,WIS,DEX,CON,CHR");
+Check("food max is PLAYER_FOOD_MAX 15000", PlayerFormat.FoodMax, 15000);
 Console.WriteLine();
 
-Console.WriteLine("Level book (51-level descent):");
-Check("level count is 21 (curated subset)", LevelBook.Levels.Count, 21);
+Console.WriteLine("Monster book (monsters.c c_list):");
+Check("roster has all 279 creatures", MonsterBook.Creatures.Count, PlayerFormat.MaxCreatures);
+Check("ids are the c_list indices", MonsterBook.Creatures.Select((c, i) => c.Id == i).All(x => x), true);
+Check("Balrog id is 278 (last c_list entry)", MonsterBook.BalrogId, 278);
+Check("Balrog name", MonsterBook.Balrog.Name, "Balrog");
+Check("Balrog c_list level is 100", MonsterBook.Balrog.Level, 100);
+Check("Balrog is 75d40, AC 125, 55000 XP", (MonsterBook.Balrog.HitDice, MonsterBook.Balrog.ArmorClass, MonsterBook.Balrog.Exp), ("75d40", 125, 55000));
+Check("Balrog is the only IsBalrog entry", MonsterBook.Creatures.Count(c => c.IsBalrog), 1);
+Check("Balrog flagged as the win creature", MonsterBook.Balrog.Flags.StartsWith("win creature"), true);
+Check("only the Balrog carries the win flag", MonsterBook.Creatures.Count(c => c.Flags.Contains("win creature")), 1);
+Check("Evil Iggy is id 277, level 50", (MonsterBook.ById(277)?.Name, MonsterBook.ById(277)?.Level), ("Evil Iggy", (int?)50));
+Check("win creatures appear from level 50 (WIN_MON_APPEAR)", MonsterBook.WinCreatureDepth, 50);
+Check("no ordinary creature is native below 40", MonsterBook.Creatures.Where(c => !c.IsWinLevelCreature).Max(c => c.Level), MonsterBook.MaxMonsterLevel);
+Check("first entry is the Filthy Street Urchin (town)", (MonsterBook.ById(0)?.Name, MonsterBook.ById(0)?.Level), ("Filthy Street Urchin", (int?)0));
+Check("Vampire is level 27 (not 9)", MonsterBook.Creatures.Single(c => c.Name == "Vampire").Level, 27);
+Check("Vampire drains experience", MonsterBook.Creatures.Single(c => c.Name == "Vampire").Attacks.Contains("lower experience 18d8"), true);
+Check("young blue/white/green dragons are level 29", MonsterBook.Creatures.Where(c => c.Name is "Young Blue Dragon" or "Young White Dragon" or "Young Green Dragon").All(c => c.Level == 29), true);
+Check("Lich is level 34", MonsterBook.Creatures.Single(c => c.Name == "Lich").Level, 34);
+Check("Emperor Lich is level 40, 38d40", (MonsterBook.Creatures.Single(c => c.Name == "Emperor Lich").Level, MonsterBook.Creatures.Single(c => c.Name == "Emperor Lich").HitDice), (40, "38d40"));
+Check("Ancient Multi-Hued Dragon breathes all five", MonsterBook.Creatures.Single(c => c.Name == "Ancient Multi-Hued Dragon").Flags.Contains("breathes lightning/poison gas/acid/frost/fire"), true);
+Check("Kobold is level 1, 3d7, AC 16", (MonsterBook.ById(16)?.Name, MonsterBook.ById(16)?.Level, MonsterBook.ById(16)?.HitDice, MonsterBook.ById(16)?.ArmorClass), ("Kobold", (int?)1, "3d7", (int?)16));
+Check("Floating Eye gazes to paralyse", MonsterBook.Creatures.Single(c => c.Name == "Floating Eye").Attacks, "gaze to paralyse");
+Check("creature names are unique", MonsterBook.Creatures.Select(c => c.Name).Distinct().Count(), 279);
+Console.WriteLine();
+
+Console.WriteLine("Level book (milestone depths):");
+Check("level row count is 22", LevelBook.Levels.Count, 22);
+Check("depths ascend", LevelBook.Levels.Zip(LevelBook.Levels.Skip(1)).All(p => p.First.Depth < p.Second.Depth), true);
+Check("feet is depth x 50", LevelBook.Levels.All(l => l.Feet == l.Depth * 50), true);
 Check("town is depth 0", LevelBook.Town.Depth, 0);
 Check("town is town", LevelBook.Town.IsTown, true);
 Check("balrog level is depth 50", LevelBook.BalrogLevel.Depth, 50);
 Check("balrog level is balrog", LevelBook.BalrogLevel.IsBalrogLevel, true);
+Check("level 49 is not a Balrog level", new LevelInfo(49, 2450, "", "", "", "").IsBalrogLevel, false);
+Check("only the last row is a Balrog level", LevelBook.Levels.Count(l => l.IsBalrogLevel), 1);
 Check("ByDepth(0) is town", LevelBook.ByDepth(0)?.IsTown, true);
 Check("ByDepth(50) is balrog", LevelBook.ByDepth(50)?.IsBalrogLevel, true);
 Check("ByDepth(99) is null", LevelBook.ByDepth(99), null);
+Check("vampires listed at their native level 27", LevelBook.ByDepth(27)?.NotableMonsters.Contains("Vampire"), true);
+// Each (depth, creature) the Level book names must be that creature's c_list level in monsters.c.
+var levelBookCreatures = new (int Depth, string Name)[]
+{
+    (1, "Kobold"), (1, "Floating Eye"), (2, "Novice Mage"), (3, "Poltergeist"), (5, "Green Naga"),
+    (6, "Orc"), (7, "Lost Soul"), (10, "Brigand"), (12, "Swordsman"), (14, "Hill Giant"), (17, "Troll"),
+    (20, "Quylthulg"), (25, "Giant Troll"), (27, "Vampire"), (29, "Young Blue Dragon"), (29, "Young White Dragon"),
+    (29, "Young Green Dragon"), (30, "Grave Wight"), (34, "Lich"), (34, "Master Vampire"), (35, "Young Black Dragon"),
+    (35, "Young Red Dragon"), (35, "Mature White Dragon"), (37, "King Vampire"), (37, "King Lich"),
+    (39, "Ancient Blue Dragon"), (40, "Emperor Lich"), (40, "Ancient Red Dragon"), (40, "Ancient Multi-Hued Dragon"),
+};
+foreach (var (depth, name) in levelBookCreatures)
+    Check($"{name} is native to level {depth} and that row exists",
+        (MonsterBook.Creatures.Single(c => c.Name == name).Level, LevelBook.ByDepth(depth) is not null), (depth, true));
 Console.WriteLine();
 
-Console.WriteLine("Item book (Confirmed tval categories):");
-Check("item count is 27", ItemBook.Items.Count, 27);
-Check("first item is Shovel (tval 1)", ItemBook.Items[0].Tval, 1);
-Check("ByTval(1) is Shovel", ItemBook.ByTval(1)?.Category, "Shovel");
+Console.WriteLine("Item book (constant.h TV_* values):");
+Check("item category count is 31", ItemBook.Items.Count, 31);
+Check("tvals are unique", ItemBook.Items.Select(i => i.Tval).Distinct().Count(), ItemBook.Items.Count);
+Check("TV_SWORD is 23", ItemBook.ByTval(23)?.Category, "Sword");
+Check("TV_HAFTED 21 / TV_POLEARM 22 / TV_DIGGING 25", (ItemBook.ByTval(21)?.Category, ItemBook.ByTval(22)?.Category, ItemBook.ByTval(25)?.Category), ("Hafted Weapon", "Polearm", "Digger"));
+Check("TV_RING is 45, TV_AMULET 40", (ItemBook.ByTval(45)?.Category, ItemBook.ByTval(40)?.Category), ("Ring", "Amulet"));
+Check("TV_STAFF 55, TV_WAND 65", (ItemBook.ByTval(55)?.Category, ItemBook.ByTval(65)?.Category), ("Staff", "Wand"));
+Check("scrolls 70/71, potions 75/76", (ItemBook.ByTval(70)?.Category, ItemBook.ByTval(71)?.Category, ItemBook.ByTval(75)?.Category, ItemBook.ByTval(76)?.Category), ("Scroll", "Scroll", "Potion", "Potion"));
+Check("TV_FOOD 80, books 90/91", (ItemBook.ByTval(80)?.Category, ItemBook.ByTval(90)?.Category, ItemBook.ByTval(91)?.Category), ("Food", "Magic Book", "Prayer Book"));
+Check("TV_CHEST is 2, TV_SOFT_ARMOR 36", (ItemBook.ByTval(2)?.Category, ItemBook.ByTval(36)?.Category), ("Chest", "Soft Armour"));
+Check("old invented tvals are gone (5, 26, 35 as ring)", (ItemBook.ByTval(5), ItemBook.ByTval(26), ItemBook.ByTval(35)?.Category), ((ItemInfo?)null, (ItemInfo?)null, "Hard Armour"));
 Check("ego weapons count is 8", ItemBook.EgoWeapons.Count, 8);
 Check("crowns count is 6", ItemBook.Crowns.Count, 6);
 Check("wearable flags count is 16", ItemBook.WearableFlags.Count, 16);
 Console.WriteLine();
 
-Console.WriteLine("Spell book (Confirmed 31 mage + 31 priest):");
+Console.WriteLine("Spell book (player.c magic_spell / spell_names, treasure.c books):");
 Check("mage spell count is 31", SpellBook.MageSpells.Count, 31);
 Check("priest prayer count is 31", SpellBook.PriestPrayers.Count, 31);
-Check("first mage spell is Magic Missile", SpellBook.MageSpells[0].Name, "Magic Missile");
-Check("first mage letter is 'a'", SpellBook.MageSpells[0].Letter, "a");
-Check("last mage letter is 'E'", SpellBook.MageSpells[^1].Letter, "E");
-Check("last priest letter is 'E'", SpellBook.PriestPrayers[^1].Letter, "E");
-Check("all spell letters are unique within mage", SpellBook.MageSpells.Select(s => s.Letter).Distinct().Count(), 31);
-Check("all spell letters are unique within priest", SpellBook.PriestPrayers.Select(s => s.Letter).Distinct().Count(), 31);
-Check("Word of Destruction is offensive", SpellBook.MageSpells.First(s => s.Name == "Word of Destruction").IsOffensive, false);
-Check("Magic Missile is offensive", SpellBook.MageSpells.First(s => s.Name == "Magic Missile").IsOffensive, true);
+Check("indices are 0..30", SpellBook.MageSpells.Select((sp, i) => sp.Index == i).All(x => x) && SpellBook.PriestPrayers.Select((sp, i) => sp.Index == i).All(x => x), true);
+Check("first mage spell is Magic Missile, L1, 1 mana, 22% fail", (SpellBook.MageSpells[0].Name, SpellBook.MageSpells[0].MinLevel, SpellBook.MageSpells[0].ManaCost, SpellBook.MageSpells[0].BaseFail), ("Magic Missile", 1, 1, 22));
+Check("Magic Missile does 2d6", SpellBook.MageSpells[0].Damage, "2d6");
+Check("mage spell 4 is Cure Light Wounds", SpellBook.MageSpells[4].Name, "Cure Light Wounds");
+Check("last mage spell is Genocide, L37, 25 mana", (SpellBook.MageSpells[^1].Name, SpellBook.MageSpells[^1].MinLevel, SpellBook.MageSpells[^1].ManaCost), ("Genocide", 37, 25));
+Check("Word of Destruction is L33, 21 mana", (SpellBook.MageSpells[29].Name, SpellBook.MageSpells[29].MinLevel, SpellBook.MageSpells[29].ManaCost), ("Word of Destruction", 33, 21));
+Check("Fire Ball does 72", SpellBook.MageSpells.Single(sp => sp.Name == "Fire Ball").Damage, "72");
+Check("first prayer is Detect Evil", SpellBook.PriestPrayers[0].Name, "Detect Evil");
+Check("last prayer is Holy Word, L39, 32 mana", (SpellBook.PriestPrayers[^1].Name, SpellBook.PriestPrayers[^1].MinLevel, SpellBook.PriestPrayers[^1].ManaCost), ("Holy Word", 39, 32));
+Check("Orb of Draining is prayer 17", SpellBook.PriestPrayers[17].Name, "Orb of Draining");
+Check("no Word of Recall spell or prayer", SpellBook.All.Any(sp => sp.Name.Contains("Recall")), false);
+Check("no Invulnerability/Resurrection prayer", SpellBook.PriestPrayers.Any(sp => sp.Name is "Invulnerability" or "Resurrection" or "Restore Life"), false);
+Check("each realm has 4 books", (SpellBook.MageSpells.Select(sp => sp.Book).Distinct().Count(), SpellBook.PriestPrayers.Select(sp => sp.Book).Distinct().Count()), (4, 4));
+Check("mage book order matches MageBooks", SpellBook.MageSpells.Select(sp => sp.Book).Distinct().SequenceEqual(SpellBook.MageBooks), true);
+Check("priest book order matches PriestBooks", SpellBook.PriestPrayers.Select(sp => sp.Book).Distinct().SequenceEqual(SpellBook.PriestBooks), true);
+Check("mage book sizes 7/9/8/7 (treasure.c 0x7F/0xFF80/0xFF0000/0x7F000000)",
+    string.Join("/", SpellBook.MageSpells.GroupBy(sp => sp.Book).Select(g => g.Count())), "7/9/8/7");
+Check("priest book sizes 8/8/9/6 (0xFF/0xFF00/0x1FF0000/0x7E000000)",
+    string.Join("/", SpellBook.PriestPrayers.GroupBy(sp => sp.Book).Select(g => g.Count())), "8/8/9/6");
+Check("every book starts at letter 'a' and runs consecutively",
+    SpellBook.All.GroupBy(sp => sp.Realm + sp.Book).All(g => g.Select((sp, i) => sp.Letter == ((char)('a' + i)).ToString()).All(x => x)), true);
+Check("Confusion is 'a' in Magick I", (SpellBook.MageSpells[7].Name, SpellBook.MageSpells[7].Book, SpellBook.MageSpells[7].Letter), ("Confusion", "Magick I", "a"));
+Check("Prayer is 'a' in Exorcisms and Dispellings", (SpellBook.PriestPrayers[25].Name, SpellBook.PriestPrayers[25].Letter), ("Prayer", "a"));
+Check("Rangers learn every mage spell but Genocide", SpellBook.MageSpells.Count(sp => sp.OtherClasses.Contains("Ranger")), 30);
+Check("Rangers get Magic Missile at 3", SpellBook.MageSpells[0].OtherClasses, "Ranger 3/1");
+Check("Rogues learn 13 mage spells, from level 5", (SpellBook.MageSpells.Count(sp => sp.OtherClasses.Contains("Rogue")), SpellBook.MageSpells[1].OtherClasses.StartsWith("Rogue 5/1")), (13, true));
+Check("Paladins learn every prayer", SpellBook.PriestPrayers.All(sp => sp.OtherClasses.StartsWith("Paladin ")), true);
+Check("Word of Destruction is not offensive", SpellBook.MageSpells.First(sp => sp.Name == "Word of Destruction").IsOffensive, false);
+Check("Magic Missile is offensive", SpellBook.MageSpells.First(sp => sp.Name == "Magic Missile").IsOffensive, true);
 Console.WriteLine();
 
-Console.WriteLine("Race & class books (Confirmed):");
+Console.WriteLine("Race & class books (player.c race[] / class[]):");
 Check("race count is 8", RaceBook.Races.Count, 8);
 Check("first race is Human", RaceBook.Races[0].Name, "Human");
 Check("last race is Half-Troll", RaceBook.Races[^1].Name, "Half-Troll");
-Check("Half-Troll is Warrior only", RaceBook.Races[^1].AllowedClasses, "0");
+Check("rtclass masks 3F/3F/1F/0B/0F/05/0D/05", string.Join("/", RaceBook.Races.Select(r => r.ClassMask.ToString("X2"))), "3F/3F/1F/0B/0F/05/0D/05");
+Check("Half-Troll can be Warrior or Priest", RaceBook.Races[RaceBook.RaceHalfTroll].AllowedClasses, "Warrior, Priest");
+Check("Half-Troll can be Priest (2)", RaceBook.Races[RaceBook.RaceHalfTroll].CanBe(ClassBook.ClassPriest), true);
+Check("Half-Troll cannot be Mage", RaceBook.Races[RaceBook.RaceHalfTroll].CanBe(ClassBook.ClassMage), false);
 Check("Human can be Mage (1)", RaceBook.Races[0].CanBe(1), true);
-// P0 regression guards: the fixed race/class tables. Halfling/Gnome/Half-Orc must allow Rogue (3),
-// not Paladin (5); Elf uses the "any except Paladin" rule.
-Check("Halfling allows Warrior/Mage/Rogue", RaceBook.Races[RaceBook.RaceHalfling].AllowedClasses, "0,1,3");
-Check("Halfling can be Rogue (3)", RaceBook.Races[RaceBook.RaceHalfling].CanBe(ClassBook.ClassRogue), true);
+Check("Human allows any class", RaceBook.Races[0].AllowedClasses, "any");
+Check("Halfling allows Warrior/Mage/Rogue", RaceBook.Races[RaceBook.RaceHalfling].AllowedClasses, "Warrior, Mage, Rogue");
 Check("Halfling cannot be Paladin (5)", RaceBook.Races[RaceBook.RaceHalfling].CanBe(ClassBook.ClassPaladin), false);
-Check("Gnome allows Warrior/Mage/Priest/Rogue", RaceBook.Races[RaceBook.RaceGnome].AllowedClasses, "0,1,2,3");
-Check("Gnome can be Priest (2)", RaceBook.Races[RaceBook.RaceGnome].CanBe(ClassBook.ClassPriest), true);
-Check("Half-Orc allows Warrior/Priest/Rogue", RaceBook.Races[RaceBook.RaceHalfOrc].AllowedClasses, "0,2,3");
-Check("Elf cannot be Paladin (any-except)", RaceBook.Races[RaceBook.RaceElf].CanBe(ClassBook.ClassPaladin), false);
-Check("Elf can be Warrior", RaceBook.Races[RaceBook.RaceElf].CanBe(ClassBook.ClassWarrior), true);
+Check("Gnome allows Warrior/Mage/Priest/Rogue", RaceBook.Races[RaceBook.RaceGnome].AllowedClasses, "Warrior, Mage, Priest, Rogue");
+Check("Dwarf allows Warrior/Priest", RaceBook.Races[RaceBook.RaceDwarf].AllowedClasses, "Warrior, Priest");
+Check("Half-Orc allows Warrior/Priest/Rogue", RaceBook.Races[RaceBook.RaceHalfOrc].AllowedClasses, "Warrior, Priest, Rogue");
+Check("Elf cannot be Paladin", RaceBook.Races[RaceBook.RaceElf].CanBe(ClassBook.ClassPaladin), false);
+Check("Elf can be Ranger", RaceBook.Races[RaceBook.RaceElf].CanBe(ClassBook.ClassRanger), true);
+Check("race hit dice 10/9/8/6/7/9/10/12", string.Join("/", RaceBook.Races.Select(r => r.HitDie)), "10/9/8/6/7/9/10/12");
+Check("race exp factors 100/110/120/110/125/120/110/120", string.Join("/", RaceBook.Races.Select(r => r.ExpFactor)), "100/110/120/110/125/120/110/120");
+Check("Half-Troll adjustments +4/-4/-2/-4/+3/-6", (RaceBook.Races[7].Str, RaceBook.Races[7].Int, RaceBook.Races[7].Wis, RaceBook.Races[7].Dex, RaceBook.Races[7].Con, RaceBook.Races[7].Chr), (4, -4, -2, -4, 3, -6));
+Check("Human has no infravision, Dwarf 5", (RaceBook.Races[0].Infravision, RaceBook.Races[RaceBook.RaceDwarf].InfraRange), (false, 5));
 Check("class count is 6", ClassBook.Classes.Count, 6);
 Check("first class is Warrior", ClassBook.Classes[0].Name, "Warrior");
-Check("Warrior prime is STR", ClassBook.Classes[0].PrimeStat, "STR");
-Check("Mage hit die is d4", ClassBook.Classes[1].HitDie, "d4");
+Check("class hit-die bonuses 9/0/2/6/4/6 (added to the race's)", string.Join("/", ClassBook.Classes.Select(c => c.HitDieBonus)), "9/0/2/6/4/6");
+Check("Mage hit die is the race's alone", ClassBook.Classes[ClassBook.ClassMage].HitDie, "race + 0");
+Check("Half-Troll Warrior hit die is 21", RaceBook.Races[RaceBook.RaceHalfTroll].HitDie + ClassBook.Classes[ClassBook.ClassWarrior].HitDieBonus, 21);
+Check("class exp factors 0/30/20/0/40/35", string.Join("/", ClassBook.Classes.Select(c => c.ExpFactor)), "0/30/20/0/40/35");
+Check("first spell levels 0/1/1/5/3/1", string.Join("/", ClassBook.Classes.Select(c => c.FirstSpellLevel)), "0/1/1/5/3/1");
+Check("Priest notes do not claim a blunt-weapon rule", ClassBook.Classes[ClassBook.ClassPriest].Notes.Contains("Blunt weapons only"), false);
+Check("skill gains: Warrior 4/4/2/2/3, Rogue 3/4/3/4/3", (ClassBook.Classes[0].SkillRow, ClassBook.Classes[3].SkillRow), ("4/4/2/2/3", "3/4/3/4/3"));
+Check("Warrior primary stats per the manual", ClassBook.Classes[0].PrimeStat, "STR, CON");
 Console.WriteLine();
 
 Console.WriteLine("Paragraph book (recall renderer):");
-var balrog = MonsterBook.Balrog!;
+var balrog = MonsterBook.Balrog;
 string para = ParagraphBook.Render(balrog);
 Check("Balrog paragraph mentions the win condition", para.Contains("WIN CONDITION", StringComparison.OrdinalIgnoreCase), true);
 Check("Balrog paragraph mentions its name", para.Contains("Balrog", StringComparison.OrdinalIgnoreCase), true);
 Check("Render(unknown id) returns null", ParagraphBook.Render(9999), null);
+Check("Balrog paragraph says it appears from level 50", para.Contains("level 50"), true);
+Check("Quylthulg paragraph says it has no attacks", ParagraphBook.Render(174)?.Contains("Attacks: none"), true);
 var mice = ParagraphBook.Search("Mouse").ToList();
 Check("search 'Mouse' finds the Mouse", mice.Count >= 1, true);
-Check("search 'Mouse' first result is Mouse", mice[0].Name, "Mouse");
+Check("search 'Mouse' first result is Giant White Mouse", mice[0].Name, "Giant White Mouse");
+Check("search 'undead' finds the Vampire", ParagraphBook.Search("undead").Any(c => c.Name == "Vampire"), true);
 Console.WriteLine();
 
 Console.WriteLine("ScanGuide (guided scan recipes):");
 Check("recipe count is 14", ScanGuide.Recipes.Count, 14);
 var chp = ScanGuide.Recipes.First(r => r.Field == "chp");
-Check("chp is Int32", chp.Width, ScanWidth.Int32);
+Check("chp is Int16 (types.h int16 chp)", chp.Width, ScanWidth.Int16);
+Check("mhp (max HP) is Int16", ScanGuide.ByField("mhp")?.Width, ScanWidth.Int16);
+Check("mhp is labelled Max HP", ScanGuide.ByField("mhp")?.DisplayName, "Max HP");
+Check("cmana is Int16", ScanGuide.ByField("cmana")?.Width, ScanWidth.Int16);
+Check("mana (max mana) is Int16", ScanGuide.ByField("mana")?.Width, ScanWidth.Int16);
+Check("gold is Int32", ScanGuide.ByField("au")?.Width, ScanWidth.Int32);
+Check("food is Int16", ScanGuide.ByField("food")?.Width, ScanWidth.Int16);
 Check("chp suggested default is 30", chp.SuggestedDefault, 30L);
 var lev = ScanGuide.Recipes.First(r => r.Field == "lev");
 Check("lev is Int16", lev.Width, ScanWidth.Int16);
 Check("lev max is 40 (MaxLevel)", lev.TypicalMax, (long)PlayerFormat.MaxLevel);
 var str = ScanGuide.Recipes.First(r => r.Field == "str");
 Check("str is Byte", str.Width, ScanWidth.Byte);
-Check("str range is '3..100'", str.Range, "3..100");
+Check("str range is '3..118'", str.Range, "3..118");
+Check("all six stat recipes are Byte, 3..118",
+    new[] { "str", "int", "wis", "dex", "con", "chr" }.Select(ScanGuide.ByField).All(r => r is { Width: ScanWidth.Byte, TypicalMin: 3, TypicalMax: 118 }), true);
+Check("str hint tells you to scan 18 + xx", str.HowToRead.Contains("18 + xx"), true);
 Console.WriteLine();
 
 Console.WriteLine("ScanValue helpers (parse / fit / canonicalize):");

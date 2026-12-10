@@ -155,11 +155,13 @@ public sealed class TrainerEngine : IDisposable
         _mem is null ? -1 : _mem.ReadByte(FollowerTallyAddr(ShogunGame.PlayerIndex));
 
     /// <summary>Turn-by-turn walking directions from the current area to <paramref name="target"/>,
-    /// routed around impassable screens (BFS). Falls back to a straight-line hint if unreachable.</summary>
+    /// routed around impassable screens (BFS over the 32 x 8 overview grid). Falls back to a
+    /// straight-line hint if either end is not a screen on that grid.</summary>
     public string RouteTo(int target)
     {
         if (!GlobalsValid()) return "Globals not mapped.";
-        if (target < 0 || target > 254) return "Area must be 0–254.";
+        int lastArea = ShogunGame.ScreenRegion.Length - 1;
+        if (target < 0 || target > lastArea) return $"Area must be 0–{lastArea}.";
         int cur = ReadArea();
         if (cur < 0) return "Can't read current area.";
         if (cur == target) return $"You're already in area {target}.";
@@ -168,13 +170,16 @@ public sealed class TrainerEngine : IDisposable
         if (path is not null)
             return $"Area {cur} → {target} ({path.Length - 1} screens): {ShogunGame.Directions(path)}";
 
-        // No walkable path (e.g. an isolated screen like Zen Masters Palace): give the crow-flies hint.
+        // No walkable path: at 32 wide every real screen is connected, so one end is not a screen
+        // on the overview grid (or the area global is off-map). Give the crow-flies hint.
         int W = ShogunGame.MapWidth;
         int dCol = (target % W) - (cur % W), dRow = (target / W) - (cur / W);
         var parts = new List<string>();
         if (dCol != 0) parts.Add($"{(dCol > 0 ? "East" : "West")} {Math.Abs(dCol)}");
         if (dRow != 0) parts.Add($"{(dRow > 0 ? "South" : "North")} {Math.Abs(dRow)}");
-        return $"No walkable route to {target} (screen may be isolated). Straight line: {string.Join(", ", parts)}.";
+        string why = !ShogunGame.Passable(target) ? $"area {target} is not a screen on the overview grid"
+                   : $"your area {cur} is not on the overview grid";
+        return $"No walkable route to {target} ({why}). Straight line: {string.Join(", ", parts)}.";
     }
 
     /// <summary>

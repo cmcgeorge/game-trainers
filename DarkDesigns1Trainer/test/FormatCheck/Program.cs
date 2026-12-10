@@ -37,6 +37,7 @@ fileData[off + CharacterFormat.OffExists] = 1;
 fileData[off + CharacterFormat.OffNameLen] = 11;
 var nameBytes = System.Text.Encoding.ASCII.GetBytes("CHRISTOPHER");
 Array.Copy(nameBytes, 0, fileData, off + CharacterFormat.OffName, nameBytes.Length);
+fileData[off + CharacterFormat.OffKind] = CharacterFormat.KindHumanoid;
 fileData[off + CharacterFormat.OffStatus] = CharacterFormat.StatusFine;
 fileData[off + CharacterFormat.OffClass] = CharacterFormat.ClassFighter;
 WriteU16(fileData, off + CharacterFormat.OffStr, 17);
@@ -71,8 +72,9 @@ Check("experience", rec0.Experience, 0L);
 Check("next level", rec0.NextLevel, 1000L);
 Check("magic current", rec0.MagicCurrent, 0);
 Check("magic max", rec0.MagicMax, 0);
-Check("status", rec0.Status, 1);
+Check("status", rec0.Status, CharacterFormat.StatusFine);
 Check("status name", rec0.StatusName, "fine");
+Check("kind", rec0.Kind, CharacterFormat.KindHumanoid);
 Check("IsOccupied", rec0.IsOccupied, true);
 Check("pack starts empty", rec0.ItemCount, 0);
 Console.WriteLine();
@@ -125,6 +127,45 @@ Check("level 0 rejected", CharacterFormat.LooksLikeRecord(badLevel, CharacterFor
 var badName = (byte[])fileData.Clone();
 badName[CharacterFormat.HeaderSize + CharacterFormat.OffName] = (byte)'1';
 Check("non-letter name rejected", CharacterFormat.LooksLikeRecord(badName, CharacterFormat.HeaderSize), false);
+
+byte[] WithByte(int field, int value)
+{
+    var copy = (byte[])fileData.Clone();
+    copy[CharacterFormat.HeaderSize + field] = (byte)value;
+    return copy;
+}
+Check("dead status accepted", CharacterFormat.LooksLikeRecord(WithByte(CharacterFormat.OffStatus, CharacterFormat.StatusDead), CharacterFormat.HeaderSize), true);
+Check("status 5 rejected (no such condition)", CharacterFormat.LooksLikeRecord(WithByte(CharacterFormat.OffStatus, 5), CharacterFormat.HeaderSize), false);
+Check("kind 0 (beast) rejected", CharacterFormat.LooksLikeRecord(WithByte(CharacterFormat.OffKind, 0), CharacterFormat.HeaderSize), false);
+Check("kind 5 still accepted (old trainer builds wrote it)", CharacterFormat.LooksLikeRecord(WithByte(CharacterFormat.OffKind, 5), CharacterFormat.HeaderSize), true);
+Check("kind 6 rejected", CharacterFormat.LooksLikeRecord(WithByte(CharacterFormat.OffKind, 6), CharacterFormat.HeaderSize), false);
+Console.WriteLine();
+
+// --- status and creature kind ------------------------------------------------
+// The status byte is +0x3D, not +0x0F: the game's status-line printer reads es:[di+0x3D] and
+// prints " fine" / "  KO" / "STUNED" / "STONE" / " DEAD" for 0-4; +0x0F is the creature kind the
+// spell and damage code tests on a target (5 = chaos avatar, 2 = undead, 4 = golem).
+Console.WriteLine("Status and creature kind:");
+Check("status offset", CharacterFormat.OffStatus, 0x3D);
+Check("kind offset", CharacterFormat.OffKind, 0x0F);
+Check("status is the byte before pack slot A (base + 0x3D + slot)", CharacterFormat.OffStatus + 1, CharacterFormat.OffItems);
+Check("status codes", string.Join(",", CharacterFormat.StatusFine, CharacterFormat.StatusKO, CharacterFormat.StatusStuned,
+      CharacterFormat.StatusStone, CharacterFormat.StatusDead), "0,1,2,3,4");
+Check("status names are the status line's words", string.Join(",", CharacterFormat.StatusNames), "fine,KO,STUNED,STONE,DEAD");
+Check("kind names", string.Join(",", CharacterFormat.KindNames), "beast,humanoid,undead,demon,golem,chaos avatar");
+Check("unread gap 0x35-0x3C ends at the status byte", CharacterFormat.OffUnknown35 + 8, CharacterFormat.OffStatus);
+var statusRec = new CharacterRecord(fileData, CharacterFormat.HeaderSize);
+statusRec.Status = 9;
+Check("status write clamps high to DEAD", statusRec.Status, CharacterFormat.StatusDead);
+statusRec.Status = -1;
+Check("status write clamps low to fine", statusRec.Status, CharacterFormat.StatusFine);
+statusRec.Status = CharacterFormat.StatusStone;
+Check("status write leaves the kind byte alone", statusRec.Kind, CharacterFormat.KindHumanoid);
+Check("RestoreKind on a humanoid writes nothing", statusRec.RestoreKind(), false);
+statusRec.Bytes[CharacterFormat.OffKind] = CharacterFormat.KindChaosAvatar;
+Check("RestoreKind repairs a damaged kind", statusRec.RestoreKind(), true);
+Check("repaired kind is humanoid", statusRec.Kind, CharacterFormat.KindHumanoid);
+Check("RestoreKind left the status alone", statusRec.Status, CharacterFormat.StatusStone);
 Console.WriteLine();
 
 // --- roster geometry ---------------------------------------------------------
@@ -315,6 +356,42 @@ Console.WriteLine("Party-mirror staleness:");
 }
 Console.WriteLine();
 
+// --- status freeze and heal ---------------------------------------------------
+// The freeze and the heal actions must land on the status byte (+0x3D) in both copies, and must
+// not turn the character into another creature kind (+0x0F) on the way.
+Console.WriteLine("Status freeze and heal:");
+{
+    const int rosterAt = 100, mirrorAt = 500;
+    var host = new FakeHost(2048);
+    PlantCharacter(host.Mem, rosterAt, "HERO", CharacterFormat.ClassFighter, gold: 50);
+    PlantCharacter(host.Mem, mirrorAt, "HERO", CharacterFormat.ClassFighter, gold: 50);
+    var located = new LocatedCharacter((nuint)rosterAt, 0, new CharacterRecord(host.Mem, rosterAt));
+    located.Mirrors.Add((nuint)mirrorAt);
+    var vm = new CharacterViewModel(host, located) { FreezeStatus = true };
+
+    // The game knocks the character out in its working copy.
+    host.Mem[mirrorAt + CharacterFormat.OffStatus] = (byte)CharacterFormat.StatusKO;
+    vm.Poll();
+    Check("freeze puts the working copy back to fine", host.Mem[mirrorAt + CharacterFormat.OffStatus], (byte)CharacterFormat.StatusFine);
+    Check("freeze leaves the kind byte alone", host.Mem[mirrorAt + CharacterFormat.OffKind], (byte)CharacterFormat.KindHumanoid);
+
+    vm.FreezeStatus = false;
+    vm.Status = CharacterFormat.StatusStone;
+    Check("status edit lands on +0x3D", host.Mem[rosterAt + CharacterFormat.OffStatus], (byte)CharacterFormat.StatusStone);
+    Check("status edit reaches the working copy", host.Mem[mirrorAt + CharacterFormat.OffStatus], (byte)CharacterFormat.StatusStone);
+    Check("status edit leaves the kind byte alone", host.Mem[rosterAt + CharacterFormat.OffKind], (byte)CharacterFormat.KindHumanoid);
+
+    // A record an older build damaged by writing "DEAD" (5) into the kind byte.
+    host.Mem[rosterAt + CharacterFormat.OffKind] = CharacterFormat.KindChaosAvatar;
+    host.Mem[mirrorAt + CharacterFormat.OffKind] = CharacterFormat.KindChaosAvatar;
+    vm.Poll();
+    vm.FullHeal();
+    Check("heal clears the status", host.Mem[mirrorAt + CharacterFormat.OffStatus], (byte)CharacterFormat.StatusFine);
+    Check("heal repairs the kind in the roster", host.Mem[rosterAt + CharacterFormat.OffKind], (byte)CharacterFormat.KindHumanoid);
+    Check("heal repairs the kind in the working copy", host.Mem[mirrorAt + CharacterFormat.OffKind], (byte)CharacterFormat.KindHumanoid);
+}
+Console.WriteLine();
+
 // --- the editable slot view-model --------------------------------------------
 // This is what both the live party editor and the save editor bind a dropdown to, so its
 // read/write path and its option list are worth pinning without standing up a window.
@@ -453,6 +530,7 @@ for (int i = 0; i < 4; i++)
     multiData[o + CharacterFormat.OffExists] = 1;
     multiData[o + CharacterFormat.OffNameLen] = 5;
     System.Text.Encoding.ASCII.GetBytes($"HERO{i}").CopyTo(multiData, o + CharacterFormat.OffName);
+    multiData[o + CharacterFormat.OffKind] = CharacterFormat.KindHumanoid;
     multiData[o + CharacterFormat.OffStatus] = CharacterFormat.StatusFine;
     multiData[o + CharacterFormat.OffClass] = (byte)(i % 3 + 1);
     WriteU16(multiData, o + CharacterFormat.OffLevel, i + 1);
@@ -493,7 +571,8 @@ Check("item id count", ItemBook.All.Length, CharacterFormat.MaxItemId + 1);
 Check("monster count", MonsterBook.All.Length, 43);
 Check("level names count", GameFacts.LevelNames.Length, 5);
 Check("class names count", CharacterFormat.ClassNames.Length, 4);
-Check("status names count", CharacterFormat.StatusNames.Length, 6);
+Check("status names count", CharacterFormat.StatusNames.Length, 5);
+Check("kind names count", CharacterFormat.KindNames.Length, 6);
 Check("attribute names count", CharacterFormat.AttributeNames.Length, 5);
 Console.WriteLine();
 
@@ -761,6 +840,7 @@ if (gameDir != null)
                 Check("sample next level is 1000", sampleRec.NextLevel, 1000L);
                 Check("sample magic is 0 (a Fighter)", sampleRec.MagicCurrent, 0);
                 Check("sample status is fine", sampleRec.Status, CharacterFormat.StatusFine);
+                Check("sample kind is humanoid", sampleRec.Kind, CharacterFormat.KindHumanoid);
                 Check("sample pack is empty", sampleRec.ItemCount, 0);
                 Console.WriteLine($"  Sample character: {sampleRec.Name} (L{sampleRec.Level} {sampleRec.ClassName})");
                 Console.WriteLine($"  STR={sampleRec.Strength} DEX={sampleRec.Dexterity} CON={sampleRec.Constitution} INT={sampleRec.Intelligence} PIE={sampleRec.Piety}");
@@ -784,6 +864,57 @@ if (gameDir != null)
 else
 {
     Console.WriteLine("Game directory not found — skipping sample-file checks (not a failure).");
+}
+Console.WriteLine();
+
+// --- the unpacked EXE (if present) -------------------------------------------
+// Pins the status and kind offsets to the game's own code, using the LZEXE-unpacked DARKDES.EXE
+// kept in the trainer's git-ignored .docs/ folder. Skipped, not failed, when it is absent.
+string? unpackedExe = FindUnpackedExe();
+if (unpackedExe != null)
+{
+    Console.WriteLine($"Unpacked DARKDES.EXE found at {unpackedExe}:");
+    byte[] exe = File.ReadAllBytes(unpackedExe);
+    int Count(byte[] pattern) => System.Text.RegularExpressions.Regex.Matches(
+        System.Text.Encoding.Latin1.GetString(exe), System.Text.RegularExpressions.Regex.Escape(
+        System.Text.Encoding.Latin1.GetString(pattern))).Count;
+    // Status-line printer: mov al, es:[di+OffStatus]; cmp al, StatusFine.
+    Check("status-line printer reads es:[di+OffStatus] and tests for fine",
+          Count(new byte[] { 0x26, 0x8A, 0x45, CharacterFormat.OffStatus, 0x3C, CharacterFormat.StatusFine }), 1);
+    // ...and the five words it prints, in status-code order (Turbo Pascal length-prefixed strings).
+    var printed = new List<byte>();
+    foreach (var word in new[] { " fine", "  KO", "STUNED", "STONE", " DEAD" })
+    {
+        printed.Add((byte)word.Length);
+        printed.AddRange(System.Text.Encoding.ASCII.GetBytes(word));
+    }
+    Check("the printer's words, in code order, are StatusNames",
+          Count(printed.ToArray()) == 1 && string.Join(",", new[] { " fine", "  KO", "STUNED", "STONE", " DEAD" }
+              .Select(w => w.Trim())) == string.Join(",", CharacterFormat.StatusNames), true);
+    // The create routine builds the record at [bp-0x48]: exists = 1, kind = humanoid, status = fine.
+    Check("create routine writes exists, kind = humanoid and status = fine",
+          Count(new byte[] { 0xC6, 0x46, unchecked((byte)(CharacterFormat.OffExists - 0x48)), 1,
+                             0xC6, 0x46, unchecked((byte)(CharacterFormat.OffKind - 0x48)), CharacterFormat.KindHumanoid,
+                             0xC6, 0x46, unchecked((byte)(CharacterFormat.OffStatus - 0x48)), CharacterFormat.StatusFine }), 1);
+    // The spell code reflects off kind 5: cmp byte [di + 0x1360 + OffKind], KindChaosAvatar.
+    const int partyArray = 0x1360;
+    Check("chaos-avatar test is cmp [party + OffKind], 5",
+          Count(new byte[] { 0x80, 0xBD, (partyArray + CharacterFormat.OffKind) & 0xFF, (partyArray + CharacterFormat.OffKind) >> 8,
+                             CharacterFormat.KindChaosAvatar }), 1);
+    int kindSites = 0, statusSites = 0;
+    for (int i = 0; i + 2 < exe.Length; i++)
+    {
+        if ((exe[i] & 0xC7) != 0x85) continue;                      // ModRM [di+disp16]
+        int disp = exe[i + 1] | (exe[i + 2] << 8);
+        if (disp == partyArray + CharacterFormat.OffKind) kindSites++;
+        if (disp == partyArray + CharacterFormat.OffStatus) statusSites++;
+    }
+    Check("the kind byte is touched in exactly four places", kindSites, 4);
+    Check("the status byte (and pack slots beside it) in about seventy", statusSites >= 60, true);
+}
+else
+{
+    Console.WriteLine("Unpacked DARKDES.EXE not found in .docs — skipping code-pattern checks (not a failure).");
 }
 Console.WriteLine();
 
@@ -1477,6 +1608,7 @@ static void PlantCharacter(byte[] buf, int at, string name, int cls, int gold)
     buf[at + CharacterFormat.OffExists] = 1;
     buf[at + CharacterFormat.OffNameLen] = (byte)name.Length;
     System.Text.Encoding.ASCII.GetBytes(name).CopyTo(buf, at + CharacterFormat.OffName);
+    buf[at + CharacterFormat.OffKind] = CharacterFormat.KindHumanoid;
     buf[at + CharacterFormat.OffStatus] = CharacterFormat.StatusFine;
     buf[at + CharacterFormat.OffClass] = (byte)cls;
     for (int i = 0; i < CharacterFormat.AttributeCount; i++)
@@ -1613,6 +1745,16 @@ static string? FindGameDir()
     };
     foreach (var c in candidates)
         if (Directory.Exists(c)) return c;
+    return null;
+}
+
+static string? FindUnpackedExe()
+{
+    for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null; dir = dir.Parent)
+    {
+        string candidate = Path.Combine(dir.FullName, ".docs", "DARKDES_UNPACKED.EXE");
+        if (File.Exists(candidate)) return candidate;
+    }
     return null;
 }
 

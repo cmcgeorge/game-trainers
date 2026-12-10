@@ -281,10 +281,12 @@ Therefore, when modifying the party's coordinates or direction (either in live m
 `BLADE.DAT` (`4,723,042` bytes) starts with a flat table of **308** little-endian `uint32` file offsets (`0x0000..0x04CF`, where the first entry is `0x000004D0 = 308 × 4`).
 
 The archive itself stores no filenames. Instead, `BLADEM.EXE` stores the 308 null-terminated C-strings sequentially at file offset **`0x1BB0B`** (`DGROUP:0x525B`, length `3,287` bytes, ending with `"FX18.VOC\0"` at `0x1C7E1`). Three entries in that table (indices `154`, `155`, and `158`) are empty strings (`"\0"`) whose corresponding offsets in `BLADE.DAT` repeat the next file's offset (zero-length entries). Keeping those three empty entries preserves exact 1:1 alignment across all 308 slots:
-- Slot `146`: `ITEMNAME` (offset `0x16B3CA`, size `4,016` bytes) — 254 null-terminated English item names (`0..253`).
-- Slot `151`: `ITEMS.DAT` (offset `0x172D18`, size `3,060` bytes) — 255 × 12-byte item property records (`0..254`).
-- Slot `153`: `MONNAMES` (offset `0x174888`, size `1,005` bytes) — 78 null-terminated monster names.
-- Slot `265`: `TEXT.LTX` (offset `0x30C7FA`, size `17,845` bytes) — 836 null-terminated English UI and reference strings (classes, deities, skills, spells, spell schools, towns, weekdays, diseases, and attributes).
+- Slot `208`: `ITEMNAME` (offset `0x37F42A`, size `3,818` bytes) — 254 null-terminated English item names (`0..253`).
+- Slot `220`: `ITEMS.DAT` (offset `0x3904EA`, size `3,060` bytes) — 255 × 12-byte item property records (`0..254`).
+- Slot `209`: `MONNAMES` (offset `0x380314`, size `949` bytes) — 78 null-terminated monster names.
+- Slot `14`: `TEXT.LTX` (offset `0x02C308`, size `25,245` bytes) — 836 null-terminated English UI and reference strings (classes, deities, skills, spells, spell schools, towns, weekdays, diseases, and attributes).
+
+(Slot numbers, offsets and sizes re-measured against the GOG `BLADE.DAT` / `BLADEM.EXE`; `FormatCheck` re-reads `ITEMNAME`/`ITEMS.DAT` this way and compares every `ItemBook` row with them. Item `i` is `ITEMNAME` string `i` and `ITEMS.DAT` record `i`; Grimring is **181** — `"THE SWORD GRIMRING.."`, a magic sword — and `BLADEM.EXE` itself compares item IDs against `0xB5` at file offsets `0x2FCE5` (right-hand slot, hero `+0x1C0`) and `0x36E50` (the `+5` damage bonus), never against `0xAF` = 175, which is an `AMULET`.)
 
 ### 5.2 Item Pluralization Grammar (`ITEMNAME`)
 
@@ -313,4 +315,4 @@ Each of the 254 defined items (`0..253`, terminated by an `0xFF`-filled sentinel
 | `+0x07` | 1 | `u8` | `PriceUnit` | Currency multiplier (`1` = Heller, `10` = Silverthaler, `100` = Ducats) |
 | `+0x08` | 2 | `u16` | `BasePrice` | Base shop price in `PriceUnit`s |
 | `+0x0A` | 1 | `u8` | `Rarity` | Shop availability / rarity value |
-| `+0x0B` | 1 | `u8` | `MagicFlag` | `1` = innate magic item (e.g., Grimring, Magic Belt, Excalibur), `0` = mundane |
+| `+0x0B` | 1 | `u8` | `MagicFlag` | `1` = innate magic item (e.g., `THE SWORD GRIMRING` #181, `GIRDLE OF MIGHT` #183, `MAGIC BREADBAG` #184), `0` = mundane |

@@ -116,7 +116,8 @@ public static class HtmlCluebookWriter
     private static void Spells(StringBuilder s)
     {
         s.AppendLine("<h2 id=\"spells\">Mage spells and bard songs</h2>");
-        s.AppendLine("<p>The four mage arts are learned in sequence as characters change class: Magician, Conjurer, Sorcerer, and Wizard. Spell levels are independent per art. A Bard uses songs rather than mage spells; keep a bard supplied with an instrument and remember that songs are sustained effects, not ordinary spell casts.</p>");
+        // Art descriptions and class-change rules follow the DOS manual ("6. Magic", the Review Board section).
+        s.AppendLine("<p>There are four mage arts. Conjurers create things and heal; Magicians put magical effects on weapons, armour and walls (Vorpal Plating, Phase Door, Restoration); Sorcerers cast illusions and heighten awareness (Mind Jab, the Wind illusions, Second Sight); Wizards summon and bind supernatural creatures. A new mage starts as a Conjurer or a Magician. At the Review Board a mage with spell level 3 in one other art may become a Sorcerer, and one with spell level 3 in two other arts may become a Wizard. A mage can never go back to an art he has left, but he keeps its spells, because spell levels are kept separately for each art. A Bard uses songs rather than mage spells; keep a bard supplied with an instrument and remember that songs are sustained effects, not ordinary spell casts.</p>");
         foreach (var art in Enum.GetValues<SpellClass>().Where(a => a != SpellClass.None)) SpellTable(s, Spellbook.ArtName(art), Spellbook.For(art));
         s.AppendLine("<h3>Bard songs</h3><table class=\"ref\"><tr><th>Play order</th><th>Song</th><th>Use</th></tr>");
         var uses = new[] { "Offensive combat aid", "Improves exploration and awareness", "Protective effect", "Combat enhancement", "Travel and party support", "Luck and survival aid" };

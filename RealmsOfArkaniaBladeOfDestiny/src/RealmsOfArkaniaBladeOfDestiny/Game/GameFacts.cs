@@ -55,10 +55,14 @@ public static class GameFacts
     public const int MaxMoneyHeller = 99_999_900; // 999,999 Ducats
     public const int MaxExperience = 999_999;
 
-    /// <summary>Item ID of Grimring ("THE SWORD GRIMRING" / "GRIMRING") in ITEMNAME / ITEMS.DAT.</summary>
-    public const ushort GrimringItemId = 175;
-    public const ushort FirstTreasureMapPieceId = 182;
-    public const ushort LastTreasureMapPieceId = 190;
+    /// <summary>
+    /// Item ID of Grimring: ITEMNAME entry 181 is <c>"THE SWORD GRIMRING.."</c> and ITEMS.DAT record 181 is a
+    /// magic sword (flags 0x02, subtype 3). BLADEM.EXE compares item IDs against 0xB5 (181) and never 0xAF (175):
+    /// file offset 0x2FCE5 tests the right-hand slot (hero +0x1C0) and 0x36E50 adds the +5 damage bonus.
+    /// The 175 this used to hold is an AMULET. (The nine treasure-map pieces are not items at all — ITEMNAME has
+    /// no map-piece entry; the game keeps them outside the inventory and shows them under Examine Map.)
+    /// </summary>
+    public const ushort GrimringItemId = 181;
 
     public const int HellerPerSilver = 10;
     public const int HellerPerDucat = 100;

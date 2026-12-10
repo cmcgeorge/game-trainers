@@ -64,34 +64,44 @@ public static class ShogunGame
     public const int GbVictoryIndex = 0xD100;      // entity index the victory check tests (== 0)
     public const int GbTimer = 0xD0A4;             // "DON'T TAKE TOO LONG" fail countdown (word)
 
-    // The world is a 17-wide grid of screens; the area id is row*17 + col. Moving one
-    // screen east is +1, west −1, south +17, north −17 (verified: walking west dropped
-    // the area by 1). Used by the travel helper.
-    public const int MapWidth = 17;
-    public const int MapHeight = 15;
+    // The world is a 32-wide, 8-tall grid of screens (256 cells, 128 of them real); the area id
+    // is row*32 + col. Moving one screen east is +1, west -1, south +32, north -32 (walking west
+    // dropping the area by 1 was observed live; the width comes from the grid itself -- see
+    // ScreenRegion). An earlier version used 17 x 15, which scatters every region into pieces.
+    public const int MapWidth = 32;
+    public const int MapHeight = 8;
 
     /// <summary>
-    /// Region id of each of the 255 screens (row‑major, 17 wide), from the game's overview
-    /// grid in String0.bin. 0 = impassable / off‑map; nonzero = a real screen (128 of them).
-    /// Used by the travel router.
+    /// Region id (1..35, the location-name order) of each of the 256 screens, row-major, 32 wide,
+    /// from the overview grid at the tail of the game's <c>String0.bin</c>. 0 = impassable /
+    /// off-map; nonzero = a real screen (128 of them). Used by the travel router.
+    /// <para>
+    /// Width: laid out 32 wide every region is one compact block (7 stray fragments across all 35
+    /// regions, against 47 at 17 wide and at least 21 at any other width from 8 to 64), the whole
+    /// world is one connected piece, and the picture matches the general map in the game's manual
+    /// (Temple of the Buddha north-west, Shogun's Palace west, Mountains of Tears centre, West Palace
+    /// north of centre, East Palace north-east, Old Palace and the shore south-east, Tunnel of Love
+    /// bottom centre). [Confirmed against the data + manual; pinned by test/FormatCheck]
+    /// </para>
+    /// <para>
+    /// Alignment: the file yields 255 cells; cell 0 here is the one byte in front of them, which a
+    /// length-prefixed-string reading of the file takes for a record length. Counting it as an
+    /// (empty) map cell gives a clean 8 x 32 picture whose 128 screens are all reachable without
+    /// row wrap-around; dropping it would put a lone "Near the Temple" screen in the far north-east
+    /// corner. The game executable was not available to confirm how it indexes the table, so this
+    /// one-cell alignment is [Inferred].
+    /// </para>
     /// </summary>
     public static readonly byte[] ScreenRegion =
     {
-          5,   2,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,
-         27,  27,  27,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   5,   3,   5,
-          0,   0,   0,   0,   0,   0,   0,   0,   0,   0,  14,  16,  14,   0,   0,  27,  27,
-         27,   0,  24,   0,   0,   0,   0,  30,  30,  30,   0,   0,   0,   0,   5,   0,  10,
-         10,  10,  10,   0,   0,   0,   0,  14,  15,  15,  15,  14,   0,  27,  27,  27,  33,
-         24,   0,   0,   0,   0,  30,  30,  30,   0,   0,   0,   0,   4,  10,  10,   9,   9,
-         10,  10,   0,   0,   0,  14,   0,   0,   0,  14,  14,   0,  27,  27,  33,  24,   0,
-          0,   0,   0,  30,  30,  34,   0,   0,   0,   0,   8,  10,   9,   9,   9,   9,  10,
-          0,   0,  14,  14,   0,   0,   0,   0,  14,  14,   0,  27,  33,  24,  28,  28,  28,
-         28,  28,  34,  34,   0,   0,   0,   0,   8,   8,   0,   0,   9,   0,  10,   0,  12,
-         13,   0,   0,   0,  19,   0,   0,  21,  26,  26,  25,  25,  26,  26,  29,  29,  34,
-         34,  34,  32,   0,   0,   0,   8,   8,   0,   0,   9,   0,  12,  12,  12,  17,  17,
-         17,  17,  18,  17,  17,  17,  22,  26,  23,   0,   0,   0,  29,  29,  35,  35,  32,
-         32,  32,   0,   0,   6,   7,   0,   0,  11,   0,   0,   0,   0,   0,   0,   0,  20,
-          0,   0,   0,   0,   0,   0,  23,   0,   0,   0,  29,  29,  35,   0,   0,  31,  31,
+         0,  5,  2,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0, 27, 27, 27,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  // row 0: areas 0..31
+         5,  3,  5,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0, 14, 16, 14,  0,  0, 27, 27, 27,  0, 24,  0,  0,  0,  0, 30, 30, 30,  0,  0,  // row 1: areas 32..63
+         0,  0,  5,  0, 10, 10, 10, 10,  0,  0,  0,  0, 14, 15, 15, 15, 14,  0, 27, 27, 27, 33, 24,  0,  0,  0,  0, 30, 30, 30,  0,  0,  // row 2: areas 64..95
+         0,  0,  4, 10, 10,  9,  9, 10, 10,  0,  0,  0, 14,  0,  0,  0, 14, 14,  0, 27, 27, 33, 24,  0,  0,  0,  0, 30, 30, 34,  0,  0,  // row 3: areas 96..127
+         0,  0,  8, 10,  9,  9,  9,  9, 10,  0,  0, 14, 14,  0,  0,  0,  0, 14, 14,  0, 27, 33, 24, 28, 28, 28, 28, 28, 34, 34,  0,  0,  // row 4: areas 128..159
+         0,  0,  8,  8,  0,  0,  9,  0, 10,  0, 12, 13,  0,  0,  0, 19,  0,  0, 21, 26, 26, 25, 25, 26, 26, 29, 29, 34, 34, 34, 32,  0,  // row 5: areas 160..191
+         0,  0,  8,  8,  0,  0,  9,  0, 12, 12, 12, 17, 17, 17, 17, 18, 17, 17, 17, 22, 26, 23,  0,  0,  0, 29, 29, 35, 35, 32, 32, 32,  // row 6: areas 192..223
+         0,  0,  6,  7,  0,  0, 11,  0,  0,  0,  0,  0,  0,  0, 20,  0,  0,  0,  0,  0,  0, 23,  0,  0,  0, 29, 29, 35,  0,  0, 31, 31,  // row 7: areas 224..255
     };
 
     public static bool Passable(int screen) =>

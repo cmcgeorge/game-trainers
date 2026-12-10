@@ -128,7 +128,7 @@
                                     <TextBlock Grid.Row="2" Grid.Column="0" Text="Gold" Style="{StaticResource FieldLabel}"/>
                                     <TextBox   Grid.Row="2" Grid.Column="1" Text="{Binding Gold}"/>
                                     <TextBlock Grid.Row="2" Grid.Column="2" Text="Status" Style="{StaticResource FieldLabel}"/>
-                                    <TextBox   Grid.Row="2" Grid.Column="3" Text="{Binding Status}"/>
+                                    <TextBox   Grid.Row="2" Grid.Column="3" Text="{Binding Status}" ToolTip="Status byte (+0x3D): 0 fine, 1 KO, 2 STUNED, 3 STONE, 4 DEAD"/>
 
                                     <TextBlock Grid.Row="3" Grid.Column="0" Text="Slot" Style="{StaticResource FieldLabel}"/>
                                     <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Slot}" VerticalAlignment="Center"/>
@@ -562,7 +562,7 @@
                                             <TextBlock Grid.Row="2" Grid.Column="0" Text="Gold" Style="{StaticResource FieldLabel}"/>
                                             <TextBox   Grid.Row="2" Grid.Column="1" Text="{Binding Gold}" LostFocus="SaveField_LostFocus"/>
                                             <TextBlock Grid.Row="2" Grid.Column="2" Text="Status" Style="{StaticResource FieldLabel}"/>
-                                            <TextBox   Grid.Row="2" Grid.Column="3" Text="{Binding Status}" LostFocus="SaveField_LostFocus"/>
+                                            <TextBox   Grid.Row="2" Grid.Column="3" Text="{Binding Status}" LostFocus="SaveField_LostFocus" ToolTip="Status byte (+0x3D): 0 fine, 1 KO, 2 STUNED, 3 STONE, 4 DEAD"/>
 
                                             <TextBlock Grid.Row="3" Grid.Column="0" Text="Body Cur" Style="{StaticResource FieldLabel}"/>
                                             <TextBox   Grid.Row="3" Grid.Column="1" Text="{Binding BodyCurrent}" LostFocus="SaveField_LostFocus"/>

@@ -2,14 +2,11 @@ namespace MoriaTrainer.Game;
 
 /// <summary>
 /// One live inventory slot read from the <c>inventory[34]</c> global array. The struct layout is
-/// <b>Candidate</b> — derived from the UMoria 5.5.2 source (<c>types.h</c> <c>inven_type</c>),
-/// compiled under DJGPP v2.01 for 32-bit protected-mode DOS. Fields have been cross-checked against
-/// in-game observations but not yet confirmed against a Ghidra analysis of the live binary. See
-/// <c>.docs/ReverseEngineering.md</c> §7 for the open leads.
+/// <see cref="InvenTypeFormat"/>: <c>source/types.h</c> <c>inven_type</c> laid out for the DJGPP build.
 /// </summary>
 public sealed class InvenSlot
 {
-    /// <summary>Slot index in <c>inventory[0..33]</c> (0..21 = pack, 22..30 = equipment).</summary>
+    /// <summary>Slot index in <c>inventory[0..33]</c> (0..21 = pack, 22..33 = equipment).</summary>
     public int Index { get; }
 
     /// <summary>Item type (the TV_* constant). 0 = empty slot.</summary>
@@ -48,69 +45,108 @@ public sealed class InvenSlot
             PlayerFormat.InvenBody  => "Body",
             PlayerFormat.InvenArm   => "Shield",
             PlayerFormat.InvenHands => "Hands",
-            PlayerFormat.InvenHand  => "Ring L",
-            PlayerFormat.InvenAux   => "Ring R",
+            PlayerFormat.InvenRight => "Ring R",
+            PlayerFormat.InvenLeft  => "Ring L",
             PlayerFormat.InvenFeet  => "Feet",
+            PlayerFormat.InvenOuter => "Cloak",
+            PlayerFormat.InvenLight => "Light",
+            PlayerFormat.InvenAux   => "Aux",
             _ => $"slot {Index}",
         };
 }
 
 /// <summary>
-/// Byte offsets within the DJGPP-compiled <c>inven_type</c> struct and the struct size. All values
-/// are <b>Candidate</b> (see <c>.docs/ReverseEngineering.md</c> §7). Natural-alignment rules for
-/// DJGPP: uint8 aligns to 1, int16/uint16 to 2, int32/uint32/pointer to 4.
+/// <c>source/types.h</c> <c>inven_type</c> under the DJGPP (GCC i386) ABI — natural alignment, no packing.
+/// The source notes that <c>INSCRIP_SIZE</c> (13) "must be 4*x + 1" so that <c>index</c> (2) + <c>name2</c> (1)
+/// + <c>inscrip</c> (13) end on the 4-byte boundary where <c>flags</c> starts:
+/// <code>
+/// int16u index      0   object_list index (OBJ_NOTHING = 417 in an empty slot)
+/// int8u  name2      2   ego name
+/// char   inscrip[13] 3
+/// int32u flags     16
+/// int8u  tval      20   category (constant.h TV_*; 0 = empty)
+/// int8u  tchar     21
+/// int16  p1        22   charges / bonus
+/// int32  cost      24
+/// int8u  subval    28
+/// int8u  number    29   stack count
+/// int16u weight    30
+/// int16  tohit 32, todam 34, ac 36, toac 38
+/// int8u  damage[2] 40, level 42, ident 43    -> 44 bytes
+/// </code>
+/// Offsets are computed from the source, not yet read off a running game; the locate therefore demands
+/// that all 34 slots look like real slots before it trusts a candidate.
 /// </summary>
 public static class InvenTypeFormat
 {
-    // --- struct field offsets (Candidate) -----------------------------------
-    /// <summary><c>tval</c> (uint8): item category. 0 = empty.</summary>
-    public const int TvalOff    = 0;
+    public const int IndexOff   = 0;   // int16u
+    public const int Name2Off   = 2;   // int8u
+    public const int InscripOff = 3;   // char[13]
+    public const int FlagsOff   = 16;  // int32u
+    public const int TvalOff    = 20;  // int8u
+    public const int TcharOff   = 21;  // int8u
+    public const int P1Off      = 22;  // int16
+    public const int CostOff    = 24;  // int32
+    public const int SubValOff  = 28;  // int8u
+    public const int NumberOff  = 29;  // int8u
+    public const int WeightOff  = 30;  // int16u
+    public const int ToHitOff   = 32;  // int16
+    public const int ToDamOff   = 34;  // int16
+    public const int AcOff      = 36;  // int16
+    public const int ToAcOff    = 38;  // int16
+    public const int DamageOff  = 40;  // int8u[2]
+    public const int LevelOff   = 42;  // int8u
+    public const int IdentOff   = 43;  // int8u
 
-    /// <summary><c>namelbl</c> (uint8): index into the name label table.</summary>
-    public const int NameLblOff = 1;
+    /// <summary>Size of one <c>inven_type</c>.</summary>
+    public const int StructSize = 44;
 
-    // [2 bytes padding, then 4-byte pointer to name string]
+    /// <summary>Bytes of the whole <c>inventory[INVEN_ARRAY_SIZE]</c> array.</summary>
+    public const int ArrayBytes = StructSize * PlayerFormat.InvenArraySize;
 
-    /// <summary><c>p1</c> (int16): charges (wand/staff) or bonus (weapon/armor/ring).</summary>
-    public const int P1Off      = 8;
+    /// <summary><c>object_list</c> size (<c>constant.h</c> <c>MAX_OBJECTS</c>).</summary>
+    public const int MaxObjects = PlayerFormat.MaxObjects;
 
-    // [2 bytes padding]
-
-    /// <summary><c>cost</c> (int32): base store cost.</summary>
-    public const int CostOff    = 12;
-
-    /// <summary><c>subval</c> (uint8): item subtype.</summary>
-    public const int SubValOff  = 16;
-
-    /// <summary><c>number</c> (uint8): stack count.</summary>
-    public const int NumberOff  = 17;
-
-    /// <summary><c>weight</c> (uint16): weight in tenths of a pound.</summary>
-    public const int WeightOff  = 18;
-
-    /// <summary><c>tohit</c> (int16): plus to hit.</summary>
-    public const int ToHitOff   = 20;
-
-    /// <summary><c>todam</c> (int16): plus to damage.</summary>
-    public const int ToDamOff   = 22;
-
-    /// <summary><c>ac</c> (int16): armor class.</summary>
-    public const int AcOff      = 24;
-
-    /// <summary><c>toac</c> (int16): plus to armor class.</summary>
-    public const int ToAcOff    = 26;
-
-    // damage[7] at 28, level at 35, ident at 36, [3 pad], name2 ptr at 40, flags at 44, flags2 at 48
-
-    /// <summary><c>ident</c> (uint8): identification flags (bit 0 = identified).</summary>
-    public const int IdentOff   = 36;
-
-    /// <summary><c>flags</c> (uint32): special item flags (TR_* bitmask).</summary>
-    public const int FlagsOff   = 44;
+    /// <summary>The "nothing" object an empty slot is copied from (<c>constant.h</c> <c>OBJ_NOTHING</c>).</summary>
+    public const int ObjNothing = 417;
 
     /// <summary>
-    /// Total size of one <c>inven_type</c> record in DJGPP 32-bit (Candidate). The value 52 is
-    /// inferred from the struct layout with natural alignment; confirm via Ghidra before trusting.
+    /// True when <paramref name="slot"/> (one 44-byte record) is a plausible slot: an empty slot is the
+    /// <c>OBJ_NOTHING</c> copy (tval 0, index 417, <c>desc.c</c> <c>invcopy</c>); an occupied one has a
+    /// carryable tval known to <see cref="ItemBook"/>, an <c>object_list</c> index below 420 other than 417,
+    /// and a stack of at least one.
     /// </summary>
-    public const int StructSize = 52;
+    public static bool IsValidSlot(ReadOnlySpan<byte> slot)
+    {
+        if (slot.Length < StructSize) return false;
+        int index = slot[IndexOff] | (slot[IndexOff + 1] << 8);
+        byte tval = slot[TvalOff];
+        if (tval == 0) return index == ObjNothing;
+        return ItemBook.ByTval(tval) is not null && index < MaxObjects && index != ObjNothing && slot[NumberOff] >= 1;
+    }
+
+    /// <summary>
+    /// True when <paramref name="array"/> (<see cref="ArrayBytes"/> bytes) is the inventory array: every slot
+    /// passes <see cref="IsValidSlot"/>, the pack (slots 0..21) is packed with no item after an empty slot
+    /// (<c>misc3.c</c> <c>inven_destroy</c> shifts items down), and slot <paramref name="anchorSlot"/> holds
+    /// <paramref name="anchorTval"/>.
+    /// </summary>
+    public static bool LooksLikeInventory(ReadOnlySpan<byte> array, int anchorSlot, byte anchorTval)
+    {
+        if (array.Length < ArrayBytes || anchorSlot < 0 || anchorSlot >= PlayerFormat.InvenArraySize) return false;
+        if (array[anchorSlot * StructSize + TvalOff] != anchorTval) return false;
+        bool seenEmpty = false;
+        for (int i = 0; i < PlayerFormat.InvenArraySize; i++)
+        {
+            var slot = array.Slice(i * StructSize, StructSize);
+            if (!IsValidSlot(slot)) return false;
+            if (i < PlayerFormat.InvenPack)
+            {
+                bool empty = slot[TvalOff] == 0;
+                if (!empty && seenEmpty) return false;
+                seenEmpty |= empty;
+            }
+        }
+        return true;
+    }
 }

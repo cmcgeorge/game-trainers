@@ -1,7 +1,12 @@
 namespace BardsTale1Trainer.Game;
 
-/// <summary>The four magic arts. Values match the record's spell-level byte order
-/// (offset 0x41..0x44) and the game's own spell-table order.</summary>
+/// <summary>
+/// The four magic arts. Each value is the index of the spell-level byte at record offset
+/// 0x41..0x44 that the trainer edits for that art (<see cref="PartyFormat.SpellClasses"/>).
+/// Only Conjurer = 1 is confirmed against a character file (CHRISTOPHER the Conjurer);
+/// bytes 0 and 2 are unconfirmed and may be the other way round — see
+/// <see cref="PartyFormat.OffSpellLevels"/>.
+/// </summary>
 public enum SpellClass
 {
     Magician = 0,
@@ -19,7 +24,14 @@ public sealed record Spell(SpellClass Class, int Level, string Code, string Name
     public string Display => $"{Code} — {Name}";
 }
 
-/// <summary>All 79 Bard's Tale 1 spells, plus the class→art mapping.</summary>
+/// <summary>
+/// All 79 Bard's Tale 1 spells, plus the class→art mapping. Codes and names are the
+/// game's own strings; which art each spell belongs to follows the DOS manual's spell
+/// lists ("CONJURER / MAGICIAN / SORCERER / WIZARD SPELLS"): Magicians enchant objects
+/// (VOPL … PHDO, REST, DEST), Sorcerers cast illusions and sight spells (MIJA, the WIND
+/// illusions, SESI, SOSI). The list is kept in the order it was extracted from the data
+/// segment, which runs Sorcerer, Conjurer, Magician, Wizard.
+/// </summary>
 public static class Spellbook
 {
     public static readonly IReadOnlyList<Spell> All = Build();
@@ -56,16 +68,16 @@ public static class Spellbook
                 list.Add(new Spell(c, level, code, name));
         }
 
-        // Magician — mental & wind magic
-        Add(SpellClass.Magician, 1, ("MIJA", "MIND JAB"), ("PHBL", "PHASE BLUR"), ("LOTR", "LOCATE TRAPS"), ("HYIM", "HYPNOTIC IMAGE"));
-        Add(SpellClass.Magician, 2, ("DISB", "DISBELIEVE"), ("TADU", "TARGET-DUMMY"), ("MIFI", "MIND FIST"), ("FEAR", "WORD OF FEAR"));
-        Add(SpellClass.Magician, 3, ("WIWO", "WIND WOLF"), ("VANI", "VANISHING SPELL"), ("SESI", "SECOND SIGHT"), ("CURS", "CURSE"));
-        Add(SpellClass.Magician, 4, ("CAEY", "CAT EYES"), ("WIWA", "WIND WARRIOR"), ("INVI", "INVISIBILITY"));
-        Add(SpellClass.Magician, 5, ("WIOG", "WIND OGRE"), ("DIIL", "DISRUPT ILL."), ("MIBL", "MIND BLADE"));
-        Add(SpellClass.Magician, 6, ("WIDR", "WIND DRAGON"), ("MIWP", "MIND WARP"));
-        Add(SpellClass.Magician, 7, ("WIGI", "WINDGIANT"), ("SOSI", "SORCERER SIGHT"));
+        // Sorcerer — illusion & heightened awareness (manual, "SORCERER SPELLS")
+        Add(SpellClass.Sorcerer, 1, ("MIJA", "MIND JAB"), ("PHBL", "PHASE BLUR"), ("LOTR", "LOCATE TRAPS"), ("HYIM", "HYPNOTIC IMAGE"));
+        Add(SpellClass.Sorcerer, 2, ("DISB", "DISBELIEVE"), ("TADU", "TARGET-DUMMY"), ("MIFI", "MIND FIST"), ("FEAR", "WORD OF FEAR"));
+        Add(SpellClass.Sorcerer, 3, ("WIWO", "WIND WOLF"), ("VANI", "VANISHING SPELL"), ("SESI", "SECOND SIGHT"), ("CURS", "CURSE"));
+        Add(SpellClass.Sorcerer, 4, ("CAEY", "CAT EYES"), ("WIWA", "WIND WARRIOR"), ("INVI", "INVISIBILITY"));
+        Add(SpellClass.Sorcerer, 5, ("WIOG", "WIND OGRE"), ("DIIL", "DISRUPT ILL."), ("MIBL", "MIND BLADE"));
+        Add(SpellClass.Sorcerer, 6, ("WIDR", "WIND DRAGON"), ("MIWP", "MIND WARP"));
+        Add(SpellClass.Sorcerer, 7, ("WIGI", "WINDGIANT"), ("SOSI", "SORCERER SIGHT"));
 
-        // Conjurer — creation & healing magic
+        // Conjurer — creation & healing magic (manual, "CONJURER SPELLS")
         Add(SpellClass.Conjurer, 1, ("MAFL", "MAGE FLAME"), ("ARFI", "ARC FIRE"), ("SOSH", "SORCERER SHIELD"), ("TRZP", "TRAP ZAP"));
         Add(SpellClass.Conjurer, 2, ("FRFO", "FREEZE FOES"), ("MACO", "MAGIC COMPASS"), ("BASK", "BATTLESKILL"), ("WOHL", "WORD OF HEALING"));
         Add(SpellClass.Conjurer, 3, ("MAST", "MAGESTAR"), ("LERE", "LESSER REV."), ("LEVI", "LEVITATION"), ("WAST", "WARSTRIKE"));
@@ -74,14 +86,14 @@ public static class Spellbook
         Add(SpellClass.Conjurer, 6, ("INOG", "INSTANT OGRE"), ("MALE", "MAJOR LEV."));
         Add(SpellClass.Conjurer, 7, ("FLAN", "FLESH ANEW"), ("APAR", "APPORT ARCANE"));
 
-        // Sorcerer — illusion & enchantment magic
-        Add(SpellClass.Sorcerer, 1, ("VOPL", "VORPAL PLATING"), ("AIAR", "AIR ARMOR"), ("STLI", "STEELIGHT SPELL"), ("SCSI", "SCRY SITE"));
-        Add(SpellClass.Sorcerer, 2, ("HOWA", "HOLY WATER"), ("WIST", "WITHER STRIKE"), ("MAGA", "MAGE GAUNTLETS"), ("AREN", "AREA ENCHANT"));
-        Add(SpellClass.Sorcerer, 3, ("MYSH", "MYSTIC SHIELD"), ("OGST", "OGRESTRENGTH"), ("MIMI", "MITHRIL MIGHT"), ("STFL", "STARFLARE"));
-        Add(SpellClass.Sorcerer, 4, ("SPTO", "SPECTRE TOUCH"), ("DRBR", "DRAGON BREATH"), ("STSI", "STONELIGHT"));
-        Add(SpellClass.Sorcerer, 5, ("ANMA", "ANTI-MAGIC"), ("ANSW", "ANIMATED SWORD"), ("STTO", "STONE TOUCH"));
-        Add(SpellClass.Sorcerer, 6, ("PHDO", "PHASE DOOR"), ("YMCA", "MYSTICAL ARMOR"));
-        Add(SpellClass.Sorcerer, 7, ("REST", "RESTORATION"), ("DEST", "DEATHSTRIKE"));
+        // Magician — magical effects on common objects (manual, "MAGICIAN SPELLS")
+        Add(SpellClass.Magician, 1, ("VOPL", "VORPAL PLATING"), ("AIAR", "AIR ARMOR"), ("STLI", "STEELIGHT SPELL"), ("SCSI", "SCRY SITE"));
+        Add(SpellClass.Magician, 2, ("HOWA", "HOLY WATER"), ("WIST", "WITHER STRIKE"), ("MAGA", "MAGE GAUNTLETS"), ("AREN", "AREA ENCHANT"));
+        Add(SpellClass.Magician, 3, ("MYSH", "MYSTIC SHIELD"), ("OGST", "OGRESTRENGTH"), ("MIMI", "MITHRIL MIGHT"), ("STFL", "STARFLARE"));
+        Add(SpellClass.Magician, 4, ("SPTO", "SPECTRE TOUCH"), ("DRBR", "DRAGON BREATH"), ("STSI", "STONELIGHT"));
+        Add(SpellClass.Magician, 5, ("ANMA", "ANTI-MAGIC"), ("ANSW", "ANIMATED SWORD"), ("STTO", "STONE TOUCH"));
+        Add(SpellClass.Magician, 6, ("PHDO", "PHASE DOOR"), ("YMCA", "MYSTICAL ARMOR"));
+        Add(SpellClass.Magician, 7, ("REST", "RESTORATION"), ("DEST", "DEATHSTRIKE"));
 
         // Wizard — summoning & necromancy
         Add(SpellClass.Wizard, 1, ("SUDE", "SUMMON DEAD"), ("REDE", "REPEL DEAD"));

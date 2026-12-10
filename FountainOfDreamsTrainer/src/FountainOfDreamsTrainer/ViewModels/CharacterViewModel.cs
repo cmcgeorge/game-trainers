@@ -46,8 +46,15 @@ public sealed class CharacterViewModel : ObservableObject
 
     public int ItemCount => Record.ItemCount;
 
+    /// <summary>
+    /// Writes back everything an inventory removal touches — the readied/worn slot indices, the
+    /// item count and the slot block — as three separate pokes, leaving the fields between them
+    /// (level, experience, ...) alone.
+    /// </summary>
     private void RewriteInventory()
     {
+        Poke(CharacterFormat.OffReadiedSlot, 1 + CharacterFormat.WornSlotCount);
+        Poke(CharacterFormat.OffItemCount, 1);
         Poke(CharacterFormat.OffInventory, CharacterFormat.InventoryBytes);
         foreach (var it in Items) it.Refresh();
         OnPropertyChanged(nameof(ItemCount));
@@ -77,18 +84,19 @@ public sealed class CharacterViewModel : ObservableObject
     }
 
     public string Title =>
-        $"{Record.Name}  —  L{Record.Level} {Record.ProfessionName}";
+        $"{Record.Name}  —  Rank {Record.Rank} {Record.ProfessionName}";
 
     public string Summary =>
-        $"CON {Record.Con}/{Record.MaxCon}   XP {Record.Experience}   ${Record.Cash}" +
-        $"   AC {Record.ArmorClass}   Items {Record.ItemCount}";
+        $"CON {Record.Con}/{Record.MaxCon} ({Record.ConditionName})   XP {Record.Experience}/{Record.NextLevelXp}" +
+        $"   ${Record.Cash}   AC {Record.ArmorClass}   Items {Record.ItemCount}";
 
-    public string ListLabel => $"{Record.Name}  (L{Record.Level})";
+    public string ListLabel => $"{Record.Name}  (Rank {Record.Rank})";
 
-    public int Level
+    /// <summary>Rank — the game's level — at +0x4E.</summary>
+    public int Rank
     {
-        get => Record.Level;
-        set { Record.Level = value; Poke(CharacterFormat.OffLevel, 1); OnPropertyChanged(); RaiseDerived(); }
+        get => Record.Rank;
+        set { Record.Rank = value; Poke(CharacterFormat.OffRank, 1); OnPropertyChanged(); RaiseDerived(); }
     }
 
     public long Experience
@@ -103,17 +111,16 @@ public sealed class CharacterViewModel : ObservableObject
         set { Record.Cash = value; Poke(CharacterFormat.OffCash, 4); OnPropertyChanged(); RaiseDerived(); }
     }
 
-    public int ArmorClass
-    {
-        get => Record.ArmorClass;
-        set { Record.ArmorClass = value; Poke(CharacterFormat.OffArmorClass, 1); OnPropertyChanged(); RaiseDerived(); }
-    }
+    /// <summary>
+    /// Armour class as the game computes it from the worn armour (not stored, so not editable).
+    /// </summary>
+    public int ArmorClass => Record.ArmorClass;
 
     // --- vitals (constitution) ----------------------------------------------
     public int Con
     {
         get => Record.Con;
-        set { Record.Con = value; Poke(CharacterFormat.OffCon, 1); OnPropertyChanged(); RaiseDerived(); }
+        set { Record.Con = value; Poke(CharacterFormat.OffCon, 2); OnPropertyChanged(); RaiseDerived(); }
     }
 
     public int MaxCon
@@ -122,22 +129,17 @@ public sealed class CharacterViewModel : ObservableObject
         set { Record.MaxCon = value; Poke(CharacterFormat.OffMaxCon, 2); OnPropertyChanged(); RaiseDerived(); }
     }
 
-    public int Rank
-    {
-        get => Record.Rank;
-        set { Record.Rank = value; Poke(CharacterFormat.OffRank, 2); OnPropertyChanged(); RaiseDerived(); }
-    }
-
-    public int NextLevelXp
+    public long NextLevelXp
     {
         get => Record.NextLevelXp;
-        set { Record.NextLevelXp = value; Poke(CharacterFormat.OffNextLevelXp, 2); OnPropertyChanged(); RaiseDerived(); }
+        set { Record.NextLevelXp = value; Poke(CharacterFormat.OffNextLevelXp, 4); OnPropertyChanged(); RaiseDerived(); }
     }
 
     // --- quick actions -------------------------------------------------------
+    /// <summary>Sets current CON (+0x44) to MaxCON — what the game's own healing converges on.</summary>
     public void FullHeal()
     {
-        Record.Con = Record.MaxCon; Poke(CharacterFormat.OffCon, 1);
+        Record.Con = Record.MaxCon; Poke(CharacterFormat.OffCon, 2);
         OnPropertyChanged(nameof(Con)); RaiseDerived();
     }
 
@@ -155,12 +157,17 @@ public sealed class CharacterViewModel : ObservableObject
         OnPropertyChanged(nameof(Cash)); RaiseDerived();
     }
 
+    /// <summary>
+    /// Max attributes, raise MaxCON to at least <see cref="CharacterFormat.MaxCon"/> (never lowers
+    /// it) with CON full, and max money. Deliberately leaves experience alone: the game spends
+    /// any excess over the threshold in a loop of rank-ups, each granting attribute points that
+    /// must be placed before play continues, and attributes stop at 35.
+    /// </summary>
     public void MaxEverything()
     {
         MaxAttributes();
-        Record.MaxCon = CharacterFormat.MaxCon; Poke(CharacterFormat.OffMaxCon, 2);
-        Record.Con = CharacterFormat.MaxCon; Poke(CharacterFormat.OffCon, 1);
-        Record.Experience = CharacterFormat.MaxExperience; Poke(CharacterFormat.OffExperience, 4);
+        Record.MaxCon = Math.Max(Record.MaxCon, CharacterFormat.MaxCon); Poke(CharacterFormat.OffMaxCon, 2);
+        Record.Con = Record.MaxCon; Poke(CharacterFormat.OffCon, 2);
         MaxMoney();
         RefreshEditors();
         RaiseDerived();
@@ -173,7 +180,7 @@ public sealed class CharacterViewModel : ObservableObject
         if (FreezeHealth && Record.Con != Record.MaxCon)
         {
             Record.Con = Record.MaxCon;
-            Poke(CharacterFormat.OffCon, 1);
+            Poke(CharacterFormat.OffCon, 2);
             OnPropertyChanged(nameof(Con));
             RaiseDerived();
         }
@@ -185,8 +192,10 @@ public sealed class CharacterViewModel : ObservableObject
     /// </summary>
     public void RefreshLiveSummary(byte[] fresh)
     {
-        bool inventoryChanged = !fresh.AsSpan(CharacterFormat.OffInventory, CharacterFormat.InventoryBytes)
-            .SequenceEqual(Record.Bytes.AsSpan(CharacterFormat.OffInventory, CharacterFormat.InventoryBytes));
+        bool inventoryChanged =
+            !fresh.AsSpan(CharacterFormat.OffInventory, CharacterFormat.InventoryBytes)
+                .SequenceEqual(Record.Bytes.AsSpan(CharacterFormat.OffInventory, CharacterFormat.InventoryBytes))
+            || fresh[CharacterFormat.OffItemCount] != Record.Bytes[CharacterFormat.OffItemCount];
         Array.Copy(fresh, 0, Record.Bytes, 0, CharacterFormat.RecordSize);
         if (inventoryChanged)
         {
@@ -214,10 +223,10 @@ public sealed class CharacterViewModel : ObservableObject
         foreach (var a in Attributes) a.Refresh();
         foreach (var it in Items) it.Refresh();
         OnPropertyChanged(nameof(Name));
-        OnPropertyChanged(nameof(Level)); OnPropertyChanged(nameof(Experience));
+        OnPropertyChanged(nameof(Rank)); OnPropertyChanged(nameof(Experience));
         OnPropertyChanged(nameof(Cash)); OnPropertyChanged(nameof(ArmorClass));
         OnPropertyChanged(nameof(Con)); OnPropertyChanged(nameof(MaxCon));
-        OnPropertyChanged(nameof(Rank)); OnPropertyChanged(nameof(NextLevelXp));
+        OnPropertyChanged(nameof(NextLevelXp));
         OnPropertyChanged(nameof(ItemCount));
     }
 }

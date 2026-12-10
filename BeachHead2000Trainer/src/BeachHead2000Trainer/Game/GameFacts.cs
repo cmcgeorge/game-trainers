@@ -1,78 +1,99 @@
 namespace BeachHead2000Trainer.Game;
 
 /// <summary>
-/// The three weapon types the player's bunker can fire. Each has its own ammo pool
-/// defined per level by the <c>Ammo</c> line in the level file.
+/// The three ammunition pools the level file's <c>Ammo &lt;bullets&gt; &lt;projectiles&gt; &lt;missiles&gt;</c>
+/// line sets, named as the level file names them. Descriptions follow the game's own help
+/// screens (<c>scn\HELPC.PCX</c> keyboard page, <c>scn\WEAPONS.PCX</c>): the left button / trigger
+/// fires the selected main weapon, <b>Space toggles</b> between the AA gun and the AT cannon,
+/// and <b>M fires a missile</b>. (The fourth weapon, the .45 hand gun on <c>G</c>, has no ammo
+/// line.)
 /// </summary>
 public sealed record WeaponInfo(int Index, string Name, string Description)
 {
     public static readonly IReadOnlyList<WeaponInfo> Weapons = new[]
     {
         new WeaponInfo(0, "Bullets",
-            "Machine-gun fire (left mouse). High rate, low damage per shot. " +
-            "Best against infantry and light vehicles."),
+            "AA gun rounds — twin-barrel 30 mm \"Artemis\", rapid fire (the main weapon; " +
+            "Space toggles to the cannon). Best against aircraft and soft targets such as " +
+            "troops; poor against armour."),
         new WeaponInfo(1, "Projectiles",
-            "Cannon shells (right mouse). Slow rate, high damage. " +
-            "Best against tanks and APCs."),
+            "AT cannon shells — 76 mm antitank gun, slow-firing (Space toggles to it). " +
+            "Best against tanks, APCs, barges and troop clusters; too slow for fast aircraft, " +
+            "but it can hit a hovering helicopter."),
         new WeaponInfo(2, "Missiles",
-            "Guided missiles (spacebar). Limited supply, high damage. " +
-            "Best against helicopters and jets."),
+            "Heat-seeking missiles (M key). Home on the nearest heat source in the direction " +
+            "fired — best against jets and bombers; fired at the ground they fly straight and " +
+            "work on armour and troops too."),
     };
 }
 
 /// <summary>
-/// The enemy unit types that attack the player's beach position. Each level file
-/// declares how many of each type appear and whether they are initially visible.
+/// The unit types a level file can field (its <c>Object</c> blocks), with the points printed on
+/// the game's own unit data sheets (<c>scn\*DATA.PCX</c>, ten times the help's Scoring-page units).
+/// Every entry is an enemy except the <b>C-130</b>, which is a friendly supply aircraft: its data
+/// sheet (<c>scn\C130DATA.PCX</c>) gives its purpose as "dropping ammunition and supplies" and its
+/// value as "-100 (negative points)".
 /// </summary>
-public sealed record EnemyInfo(int Index, string Name, string Description)
+public sealed record EnemyInfo(int Index, string Name, string Points, bool Friendly, string Description)
 {
     public static readonly IReadOnlyList<EnemyInfo> Enemies = new[]
     {
-        new EnemyInfo(0, "Infantry Barge",
-            "Soldiers landing from barges. Easy to kill with bullets but " +
-            "numerous — don't let them reach your bunker."),
-        new EnemyInfo(1, "Vehicle Barge",
-            "Landing craft delivering trucks and light vehicles. " +
-            "Use projectiles for faster kills."),
-        new EnemyInfo(2, "Tank",
-            "M48 main battle tanks. Heavy armor — projectiles or missiles " +
-            "are the only reliable way to destroy them."),
-        new EnemyInfo(3, "APC",
-            "Armored personnel carriers. Moderately armored; " +
-            "projectiles work well."),
-        new EnemyInfo(4, "Bomber",
-            "High-altitude bombers that drop ordnance on your position. " +
-            "Shoot them down with missiles before they release."),
-        new EnemyInfo(5, "Jet",
-            "Fast attack jets that strafe your bunker. Hard to hit — " +
-            "lead your shots or use missiles."),
-        new EnemyInfo(6, "Attack Helicopter",
-            "Cobra gunships that hover and fire. Use missiles or " +
-            "sustained cannon fire."),
-        new EnemyInfo(7, "Transport Helicopter",
-            "CH-53 helicopters that deliver troops. Shoot them down " +
-            "before they drop their cargo."),
-        new EnemyInfo(8, "C-130",
-            "Cargo plane that flies overhead. A bonus target — " +
-            "destroying it yields extra points."),
+        new EnemyInfo(0, "Infantry Barge", "20 empty / 100 full", false,
+            "Troop landing craft. Its soldiers are protected until the gate opens; the barge " +
+            "itself is vulnerable only to cannon and missiles. Sink it loaded for full points."),
+        new EnemyInfo(1, "Vehicle Barge", "20 empty / 70 tank / 100 APC", false,
+            "Larger landing craft carrying tanks and APCs (loaded with troops) to shore. " +
+            "Vulnerable only to cannon and missiles."),
+        new EnemyInfo(2, "Tank", "50", false,
+            "M48 medium tank (90 mm gun, 5% shield per shell hit). Only cannon and missiles " +
+            "hurt it; a hit on the engine or wheels immobilises it but it keeps firing."),
+        new EnemyInfo(3, "APC", "20 empty / 80 full", false,
+            "M113 armoured personnel carrier with 6 troops, unarmed. Vulnerable only to " +
+            "cannon and missiles; destroy it before it unloads."),
+        new EnemyInfo(4, "Bomber", "50", false,
+            "B-52 heavy bomber — high-altitude carpet bombing (5% per bomb hit). Missiles and " +
+            "the AA gun work best."),
+        new EnemyInfo(5, "Jet", "100", false,
+            "Fighter-bomber with two 500 lb bombs and a 30 mm gun; very hard to hit. Missiles " +
+            "and the AA gun work best."),
+        new EnemyInfo(6, "Attack Helicopter", "100", false,
+            "AH-1 Cobra gunship — 30 mm chain gun and rockets (5% per rocket hit); slow, can " +
+            "hover. AA gun and missiles, or the cannon while it hovers."),
+        new EnemyInfo(7, "Transport Helicopter", "20 empty / 100 full", false,
+            "S-65 (CH-53) assault transport, unarmed, landing troops behind your bunker. " +
+            "Shoot it down before it unloads."),
+        new EnemyInfo(8, "C-130 (friendly)", "-100", true,
+            "Friendly C-130 transport that drops ammunition and supplies for you. Not a " +
+            "target — shooting it down costs 100 points."),
     };
 }
 
-/// <summary>Keyboard and mouse controls for BeachHead 2000.</summary>
+/// <summary>
+/// Controls for BeachHead 2000, from the game's own help screens (<c>scn\HELPA.PCX</c> mouse,
+/// <c>HELPB.PCX</c> joystick, <c>HELPC.PCX</c> keyboard) and the shipped <c>readme.txt</c>
+/// (sensitivity levels and the programmer's benchmark keys).
+/// </summary>
 public sealed record ControlInfo(string Key, string Action)
 {
     public static readonly IReadOnlyList<ControlInfo> Controls = new[]
     {
-        new ControlInfo("Left Mouse", "Fire bullets (machine gun)"),
-        new ControlInfo("Right Mouse", "Fire projectiles (cannon)"),
-        new ControlInfo("Spacebar", "Fire missiles"),
-        new ControlInfo("Mouse Move", "Aim turret (left/right = traverse, up/down = elevation)"),
-        new ControlInfo("1 / 2 / 3 / 4", "Change screen resolution (higher = slower but sharper)"),
-        new ControlInfo("+ / -", "Increase / decrease mouse sensitivity (X-axis)"),
-        new ControlInfo("I", "Invert mouse Y-axis"),
-        new ControlInfo("F", "Toggle FPS / score display"),
-        new ControlInfo("L", "Toggle frame limiter (caps at 30-35 fps)"),
+        new ControlInfo("Mouse move", "Aim (forward = up, back = down; joystick: pull back = up)"),
+        new ControlInfo("Left button / trigger", "Fire the selected weapon (hold for continuous fire)"),
+        new ControlInfo("Spacebar", "Toggle weapons (AA gun ⇄ AT cannon)"),
+        new ControlInfo("M", "Shoot a missile"),
+        new ControlInfo("G", "Hand gun (single-shot auto)"),
+        new ControlInfo("A", "Artillery barrage (when artillery support is shown)"),
+        new ControlInfo("P", "Pause / resume"),
+        new ControlInfo("Esc", "Back to the game interface (quit the game)"),
+        new ControlInfo("Tab", "Toggle screen resolution"),
+        new ControlInfo("1 / 2 / 3", "Screen resolution: large / medium / small"),
+        new ControlInfo("4", "Sky map on/off"),
+        new ControlInfo("S", "Sound on/off"),
+        new ControlInfo("R or I", "Reverse the up/down aiming direction"),
+        new ControlInfo("+ / -", "Faster / slower left-right (X-axis) speed; five levels"),
+        new ControlInfo("F", "Toggle the score display to an FPS counter"),
         new ControlInfo(". / >", "Dial in processor clock rate for FPS calibration"),
+        new ControlInfo("L", "Toggle frame limiter (caps at 30-35 fps)"),
     };
 }
 
@@ -125,9 +146,10 @@ public static class GameFacts
     public const string LevelSubdirectory = "beachhead";
 
     /// <summary>
-    /// Enemy types that appear in the level file's Object sections, in the order
+    /// Unit types that appear in the level file's Object sections, in the order
     /// the game expects them. <c>ObjectInc</c> entries after each <c>Object</c>
-    /// declaration add more units of the same type.
+    /// declaration add more units of the same type. All are enemies except <c>C130</c>,
+    /// the friendly supply plane (see <see cref="EnemyInfo"/>).
     /// </summary>
     public static readonly IReadOnlyList<string> ObjectTypes = new[]
     {
@@ -138,7 +160,7 @@ public static class GameFacts
         "Jet",
         "Helicopter1", // attack helicopters
         "Helicopter2", // transport helicopters
-        "C130",
+        "C130",        // friendly supply plane — not an enemy
     };
 
     /// <summary>The four aggression axes named in the level file comment.</summary>

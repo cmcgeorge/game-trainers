@@ -57,19 +57,35 @@ pins survivors to a freeze table.
 - **Freeze** any pinned value so the game can't move it (e.g. freeze Current HP at max for
   invincibility, freeze Gold at 9,999,999, freeze a drained stat at its max).
 - **Teleport** by writing the located `char_row` / `char_col` globals.
+- **Map Reveal**: finds the `cave[66][198]` grid by its shape (a border of `BOUNDARY_WALL`, only
+  floor or rock inside) and applies the game's own magic mapping to the whole level: walls next to
+  a floor get the `pl` bit, cells holding a door, stair or item get `fm`. Each flag byte is read and
+  only those bits are added; terrain, creatures and objects are never written.
+- **Inventory**: type the letter of a pack slot and its tval (from the Items reference); the
+  trainer accepts a candidate only if all 34 slots look like real `inven_type` records (44 bytes,
+  tval at byte 20), and re-reads a slot before changing its quantity or charges.
+- **Auto-Detect** (Stats tab): type the Gold and Max HP from the `C` screen; the trainer scans for the
+  gold and accepts a hit only when the fields around it fit the `player_type` layout in the UMoria
+  source (`types.h`): max HP, current HP, mana, level, a legal race/class pair, six stats in 3..118
+  and the food counter. It then pins those fields directly. The offsets were computed from the source
+  for the DJGPP build, not read off a running game.
 
 ### Read-only reference tabs
 
 - **Maps** — the 51-level descent (town + 50 dungeon levels). Dungeon layouts are **procedurally
   generated**, so there are no fixed maps; the tab documents what each depth contains, what
-  items first appear there, and which monsters dominate. Jump to the Balrog level with one click.
+  items are first found there, and which creatures are native to it (both read from the source
+  tables). Jump to the Balrog level with one click.
 - **Paragraphs** — the "monster memory" reference, mirroring what the in-game `/` and `l`
-  commands print from `c_recall[]`. A curated subset of the 279-creature roster (early game,
-  mid-game, dragons, liches, and the Balrog) with recall text.
+  commands print from `c_recall[]`. All 279 creatures, generated from the source's `monsters.c`:
+  native level, AC, hit dice, experience, speed, decoded attacks, spells, breaths and weaknesses.
+  The Balrog's native level is 100; it appears only from dungeon level 50 on.
 - **Items** — the item-category reference (the `tval` byte on each `inven_type`), plus the ego
   weapons (Holy Avenger, Defender, Slay *), crowns, and wearable flags (RA/RC/RF/RL/FA/SI/…).
-- **Reference** — the eight races, six classes (with skill-gain rates), and the 62 spells
-  (31 mage + 31 priest, with letter, min level, mana cost, book, and damage).
+- **Reference** — the eight races (stat adjustments, hit die, experience factor, allowed
+  classes), six classes (hit-die bonus, spell stat, skill-gain rates), and the 62 spells
+  (31 mage + 31 priest: in-book letter, level, mana, base fail %, book, damage, and the levels at
+  which Rogues, Rangers and Paladins get them), all transcribed from the UMoria 5.5.2 source.
 
 ---
 
@@ -92,8 +108,9 @@ direction moves which one.
 
 ## Verified
 
-The game-knowledge layer (the Confirmed stat encoding, the cave cell constants, the
-roster/level/item counts, the curated monster roster including the Balrog) and the pure
+The game-knowledge layer (the one-byte stat encoding, the `player_type` offsets, the cave cell
+constants, and the spell, race, class, creature and level tables, each pinned to values in the
+UMoria 5.5.2 source) and the pure
 value-scanner helpers (`ScanValue` parse/width-fit/canonicalize, `FrozenValueViewModel` width
 guard, `ScanRecipe` ranges) are regression-tested by the headless `FormatCheck` harness:
 
@@ -112,13 +129,15 @@ exercise — it can't be smoke-tested headlessly.
 
 ```
 src/MoriaTrainer/
-  Game/        PlayerFormat.cs     RE constants (struct offsets, stat encoding, cave fvals, inventory slots)
-               RaceBook.cs         the 8 playable races (adjustments, infravision, allowed classes)
-               ClassBook.cs        the 6 classes (prime stat, hit die, mana basis, skill-gain rates)
-               MonsterBook.cs      curated subset of the 279-creature roster (incl. the Balrog)
-               ItemBook.cs         item-category reference (tval), ego weapons, crowns, wearable flags
-               SpellBook.cs        31 mage spells + 31 priest prayers (letter, level, mana, book, damage)
-               LevelBook.cs        the 51-level descent reference (town + 50 dungeon levels)
+  Game/        PlayerFormat.cs     player_type offsets, stat encoding, inventory slot indices (types.h/constant.h)
+               CaveFormat.cs       cave_type cell, fval values, dungeon-shape check, whole-level magic mapping
+               InvenType.cs        44-byte inven_type layout and the strict inventory check
+               RaceBook.cs         the 8 playable races (player.c race[]: adjustments, hit die, classes)
+               ClassBook.cs        the 6 classes (player.c class[]: hit-die bonus, spell stat, skill gains)
+               MonsterBook.cs      all 279 creatures, generated from monsters.c (Balrog = c_list 278)
+               ItemBook.cs         item categories with their constant.h tvals, ego weapons, crowns, flags
+               SpellBook.cs        31 mage spells + 31 priest prayers (player.c + treasure.c + magic.c/prayer.c)
+               LevelBook.cs        milestone depths from town to level 50 (native creatures, first items)
                ParagraphBook.cs    recall-paragraph renderer (mirrors in-game / and l commands)
                ScanGuide.cs        14 guided scan recipes (visible stat -> memory field + width + range)
   ViewModels/  MainViewModel       root: process attach, value scanner, freeze table, poll loop, guided scans
@@ -146,14 +165,21 @@ library rather than being duplicated here.
 
 - **DPMI target:** UMoria's heap address changes every DOSBox session, so the trainer never
   hard-codes addresses. Every field is located by value scanning, never by adding to a fixed base.
-- **Stat encoding:** stats 3..18 are stored as one byte; 18/01..18/100 use two bytes (18, then
-  the /xx byte). The guided `str`/`int`/`wis`/`dex`/`con`/`chr` scans default to Byte width; if
-  your stat is 18/xx, scan the /xx byte (the byte after 18) — see the recipe notes.
+- **Stat encoding:** each stat is **one byte** holding 3..118: 3..18 as shown, and 18/01..18/100
+  as 18 + xx (18/50 is stored as 68, 18/100 as 118). There is no second byte. The guided
+  `str`/`int`/`wis`/`dex`/`con`/`chr` scans use Byte width; for 18/xx type 18 + xx. Up to three
+  bytes match a stat: `max_stat`, `cur_stat` and `use_stat` (the `C` screen shows `use_stat`).
+- **HP and mana are 16-bit** (`int16` in `types.h`), so their guided scans use Int16. Gold and
+  experience are 32-bit.
 - **Edits take effect** the next time the game reads the field (e.g. opening the `C` character
   screen, or the next combat round for HP).
 - **Teleport** writes the raw `char_row` / `char_col` globals; the engine redraws the player on
   the new cell next frame. Walking into a wall or a monster after a teleport still triggers the
-  normal collision/tunnel/attack logic.
+  normal collision/tunnel/attack logic. It does **not** move the player marker in `cave[]`
+  (the game's own teleport does), so a monster stepping onto your old square can still attack you.
+- **Layouts:** `player_type`, `cave_type` and `inven_type` offsets are computed from the UMoria
+  5.5.2 source for the DJGPP build and pinned by the harness; they have not yet been read off a
+  running game.
 - **Tested logic:** the game-knowledge layer and the scan helpers are verified by `FormatCheck`.
   The live attach/scan/teleport path needs the game running to exercise.
 - Requires the **.NET 8 SDK** to build and **Windows** (WPF + memory APIs).

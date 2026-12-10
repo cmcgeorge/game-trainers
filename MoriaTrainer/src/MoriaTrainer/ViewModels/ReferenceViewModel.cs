@@ -5,8 +5,8 @@ namespace MoriaTrainer.ViewModels;
 
 /// <summary>
 /// Backs the Reference tab: read-only references for the eight races, six classes, and 62 spells
-/// (31 mage + 31 priest). Pure data — no live attach needed. Derived from the manual and the
-/// <c>FEATURES.NEW</c> skill-gain table (Confirmed). The <see cref="CopySpellLetterCommand"/> copies a
+/// (31 mage + 31 priest). Pure data — no live attach needed. Transcribed from the UMoria 5.5.2
+/// source (<c>player.c</c>, <c>treasure.c</c>, <c>magic.c</c>, <c>prayer.c</c>). The <see cref="CopySpellLetterCommand"/> copies a
 /// spell's letter to the clipboard so it can be pasted into the in-game spell prompt.
 /// </summary>
 public sealed class ReferenceViewModel : ObservableObject

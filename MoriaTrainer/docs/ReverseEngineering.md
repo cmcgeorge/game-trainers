@@ -55,122 +55,92 @@ the COFF image base in guest RAM each session (Candidate — see §7).
 ## 3. Source-code memory model (the load-bearing facts)
 
 UMoria 5.5.2's source (`types.h`, `externs.h`, `constant.h`) is the ground truth for the in-process
-layout. Everything below is **Confirmed** against that source.
+layout. §3.1–§3.4 below are transcribed from `source/types.h` and laid out under the DJGPP (GCC i386)
+ABI the shipped build uses: `long`/`int32` = 4 bytes on a 4-byte boundary, `short`/`int16` = 2 bytes on
+a 2-byte boundary, `int8u` = 1 byte, no `#pragma pack` anywhere in the source. The offsets are
+**Inferred** (computed, not yet matched against a live dump); the field order and C types are
+**Confirmed** from the source. An earlier version of this section described a different, invented
+layout (int32 HP/mana at the front of `misc`, two-byte stats); `PlayerFormat` and the guided scans
+were built on it and have been corrected.
 
 ### 3.1 The player record — `py` (a single `player_type`)
 
 UMoria is a **single-character** roguelike. There is exactly one player struct, the global `py` of type
-`player_type`. Its sub-structs and offsets (DJGPP `int32` = 4 bytes, `int16` = 2 bytes, `int8` = 1 byte;
-default alignment pads each member to its natural size):
+`player_type`, made of three sub-structs:
 
 ```
 struct player_type {
-    struct misc_hit_points      misc;        //  see §3.2   offset      0  (340 bytes)
-    struct player_skills        stat;        //  see §3.3   offset    340  ( 30 bytes)
-    int16                       flags;       //  bitfield   offset    370  (  2 bytes)
-    // 2 bytes of padding to align the next int32
-    struct player_status_flags  status;      //  see §3.4   offset    372  ( 75 bytes)
-};                                              // total ~444 bytes
-```
-
-### 3.2 `misc` sub-struct (the editable vitals — the trainer's main target)
-
-```
-struct misc_hit_points {   // 340 bytes total
-    int32  maxhp;            //   0   current max hit points
-    int32  chp;              //   4   current hit points
-    int16  chp_frac;         //   8   fractional hp (for slow regen)
-    int32  mhp;              //  12   max mana
-    int32  cmana;            //  16   current mana
-    int16  cmana_frac;       //  20   fractional mana
-    int16  sc;               //  22   social class
-    int16  age;              //  24
-    int16  ht;               //  26   height (inches)
-    int16  wt;               //  28   weight (pounds)
-    int16  lev;              //  30   character level (1..40)
-    int32  exp;              //  32   current experience
-    int32  max_exp;          //  36   max experience ever reached
-    int16  expfrac;          //  40   fractional exp
-    int16  male;             //  42   sex (1 = male, 0 = female)
-    int32  au;               //  44   gold
-    int16  cdis;             //  48   current distance from light source
-    int16  ptodam;           //  50   bonus to damage (from STR/wielded weapon)
-    int16  ptohit;           //  52   bonus to hit
-    int16  pac;              //  54   base armor class (from armor)
-    int16  ptac;             //  56   magical bonus to armor class
-    int16  ptoac;            //  58
-    int16  bth;              //  60   base to hit
-    int16  bthb;             //  62   base to hit with bows
-    int16  bthb_frac;        //  64?  (layout differs slightly by source version)
-    int16  srh;              //  66   searching ability
-    int16  stl;              //  68   stealth factor
-    int16  save;             //  70   saving throw
-    int16  disarm;           //  72   disarming ability
-    int16  Fos;              //  74   perception (FoS = "find secret doors")
-    int16  fos;              //  76
-    int16  search;           //  78   active search mode flag
-    int16  new_spell;        //  80
-    int16  light;            //  82   light radius remaining
-    int16  food;             //  84   food counter (player weakens below ~200, starves at 0)
-    int16  food_frac;        //  86
-    int16  prace;            //  88   race index (0..7)
-    int16  pclass;           //  90   class index (0..5)
-    char   history[4][60];   //  92   4 lines of background text  (240 bytes)
-    char   name[80];         // 332   character name
-};                            // 412 bytes nominally; the misc struct as a whole is
-                            // 340 bytes in 5.5.2 because the history fields are smaller
-                            // than in some sibling releases — treat the exact misc size
-                            // as Inferred to ± a few bytes until verified against a dump.
-```
-
-> **Caveat:** the exact `misc` size and the offsets of `history`/`name` are **Inferred** from the
-> 5.5.2 source layout and may shift by a few bytes against the shipped DJGPP binary due to compiler
-> padding. The **front** of `misc` (maxhp/chp/mhp/cmana/lev/exp/au) is stable and is what the trainer's
-> guided scans target. The `name` and `history` tail is best left alone unless a dump confirms it.
-
-### 3.3 `stat` sub-struct (the six attributes)
-
-```
-struct player_skills {   // 30 bytes, at offset 340 inside player_type
-    int16  maxstr;   //   0   "natural maximum" for str (used when drained/restored)
-    int16  str;      //   2   current strength
-    int16  maxint;   //   4
-    int16  int;      //   6
-    int16  maxwis;   //   8
-    int16  wis;      //  10
-    int16  maxdex;   //  12
-    int16  dex;      //  14
-    int16  maxcon;   //  16
-    int16  con;      //  18
-    int16  maxchr;   //  20
-    int16  chr;      //  22
-    int16  age;      //  24?  (overlap with misc.age in some versions — treat with care)
-    int16  ht;
-    int16  wt;
+    struct misc  misc;    // offset   0  (340 bytes)  §3.2
+    struct stats stats;   // offset 340  ( 30 bytes)  §3.3
+    struct flags flags;   // offset 372  (370 rounded up to 4 for the int32u that starts it)  §3.4
 };
 ```
 
-Stats use the classic **3..18/00..18/100** encoding: values 3..18 are stored as-is, and 18/01..18/100
-are stored as **18** in the low byte and the **/xx** part in a separate byte (so 18/100 = `0x12 0x64`).
-Reading a stat therefore needs two bytes; writing one byte would silently destroy the `/xx` part.
-**Confirmed** from `moria1.txt` §2.1 and the source `stat_change`/`inven_stat` routines.
+### 3.2 `misc` (vitals, identity, skills)
 
-### 3.4 `status` sub-struct (timed effects — read mostly)
+```
+struct misc {                 // 340 bytes
+    char   name[27];          //   0   PLAYER_NAME_SIZE
+    int8u  male;              //  27
+    int32  au;                //  28   gold
+    int32  max_exp;           //  32
+    int32  exp;               //  36   current experience
+    int16u exp_frac;          //  40
+    int16u age, ht, wt;       //  42, 44, 46
+    int16u lev;               //  48   character level (1..40)
+    int16u max_dlv;           //  50   deepest level reached
+    int16  srh, fos, bth, bthb;            // 52, 54, 56, 58
+    int16  mana;              //  60   MAXIMUM mana (the source's name)
+    int16  mhp;               //  62   MAXIMUM hit points
+    int16  ptohit, ptodam, pac, ptoac;     // 64, 66, 68, 70
+    int16  dis_th, dis_td, dis_ac, dis_tac;// 72, 74, 76, 78
+    int16  disarm, save, sc, stl;          // 80, 82, 84, 86
+    int8u  pclass, prace, hitdie, expfact; // 88, 89, 90, 91
+    int16  cmana;             //  92   current mana
+    int16u cmana_frac;        //  94
+    int16  chp;               //  96   current hit points
+    int16u chp_frac;          //  98
+    char   history[4][60];    // 100..339
+};
+```
 
-The 75-byte `status` struct holds the per-turn countdowns for every temporary effect: haste, slow,
-fear, hallucination, poison, blind, confusion, heroism, super-heroism, blessed, resistant-to-fire/cold/
-acid/lightning, invulnerability, free-action, see-invisible, teleport-delay, word-of-recall delay, etc.
-These are useful for a **read-only** display ("you are hasted for 12 turns") but editing them is risky
-because the engine often couples a status flag with a separate `flags` bitfield (offset 370). The
-trainer exposes them read-only.
+**HP and mana are 16-bit.** An Int32 scan for HP reads `chp` together with `chp_frac` (often non-zero
+while regenerating) and an Int32 scan for maximum mana reads `mana` together with `mhp` — neither can
+match, which is why the guided scans are Int16.
+
+### 3.3 `stats` (the six attributes)
+
+```
+struct stats {                // 30 bytes, at 340
+    int8u  max_stat[6];       // 340   what a restore brings the stat back to
+    int8u  cur_stat[6];       // 346   the natural value
+    int16  mod_stat[6];       // 352   equipment modifier
+    int8u  use_stat[6];       // 364   the value in use (what the C screen prints)
+};                            // index order A_STR, A_INT, A_WIS, A_DEX, A_CON, A_CHR
+```
+
+**Each stat is one byte holding 3..118.** 3..18 are stored as themselves and 18/01..18/100 as 19..118,
+i.e. 18 + xx: `misc3.c` `cnv_stat` prints `stat - 18` after "18/", and `modify_stat` steps 18 → 28 → …
+→ 108 → 118. There is no separate /xx byte (an earlier version of this document said there was). To
+find STR 18/50 scan the byte 68. `set_use_stat` recomputes `use_stat` from `cur_stat` and `mod_stat`
+whenever a stat changes; the C screen also prints `max_stat` when it is above `cur_stat` (drained).
+
+### 3.4 `flags` (status, timers, intrinsics)
+
+`flags` starts with `int32u status` at 372, then the `int16` timers `rest` 376, `blind` 378,
+`paralysis` 380, `confused` 382, **`food` 384** (the food counter; below 0 you take starvation
+damage, `PLAYER_FOOD_MAX` = 15000), `food_digested` 386, then the timed effects (protection, speed,
+fast, slow, afraid, poisoned, image, protevil, invuln, hero, shero, blessed, resist_heat/cold,
+detect_inv, word_recall, see_infra, tim_infra) and a run of `int8u` intrinsic flags (see_inv,
+free_act, the resistances, the sustains, …). The trainer only uses `food`.
 
 ### 3.5 Key globals adjacent to `py`
 
 | Global | Type | Size | Purpose |
 |--------|------|-----:|---------|
 | `char_row`, `char_col` | `int16` each | 4 | **Player's current Y/X in the `cave` grid** — the teleport target. |
-| `cave[MAX_M-1][MAX_N-1]` | `cave_type[66][198]` | 52,272 | The live dungeon/town map. `MAX_M=66`, `MAX_N=198`. Each cell is 4 bytes: `fval` (floor/wall type, 1 byte), `lr` (lit-room flag, 1 byte), `fm`/`fc` (field monster index, 1 byte), `fp` / `tl` / `pl` packed (1 byte). See §4. |
-| `inventory[INVEN_ARRAY_SIZE]` | `inven_type[34]` | ~1,088 | The 22-slot pack + 12 equipment slots, one contiguous array. `INVEN_WIELD=22`, `INVEN_HEAD=23`, `INVEN_NECK=24`, `INVEN_BODY=25`, `INVEN_ARM=26`, `INVEN_HANDS=27`, `INVEN_HAND=28` (one ring), `INVEN_AUX=29` (other ring), `INVEN_FEET=30`. The trainer's "items" tab decodes these. |
+| `cave[MAX_HEIGHT][MAX_WIDTH]` | `cave_type[66][198]` | 52,272 | The live dungeon/town map. Each cell is 4 bytes: `cptr`, `tptr`, `fval`, then the `lr`/`fm`/`pl`/`tl` bits in one byte. See §4. |
+| `inventory[INVEN_ARRAY_SIZE]` | `inven_type[34]` | 1,496 | The 22-slot pack + 12 equipment slots, one contiguous array. `INVEN_WIELD=22`, `INVEN_HEAD=23`, `INVEN_NECK=24`, `INVEN_BODY=25`, `INVEN_ARM=26`, `INVEN_HANDS=27`, `INVEN_RIGHT=28` and `INVEN_LEFT=29` (rings), `INVEN_FEET=30`, `INVEN_OUTER=31`, `INVEN_LIGHT=32`, `INVEN_AUX=33`. 34 × 44 = 1,496 bytes (§3.6). The trainer's "items" tab decodes these. |
 | `c_recall[MAX_CREATURES]` | `recall_type[279]` | ~7,768 | **Monster memories** — one `recall_type` per creature (279 of them). Each holds the bitfield of observed attacks/defenses/flags the player has personally suffered or witnessed. The trainer's "paragraphs" tab renders these as recall text, exactly like the in-game `/` and `l` commands. |
 | `c_list[MAX_CREATURES]` | `creature_type[279]` | ~? | The read-only creature table (name, hit dice, ac, damage, flags, level, exp). Loaded verbatim from the COFF image — a Candidate anchor (§7). |
 | `object_list[MAX_OBJECTS]` | `obj_type[420]` | ~? | The read-only base-item table (name, tval, subval, weight, flags, level, cost). Also a Candidate anchor. |
@@ -179,45 +149,60 @@ trainer exposes them read-only.
 
 ### 3.6 The `inven_type` item record
 
+`source/types.h`, laid out for the DJGPP build (field order and types **Confirmed**, offsets **Inferred**).
+The source comments that `INSCRIP_SIZE` (13) "must be 4*x + 1", i.e. chosen so that `flags` falls on a
+4-byte boundary at 16. `inventory[INVEN_ARRAY_SIZE]` is 34 of these = 1,496 bytes (`InvenTypeFormat`).
+
 ```
-struct inven_type {   // ~32 bytes
-    int16  sc;         //   0   subtype counter / charges / food value / light remaining
-    int16  tval;       //   2   treasure type (TV_SWORD, TV_POTION, …, see constant.h)
-    int16  tchar;      //   4   display character
-    int16  subval;     //   6   item subtype within tval
-    int16  number;     //   8   count in stack
-    int16  weight;     //  10   weight in tenths of a pound
-    int16  tohit;      //  12   magical bonus to hit
-    int16  todam;      //  14   magical bonus to damage
-    int16  ac;         //  16   base armor class
-    int16  toac;       //  18   magical bonus to AC
-    int16  damage[2];  //  20   damage dice (d/d sides), e.g. {2,5} for 2d5
-    int16  level;      //  24   level the item is normally found on
-    int16  p1;         //  26   misc bonus (stat bonus, tunneling, light, food…)
-    int32  flags;      //  28   TR_* flag bitfield (resistances, slays, sustain, etc.)
-    int16  cost;       //  32?  value (often computed rather than stored)
-    char   name[...];  //       inscription / identified name
+struct inven_type {        // 44 bytes
+    int16u index;          //   0   object_list index (OBJ_NOTHING = 417 in an empty slot)
+    int8u  name2;          //   2   ego name
+    char   inscrip[13];    //   3
+    int32u flags;          //  16   TR_* flags
+    int8u  tval;           //  20   category (0 = empty)
+    int8u  tchar;          //  21   display character
+    int16  p1;             //  22   charges / bonus
+    int32  cost;           //  24
+    int8u  subval;         //  28
+    int8u  number;         //  29   stack count
+    int16u weight;         //  30
+    int16  tohit, todam;   //  32, 34
+    int16  ac, toac;       //  36, 38
+    int8u  damage[2];      //  40
+    int8u  level;          //  42
+    int8u  ident;          //  43
 };
 ```
 
-The `tval` constants (Confirmed from `constant.h`):
+An empty slot is a copy of object 417 (`desc.c` `invcopy(&inventory[i], OBJ_NOTHING)`), and the pack
+(slots 0..21) is kept packed (`misc3.c` `inven_destroy` shifts items down). The Items tab accepts an
+inventory only when all 34 slots fit that and the anchor slot holds the tval the user typed, and it
+re-reads a slot before writing its `number` or `p1`. The equipment slots are `INVEN_WIELD` 22, `HEAD` 23,
+`NECK` 24, `BODY` 25, `ARM` 26, `HANDS` 27, `RIGHT` 28, `LEFT` 29, `FEET` 30, `OUTER` 31, `LIGHT` 32,
+`AUX` 33.
+
+The `tval` constants (`constant.h`; these are what the Items tab's Locate needs):
 
 ```
-TV_NOTHING      0   TV_SLING        10  TV_BOLT         20  TV_FLASK        30
-TV_SHOVEL        1   TV_ARROW        11  TV_SCROLL       25  TV_RING         35
-TV_PICK          2   TV_BOOTS        15  TV_POTION       26  TV_AMULET       40
-TV_SWORD         5   TV_CLOAK        16  TV_SPIKE        17  TV_WAND         65
-TV_HAFTED        6   TV_HELM         17? TV_CHEST        45  TV_STAFF        70
-TV_POLEARM       7   TV_SHIELD       20  TV_FOOD         80
-TV_BOW           8   TV_CLOTHING     21  TV_MAGIC_BOOK   90
-TV_ARROW_MISS    9   TV_SOFT_ARMOR   22  TV_PRAYER_BOOK  91
-                      TV_HARD_ARMOR   23
+TV_MISC         1   TV_BOW         20   TV_HELM        33   TV_SCROLL1     70
+TV_CHEST        2   TV_HAFTED      21   TV_SHIELD      34   TV_SCROLL2     71
+TV_SLING_AMMO  10   TV_POLEARM     22   TV_HARD_ARMOR  35   TV_POTION1     75
+TV_BOLT        11   TV_SWORD       23   TV_SOFT_ARMOR  36   TV_POTION2     76
+TV_ARROW       12   TV_DIGGING     25   TV_AMULET      40   TV_FLASK       77
+TV_SPIKE       13   TV_BOOTS       30   TV_RING        45   TV_FOOD        80
+TV_LIGHT       15   TV_GLOVES      31   TV_STAFF       55   TV_MAGIC_BOOK  90
+                    TV_CLOAK       32   TV_WAND        65   TV_PRAYER_BOOK 91
 ```
 
-(Treat the tval table as **Confirmed** from `constant.h`; a couple of the high-nibble values above are
-Inferred because the 5.5.2 source renumbered a few categories from 4.87.)
+An earlier version of this section gave an invented 52-byte layout with `tval` at 0 and an invented
+tval table (sword 5, potion 26, scroll 25, ring 35); the trainer used both, so its Items tab could not
+have located a real inventory.
 
 ### 3.7 The `recall_type` monster-memory record
+
+> **Not verified.** `source/types.h` declares `recall_type` as `int32u r_cmove; int32u r_spells; int16u
+> r_kills, r_deaths; int16u r_cdefense; int8u r_wake, r_ignore; int8u r_attacks[4];` — not the layout
+> below.
 
 ```
 struct recall_type {   // ~28 bytes
@@ -245,28 +230,41 @@ Paragraphs tab decodes the same fields into the same text.
 
 ## 4. The cave grid — `cave[66][198]`
 
-```
-#define MAX_M   66    // rows (Y)
-#define MAX_N  198    // columns (X)
+`cave_type cave[MAX_HEIGHT][MAX_WIDTH]` (`variable.c`), `MAX_HEIGHT` 66 rows × `MAX_WIDTH` 198 columns.
+The cell (`types.h`, **Confirmed** field order; layout `CaveFormat`):
 
-struct cave_type {   // 4 bytes
-    int8  fval;      //   0   floor/wall type (see below)
-    int8  lr;        //   1   1 if in a lit room (permanently lit)
-    int8  fm;        //   2   field monster index into m_list (0 = none)
-    int8  fc;        //   3   (older versions: creature count / field creature)
-    // In 5.5.2 the 4th byte packs pl (player-seen), tl (temp-lit), fp (field object index)
+```
+struct cave_type {        // 4 bytes
+    int8u cptr;           //   0   m_list index of the creature here (1 = the player)
+    int8u tptr;           //   1   t_list index of the object/door/stair/trap here (0 = none)
+    int8u fval;           //   2   terrain
+    lr:1 fm:1 pl:1 tl:1;  //   3   bit 0 lr (lit room), bit 1 fm (field mark: object known),
+                          //       bit 2 pl (permanent light: drawn on the map), bit 3 tl (lamp light)
 };
 ```
 
-`fval` values (Confirmed from `constant.h`):
+Both branches of the source's `#if` (`unsigned int` bit-fields, or `unsigned char` ones under `MSDOS`)
+give this 4-byte cell under GCC, which packs bit-fields from bit 0 into the byte after `fval`; `save.c`
+writes the same four flags in the same order. `fval` values (`constant.h`):
 
 ```
-1  QUARTZ_VEIN       6  CORR_FLOOR       11  BLOCKED_FLOOR
-2  MAGMA_VEIN        7  WATER_FLOOR      12  TOP_VAULT_FLOOR
-3  GRANITE_WALL      8  DOOR_FLOOR       13  VAULT_FLOOR
-4  PERM_WALL         9  OBJECT_FLOOR     14  RUBBLE
-5  FLOOR_TERRAIN    10  STAIR_FLOOR
+0  NULL_WALL      (blank, before generation)      8  TMP1_WALL   (generation only)
+1  DARK_FLOOR     2  LIGHT_FLOOR                  9  TMP2_WALL   (generation only)
+3  CORR_FLOOR     4  BLOCKED_FLOOR (door/rubble)  12 GRANITE_WALL  13 MAGMA_WALL  14 QUARTZ_WALL
+                                                  15 BOUNDARY_WALL (the permanent edge)
 ```
+
+After `cave_gen` a dungeon level is the full 66 × 198 with `BOUNDARY_WALL` on every edge cell and only
+1..4 or 12..14 inside (`fill_cave` turns leftovers into granite before `place_boundary`; nothing in play
+writes any other value). The town is only 22 × 66, so it never matches. That shape is the Map Reveal
+locator (`CaveFormat.LooksLikeDungeon`). Reveal applies the game's own magic mapping (`spells.c`
+`map_area`) to the whole level: walls next to a floor get `pl`, cells holding an object get `fm`
+(`map_area` restricts `fm` to doors/stairs/rubble/visible traps; the trainer cannot read `t_list`, so items
+are marked too, as object detection does). Each flag byte is re-read and only those bits are OR-ed in.
+
+An earlier version of this section gave an invented layout (`fval` at byte 0, `fm` as byte 2) and
+invented fval numbers (permanent wall = 4, which is really `BLOCKED_FLOOR`); the old locator searched for
+that, so it could not find a real level, and its reveal would have written byte 2 — the terrain.
 
 **Important:** dungeon levels are **procedurally generated** each time the player descends — the cave
 grid is rebuilt from scratch on every level transition. The town level (depth 0) is the only fixed
@@ -315,13 +313,15 @@ The guided scans the trainer ships:
 
 | Field | Width | Why |
 |-------|-------|-----|
-| Current HP (`misc.chp`) | Int32 | Stored as a 32-bit int in 5.5.2 |
-| Max HP (`misc.maxhp`) | Int32 | Same |
-| Current Mana (`misc.cmana`) | Int32 | Same |
-| Gold (`misc.au`) | Int32 | Same; often the first thing a player wants to max |
-| Experience (`misc.exp`) | Int32 | Same |
-| Level (`misc.lev`) | Int16 | Stored as int16 |
-| STR / INT / WIS / DEX / CON / CHR | Byte pair | 18/100 encoding — scan the **/xx** byte if the visible stat is 18/xx, or scan the whole byte if ≤ 18 |
+| Current HP (`misc.chp`) | Int16 | `int16` in `types.h` |
+| Max HP (`misc.mhp`) | Int16 | `int16` |
+| Current Mana (`misc.cmana`) | Int16 | `int16` |
+| Max Mana (`misc.mana`) | Int16 | `int16` (the source names the maximum `mana`) |
+| Gold (`misc.au`) | Int32 | `int32`; often the first thing a player wants to max |
+| Experience (`misc.exp`) | Int32 | `int32` |
+| Level (`misc.lev`) | Int16 | `int16u` |
+| STR / INT / WIS / DEX / CON / CHR | Byte | One byte, 3..118: scan the number shown, or 18 + xx for 18/xx (18/50 → 68) |
+| Food (`flags.food`) | Int16 | `int16` |
 | Player X (`char_col`) | Int16 | Teleport target — write only after locating |
 | Player Y (`char_row`) | Int16 | Teleport target — write only after locating |
 
@@ -365,8 +365,11 @@ per-version RE, and is the same pattern the repo already uses for two other DPMI
 | Area | Confidence | Reason |
 |------|-----------|--------|
 | Toolchain, platform, command sets, game rules | **Confirmed** | Shipped docs + `FEATURES.NEW` + `faq` |
-| `player_type` / `cave` / `inventory` / `c_recall` layout and field order | **Confirmed** | 5.5.2 C source |
-| Exact byte offsets inside `player_type.misc` | **Inferred** | Source layout + DJGPP default padding; verify against a live dump before trusting the tail |
+| `player_type` field order and C types (§3.1–§3.4) | **Confirmed** | `source/types.h` |
+| `player_type` byte offsets (`PlayerFormat`) | **Inferred** | Computed from `types.h` under the DJGPP i386 ABI; not yet matched against a live dump |
+| `inven_type` and `cave_type` layouts (§3.6, §4; `InvenTypeFormat`, `CaveFormat`) | **Inferred** | Field order **Confirmed** from `types.h`; offsets computed for DJGPP, pinned in `FormatCheck` with synthetic records, not yet matched against a live dump |
+| `recall_type` layout in §3.7 | **Unverified** | Disagrees with `types.h`; nothing in the trainer reads it |
+| Spell, race, class, creature and level tables (`SpellBook`, `RaceBook`, `ClassBook`, `MonsterBook`, `LevelBook`) | **Confirmed** | Transcribed from `player.c`, `monsters.c`, `treasure.c`, `magic.c`, `prayer.c` and pinned in `FormatCheck` |
 | `c_list` / `object_list` as Candidate anchors | **Candidate** | ASCII names present in COFF, but no dump yet confirms their live address is stable per session |
 | Value-scanning as the v1 location strategy | **Confirmed** (approach) | Same approach as two shipped DPMI trainers in this repo |
 | Teleport by writing `char_row`/`char_col` after locating them by relative scan | **Inferred** | Source confirms the globals; the engine reads them every turn, so a write takes effect immediately |

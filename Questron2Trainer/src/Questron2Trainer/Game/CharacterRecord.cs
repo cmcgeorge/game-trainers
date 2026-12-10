@@ -64,14 +64,18 @@ public sealed class CharacterRecord
         U8(CharacterFormat.OffAttributes + index, Math.Clamp(value, 1, CharacterFormat.MaxAttribute));
 
     // --- equipment ----------------------------------------------------------
+    /// <summary>Readied weapon id (0..13), or <see cref="CharacterFormat.NoEquipment"/> when reading.
+    /// Writes are clamped to a real weapon.</summary>
     public int Weapon { get => U8(CharacterFormat.OffWeapon); set => U8(CharacterFormat.OffWeapon, Math.Clamp(value, 0, WeaponBook.Count - 1)); }
     public int Armor { get => U8(CharacterFormat.OffArmor); set => U8(CharacterFormat.OffArmor, Math.Clamp(value, 0, ArmorBook.Count - 1)); }
 
     // --- progression --------------------------------------------------------
-    public int Level
+    /// <summary>Rank index (0 = Plebe … 5 = Baron) when reading. Writes are clamped to
+    /// 0..<see cref="CharacterFormat.MaxEditableRank"/> (Knight), the most a saved game keeps.</summary>
+    public int Rank
     {
-        get => U8(CharacterFormat.OffLevel);
-        set => U8(CharacterFormat.OffLevel, Math.Clamp(value, 0, CharacterFormat.MaxLevel));
+        get => U8(CharacterFormat.OffRank);
+        set => U8(CharacterFormat.OffRank, Math.Clamp(value, 0, CharacterFormat.MaxEditableRank));
     }
 
     // --- spells -------------------------------------------------------------
@@ -87,11 +91,11 @@ public sealed class CharacterRecord
     }
 
     // --- derived ------------------------------------------------------------
-    public string LevelName => CharacterFormat.LevelName(Level);
+    public string RankName => CharacterFormat.RankName(Rank);
 
     /// <summary>
     /// True when this record holds a real character: a printable ASCII name starting with a
-    /// letter, plausible HP/Food/Gold, five attributes in 1..25, and a level in 0..20.
+    /// letter, plausible HP/Food/Gold, five attributes in 1..80, and a rank in 0..5.
     /// </summary>
     public bool IsOccupied
     {
@@ -109,15 +113,15 @@ public sealed class CharacterRecord
                 int a = Bytes[CharacterFormat.OffAttributes + i];
                 if (a < 1 || a > CharacterFormat.MaxAttribute) return false;
             }
-            int lvl = Level;
-            return lvl >= 0 && lvl <= CharacterFormat.MaxLevel;
+            return Rank <= CharacterFormat.MaxRank;
         }
     }
 
     /// <summary>
     /// Static validation used by the structural scan: checks the same fields as
     /// <see cref="IsOccupied"/> but against a raw byte buffer at a given offset. Stricter
-    /// than IsOccupied — requires a 2..15 character name, all attributes in 1..25, and
+    /// than IsOccupied — requires a 2..15 character name, all attributes in 1..80 (the game's
+    /// own ceiling), a rank in 0..5, real equipment ids or 0xFF, spell charges in 0..99 and
     /// plausible vitals — to reject stray byte runs that merely start with a letter.
     /// </summary>
     public static bool IsValidRecord(byte[] buf, int o)
@@ -150,18 +154,19 @@ public sealed class CharacterRecord
         // Gold: uint16 LE in 0..65535 (the full uint16 range is legitimate)
         int gold = buf[o + CharacterFormat.OffGold] | (buf[o + CharacterFormat.OffGold + 1] << 8);
 
-        // Five attributes: each in 1..25
+        // Five attributes: each in 1..80 (the game clamps them to 80)
         for (int i = 0; i < CharacterFormat.AttributeCount; i++)
         {
             int a = buf[o + CharacterFormat.OffAttributes + i];
             if (a < 1 || a > CharacterFormat.MaxAttribute) return false;
         }
 
-        // Weapon and armor in valid table range
+        // Weapon and armor in valid table range, or "none" (0xFF — no weapon readied, or armour
+        // eaten by an acid trap)
         int weapon = buf[o + CharacterFormat.OffWeapon];
-        if (weapon >= WeaponBook.Count) return false;
+        if (weapon >= WeaponBook.Count && weapon != CharacterFormat.NoEquipment) return false;
         int armor = buf[o + CharacterFormat.OffArmor];
-        if (armor >= ArmorBook.Count) return false;
+        if (armor >= ArmorBook.Count && armor != CharacterFormat.NoEquipment) return false;
 
         // Spell charges: each in 0..MaxSpellCharges
         for (int i = 0; i < CharacterFormat.SpellSlotCount; i++)
@@ -170,12 +175,12 @@ public sealed class CharacterRecord
             if (sc > CharacterFormat.MaxSpellCharges) return false;
         }
 
-        // Level: 0..20
-        int lvl = buf[o + CharacterFormat.OffLevel];
-        return lvl <= CharacterFormat.MaxLevel;
+        // Rank: 0..5 (Plebe..Baron)
+        int rank = buf[o + CharacterFormat.OffRank];
+        return rank <= CharacterFormat.MaxRank;
     }
 
     public CharacterRecord Clone() => new(Bytes);
 
-    public override string ToString() => $"{Name} (L{Level} {LevelName})";
+    public override string ToString() => $"{Name} ({RankName})";
 }

@@ -18,8 +18,20 @@ public static class GameFacts
     /// <summary>The main game engine executable (EXEPACK-compressed Microsoft C 1988).</summary>
     public const string MainExe = "KEH.EXE";
 
+    /// <summary>
+    /// [Static] Size of the shipped <see cref="MainExe"/> in bytes (about 77 KB). Its EXEPACK header
+    /// declares a 7,437-paragraph (118,992-byte) unpacked image.
+    /// </summary>
+    public const int MainExeSize = 78_403;
+
     /// <summary>The character creation launcher (EXEPACK-compressed).</summary>
     public const string CreationExe = "FOD.EXE";
+
+    /// <summary>
+    /// [Static] Size of the shipped <see cref="CreationExe"/> in bytes (about 19 KB). Its EXEPACK
+    /// header declares a 1,777-paragraph (28,432-byte) unpacked image.
+    /// </summary>
+    public const int CreationExeSize = 19_515;
 
     /// <summary>Process names to look for when attaching (the emulator, since it's a DOS game).</summary>
     public static readonly string[] EmulatorHints =

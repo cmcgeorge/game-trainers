@@ -4,7 +4,7 @@ namespace MoriaTrainer.Game;
 /// One guided value-scan recipe for a UMoria character field. Each recipe tells the user what to do
 /// in-game, picks the right <see cref="ScanWidth"/>, and gives the typical value range so the UI can
 /// pre-fill the scan box with a sensible default. Recipes are derived from the struct layout in
-/// <see cref="PlayerFormat"/> (Confirmed for the front of <c>misc</c>) and the stat encoding.
+/// <see cref="PlayerFormat"/> (the C types in <c>source/types.h</c>) and the one-byte stat encoding.
 /// </summary>
 public sealed record ScanRecipe(
     string Field,
@@ -31,22 +31,22 @@ public static class ScanGuide
 {
     public static readonly IReadOnlyList<ScanRecipe> Recipes = new[]
     {
-        new ScanRecipe("chp",      "Current HP",        ScanWidth.Int32,
+        new ScanRecipe("chp",      "Current HP",        ScanWidth.Int16,
             "Read your current HP from the status line (e.g. '30/30').",
             1, 9999, 30,
-            "Stored as int32 in misc.chp. Pin and freeze to be invincible."),
-        new ScanRecipe("maxhp",    "Max HP",            ScanWidth.Int32,
+            "Stored as int16 in misc.chp (types.h). Pin and freeze to be invincible."),
+        new ScanRecipe("mhp",      "Max HP",            ScanWidth.Int16,
             "Read your max HP from the status line (e.g. '30/30').",
             1, 9999, 30,
-            "Stored as int32 in misc.maxhp. Editing raises your HP ceiling."),
-        new ScanRecipe("cmana",    "Current Mana",      ScanWidth.Int32,
+            "Stored as int16 in misc.mhp (types.h). Editing raises your HP ceiling."),
+        new ScanRecipe("cmana",    "Current Mana",      ScanWidth.Int16,
             "Read your current mana from the status line (e.g. '10/10').",
             0, 9999, 10,
-            "Stored as int32 in misc.cmana. Mages/priests only; warriors have 0."),
-        new ScanRecipe("mhp",      "Max Mana",          ScanWidth.Int32,
+            "Stored as int16 in misc.cmana. Spellcasting classes only; warriors have 0."),
+        new ScanRecipe("mana",     "Max Mana",          ScanWidth.Int16,
             "Read your max mana from the status line (e.g. '10/10').",
             0, 9999, 10,
-            "Stored as int32 in misc.mhp. Mages/priests only."),
+            "Stored as int16 in misc.mana (the source calls the maximum 'mana'). Spellcasting classes only."),
         new ScanRecipe("au",       "Gold",              ScanWidth.Int32,
             "Read your gold from the status line (e.g. 'Au 250').",
             0, 9999999, 250,
@@ -60,28 +60,28 @@ public static class ScanGuide
             1, PlayerFormat.MaxLevel, 5,
             "Stored as int16 in misc.lev. Editing the level doesn't recalc HP/mana."),
         new ScanRecipe("str",      "Strength",          ScanWidth.Byte,
-            "Read STR from 'C'. If ≤18, scan that byte; if 18/xx, scan the /xx byte (the byte after 18).",
-            3, 100, 18,
-            "Stats 3..18 are one byte; 18/01..18/100 use two bytes (18, then /xx). Pin and freeze to keep a drained stat."),
+            "Read STR from 'C'. 3..18: scan the number shown. 18/xx: scan 18 + xx (18/50 -> 68, 18/100 -> 118).",
+            PlayerFormat.StatMin, PlayerFormat.StatMax, 18,
+            "One byte per stat, 3..118 (types.h int8u; 18/xx is stored as 18 + xx). Up to three bytes match: max_stat, cur_stat and use_stat (the one the C screen shows)."),
         new ScanRecipe("int",      "Intelligence",      ScanWidth.Byte,
             "Read INT from 'C'. Same encoding as STR.",
-            3, 100, 18, "Mage's prime stat."),
+            PlayerFormat.StatMin, PlayerFormat.StatMax, 18, "Spell stat of Mages, Rogues and Rangers."),
         new ScanRecipe("wis",      "Wisdom",            ScanWidth.Byte,
             "Read WIS from 'C'. Same encoding as STR.",
-            3, 100, 18, "Priest's prime stat."),
+            PlayerFormat.StatMin, PlayerFormat.StatMax, 18, "Spell stat of Priests and Paladins."),
         new ScanRecipe("dex",      "Dexterity",         ScanWidth.Byte,
             "Read DEX from 'C'. Same encoding as STR.",
-            3, 100, 18, "Affects blows/turn, to-hit, dodging, disarming."),
+            PlayerFormat.StatMin, PlayerFormat.StatMax, 18, "Affects blows/turn, to-hit, dodging, disarming."),
         new ScanRecipe("con",      "Constitution",      ScanWidth.Byte,
             "Read CON from 'C'. Same encoding as STR.",
-            3, 100, 18, "Affects HP/level and poison resistance."),
+            PlayerFormat.StatMin, PlayerFormat.StatMax, 18, "Affects HP per level."),
         new ScanRecipe("chr",      "Charisma",          ScanWidth.Byte,
             "Read CHR from 'C'. Same encoding as STR.",
-            3, 100, 18, "Affects store prices."),
+            PlayerFormat.StatMin, PlayerFormat.StatMax, 18, "Affects store prices."),
         new ScanRecipe("food",     "Food Counter",      ScanWidth.Int16,
             "Read the food counter indirectly: 'Weak' when low, 'Full' when high. Scan after eating (high) and after going hungry (low).",
-            0, 15000, 5000,
-            "Stored as int16 in misc.food. 0 = starvation death. Freeze high to never need food."),
+            0, PlayerFormat.FoodMax, 5000,
+            "Stored as int16 in py.flags.food (types.h). Below 0 you starve. Freeze high to never need food."),
     };
 
     public static ScanRecipe? ByField(string field) => Recipes.FirstOrDefault(r => r.Field == field);

@@ -25,7 +25,7 @@ It automatically locates the party roster and world state in DOSBox guest RAM wi
   - Edit current town (`0..52`, from Thorwal to Prem, Daspota, and Tjolmar), party `X`/`Y` coordinates, facing (`N/E/S/W`), Aventurian date (`Day`, `Month 1..13`, `Year in Hal`), and time-of-day clock (`00:00..23:59`, stored in `1.5`-second ticks). Synchronizes the active party's coordinates and town across both the global header fields and the per-group arrays (`GroupX`, `GroupY`, `GroupDirections`, `GroupTowns`).
 - **Live Freezes & Quick Actions**:
   - 500 ms poll timer with toggles for **Freeze LE (HP)**, **Freeze AE (MP)**, **Freeze Money**, and **No Hunger / Thirst**.
-  - Per-hero and party-wide one-click actions: **Full Heal & Restore**, **Cure Diseases & Poisons**, **Max Attributes (20 / 0)**, **Max All 52 Skills**, **Max All 85 Spells**, **Give Sword Grimring (#175)**, and **Max Everything**.
+  - Per-hero and party-wide one-click actions: **Full Heal & Restore**, **Cure Diseases & Poisons**, **Max Attributes (20 / 0)**, **Max All 52 Skills**, **Max All 85 Spells**, **Give Sword Grimring (#181)**, and **Max Everything**.
 - **Built-In Reference Database**:
   - Searchable tables of all 253 obtainable items (with `ITEMS.DAT` weight, category, and value), 85 spells, and 52 skills.
 

@@ -109,30 +109,38 @@ Everything you do is some variation of:
 
 ## The world map
 
-This is the game's own overview map, recovered from its data (the 15×17 region grid
-at the tail of `String0.bin`). **Each cell is one screen**; the number is which of the
-35 named regions that screen belongs to (blank = impassable / off‑map). North is up;
-**walking west lowers your screen number by one**, east raises it, so the columns run
-west→east and the rows run north→south.
+This is the game's own overview map, recovered from its data (the region grid at the tail
+of `String0.bin`). **Each cell is one screen**; the number is which of the 35 named
+regions that screen belongs to (`.` = impassable / off‑map). The grid is **32 screens wide
+and 8 tall**: the screen (area) number is `row × 32 + column`, so walking **east adds 1,
+west subtracts 1, south adds 32 and north subtracts 32**. (Walking west lowering the
+number by one was seen in play.) Laid out 32 wide every region is a single compact block
+and the picture matches the general map in the game's manual — the Temple of the Buddha
+and the Gate of Heaven in the north‑west, the Shogun's Palace in the west, the Mountains
+of Tears in the middle, the West Palace north of centre and the East Palace in the
+north‑east, the Old Palace and the shore in the south‑east, the Tunnel of Love at the
+bottom. *(An earlier version of
+this guide drew the same data 17 wide, which scatters every region; its map and route
+graphs were wrong.)*
 
 ```
-        W  <───────────────  columns  ───────────────>  E
-   N   5  2  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .
-   ↑  27 27 27  .  .  .  .  .  .  .  .  .  .  .  5  3  5
-   |   .  .  .  .  .  .  .  .  .  . 14 16 14  .  . 27 27
-   |  27  . 24  .  .  .  . 30 30 30  .  .  .  .  5  . 10
-   |  10 10 10  .  .  .  . 14 15 15 15 14  . 27 27 27 33
-   |  24  .  .  .  . 30 30 30  .  .  .  .  4 10 10  9  9
-   |  10 10  .  .  . 14  .  .  . 14 14  . 27 27 33 24  .
- rows  .  .  . 30 30 34  .  .  .  .  8 10  9  9  9  9 10
-   |   .  . 14 14  .  .  .  . 14 14  . 27 33 24 28 28 28
-   |  28 28 34 34  .  .  .  .  8  8  .  .  9  . 10  . 12
-   |  13  .  .  . 19  .  . 21 26 26 25 25 26 26 29 29 34
-   |  34 34 32  .  .  .  8  8  .  .  9  . 12 12 12 17 17
-   |  17 17 18 17 17 17 22 26 23  .  .  . 29 29 35 35 32
-   ↓  32 32  .  .  6  7  .  . 11  .  .  .  .  .  .  . 20
-   S   .  .  .  .  .  . 23  .  .  . 29 29 35  .  . 31 31
+  N ↑   columns run west → east; area number = row start + column
+       0  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31
+   0:  .  5  2  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 27 27 27  .  .  .  .  .  .  .  .  .  .  .
+  32:  5  3  5  .  .  .  .  .  .  .  .  .  . 14 16 14  .  . 27 27 27  . 24  .  .  .  . 30 30 30  .  .
+  64:  .  .  5  . 10 10 10 10  .  .  .  . 14 15 15 15 14  . 27 27 27 33 24  .  .  .  . 30 30 30  .  .
+  96:  .  .  4 10 10  9  9 10 10  .  .  . 14  .  .  . 14 14  . 27 27 33 24  .  .  .  . 30 30 34  .  .
+ 128:  .  .  8 10  9  9  9  9 10  .  . 14 14  .  .  .  . 14 14  . 27 33 24 28 28 28 28 28 34 34  .  .
+ 160:  .  .  8  8  .  .  9  . 10  . 12 13  .  .  . 19  .  . 21 26 26 25 25 26 26 29 29 34 34 34 32  .
+ 192:  .  .  8  8  .  .  9  . 12 12 12 17 17 17 17 18 17 17 17 22 26 23  .  .  . 29 29 35 35 32 32 32
+ 224:  .  .  6  7  .  . 11  .  .  .  .  .  .  . 20  .  .  .  .  .  . 23  .  .  . 29 29 35  .  . 31 31
+  S ↓
 ```
+
+One detail is inferred rather than read from the game code: the data holds 255 cells and
+the map above counts the byte in front of them as an empty area 0. That gives a clean
+32 × 8 picture in which all 128 screens connect; if the game instead numbers from the
+first stored cell, every area number above is one lower.
 
 **Legend** (★ = a palace, a possible become‑Shōgun goal; ¥ = the pawnbroker):
 
@@ -156,7 +164,7 @@ west→east and the rows run north→south.
 | 17 | The Blue Caves | | 34 | The Rocky Path |
 | 18 | Near to Enlightenment | | 35 | The Old Mine |
 
-(Region 1, *Heavens Above*, sits off the playable grid.) The **palaces** are your
+(Region 1, *Heavens Above*, has no cell on the grid.) The **palaces** are your
 endgame destinations — the become‑Shōgun contest sends you to one of them — so it pays
 to know where they cluster. The **temples and heavens** are up north; the **shore and
 the old mine** are down south.
@@ -166,8 +174,8 @@ the old mine** are down south.
 The same map as a connectivity graph — two regions are linked if their screens border
 on the grid, so you can trace routes at a glance. It is **not** geographic; it shows
 *what connects to what*. Palaces (become‑Shōgun goals) are highlighted red, the
-Pawnbroker blue. *Zen Masters Palace* stands alone — on the overview grid it has no
-bordering region.
+Pawnbroker blue. Every region is reachable; *Zen Masters Palace* is a dead end, entered
+only from **Near to Enlightenment (18)** to its south.
 
 ```mermaid
 graph TD
@@ -206,69 +214,53 @@ graph TD
   R34["34: The Rocky Path"]
   R35["35: The Old Mine"]
   R2 --- R5
-  R2 --- R27
   R3 --- R5
-  R3 --- R27
+  R4 --- R5
+  R4 --- R8
   R4 --- R10
-  R4 --- R27
-  R5 --- R27
   R6 --- R7
-  R6 --- R17
-  R7 --- R17
+  R6 --- R8
+  R7 --- R8
   R8 --- R10
-  R8 --- R14
-  R8 --- R21
-  R8 --- R22
-  R8 --- R26
   R9 --- R10
-  R9 --- R24
-  R9 --- R25
-  R9 --- R26
-  R9 --- R27
-  R9 --- R28
-  R9 --- R33
-  R10 --- R24
-  R10 --- R27
-  R10 --- R28
-  R10 --- R29
-  R10 --- R33
-  R11 --- R23
+  R9 --- R11
+  R10 --- R12
+  R12 --- R13
   R12 --- R17
-  R12 --- R26
-  R12 --- R28
-  R12 --- R29
-  R12 --- R34
-  R12 --- R35
-  R13 --- R28
-  R13 --- R34
+  R13 --- R14
+  R13 --- R17
   R14 --- R15
   R14 --- R16
-  R14 --- R30
-  R14 --- R34
-  R15 --- R30
+  R14 --- R21
+  R15 --- R16
   R17 --- R18
+  R17 --- R20
+  R17 --- R21
   R17 --- R22
-  R17 --- R29
-  R17 --- R32
-  R17 --- R34
-  R17 --- R35
-  R18 --- R32
-  R20 --- R31
-  R20 --- R32
+  R18 --- R19
   R21 --- R26
   R22 --- R26
+  R23 --- R25
   R23 --- R26
+  R24 --- R25
   R24 --- R28
   R24 --- R33
   R25 --- R26
+  R25 --- R33
+  R26 --- R27
+  R26 --- R28
   R26 --- R29
   R27 --- R33
+  R28 --- R29
+  R28 --- R30
   R28 --- R34
   R29 --- R34
   R29 --- R35
   R30 --- R34
+  R31 --- R32
   R32 --- R34
   R32 --- R35
+  R34 --- R35
   classDef palace fill:#7c2d2d,stroke:#ff5599,stroke-width:2px,color:#ffffff;
   classDef pawn fill:#2d5a7c,stroke:#66ccff,stroke-width:2px,color:#ffffff;
   class R9,R10,R19,R27,R29,R30 palace;
@@ -276,18 +268,16 @@ graph TD
 ```
 
 To reach the **Pawnbroker (22)**, note its only borders are **The Blue Caves (17)** to
-the west and **Near the Bridge (26)** to the east, with **In the Valley (8)** just
-north — so approach through the Blue Caves or over the Bridge.
-
-A pre‑rendered image (for viewers that don't draw Mermaid):
-
-![World map — region connections](shogun-world-map.png)
+the west and **Near the Bridge (26)** to the east and north — so approach along the Blue
+Caves or from Near the Bridge.
 
 ### Directional map
 
 The same graph with **arrows labelled by compass direction** — follow an edge's letter
-(N/S/E/W) and that's the way you actually walk to get from one region into the next.
-Where two regions share a long border, the arrow uses the dominant direction.
+(N/S/E/W) and that's the way you actually walk to get from the first region into the
+second. Where two regions share a long border the arrow uses the dominant direction;
+two letters (e.g. `E/W`) mean the border runs on both sides, so which way you step
+depends on the screen you are on.
 
 ```mermaid
 graph LR
@@ -325,77 +315,59 @@ graph LR
   R33["33: The Gardens of Life"]
   R34["34: The Rocky Path"]
   R35["35: The Old Mine"]
-  R2 -->|W| R5
-  R2 -->|S| R27
-  R3 -->|E| R5
-  R3 -->|S| R27
+  R2 -->|S/W| R5
+  R3 -->|E/N/W| R5
+  R4 -->|N| R5
+  R4 -->|S| R8
   R4 -->|E| R10
-  R4 -->|S| R27
-  R5 -->|S| R27
   R6 -->|E| R7
-  R6 -->|N| R17
-  R7 -->|N| R17
-  R8 -->|E| R10
-  R8 -->|N| R14
-  R8 -->|N| R21
-  R8 -->|S| R22
-  R8 -->|S| R26
-  R9 -->|W| R10
-  R9 -->|S| R24
-  R9 -->|N| R25
-  R9 -->|S| R26
-  R9 -->|N| R27
-  R9 -->|S| R28
-  R9 -->|N| R33
-  R10 -->|N| R24
-  R10 -->|N| R27
-  R10 -->|S| R28
-  R10 -->|S| R29
-  R10 -->|S| R33
-  R11 -->|N| R23
+  R6 -->|N| R8
+  R7 -->|N| R8
+  R8 -->|E/N| R10
+  R9 -->|N| R10
+  R9 -->|S| R11
+  R10 -->|S| R12
+  R12 -->|E| R13
   R12 -->|E| R17
-  R12 -->|N| R26
-  R12 -->|N| R28
-  R12 -->|S| R29
-  R12 -->|S| R34
-  R12 -->|S| R35
-  R13 -->|N| R28
-  R13 -->|S| R34
-  R14 -->|E| R15
-  R14 -->|E| R16
-  R14 -->|N| R30
-  R14 -->|S| R34
-  R15 -->|N| R30
-  R17 -->|E| R18
+  R13 -->|N| R14
+  R13 -->|S| R17
+  R14 -->|S| R15
+  R14 -->|E/W| R16
+  R14 -->|S| R21
+  R15 -->|N| R16
+  R17 -->|E/W| R18
+  R17 -->|S| R20
+  R17 -->|N| R21
   R17 -->|E| R22
-  R17 -->|N| R29
-  R17 -->|S| R32
-  R17 -->|N| R34
-  R17 -->|S| R35
-  R18 -->|N| R32
-  R20 -->|S| R31
-  R20 -->|N| R32
+  R18 -->|N| R19
   R21 -->|E| R26
-  R22 -->|E| R26
+  R22 -->|E/N| R26
+  R23 -->|N| R25
   R23 -->|W| R26
+  R24 -->|S| R25
   R24 -->|E| R28
   R24 -->|W| R33
-  R25 -->|W| R26
+  R25 -->|E/W| R26
+  R25 -->|N| R33
+  R26 -->|N| R27
+  R26 -->|N| R28
   R26 -->|E| R29
   R27 -->|E| R33
-  R28 -->|E| R34
+  R28 -->|S| R29
+  R28 -->|N| R30
+  R28 -->|E/S| R34
   R29 -->|E| R34
   R29 -->|E| R35
-  R30 -->|E| R34
-  R32 -->|W| R34
+  R30 -->|S| R34
+  R31 -->|N| R32
+  R32 -->|N/W| R34
   R32 -->|W| R35
+  R34 -->|S| R35
   classDef palace fill:#7c2d2d,stroke:#ff5599,stroke-width:2px,color:#ffffff;
   classDef pawn fill:#2d5a7c,stroke:#66ccff,stroke-width:2px,color:#ffffff;
   class R9,R10,R19,R27,R29,R30 palace;
   class R22 pawn;
 ```
-
-![World map — directional](shogun-world-map-directional.png)
 
 ---
 

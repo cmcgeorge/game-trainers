@@ -197,6 +197,7 @@ public sealed class CharacterViewModel : ObservableObject, IItemPack
         Record.BodyCurrent = Record.BodyMax; Poke(CharacterFormat.OffBodyCur, 2);
         Record.MagicCurrent = Record.MagicMax; Poke(CharacterFormat.OffMagicCur, 2);
         Record.Status = CharacterFormat.StatusFine; Poke(CharacterFormat.OffStatus, 1);
+        if (Record.RestoreKind()) Poke(CharacterFormat.OffKind, 1);
         OnPropertyChanged(nameof(BodyCurrent)); OnPropertyChanged(nameof(MagicCurrent));
         OnPropertyChanged(nameof(Status)); RaiseDerived();
     }
@@ -264,6 +265,7 @@ public sealed class CharacterViewModel : ObservableObject, IItemPack
         Record.NextLevel = CharacterFormat.MaxNextLevel; Poke(CharacterFormat.OffNextLevel, 4);
         Record.Gold = Math.Max(Record.Gold, CharacterFormat.MaxGold); Poke(CharacterFormat.OffGold, 2);
         Record.Status = CharacterFormat.StatusFine; Poke(CharacterFormat.OffStatus, 1);
+        if (Record.RestoreKind()) Poke(CharacterFormat.OffKind, 1);
         RefreshEditors(); RaiseDerived();
     }
 

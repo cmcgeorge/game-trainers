@@ -32,9 +32,15 @@ Three projects in `BeachHead2000Trainer.sln`: the WPF app, its test harness, and
     constants here.
     - `GameFacts.cs` — **Confirmed** constants: process name (`Bh`), image base
       (`0x00400000`), level count (61: `Level_00`…`Level_60`), aggression range (1–9),
-      default health (100), max ammo (999/99/99), the `ObjectTypes` list (8 enemy types),
-      the `AggressionAxes` list (4), and the `WeaponInfo`/`EnemyInfo`/`ControlInfo` record
-      tables for the Reference tab.
+      default health (100), max ammo (999/99/99), the `ObjectTypes` list (8 unit types — 7
+      enemies plus the friendly `C130`), the `AggressionAxes` list (4), and the
+      `WeaponInfo`/`EnemyInfo`/`ControlInfo` record tables for the Reference tab. Those three
+      tables follow the game's own help screens in `scn\` (`HELPA`/`HELPB`/`HELPC.PCX` controls,
+      `WEAPONS.PCX`, the per-unit `*DATA.PCX` sheets) and `readme.txt`: **`Space` toggles weapons
+      (AA gun ⇄ AT cannon), `M` shoots a missile, `G` is the hand gun**, and only the left
+      button / trigger fires. `EnemyInfo` carries each unit's data-sheet `Points` and a
+      `Friendly` flag — the **C-130 is a friendly supply plane worth −100**, not a target. Do
+      not reintroduce right-mouse = cannon or Space = missiles; nothing in the game documents them.
     - `LevelFile.cs` — the level-file parser/editor. `Parse` extracts `Ammo`/`Time`/
       `Aggression`/`Artillery` fields while preserving all raw lines for round-trip.
       `ToText` rewrites only the header fields, leaving comments, `Object`/`ObjectInc`
@@ -64,7 +70,7 @@ Three projects in `BeachHead2000Trainer.sln`: the WPF app, its test harness, and
       freeze re-write; rejects an out-of-width target (read-validate-write).
     - `IScanHost` — the read/write channel the rows use to reach RAM.
   - `App.xaml` / `MainWindow.xaml` — the WPF UI (Value Scanner / Freezes / Level Editor /
-    Reference tabs with Weapons/Enemies/Controls sub-tabs).
+    Reference tabs with Weapons/Units/Controls sub-tabs).
 - `test/FormatCheck/` — headless verification harness (console `Exe`), not the app.
 
 Dot-prefixed dirs (`.data/` RAM dumps, `.game/` copyrighted assets) are git-ignored — never
@@ -90,7 +96,8 @@ read-validate-write pattern so a shifted layout is never corrupted.
 ## Testing Guidelines
 
 There is no xUnit/NUnit suite. `FormatCheck` asserts the Confirmed game-facts constants
-(process name, image base, level count, aggression range, weapon/enemy/control counts), the
+(process name, image base, level count, aggression range, weapon/unit/control tables — the
+help screens' key bindings and the C-130's friendly −100-point entry are pinned), the
 level-file parser (parse, field extraction, round-trip with comments/End marker preserved,
 edge cases for minimal and empty files), the bulk `LevelBackup`/`LevelBatch` operations, the
 value-parsing/width-fit helpers (decimal/hex, width-fit, canonicalization), and the

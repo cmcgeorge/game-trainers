@@ -1,95 +1,118 @@
 namespace MoriaTrainer.Game;
 
-/// <summary>One mage spell or priest prayer (Confirmed from <c>spells.doc</c>, <c>faq</c> Q9/Q10, and manual).</summary>
+/// <summary>
+/// One mage spell or priest prayer, transcribed from the UMoria 5.5.2 source: the name from
+/// <c>player.c</c> <c>spell_names[]</c>, the level / mana / base failure from <c>player.c</c>
+/// <c>magic_spell[class][index]</c>, the book from the spell-bit masks on the book items in
+/// <c>treasure.c</c>, and the effect and damage from the <c>switch</c> in <c>magic.c</c> /
+/// <c>prayer.c</c> (case = index + 1).
+/// </summary>
 public sealed record SpellInfo(
-    int Index,           // a=1..z, A=27.., etc.; the letter never changes once assigned
-    string Letter,       // in-game letter for this spell
-    string Name,
-    int MinLevel,        // first character level it can be learned at
-    int ManaCost,        // base mana cost
+    int Index,           // 0..30: the slot in magic_spell[][] and the bit in the book's flags
+    string Letter,       // in-book letter: 'a' + Index - (first spell index of the book), misc3.c print_spells
+    string Name,         // spell_names[Index] (+31 for priest prayers)
+    int MinLevel,        // slevel for a Mage (mage spells) or a Priest (prayers)
+    int ManaCost,        // smana for that class
+    int BaseFail,        // sfail: failure % before the level and INT/WIS adjustments (misc3.c spell_chance)
     string Realm,        // "Mage" or "Priest"
-    string Book,         // which of the four books it appears in
+    string Book,         // the book that carries the spell (treasure.c, without the brackets)
     string Effect,
-    string Damage = "")  // for offensive spells, the dice/multiplier
+    string Damage = "",  // offensive spells: dice or fixed ball damage (magic.c / prayer.c)
+    string OtherClasses = "") // other classes that can learn it, as "Class level/mana" (99 = never, omitted)
 {
     public bool IsOffensive => !string.IsNullOrEmpty(Damage);
 }
 
 /// <summary>
-/// The 31 mage spells + 31 priest prayers (Confirmed from <c>spells.doc</c> + the FAQ damage table).
-/// Letters are stable across the game (a 5.x feature: a spell's letter never changes even if you
-/// don't yet know the earlier spells in the book).
+/// The 31 mage spells and 31 priest prayers of UMoria 5.5.2 (<c>player.c</c> <c>spell_names[62]</c>).
+/// Levels and mana are the Mage's and the Priest's; Rogues and Rangers use the mage list and Paladins the
+/// prayer list at their own levels (see <see cref="SpellInfo.OtherClasses"/>). A spell's letter is its
+/// position inside its book, so every book starts again at <c>a</c>; the letter of a spell does not move
+/// when earlier spells in the book are unknown (<c>misc3.c</c> <c>get_spell</c>). There is no Word of
+/// Recall spell — recall exists only as a scroll.
 /// </summary>
 public static class SpellBook
 {
-    public static readonly IReadOnlyList<SpellInfo> MageSpells = new[]
+    /// <summary>Mage-realm books (<c>treasure.c</c> objects 318..321, sold in the Magic-User store).</summary>
+    public static readonly IReadOnlyList<string> MageBooks = new[]
     {
-        new SpellInfo( 1, "a", "Magic Missile",       1,  1, "Mage", "Beginners' Magician's Handbook", "Bolt of force.",                         "2d6"),
-        new SpellInfo( 2, "b", "Detect Monsters",     1,  1, "Mage", "Beginners' Magician's Handbook", "Reveals nearby monsters on the map."),
-        new SpellInfo( 3, "c", "Phase Door",          1,  2, "Mage", "Beginners' Magician's Handbook", "Short-range teleport."),
-        new SpellInfo( 4, "d", "Light Area",          1,  2, "Mage", "Beginners' Magician's Handbook", "Lights the current room/corridor."),
-        new SpellInfo( 5, "e", "Detect Treasure",     3,  3, "Mage", "Beginners' Magician's Handbook", "Reveals nearby treasure."),
-        new SpellInfo( 6, "f", "Detect Invisible",    3,  3, "Mage", "Beginners' Magician's Handbook", "Reveals invisible creatures."),
-        new SpellInfo( 7, "g", "Detect Traps/Doors",  5,  4, "Mage", "Beginners' Magician's Handbook", "Reveals traps, secret doors, and stairs."),
-        new SpellInfo( 8, "h", "Stinking Cloud",      5,  4, "Mage", "Beginners' Magician's Handbook", "Poison cloud at a target square.",        "12"),
-        new SpellInfo( 9, "i", "Confuse Monster",     7,  6, "Mage", "Trowel-Wielders' Guide",         "Confuses one monster."),
-        new SpellInfo(10, "j", "Lightning Bolt",      7,  6, "Mage", "Trowel-Wielders' Guide",         "Bolt of lightning.",                      "4d8"),
-        new SpellInfo(11, "k", "Sleep I",             7,  6, "Mage", "Trowel-Wielders' Guide",         "Sleeps one monster in a direction."),
-        new SpellInfo(12, "l", "Frost Bolt",          9,  8, "Mage", "Trowel-Wielders' Guide",         "Bolt of cold.",                            "6d8"),
-        new SpellInfo(13, "m", "Acid Ball",          11, 10, "Mage", "Trowel-Wielders' Guide",         "Ball of acid.",                            "60"),
-        new SpellInfo(14, "n", "Fire Bolt",          13, 11, "Mage", "Trowel-Wielders' Guide",         "Bolt of fire.",                            "9d8"),
-        new SpellInfo(15, "o", "Lightning Ball",     15, 14, "Mage", "Trowel-Wielders' Guide",         "Ball of lightning.",                       "32"),
-        new SpellInfo(16, "p", "Frost Ball",         17, 16, "Mage", "Trowel-Wielders' Guide",         "Ball of cold.",                            "48"),
-        new SpellInfo(17, "q", "Fire Ball",          19, 18, "Mage", "Higher Magicians' Handbook",     "Ball of fire.",                            "72"),
-        new SpellInfo(18, "r", "Recharge Item I",    21, 20, "Mage", "Higher Magicians' Handbook",     "Recharges a wand/staff (weaker)."),
-        new SpellInfo(19, "s", "Sleep II",           23, 22, "Mage", "Higher Magicians' Handbook",     "Sleeps all monsters adjacent to player."),
-        new SpellInfo(20, "t", "Haste Self",         25, 24, "Mage", "Higher Magicians' Handbook",     "+1 speed for a duration."),
-        new SpellInfo(21, "u", "Fire Ball (II)",     27, 26, "Mage", "Higher Magicians' Handbook",     "Larger fire ball."),
-        new SpellInfo(22, "v", "Recharge Item II",   29, 28, "Mage", "Higher Magicians' Handbook",     "Recharges a wand/staff (more reliable)."),
-        new SpellInfo(23, "w", "Word of Destruction",31, 30, "Mage", "Higher Magicians' Handbook",     "Obliterates everything within 15 spaces. Balrog teleports away instead of dying."),
-        new SpellInfo(24, "x", "Sleep III",          33, 32, "Mage", "Mages' Companion",              "Sleeps all monsters in line of sight (incl. invisible)."),
-        new SpellInfo(25, "y", "Genocide",           35, 34, "Mage", "Mages' Companion",              "Removes all of one creature type from the level (drains you)."),
-        new SpellInfo(26, "z", "Detect Enchantment", 37, 36, "Mage", "Mages' Companion",              "Reveals enchanted items on the level."),
-        new SpellInfo(27, "A", "Teleport Other",     39, 38, "Mage", "Mages' Companion",              "Teleports a monster away."),
-        new SpellInfo(28, "B", "Haste Self (II)",    41, 40, "Mage", "Mages' Companion",              "Longer +1 speed."),
-        new SpellInfo(29, "C", "Drain Life",         43, 42, "Mage", "Mages' Companion",              "Direct damage bolt.",                      "75"),
-        new SpellInfo(30, "D", "Mass Genocide",      45, 44, "Mage", "Mages' Companion",              "Removes all monsters in line of sight (drains you more)."),
-        new SpellInfo(31, "E", "Word of Recall",     47, 46, "Mage", "Mages' Companion",              "Teleports to town from dungeon, or to deepest level from town."),
+        "Beginners-Magick", "Magick I", "Magick II", "The Mages' Guide to Power",
     };
 
-    public static readonly IReadOnlyList<SpellInfo> PriestPrayers = new[]
+    /// <summary>Priest-realm books (<c>treasure.c</c> objects 322..325, sold in the Temple).</summary>
+    public static readonly IReadOnlyList<string> PriestBooks = new[]
     {
-        new SpellInfo( 1, "a", "Detect Evil",         1,  2, "Priest", "Beginners' Hymnal",  "Reveals evil creatures nearby."),
-        new SpellInfo( 2, "b", "Cure Light Wounds",   1,  2, "Priest", "Beginners' Hymnal",  "Heals a little; cures blindness."),
-        new SpellInfo( 3, "c", "Bless",               1,  2, "Priest", "Beginners' Hymnal",  "+2 AC, +5 to-hit for a short time."),
-        new SpellInfo( 4, "d", "Remove Fear",         1,  2, "Priest", "Beginners' Hymnal",  "Cures fear."),
-        new SpellInfo( 5, "e", "Call Light",          3,  3, "Priest", "Beginners' Hymnal",  "Lights the area."),
-        new SpellInfo( 6, "f", "Detect Traps/Doors",  3,  3, "Priest", "Beginners' Hymnal",  "Reveals traps, secret doors, stairs."),
-        new SpellInfo( 7, "g", "Slow Poison",         3,  3, "Priest", "Beginners' Hymnal",  "Halves poison damage rate."),
-        new SpellInfo( 8, "h", "Blind Creature",      5,  4, "Priest", "Beginners' Hymnal",  "Blinds a monster (it wanders confused)."),
-        new SpellInfo( 9, "i", "Portal",              7,  6, "Priest", "Chants/Blessings",   "Medium-range teleport."),
-        new SpellInfo(10, "j", "Cure Serious Wounds", 7,  6, "Priest", "Chants/Blessings",   "Heals more; cures blindness/confusion."),
-        new SpellInfo(11, "k", "Chant",               9,  8, "Priest", "Chants/Blessings",   "Double-duration Bless."),
-        new SpellInfo(12, "l", "Sanctuary",          11, 10, "Priest", "Chants/Blessings",   "Sleeps all monsters adjacent to player."),
-        new SpellInfo(13, "m", "Create Food",        13, 11, "Priest", "Chants/Blessings",   "Creates food. Never starve."),
-        new SpellInfo(14, "n", "Remove Curse",       15, 14, "Priest", "Chants/Blessings",   "Removes a curse from a worn/wielded item."),
-        new SpellInfo(15, "o", "Resist Heat/Cold",   17, 16, "Priest", "Chants/Blessings",   "Temporary resist fire and cold."),
-        new SpellInfo(16, "p", "Neutralize Poison",  19, 18, "Priest", "Exorcism/Dispel",    "Cures poison."),
-        new SpellInfo(17, "q", "Protection from Evil",21, 20, "Priest", "Exorcism/Dispel",   "Evil creatures ≤ your level cannot attack you."),
-        new SpellInfo(18, "r", "Cure Critical Wounds",23, 22, "Priest", "Exorcism/Dispel",  "Big heal; cures blindness/confusion/poison/stun."),
-        new SpellInfo(19, "s", "Earthquake",         25, 24, "Priest", "Exorcism/Dispel",    "Random wall collapses nearby; can injure creatures."),
-        new SpellInfo(20, "t", "Turn Undead",        27, 26, "Priest", "Exorcism/Dispel",    "Undead ≤ your level flee."),
-        new SpellInfo(21, "u", "Prayer",             29, 28, "Priest", "Exorcism/Dispel",    "Quadruple-duration Bless."),
-        new SpellInfo(22, "v", "Dispel Undead",      31, 30, "Priest", "Exorcism/Dispel",    "1..(3× your level) damage to all undead in LOS."),
-        new SpellInfo(23, "w", "Heal",               33, 32, "Priest", "Exorcism/Dispel",    "Very large heal."),
-        new SpellInfo(24, "x", "Dispel Evil",        35, 34, "Priest", "Exorcism/Dispel",    "1..(3× your level) damage to all evil in LOS."),
-        new SpellInfo(25, "y", "Glyph of Warding",   37, 36, "Priest", "Holy Words",         "Draws a glyph monsters cannot enter (small break chance)."),
-        new SpellInfo(26, "z", "Holy Word",          39, 38, "Priest", "Holy Words",         "Full heal; cures poison/fear; dispels evil (1..4× level). In 5.5.1+ restores stats and 3 turns invulnerable."),
-        new SpellInfo(27, "A", "Restore Mana",       41, 40, "Priest", "Holy Words",         "Refills mana to full."),
-        new SpellInfo(28, "B", "Restore Life",       43, 42, "Priest", "Holy Words",         "Restores drained experience."),
-        new SpellInfo(29, "C", "Resurrection",       45, 44, "Priest", "Holy Words",         "Resurrects a dead companion (single-player: no use)."),
-        new SpellInfo(30, "D", "Word of Recall",     47, 46, "Priest", "Holy Words",         "Teleports to town/dungeon as the scroll."),
-        new SpellInfo(31, "E", "Invulnerability",    49, 48, "Priest", "Holy Words",         "A few turns of invulnerability."),
+        "Beginners Handbook", "Words of Wisdom", "Chants and Blessings", "Exorcisms and Dispellings",
+    };
+
+    public static readonly IReadOnlyList<SpellInfo> MageSpells = new SpellInfo[]
+    {
+        new( 0, "a", "Magic Missile",  1,  1, 22, "Mage", "Beginners-Magick", "Bolt of magic missile.", "2d6", "Ranger 3/1"),
+        new( 1, "b", "Detect Monsters",  1,  1, 23, "Mage", "Beginners-Magick", "Detects the visible monsters on the current screen panel.", "", "Rogue 5/1, Ranger 3/2"),
+        new( 2, "c", "Phase Door",  1,  2, 24, "Mage", "Beginners-Magick", "Teleports you a short distance (range 10).", "", "Rogue 7/2, Ranger 3/2"),
+        new( 3, "d", "Light Area",  1,  2, 26, "Mage", "Beginners-Magick", "Lights the room or area around you.", "", "Rogue 9/3, Ranger 5/3"),
+        new( 4, "e", "Cure Light Wounds",  3,  3, 25, "Mage", "Beginners-Magick", "Heals 4d4 hit points.", "", "Rogue 11/4, Ranger 5/3"),
+        new( 5, "f", "Find Hidden Traps/Doors",  3,  3, 25, "Mage", "Beginners-Magick", "Detects secret doors and traps on the screen panel.", "", "Rogue 13/5, Ranger 5/4"),
+        new( 6, "g", "Stinking Cloud",  3,  3, 27, "Mage", "Beginners-Magick", "Ball of poison gas.", "12", "Ranger 7/5"),
+        new( 7, "a", "Confusion",  3,  4, 30, "Mage", "Magick I", "Confuses one monster.", "", "Rogue 15/6, Ranger 7/6"),
+        new( 8, "b", "Lightning Bolt",  5,  4, 30, "Mage", "Magick I", "Bolt of lightning.", "4d8", "Ranger 9/7"),
+        new( 9, "c", "Trap/Door Destruction",  5,  5, 30, "Mage", "Magick I", "Destroys traps and doors adjacent to you.", "", "Rogue 17/7, Ranger 9/8"),
+        new(10, "d", "Sleep I",  5,  5, 30, "Mage", "Magick I", "Puts one monster to sleep.", "", "Rogue 19/8, Ranger 11/8"),
+        new(11, "e", "Cure Poison",  5,  5, 35, "Mage", "Magick I", "Cures poison.", "", "Rogue 21/9, Ranger 11/9"),
+        new(12, "f", "Teleport Self",  7,  6, 35, "Mage", "Magick I", "Teleports you (range 5 x level).", "", "Ranger 13/10"),
+        new(13, "g", "Remove Curse",  7,  6, 50, "Mage", "Magick I", "Removes curses from wielded and worn items.", "", "Rogue 23/10, Ranger 13/11"),
+        new(14, "h", "Frost Bolt",  7,  6, 40, "Mage", "Magick I", "Bolt of frost.", "6d8", "Ranger 15/12"),
+        new(15, "i", "Turn Stone to Mud",  9,  7, 44, "Mage", "Magick I", "Turns one wall to mud (hurts monsters vulnerable to rock remover).", "", "Ranger 15/13"),
+        new(16, "a", "Create Food",  9,  7, 45, "Mage", "Magick II", "Creates a food item under you.", "", "Rogue 25/12, Ranger 17/17"),
+        new(17, "b", "Recharge Item I",  9,  7, 75, "Mage", "Magick II", "Recharges a wand or staff (weak).", "", "Rogue 27/15, Ranger 17/17"),
+        new(18, "c", "Sleep II",  9,  7, 45, "Mage", "Magick II", "Puts all adjacent monsters to sleep.", "", "Ranger 21/17"),
+        new(19, "d", "Polymorph Other", 11,  7, 45, "Mage", "Magick II", "Polymorphs one monster.", "", "Ranger 21/19"),
+        new(20, "e", "Identify", 11,  7, 99, "Mage", "Magick II", "Identifies one item.", "", "Rogue 29/18, Ranger 23/25"),
+        new(21, "f", "Sleep III", 13,  7, 50, "Mage", "Magick II", "Puts all monsters in line of sight to sleep.", "", "Ranger 23/20"),
+        new(22, "g", "Fire Bolt", 15,  9, 50, "Mage", "Magick II", "Bolt of fire.", "9d8", "Ranger 25/20"),
+        new(23, "h", "Slow Monster", 17,  9, 50, "Mage", "Magick II", "Slows one monster.", "", "Ranger 25/21"),
+        new(24, "a", "Frost Ball", 19, 12, 55, "Mage", "The Mages' Guide to Power", "Ball of frost.", "48", "Ranger 27/21"),
+        new(25, "b", "Recharge Item II", 21, 12, 90, "Mage", "The Mages' Guide to Power", "Recharges a wand or staff (strong).", "", "Ranger 29/23"),
+        new(26, "c", "Teleport Other", 23, 12, 60, "Mage", "The Mages' Guide to Power", "Teleports one monster away.", "", "Ranger 31/25"),
+        new(27, "d", "Haste Self", 25, 12, 65, "Mage", "The Mages' Guide to Power", "Hastes you for 1d20 + level turns.", "", "Ranger 33/25"),
+        new(28, "e", "Fire Ball", 29, 18, 65, "Mage", "The Mages' Guide to Power", "Ball of fire.", "72", "Ranger 35/25"),
+        new(29, "f", "Word of Destruction", 33, 21, 80, "Mage", "The Mages' Guide to Power", "Destroys the dungeon within 15 squares and blinds you; a win creature caught in it is removed from the level, not killed.", "", "Ranger 37/30"),
+        new(30, "g", "Genocide", 37, 25, 95, "Mage", "The Mages' Guide to Power", "Removes every monster of one symbol from the level (not win creatures).", "", ""),
+    };
+
+    public static readonly IReadOnlyList<SpellInfo> PriestPrayers = new SpellInfo[]
+    {
+        new( 0, "a", "Detect Evil",  1,  1, 10, "Priest", "Beginners Handbook", "Detects evil monsters on the screen panel.", "", "Paladin 1/1"),
+        new( 1, "b", "Cure Light Wounds",  1,  2, 15, "Priest", "Beginners Handbook", "Heals 3d3 hit points.", "", "Paladin 2/2"),
+        new( 2, "c", "Bless",  1,  2, 20, "Priest", "Beginners Handbook", "Blesses you for 1d12 + 12 turns.", "", "Paladin 3/3"),
+        new( 3, "d", "Remove Fear",  1,  2, 25, "Priest", "Beginners Handbook", "Removes fear.", "", "Paladin 5/3"),
+        new( 4, "e", "Call Light",  3,  2, 25, "Priest", "Beginners Handbook", "Lights the room or area around you.", "", "Paladin 5/4"),
+        new( 5, "f", "Find Traps",  3,  3, 27, "Priest", "Beginners Handbook", "Detects traps on the screen panel.", "", "Paladin 7/5"),
+        new( 6, "g", "Detect Doors/Stairs",  3,  3, 27, "Priest", "Beginners Handbook", "Detects secret doors on the screen panel.", "", "Paladin 7/5"),
+        new( 7, "h", "Slow Poison",  3,  3, 28, "Priest", "Beginners Handbook", "Halves the poison counter.", "", "Paladin 9/7"),
+        new( 8, "a", "Blind Creature",  5,  4, 29, "Priest", "Words of Wisdom", "Confuses one monster (prayer.c calls confuse_monster).", "", "Paladin 9/7"),
+        new( 9, "b", "Portal",  5,  4, 30, "Priest", "Words of Wisdom", "Teleports you (range 3 x level).", "", "Paladin 9/8"),
+        new(10, "c", "Cure Medium Wounds",  5,  4, 32, "Priest", "Words of Wisdom", "Heals 4d4 hit points.", "", "Paladin 11/9"),
+        new(11, "d", "Chant",  5,  5, 34, "Priest", "Words of Wisdom", "Blesses you for 1d24 + 24 turns.", "", "Paladin 11/10"),
+        new(12, "e", "Sanctuary",  7,  5, 36, "Priest", "Words of Wisdom", "Puts all adjacent monsters to sleep.", "", "Paladin 11/10"),
+        new(13, "f", "Create Food",  7,  5, 38, "Priest", "Words of Wisdom", "Creates a food item under you.", "", "Paladin 13/10"),
+        new(14, "g", "Remove Curse",  7,  6, 38, "Priest", "Words of Wisdom", "Removes curses from wielded and worn items.", "", "Paladin 13/11"),
+        new(15, "h", "Resist Heat and Cold",  7,  7, 38, "Priest", "Words of Wisdom", "Resist fire and cold for 1d10 + 10 turns each.", "", "Paladin 15/13"),
+        new(16, "a", "Neutralize Poison",  9,  6, 38, "Priest", "Chants and Blessings", "Cures poison.", "", "Paladin 15/15"),
+        new(17, "b", "Orb of Draining",  9,  7, 38, "Priest", "Chants and Blessings", "Ball of holy force; double damage to evil monsters.", "3d6+level", "Paladin 17/15"),
+        new(18, "c", "Cure Serious Wounds",  9,  7, 40, "Priest", "Chants and Blessings", "Heals 8d4 hit points.", "", "Paladin 17/15"),
+        new(19, "d", "Sense Invisible", 11,  8, 42, "Priest", "Chants and Blessings", "See invisible for 1d24 + 24 turns.", "", "Paladin 19/15"),
+        new(20, "e", "Protection from Evil", 11,  8, 42, "Priest", "Chants and Blessings", "Protection from evil for 1d25 + 3 x level turns.", "", "Paladin 19/15"),
+        new(21, "f", "Earthquake", 11,  9, 55, "Priest", "Chants and Blessings", "Earthquake within 8 squares of you.", "", "Paladin 21/17"),
+        new(22, "g", "Sense Surroundings", 13, 10, 45, "Priest", "Chants and Blessings", "Maps the area around the screen panel.", "", "Paladin 23/17"),
+        new(23, "h", "Cure Critical Wounds", 13, 11, 45, "Priest", "Chants and Blessings", "Heals 16d4 hit points.", "", "Paladin 25/20"),
+        new(24, "i", "Turn Undead", 15, 12, 50, "Priest", "Chants and Blessings", "Undead in line of sight flee (always if below your level + 1, else 1 in 5).", "", "Paladin 27/21"),
+        new(25, "a", "Prayer", 15, 14, 50, "Priest", "Exorcisms and Dispellings", "Blesses you for 1d48 + 48 turns.", "", "Paladin 29/22"),
+        new(26, "b", "Dispel Undead", 17, 14, 55, "Priest", "Exorcisms and Dispellings", "Each undead in line of sight takes 1..3 x level damage.", "1..3x level", "Paladin 31/24"),
+        new(27, "c", "Heal", 21, 16, 60, "Priest", "Exorcisms and Dispellings", "Heals 200 hit points.", "", "Paladin 33/28"),
+        new(28, "d", "Dispel Evil", 25, 20, 70, "Priest", "Exorcisms and Dispellings", "Each evil monster in line of sight takes 1..3 x level damage.", "1..3x level", "Paladin 35/32"),
+        new(29, "e", "Glyph of Warding", 33, 24, 90, "Priest", "Exorcisms and Dispellings", "Draws a glyph of warding under you.", "", "Paladin 37/36"),
+        new(30, "f", "Holy Word", 39, 32, 80, "Priest", "Exorcisms and Dispellings", "Heals 1000 HP, cures fear and poison, restores all stats, dispels evil (1..4 x level), turns undead, and gives 3 turns of invulnerability.", "1..4x level", "Paladin 39/38"),
     };
 
     public static IEnumerable<SpellInfo> All => MageSpells.Concat(PriestPrayers);

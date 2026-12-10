@@ -134,7 +134,7 @@ Every hero has **7 Positive Attributes** (`0..6`) and **7 Negative Attributes** 
 
 ### 5.1 Finding the 9 Pieces of the Treasure Map
 
-Hetman Tronde Torbensson in **Thorwal** tasks you with locating the legendary sword **Grimring** (*The Blade of Destiny*, Item ID `175` — `"THE SWORD GRIMRING"`, whereas Item ID `181` is a mundane `"BELT"`). To locate **Hyggelik's Ruin** (*Hyggeliks Ruine*, south of **Phexcaer** / **Hermit's Lake**), where Grimring lies buried, you must gather **Pieces of a Treasure Map** (`Item IDs 182..190`) from informants, dungeons, and encounters across Thorwal and Orkland:
+Hetman Tronde Torbensson in **Thorwal** tasks you with locating the legendary sword **Grimring** (*The Blade of Destiny*, Item ID `181` — `"THE SWORD GRIMRING"`; Item ID `175` is an `"AMULET"`). To locate **Hyggelik's Ruin** (*Hyggeliks Ruine*, south of **Phexcaer** / **Hermit's Lake**), where Grimring lies buried, you must gather **Pieces of a Treasure Map** from informants, dungeons, and encounters across Thorwal and Orkland. The map pieces are **not inventory items** — `ITEMNAME` has no map-piece entry (Item IDs `182..190` are the `DEATH-HEAD BELT` through the `MEMBERSHIP SCROLL`); the game keeps them outside the inventory and shows them under *Examine Map*:
 
 1. **Swafnild Egilsdotter**: Travels by ship between harbor towns (`Thorwal`, `Prem`, `Hjalsingor`, `Manrek`, `Kord`, `Breida`, `Overthorn`).
 2. **Jurge Torfinsson** in **Hjalsingor**: Holds a map piece and information after you ask around in Thorwal/Prem.
@@ -146,7 +146,7 @@ Hetman Tronde Torbensson in **Thorwal** tasks you with locating the legendary sw
 
 ### 5.2 Recovering Grimring & Defeating the Orcs
 
-- Once at least 7–9 pieces of the map (`#182..#190`) are assembled, travel to **Hyggelik's Ruin** (*Hyggeliks Ruine*) in the mountains near **Phexcaer** / **Hermit's Lake** (*Einsiedlersee*) and recover **Grimring** (`Item ID 175`, `"THE SWORD GRIMRING"`).
+- Once at least 7–9 pieces of the map are assembled, travel to **Hyggelik's Ruin** (*Hyggeliks Ruine*) in the mountains near **Phexcaer** / **Hermit's Lake** (*Einsiedlersee*) and recover **Grimring** (`Item ID 181`, `"THE SWORD GRIMRING"`).
 - Then locate the **Orcish Lair** (*Orkhöhle*) near **Phexcaer** / **Orkanger**, defeat the Orc Champion with **Grimring** in hand, and return to **Thorwal** before the two-year timer expires to win the campaign and export your party for *Realms of Arkania II: Star Trail*.
 
 ---

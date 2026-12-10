@@ -51,7 +51,7 @@ Set-StrictMode -Version Latest
 # ---- trainer-specific configuration ------------------------------------------
 $root        = $PSScriptRoot
 $project     = Join-Path $root 'src\ShogunTrainer\ShogunTrainer.csproj'
-$testProject = $null
+$testProject = Join-Path $root 'test\FormatCheck\FormatCheck.csproj'
 $exeName     = 'ShogunTrainer.exe'
 $exePath     = Join-Path $root "src\ShogunTrainer\bin\$Configuration\net8.0-windows\ShogunTrainer.exe"
 $binConfigDir = 'bin'

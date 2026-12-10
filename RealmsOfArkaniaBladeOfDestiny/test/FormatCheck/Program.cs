@@ -128,9 +128,8 @@ internal static class Program
         AssertEqual(WorldStateFormat.BlockSize, 0x1740, "WorldStateFormat.BlockSize == 0x1740 (5,952 bytes)");
         AssertEqual(SaveGameFile.GamStatusBlockOffset, 0x0014, "SaveGameFile.GamStatusBlockOffset == 0x0014");
         AssertEqual(SaveGameFile.MinGamHeaderSize, 0x1754, "SaveGameFile.MinGamHeaderSize == 0x1754");
-        AssertEqual(GameFacts.GrimringItemId, (ushort)175, "GameFacts.GrimringItemId == 175 (THE SWORD GRIMRING)");
-        AssertEqual(GameFacts.FirstTreasureMapPieceId, (ushort)182, "GameFacts.FirstTreasureMapPieceId == 182");
-        AssertEqual(GameFacts.LastTreasureMapPieceId, (ushort)190, "GameFacts.LastTreasureMapPieceId == 190");
+        // ITEMNAME[181] is "THE SWORD GRIMRING.." and BLADEM.EXE compares item IDs against 0xB5 (181), never 0xAF (175).
+        AssertEqual(GameFacts.GrimringItemId, (ushort)181, "GameFacts.GrimringItemId == 181 (THE SWORD GRIMRING)");
     }
 
     private static void RunReferenceBooksChecks()
@@ -188,9 +187,30 @@ internal static class Program
         AssertEqual(ItemBook.All.Count, 254, "ItemBook has 254 entries (0..253)");
         AssertEqual(ItemBook.FindById(0)?.Name, "(Empty)", "Item 0 is (Empty)");
         AssertEqual(ItemBook.FindById(1)?.Name, "SWORD", "Item 1 is SWORD");
-        AssertEqual(ItemBook.FindById(175)?.Name, "GRIMRING", "Item 175 is GRIMRING");
-        AssertEqual(ItemBook.FindById(221)?.Name, "RED RING", "Item 221 is RED RING");
         AssertEqual(ItemBook.FindById(253)?.Name, "20 CLIMBING HOOKS", "Item 253 is 20 CLIMBING HOOKS");
+
+        // IDs 162..225 once drifted out of line with ITEMNAME / ITEMS.DAT (Grimring was listed at 175, which is an
+        // AMULET). Pin the rows the game's own tables give, spread across that range, so the drift cannot return.
+        (ushort Id, string Name)[] itemPins =
+        [
+            (161, "SICKLE"), (162, "AMULET"), (164, "BONE WITH RUNE"), (166, "EXPURGIC"), (170, "DOCUMENT"),
+            (172, "SABRE"), (175, "AMULET"), (176, "DEBT BOOK"), (178, "TWO-HANDED SWORD"), (179, "ORCISH DOCUMENT"),
+            (180, "ANTIDOTE"), (181, "THE SWORD GRIMRING"), (182, "DEATH-HEAD BELT"), (183, "GIRDLE OF MIGHT"),
+            (190, "MEMBERSHIP SCROLL"), (193, "KUKRIS DAGGER"), (196, "HELMET"), (200, "KUKRIS MENGBILAR"),
+            (201, "PLATINUM KEY"), (213, "SILVER HELMET"), (214, "SILVER MACE"), (218, "THROWING DAGGER"),
+            (221, "BAG"), (223, "ELIXIR OF HEALTH"), (225, "CRYSTAL"), (226, "ELIXIR OF CR"),
+        ];
+        foreach (var (id, name) in itemPins)
+            AssertEqual(ItemBook.FindById(id)?.Name, name, $"Item {id} is {name} (ITEMNAME[{id}])");
+
+        var grimring = ItemBook.FindById(GameFacts.GrimringItemId);
+        Assert(grimring is { IsWeapon: true, Subtype: 3, IsMagic: true }, "Grimring (#181) is a magic sword (ITEMS.DAT flags 0x02, subtype 3)");
+        AssertEqual(grimring?.WeightOz, (ushort)80, "Grimring (#181) weighs 80 oz (ITEMS.DAT)");
+        Assert(ItemBook.FindById(175) is { IsWeapon: false }, "Item 175 is not a weapon (it is an AMULET)");
+        Assert(ItemBook.All.Count(i => i.Name.Contains("GRIMRING", StringComparison.Ordinal)) == 1, "Exactly one item is named GRIMRING");
+        Assert(!ItemBook.All.Any(i => i.Name.Contains("PIECE OF MAP", StringComparison.Ordinal)), "No inventory item is a treasure-map piece (ITEMNAME has none)");
+        Assert(ItemBook.All.Skip(1).Select((item, i) => (item, i: i + 1)).All(x => x.item.Id == x.i && x.item.Name == ItemBook.ParseSingularName(x.item.RawTemplate)),
+            "Every ItemBook row has Id == index and Name == the singular of its ITEMNAME template");
         AssertEqual(ItemBook.ParseSingularName("KNI.FE.VES"), "KNIFE", "ParseSingularName parses singular form");
     }
 
@@ -286,10 +306,10 @@ internal static class Program
         AssertEqual(hero.GetSpell(85), (sbyte)18, "Spell 85 maxed to 18");
 
         // Test inventory item assignment, weight recount, and repair
-        hero.SetInventoryItemId(0, 175); // Grimring (120 oz)
-        AssertEqual(hero.GetInventoryItemId(0), (ushort)175, "Slot 0 holds Grimring (#175)");
+        hero.SetInventoryItemId(0, GameFacts.GrimringItemId); // Grimring (80 oz)
+        AssertEqual(hero.GetInventoryItemId(0), (ushort)181, "Slot 0 holds Grimring (#181)");
         AssertEqual(hero.ItemsNum, (byte)1, "ItemsNum recounted to 1");
-        AssertEqual(hero.Load, (ushort)120, "Load recounted to 120 oz (Grimring weight)");
+        AssertEqual(hero.Load, (ushort)80, "Load recounted to 80 oz (Grimring weight, ITEMS.DAT record 181)");
 
         hero.SetInventoryFlags(0, HeroFormat.ItemFlagBroken | HeroFormat.ItemFlagEmpty);
         hero.SetInventoryQuantity(0, 0);
@@ -313,7 +333,7 @@ internal static class Program
         hero.SetInventoryQuantity(0, 12);
         hero.SetInventoryBf(0, 5);
         hero.SetInventoryFlags(0, HeroFormat.ItemFlagBroken);
-        hero.SetInventoryItemId(0, 1); // Change from #175 to #1 (Sword)
+        hero.SetInventoryItemId(0, 1); // Change from #181 to #1 (Sword)
         AssertEqual(hero.GetInventoryQuantity(0), (short)1, "SetInventoryItemId resets quantity to 1 on non-stackable item change");
         AssertEqual(hero.GetInventoryBf(0), (sbyte)0, "SetInventoryItemId resets BF to 0 on item change");
         AssertEqual(hero.GetInventoryFlags(0), (byte)0, "SetInventoryItemId resets flags to 0 on item change");
@@ -673,7 +693,7 @@ internal static class Program
 
         vm.ReferenceFilter = "GRIMRING";
         AssertEqual(vm.FilteredItems.Count, 1, "Filtering by 'GRIMRING' leaves 1 item");
-        AssertEqual(vm.FilteredItems[0].Id, (ushort)175, "Filtered GRIMRING is item #175");
+        AssertEqual(vm.FilteredItems[0].Id, (ushort)181, "Filtered GRIMRING is item #181");
         vm.ReferenceFilter = string.Empty;
 
         // Test MainViewModel against a synthetic live memory fixture
@@ -710,11 +730,11 @@ internal static class Program
         Assert(liveVm.CanActOnSelectedHero, "CanActOnSelectedHero is true for occupied Slot 0");
         Assert(liveVm.CanEditTownId, "CanEditTownId is true when LocationType == 0");
 
-        // Test GiveGrimringHeroCommand places item #175 in first empty knapsack slot (slot 7) and never overwrites equipped slot 3
+        // Test GiveGrimringHeroCommand places item #181 in first empty knapsack slot (slot 7) and never overwrites equipped slot 3
         liveVm.SelectedHero!.Inventory[3].ItemId = 1; // Equipped Sword in right hand (slot 3)
         liveVm.GiveGrimringHeroCommand.Execute(null);
         AssertEqual(liveVm.SelectedHero.Inventory[3].ItemId, (ushort)1, "GiveGrimring does not overwrite equipped Right Hand (slot 3)");
-        AssertEqual(liveVm.SelectedHero.Inventory[7].ItemId, GameFacts.GrimringItemId, "GiveGrimring places item #175 in first empty knapsack slot (slot 7)");
+        AssertEqual(liveVm.SelectedHero.Inventory[7].ItemId, GameFacts.GrimringItemId, "GiveGrimring places item #181 in first empty knapsack slot (slot 7)");
 
         // Fill all knapsack slots (7..22) and verify GiveGrimring refuses without overwriting any slot
         for (int s = 7; s < GameFacts.InventorySlotCount; s++)
@@ -725,10 +745,10 @@ internal static class Program
 
         // Test GiveSelectedReferenceItemCommand places selected item into first freed knapsack slot
         liveVm.SelectedHero.Inventory[8].ClearSlotCommand.Execute(null);
-        liveVm.SelectedReferenceItem = ItemBook.FindById(221); // RED RING
-        Assert(liveVm.CanGiveSelectedReferenceItem, "CanGiveSelectedReferenceItem is true when RED RING is selected");
+        liveVm.SelectedReferenceItem = ItemBook.FindById(221); // BAG
+        Assert(liveVm.CanGiveSelectedReferenceItem, "CanGiveSelectedReferenceItem is true when BAG is selected");
         liveVm.GiveSelectedReferenceItemCommand.Execute(null);
-        AssertEqual(liveVm.SelectedHero.Inventory[8].ItemId, (ushort)221, "GiveSelectedReferenceItemCommand places RED RING (#221) in knapsack slot #8");
+        AssertEqual(liveVm.SelectedHero.Inventory[8].ItemId, (ushort)221, "GiveSelectedReferenceItemCommand places BAG (#221) in knapsack slot #8");
 
         // Test RepairAllHeroCommand repairs broken knapsack/equipped items
         liveVm.SelectedHero.Inventory[3].IsBroken = true;
@@ -856,6 +876,81 @@ internal static class Program
         AssertEqual(save.WorldState.DayOfMonth, (sbyte)17, "START___.GAM starts on Day 17");
         AssertEqual(save.WorldState.Month, (sbyte)1, "START___.GAM starts in Month 1 (Praios)");
         AssertEqual(save.WorldState.Year, (sbyte)15, "START___.GAM starts in Year 15 Hal");
+
+        RunShippedItemTableChecks(gogRoot);
+    }
+
+    /// <summary>
+    /// Compares every ItemBook row with the game's own ITEMNAME / ITEMS.DAT, read out of the shipped BLADE.DAT
+    /// through the 308-name directory BLADEM.EXE carries at its PrimaryAnchorBytes, and checks that the
+    /// executable's own Grimring tests use <see cref="GameFacts.GrimringItemId"/>.
+    /// </summary>
+    private static void RunShippedItemTableChecks(string gogRoot)
+    {
+        string? exePath = Directory.EnumerateFiles(gogRoot, GameFacts.ExeName, SearchOption.AllDirectories).FirstOrDefault();
+        string? datPath = exePath is null ? null : Path.Combine(Path.GetDirectoryName(exePath)!, GameFacts.ArchiveName);
+        if (exePath is null || datPath is null || !File.Exists(datPath))
+        {
+            Console.WriteLine("-> [SKIP] Shipped BLADEM.EXE / BLADE.DAT not present; item table not compared.");
+            return;
+        }
+
+        Console.WriteLine($"-> Shipped item table verification ({datPath})...");
+        byte[] exe = File.ReadAllBytes(exePath);
+        byte[] dat = File.ReadAllBytes(datPath);
+
+        int directory = exe.AsSpan().IndexOf(GameLocator.PrimaryAnchorBytes);
+        Assert(directory > 0, "BLADEM.EXE carries the BLADE.DAT name directory");
+        if (directory <= 0) return;
+        const int entryCount = 308;
+        var names = new List<string>(entryCount);
+        for (int i = 0, p = directory; i < entryCount; i++)
+        {
+            int end = Array.IndexOf(exe, (byte)0, p);
+            names.Add(Encoding.ASCII.GetString(exe, p, end - p));
+            p = end + 1;
+        }
+
+        byte[] Entry(string name)
+        {
+            int slot = names.IndexOf(name);
+            int start = BinaryPrimitives.ReadInt32LittleEndian(dat.AsSpan(slot * 4, 4));
+            int next = slot + 1 < entryCount ? BinaryPrimitives.ReadInt32LittleEndian(dat.AsSpan((slot + 1) * 4, 4)) : dat.Length;
+            return dat[start..next];
+        }
+
+        AssertEqual(names.IndexOf("ITEMNAME"), 208, "ITEMNAME is BLADE.DAT slot 208");
+        AssertEqual(names.IndexOf("ITEMS.DAT"), 220, "ITEMS.DAT is BLADE.DAT slot 220");
+        string[] templates = Encoding.ASCII.GetString(Entry("ITEMNAME")).Split('\0');
+        byte[] records = Entry("ITEMS.DAT");
+        Assert(templates.Length >= ItemBook.All.Count && records.Length >= ItemBook.All.Count * 12, "ITEMNAME / ITEMS.DAT hold at least 254 entries");
+        if (templates.Length < ItemBook.All.Count || records.Length < ItemBook.All.Count * 12) return;
+
+        int mismatches = 0;
+        foreach (var item in ItemBook.All)
+        {
+            ReadOnlySpan<byte> r = records.AsSpan(item.Id * 12, 12);
+            bool same = item.RawTemplate == templates[item.Id]
+                && item.Flags == r[2]
+                && item.Subtype == r[3]
+                && item.WeightOz == BinaryPrimitives.ReadUInt16LittleEndian(r[5..])
+                && item.PriceUnit == r[7]
+                && item.BasePrice == BinaryPrimitives.ReadUInt16LittleEndian(r[8..])
+                && item.IsMagic == (r[11] != 0);
+            if (!same)
+            {
+                mismatches++;
+                Console.Error.WriteLine($"   item {item.Id}: ItemBook '{item.RawTemplate}' vs ITEMNAME '{templates[item.Id]}' / ITEMS.DAT {Convert.ToHexString(r)}");
+            }
+        }
+        AssertEqual(mismatches, 0, "Every ItemBook row (0..253) matches ITEMNAME + ITEMS.DAT in the shipped BLADE.DAT");
+        AssertEqual(templates[GameFacts.GrimringItemId], "THE SWORD GRIMRING..", "Shipped ITEMNAME[GrimringItemId] is THE SWORD GRIMRING");
+
+        // cmp word ptr es:[bx+0x1C0], 0xB5 (right-hand slot, BLADEM.EXE file 0x2FCE5) and
+        // cmp word ptr [bp-0x10], 0xB5 ahead of "add si, 5" (the damage bonus, file 0x36E50).
+        byte[] lo = BitConverter.GetBytes(GameFacts.GrimringItemId);
+        Assert(exe.AsSpan().IndexOf(new byte[] { 0x81, 0xBF, 0xC0, 0x01, lo[0], lo[1] }) == 0x2FCE6, "BLADEM.EXE tests the right-hand slot (hero +0x1C0) for GrimringItemId at 0x2FCE5");
+        Assert(exe.AsSpan().IndexOf(new byte[] { 0x81, 0x7E, 0xF0, lo[0], lo[1] }) == 0x36E50, "BLADEM.EXE's +5 weapon-damage bonus tests GrimringItemId at 0x36E50");
     }
 
     private static byte[] CreateSyntheticHeroBytes(

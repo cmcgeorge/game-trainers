@@ -4,8 +4,12 @@ namespace Questron2Trainer.Game;
 public sealed record ArmorInfo(int Id, string Name);
 
 /// <summary>
-/// The seven armor types of Questron II, extracted from START.EXE strings.
-/// Order matches the armor table in the EXE; the equipped-armor byte at +0x11 indexes this table.
+/// The seven armor types of Questron II, in the order START.EXE stores and indexes them.
+/// The names follow the "Armor" heading in the EXE's string block. They are addressed through
+/// the far-pointer message table at DGROUP:0x1E44. The armour picker walks that table for
+/// 7 entries, and both the worn-armour byte (<see cref="CharacterFormat.OffArmor"/>) and the
+/// armour-carried bytes (<see cref="CharacterFormat.OffArmorCounts"/>) are 0-based indexes
+/// into it. The damage-taken formula divides by (id + 2), so later armour protects better.
 /// </summary>
 public static class ArmorBook
 {
@@ -22,6 +26,9 @@ public static class ArmorBook
 
     public static int Count => Armors.Length;
 
+    /// <summary>Armor name for an id; <see cref="CharacterFormat.NoEquipment"/> (left by an acid trap) reads as "(none)".</summary>
     public static string Name(int id) =>
-        id >= 0 && id < Armors.Length ? Armors[id].Name : $"?({id})";
+        id >= 0 && id < Armors.Length ? Armors[id].Name
+        : id == CharacterFormat.NoEquipment ? "(none)"
+        : $"?({id})";
 }

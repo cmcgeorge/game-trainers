@@ -29,12 +29,14 @@ public static class ClassBook
             "A martial artist who fights better bare-handed and unarmoured as he advances. Excellent AC over time."),
         new ClassInfo(6, "Conjurer", "caster",
             "Creation & healing magic (MAGE FLAME, WORD OF HEALING, FLESH ANEW). One of the two starting mage classes."),
+        // Magician vs Sorcerer per the DOS manual's class list and its MAGICIAN / SORCERER
+        // spell lists: Magicians enchant objects, Sorcerers deal in illusion and awareness.
         new ClassInfo(7, "Magician", "caster",
-            "Mental & wind magic (MIND JAB, WIND OGRE…). The other starting mage class."),
+            "Magical effects on common objects — weapons, armour, light, walls (VORPAL PLATING, MYSTIC SHIELD, PHASE DOOR, RESTORATION). The other starting mage class."),
         new ClassInfo(8, "Sorcerer", "caster",
-            "Illusion and perception magic (MYSTIC SHIELD, PHASE DOOR…). Reached by changing class after mastering ~3 spell levels."),
+            "Illusion and heightened awareness (MIND JAB, the WIND illusions, SECOND SIGHT, SORCERER SIGHT). Needs spell level 3 or higher in one other art."),
         new ClassInfo(9, "Wizard", "caster",
-            "Summoning and binding of supernatural creatures (SUMMON PHANTOM, GREATER SUMMON). The final art."),
+            "Summoning and binding of supernatural creatures (SUMMON PHANTOM, GREATER SUMMON). Needs spell level 3 or higher in two other arts."),
     };
 
     public static readonly IReadOnlyList<RaceInfo> Races = new[]

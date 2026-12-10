@@ -101,8 +101,9 @@
 
                                     <TextBlock Grid.Row="0" Grid.Column="0" Text="Name" Style="{StaticResource FieldLabel}"/>
                                     <TextBox   Grid.Row="0" Grid.Column="1" Text="{Binding Name}"/>
-                                    <TextBlock Grid.Row="0" Grid.Column="2" Text="Level" Style="{StaticResource FieldLabel}"/>
-                                    <TextBox   Grid.Row="0" Grid.Column="3" Text="{Binding Level}"/>
+                                    <TextBlock Grid.Row="0" Grid.Column="2" Text="Rank (0–4)" Style="{StaticResource FieldLabel}"
+                                               ToolTip="0 Plebe, 1 Adventurer, 2 Scout, 3 Apprentice, 4 Knight (Baron, 5, only comes with the ending)"/>
+                                    <TextBox   Grid.Row="0" Grid.Column="3" Text="{Binding Rank}"/>
 
                                     <TextBlock Grid.Row="1" Grid.Column="0" Text="HP" Style="{StaticResource FieldLabel}"/>
                                     <TextBox   Grid.Row="1" Grid.Column="1" Text="{Binding HP}"/>

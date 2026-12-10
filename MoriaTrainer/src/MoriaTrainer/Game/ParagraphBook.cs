@@ -29,8 +29,8 @@ public static class ParagraphBook
     {
         var lines = new List<string>
         {
-            $"{c.Name} (depth {c.Level}, AC {c.ArmorClass}, HD {c.HitDice}, XP {c.Exp}, speed {c.Speed})",
-            $"Attacks: {c.Attacks}",
+            $"{c.Name} (native level {c.Level}, AC {c.ArmorClass}, HD {c.HitDice}, XP {c.Exp}, speed {c.Speed})",
+            $"Attacks: {(c.Attacks.Length > 0 ? c.Attacks : "none")}",
         };
 
         if (!string.IsNullOrEmpty(c.Flags))
@@ -40,7 +40,7 @@ public static class ParagraphBook
             lines.Add(c.Recall);
 
         if (c.IsBalrog)
-            lines.Add("WIN CONDITION: killing this creature wins the game and retires the character.");
+            lines.Add("WIN CONDITION: killing this creature wins the game at once; you may then retire, but the game cannot be saved.");
 
         return string.Join(Environment.NewLine, lines);
     }

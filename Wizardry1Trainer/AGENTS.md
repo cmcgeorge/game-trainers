@@ -19,7 +19,11 @@ Three projects in `Wizardry1Trainer.sln`: the WPF app, its test harness, and the
     lookup tables. `CharacterRecord.cs` is a typed mutable view over a 207-byte buffer; it
     handles UCSD Pascal STRING[15] encoding (byte 0 = length, bytes 1-15 = ASCII) and packed
     attribute read/write. `SpellBook.cs` holds the 50 spells (21 mage + 29 priest) with
-    descriptions, ordered by the game's internal spell-ID index.
+    descriptions, ordered by the game's internal spell-ID index. `GameFacts.cs` carries the
+    game's **per-class** experience table verbatim (`ExperienceTable`, the scenario's `ZEXP`
+    record at `SCENARIO.DATA` block 72) and `ExperienceForLevel`, which mirrors the Review
+    Board's `CHNEWLEV`: columns 1..12 are totals for levels 2..13, column 0 the fixed cost of
+    each level after 13. Do not replace it with a single cross-class table.
   - `Memory/` -- `RosterLocator.cs` finds the party by **structural scan**, not by anchor: the
     UCSD p-system allocates the character array on its heap at a session-specific address, so
     there is no static string or byte pattern to anchor to. The locator walks every readable
@@ -56,8 +60,10 @@ shifted layout is never corrupted.
 There is no xUnit/NUnit suite. `FormatCheck` validates the character record layout, attribute
 packing (including the non-standard cross-byte wrapping), TWIZLONG encoding, spell book counts
 and ordering, IsOccupied/IsValidCharacter (including status 0-7 and equipment count 0-8
-validation), status name lookups, and name round-trip -- and returns exit code 0 (pass) or 1
-(fail). Add new checks there and keep it exiting 0.
+validation), status name lookups, name round-trip, and the experience table (pinned cell
+values, the beyond-13 rule, and -- when the git-ignored `.docs/extracted/SCENARIO.DATA` is
+present -- all 104 cells re-read from the file; skipped with a note otherwise) -- and returns
+exit code 0 (pass) or 1 (fail). Add new checks there and keep it exiting 0.
 
 ## Domain Notes
 

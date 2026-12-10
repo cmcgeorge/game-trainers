@@ -98,21 +98,24 @@
 
                                     <TextBlock Grid.Row="0" Grid.Column="0" Text="Name" Style="{StaticResource FieldLabel}"/>
                                     <TextBox   Grid.Row="0" Grid.Column="1" Text="{Binding Name}" MaxLength="18"/>
-                                    <TextBlock Grid.Row="0" Grid.Column="2" Text="Level" Style="{StaticResource FieldLabel}"/>
-                                    <TextBox   Grid.Row="0" Grid.Column="3" Text="{Binding Level}"/>
+                                    <TextBlock Grid.Row="0" Grid.Column="2" Text="Rank" Style="{StaticResource FieldLabel}"
+                                               ToolTip="The character's level, which the game calls Rank (1-99)."/>
+                                    <TextBox   Grid.Row="0" Grid.Column="3" Text="{Binding Rank}"/>
 
-                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Experience" Style="{StaticResource FieldLabel}"/>
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Experience" Style="{StaticResource FieldLabel}"
+                                               ToolTip="Experience toward the next rank. At the threshold the game ranks up and subtracts it."/>
                                     <TextBox   Grid.Row="1" Grid.Column="1" Text="{Binding Experience}"/>
                                     <TextBlock Grid.Row="1" Grid.Column="2" Text="Cash ($)" Style="{StaticResource FieldLabel}"/>
                                     <TextBox   Grid.Row="1" Grid.Column="3" Text="{Binding Cash}"/>
 
-                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Rank" Style="{StaticResource FieldLabel}"/>
-                                    <TextBox   Grid.Row="2" Grid.Column="1" Text="{Binding Rank}"/>
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Items carried" Style="{StaticResource FieldLabel}"/>
+                                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding ItemCount, StringFormat='{}{0} / 32'}" VerticalAlignment="Center"
+                                               ToolTip="The game's item count (record +0x52). Remove items on the Inventory tab."/>
                                     <TextBlock Grid.Row="2" Grid.Column="2" Text="Next Lvl XP" Style="{StaticResource FieldLabel}"/>
                                     <TextBox   Grid.Row="2" Grid.Column="3" Text="{Binding NextLevelXp}"/>
                                 </Grid>
 
-                                <GroupBox Header="Constitution &amp; Armor" Margin="0,8,0,0">
+                                <GroupBox Header="Constitution" Margin="0,8,0,0">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto"/>
@@ -124,7 +127,8 @@
                                             <RowDefinition/>
                                         </Grid.RowDefinitions>
 
-                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="CON" Style="{StaticResource FieldLabel}"/>
+                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="CON" Style="{StaticResource FieldLabel}"
+                                                   ToolTip="Current CON. 0 and below is UNC, SER, CRT, COM; -60 or less is DED."/>
                                         <TextBox   Grid.Row="0" Grid.Column="1" Text="{Binding Con}"/>
                                         <TextBlock Grid.Row="0" Grid.Column="2" Text="/ Max" Style="{StaticResource FieldLabel}"/>
                                         <TextBox   Grid.Row="0" Grid.Column="3" Text="{Binding MaxCon}"/>
@@ -190,7 +194,8 @@
                                                     <TextBlock Text="{Binding SlotLabel}" Width="28" VerticalAlignment="Center" Foreground="#888"/>
                                                     <TextBlock Text="{Binding Name}" Width="200" VerticalAlignment="Center"/>
                                                     <TextBlock Text="{Binding Data0, StringFormat='Data: {0}'}" VerticalAlignment="Center" Foreground="#555"/>
-                                                    <Button Content="Clear" Click="ItemClear_Click" Margin="8,0,0,0" Padding="6,2"/>
+                                                    <Button Content="Remove" Click="ItemClear_Click" Margin="8,0,0,0" Padding="6,2"
+                                                            ToolTip="Remove this item; later items move up one slot, as when you discard it in the game."/>
                                                 </StackPanel>
                                             </Border>
                                         </DataTemplate>
@@ -237,8 +242,9 @@
                                         <DataTemplate>
                                             <Border BorderBrush="#DDD" BorderThickness="0,0,0,1" Padding="4,3">
                                                 <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding Id}" Width="28" Foreground="#888"/>
                                                     <TextBlock Text="{Binding Name}" Width="150" FontWeight="Bold"/>
-                                                    <TextBlock Text="{Binding Description}" TextWrapping="Wrap" MaxWidth="500"/>
+                                                    <TextBlock Text="{Binding FullDescription}" TextWrapping="Wrap" MaxWidth="500"/>
                                                 </StackPanel>
                                             </Border>
                                         </DataTemplate>

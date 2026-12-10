@@ -59,10 +59,10 @@ public sealed class CharPin : ObservableObject
 // ---------------------------------------------------------------------------
 
 /// <summary>
-/// Backs the Stats tab. Auto-detects the <c>player_type.misc</c> struct base in DOSBox guest RAM by
-/// scanning for the user-supplied Gold value (int32) then validating MaxHP, CurrentHP, Level, and
-/// other fields at the <see cref="PlayerFormat"/> confirmed offsets. Once located, all confirmed
-/// character fields are readable/writable directly and can be frozen.
+/// Backs the Stats tab. Auto-detects the base of <c>py</c> (the single <c>player_type</c>) in DOSBox guest RAM
+/// by scanning for the user-supplied Gold value (int32 <c>misc.au</c>) then validating max HP, current HP,
+/// mana, level, class/race, the six stats and food at the <see cref="PlayerFormat"/> offsets (the
+/// <c>types.h</c> layout). Once located, the fields are readable/writable directly and can be frozen.
 ///
 /// <para>
 /// The scan uses Gold as the primary anchor because it tends to be a distinctive value at game start
@@ -147,7 +147,7 @@ public sealed class CharacterViewModel : ObservableObject, IScanHost, IDisposabl
             if (value)
             {
                 var foodPin = Pins.FirstOrDefault(p => p.Label == "Food");
-                if (foodPin != null) foodPin.Target = "15000";
+                if (foodPin != null) foodPin.Target = PlayerFormat.FoodMax.ToString();
             }
             ApplyNamedFreeze("Food", value);
         }
@@ -195,8 +195,8 @@ public sealed class CharacterViewModel : ObservableObject, IScanHost, IDisposabl
     // --- auto-detect --------------------------------------------------------
 
     /// <summary>
-    /// Scans for the Gold int32 then validates MaxHP and other fields at confirmed struct offsets to
-    /// locate the <c>py.misc</c> base. On success, populates <see cref="Pins"/> with all confirmed fields.
+    /// Scans for the Gold int32 then validates max HP and the other fields at their <c>types.h</c> offsets to
+    /// locate the <c>py</c> base. On success, populates <see cref="Pins"/> with the located fields.
     /// </summary>
     private async Task AutoDetectAsync()
     {
@@ -248,7 +248,8 @@ public sealed class CharacterViewModel : ObservableObject, IScanHost, IDisposabl
                 return;
             case 1:
                 PopulatePins(mem, candidates[0]);
-                Status = $"Character located at 0x{(ulong)candidates[0]:X}. All stats are now live — edit a value or tick Freeze.";
+                Status = $"Character located at 0x{(ulong)candidates[0]:X}. All stats are now live — edit a value or tick Freeze. " +
+                         "Stats are raw bytes: 18/xx is 18 + xx (18/100 = 118).";
                 IsLocated = true;
                 break;
             default:
@@ -259,20 +260,31 @@ public sealed class CharacterViewModel : ObservableObject, IScanHost, IDisposabl
 
     private static bool ValidateMiscBase(ProcessMemory mem, nuint miscBase, int maxHp, int gold)
     {
-        // maxhp (int32) at +0 must equal the hint
-        if (!ReadInt32(mem, miscBase + (nuint)PlayerFormat.MiscMaxHpOff, out int mh) || mh != maxHp) return false;
-        // chp (int32) at +4 must be in [0, maxhp]
-        if (!ReadInt32(mem, miscBase + (nuint)PlayerFormat.MiscChpOff, out int chp) || chp < 0 || chp > mh) return false;
-        // mhp (int32) at +12 must be in [0, 9999]
-        if (!ReadInt32(mem, miscBase + (nuint)PlayerFormat.MiscMhpOff, out int mhp) || mhp < 0 || mhp > 9999) return false;
-        // cmana (int32) at +16 must be in [0, mhp]
-        if (!ReadInt32(mem, miscBase + (nuint)PlayerFormat.MiscCmanaOff, out int cm) || cm < 0 || cm > mhp) return false;
-        // lev (int16) at +30 must be in [1, 40]
-        if (!ReadInt16(mem, miscBase + (nuint)PlayerFormat.MiscLevOff, out short lev) || lev < 1 || lev > PlayerFormat.MaxLevel) return false;
-        // au (int32) at +44 must equal gold hint
+        // Offsets and widths: PlayerFormat (source/types.h). HP and mana are int16, not int32.
+        // misc.au (int32) must equal the gold hint
         if (!ReadInt32(mem, miscBase + (nuint)PlayerFormat.MiscAuOff, out int au) || au != gold) return false;
-        // food (int16) at +84 must be in [0, 20000]
-        if (!ReadInt16(mem, miscBase + (nuint)PlayerFormat.MiscFoodOff, out short food) || food < 0 || food > 20000) return false;
+        // misc.mhp (int16, maximum HP) must equal the hint
+        if (!ReadInt16(mem, miscBase + (nuint)PlayerFormat.MiscMhpOff, out short mh) || mh != maxHp) return false;
+        // misc.chp (int16) must be in [0, mhp]
+        if (!ReadInt16(mem, miscBase + (nuint)PlayerFormat.MiscChpOff, out short chp) || chp < 0 || chp > mh) return false;
+        // misc.mana (int16, maximum mana) must be in [0, 9999]
+        if (!ReadInt16(mem, miscBase + (nuint)PlayerFormat.MiscManaOff, out short mana) || mana < 0 || mana > 9999) return false;
+        // misc.cmana (int16) must be in [0, mana]
+        if (!ReadInt16(mem, miscBase + (nuint)PlayerFormat.MiscCmanaOff, out short cm) || cm < 0 || cm > mana) return false;
+        // misc.lev (int16u) must be in [1, 40]
+        if (!ReadInt16(mem, miscBase + (nuint)PlayerFormat.MiscLevOff, out short lev) || lev < 1 || lev > PlayerFormat.MaxLevel) return false;
+        // misc.pclass / misc.prace (int8u) must name a class the race may take
+        var ids = mem.Read(miscBase + (nuint)PlayerFormat.MiscPclassOff, 2);
+        if (ids.Length < 2 || RaceBook.ById(ids[1]) is not { } race || !race.CanBe(ids[0])) return false;
+        // stats.cur_stat[6] and stats.use_stat[6] (int8u) must all be in [3, 118]
+        var cur = mem.Read(miscBase + (nuint)PlayerFormat.StatsCurOff, 6);
+        var use = mem.Read(miscBase + (nuint)PlayerFormat.StatsUseOff, 6);
+        if (cur.Length < 6 || use.Length < 6) return false;
+        for (int i = 0; i < 6; i++)
+            if (cur[i] < PlayerFormat.StatMin || cur[i] > PlayerFormat.StatMax ||
+                use[i] < PlayerFormat.StatMin || use[i] > PlayerFormat.StatMax) return false;
+        // flags.food (int16) must be in [0, 20000]
+        if (!ReadInt16(mem, miscBase + (nuint)PlayerFormat.FlagsFoodOff, out short food) || food < 0 || food > 20000) return false;
         return true;
     }
 
@@ -286,24 +298,24 @@ public sealed class CharacterViewModel : ObservableObject, IScanHost, IDisposabl
             Pins.Add(new CharPin(this, label, address, w, v));
         }
 
-        // --- core stats (confirmed offsets) ---------------------------------
-        AddPin("Max HP",    miscBase + (nuint)PlayerFormat.MiscMaxHpOff,  ScanWidth.Int32);
-        AddPin("Cur HP",    miscBase + (nuint)PlayerFormat.MiscChpOff,    ScanWidth.Int32);
-        AddPin("Max Mana",  miscBase + (nuint)PlayerFormat.MiscMhpOff,    ScanWidth.Int32);
-        AddPin("Cur Mana",  miscBase + (nuint)PlayerFormat.MiscCmanaOff,  ScanWidth.Int32);
+        // --- core fields (PlayerFormat = source/types.h layout) ----------------
+        AddPin("Max HP",    miscBase + (nuint)PlayerFormat.MiscMhpOff,    ScanWidth.Int16);
+        AddPin("Cur HP",    miscBase + (nuint)PlayerFormat.MiscChpOff,    ScanWidth.Int16);
+        AddPin("Max Mana",  miscBase + (nuint)PlayerFormat.MiscManaOff,   ScanWidth.Int16);
+        AddPin("Cur Mana",  miscBase + (nuint)PlayerFormat.MiscCmanaOff,  ScanWidth.Int16);
         AddPin("Level",     miscBase + (nuint)PlayerFormat.MiscLevOff,    ScanWidth.Int16);
         AddPin("Exp",       miscBase + (nuint)PlayerFormat.MiscExpOff,    ScanWidth.Int32);
         AddPin("Max Exp",   miscBase + (nuint)PlayerFormat.MiscMaxExpOff, ScanWidth.Int32);
         AddPin("Gold",      miscBase + (nuint)PlayerFormat.MiscAuOff,     ScanWidth.Int32);
-        AddPin("Food",      miscBase + (nuint)PlayerFormat.MiscFoodOff,   ScanWidth.Int16);
+        AddPin("Food",      miscBase + (nuint)PlayerFormat.FlagsFoodOff,  ScanWidth.Int16);
 
-        // --- stats (confirmed offsets from StatSubOff) ----------------------
-        AddPin("STR",       miscBase + (nuint)PlayerFormat.StatStrOff,    ScanWidth.Int16);
-        AddPin("INT",       miscBase + (nuint)PlayerFormat.StatIntOff,    ScanWidth.Int16);
-        AddPin("WIS",       miscBase + (nuint)PlayerFormat.StatWisOff,    ScanWidth.Int16);
-        AddPin("DEX",       miscBase + (nuint)PlayerFormat.StatDexOff,    ScanWidth.Int16);
-        AddPin("CON",       miscBase + (nuint)PlayerFormat.StatConOff,    ScanWidth.Int16);
-        AddPin("CHR",       miscBase + (nuint)PlayerFormat.StatChrOff,    ScanWidth.Int16);
+        // --- stats: one byte each, 3..118 (18/xx = 18 + xx) ------------------
+        // "STR" is use_stat (what the C screen shows and the formulas read); "STR natural" is cur_stat,
+        // which the game recomputes use_stat from whenever that stat changes (misc3.c set_use_stat).
+        for (int i = 0; i < PlayerFormat.StatNames.Count; i++)
+            AddPin(PlayerFormat.StatNames[i], miscBase + (nuint)(PlayerFormat.StatsUseOff + i), ScanWidth.Byte);
+        for (int i = 0; i < PlayerFormat.StatNames.Count; i++)
+            AddPin(PlayerFormat.StatNames[i] + " natural", miscBase + (nuint)(PlayerFormat.StatsCurOff + i), ScanWidth.Byte);
     }
 
     private void Reset()

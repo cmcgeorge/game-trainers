@@ -12,40 +12,46 @@ public sealed record ItemInfo(
 }
 
 /// <summary>
-/// The item-type reference (Confirmed from <c>constant.h</c>'s TV_* constants and the manual §9).
-/// Maps the <c>tval</c> byte stored on each <c>inven_type</c> to a human-readable category.
+/// The item categories: the <c>tval</c> byte of every <c>inven_type</c>, with the values of the <c>TV_*</c>
+/// constants in <c>source/constant.h</c> (UMoria 5.5.2), the display character and example names from
+/// <c>object_list</c> in <c>source/treasure.c</c>. Only carryable categories are listed (doors, stairs,
+/// traps, rubble and gold never sit in the inventory). The Items tab's Locate uses these numbers.
 /// </summary>
 public static class ItemBook
 {
     public static readonly IReadOnlyList<ItemInfo> Items = new[]
     {
-        new ItemInfo( 1, "Shovel",            "/", "Shovel, Shovel (+1)", "Digging tool. Wield to dig through veins/loose rock."),
-        new ItemInfo( 2, "Pick",              "\\", "Pick, Pick (+2)",    "Digging tool. Better than a shovel; can be a weapon."),
-        new ItemInfo( 5, "Sword",             "|", "Dagger, Short Sword, Long Sword, Katana, Two-Handed Sword", "Edged weapon. Light swords get extra blows at high STR/DEX."),
-        new ItemInfo( 6, "Hafted Weapon",     "|", "Mace, Morning Star, War Hammer, Flail", "Blunt weapon. Priest-friendly (priests cannot use edged)."),
-        new ItemInfo( 7, "Polearm",           "|", "Spear, Trident, Glaive, Halberd", "Two-handed reach weapon."),
-        new ItemInfo( 8, "Bow",               "}", "Short Bow, Long Bow, Composite Bow, Light Crossbow, Heavy Crossbow, Sling", "Wield to multiply missile damage. Sling×2, short bow×2, long bow×3, composite bow×4, light XB×3, heavy XB×4."),
-        new ItemInfo(10, "Sling Ammo",        "{", "Rounded Pebble, Iron Shot", "Used with a sling (×2 multiplier)."),
-        new ItemInfo(11, "Bow Ammo",          "{", "Arrow, Bolt", "Used with the matching bow/crossbow for big multiplier."),
-        new ItemInfo(15, "Boots",             "]", "Soft Boots, Hard Boots, Boots of Speed, Boots of Free Action", "Foot slot. Boots of Speed are a permanent +speed item."),
-        new ItemInfo(16, "Cloak",             "]", "Cloak, Cloak of Protection, Cloak of Invisibility", "Back slot."),
-        new ItemInfo(17, "Helmet/Crown",      "]", "Iron Crown, Crown of the Magi, Crown of Might, Metal Cap, Iron Helm", "Head slot. Crowns have powerful ego abilities."),
-        new ItemInfo(17, "Spike",             ",", "Iron Spike", "Used to jam doors (j<dir> / S<dir>). Can be wielded as a joke weapon."),
-        new ItemInfo(20, "Shield",            "]", "Small Shield, Large Shield, Shield of Resistance", "Off-hand armor slot."),
-        new ItemInfo(21, "Clothing",          "(", "Robe", "Soft body armor; favored by mages (no to-hit penalty)."),
-        new ItemInfo(22, "Soft Armor",         "(", "Soft Leather, Studded Leather, Rhinu-Hide", "Light body armor; no to-hit penalty."),
-        new ItemInfo(23, "Hard Armor",         "(", "Chain Mail, Plate Mail, Mithril Plate", "Heavy body armor; shows a (-#) to-hit penalty."),
-        new ItemInfo(25, "Scroll",            "?", "Identify, Word-of-Recall, Recharge, Mass Genocide, Rune of Protection, Destruction", "Read with 'r'. Some titles can be read without triggering (identify, recharge)."),
-        new ItemInfo(26, "Potion",            "!", "Cure Light/Serious/Critical Wounds, Healing, Gain Stat, Restore Mana, Invulnerability", "Quaff with 'q'. Multiple effects on some (cure light also cures blindness)."),
-        new ItemInfo(30, "Flask of Oil",      "~", "Flask of Oil", "Refills a lamp (F command). Thrown oil flasks do fire damage."),
-        new ItemInfo(35, "Ring",              "=", "Ring of Strength, Ring of Speed, Ring of Searching, Ring of Free Action", "Two ring slots (left and right hand). Ring of Speed is endgame gear (level 50)."),
-        new ItemInfo(40, "Amulet",            ",", "Amulet of the Magi, Amulet of Wisdom, Amulet of Charisma", "Neck slot. Amulet of the Magi: free action, see invisible, +search, +3 AC."),
-        new ItemInfo(45, "Chest",             "&", "Empty Chest, Chest (locked), Chest (trapped)", "Always search before opening. Bashing may destroy contents but doesn't disarm."),
-        new ItemInfo(65, "Wand",              "-", "Wand of Magic Missile, Lightning Ball, Frost Ball, Fire Ball, Drain Life, Clone Monster, Wall Building", "Aimed (a<dir> / z<dir>). Uses Magic-Device skill. Recharge scrolls refill them."),
-        new ItemInfo(70, "Staff",             "_", "Staff of Cure Light Wounds, Lightning, Dispel Evil, Speed, Mass Polymorph, Destruction, Healing", "Used (u / Z). Area-effect; harder to use than wands but more powerful."),
-        new ItemInfo(80, "Food",              ",", "Ration, Slime Mold, Piece of Elvish Waybread, Potion of Slime Mold Juice", "Eaten with E. Food counter hits 0 = starvation death."),
-        new ItemInfo(90, "Magic Book",        ")", "Beginners' Magician's Handbook, Trowel-Wielders' Guide, Higher Magicians' Handbook, Mages' Companion", "Mage spells (b / P). Carry the book of any spell you know."),
-        new ItemInfo(91, "Prayer Book",       "p", "Beginners' Hymnal, Chants/Blessings, Exorcism/Dispel, Holy Words", "Priest prayers (p / P). Carry the book of any prayer you know."),
+        new ItemInfo( 1, "Junk",              "~", "skeletons, empty bottle, shards of pottery, broken stick", "Worthless (TV_MISC)."),
+        new ItemInfo( 2, "Chest",             "&", "Small/Large Wooden, Iron and Steel Chests", "May be locked or trapped; disarm before opening."),
+        new ItemInfo(10, "Sling Ammo",        "{", "Rounded Pebble, Iron Shot", "Fired from a sling."),
+        new ItemInfo(11, "Bolts",             "{", "Bolt", "Fired from a crossbow."),
+        new ItemInfo(12, "Arrows",            "{", "Arrow", "Fired from a bow."),
+        new ItemInfo(13, "Spike",             "~", "Iron Spike", "Jams a door shut."),
+        new ItemInfo(15, "Light Source",      "~", "Wooden Torch, Brass Lantern", "Goes in the light slot."),
+        new ItemInfo(20, "Missile Launcher",  "}", "Sling, Short Bow, Long Bow, Composite Bow, Light/Heavy Crossbow", "Multiplies the damage of matching ammunition."),
+        new ItemInfo(21, "Hafted Weapon",     "\\", "Mace, War Hammer, Morningstar, Flail, Lead-Filled Mace, Ball and Chain", "Blunt weapons. No class is restricted from any weapon in the code."),
+        new ItemInfo(22, "Polearm",           "/", "Spear, Awl-Pike, Pike, Lance, Glaive, Halberd, Beaked Axe, Fauchard", ""),
+        new ItemInfo(23, "Sword",             "|", "Daggers, Rapier, Cutlass, Broadsword, Longsword, Katana, Two-Handed Swords", "Edged weapons."),
+        new ItemInfo(25, "Digger",            "\\", "Shovel, Pick, Gnomish/Dwarven Shovel, Orcish/Dwarven Pick", "Better tunnelling when wielded."),
+        new ItemInfo(30, "Boots",             "]", "Soft Leather Shoes, Soft/Hard Leather Boots", "Feet slot."),
+        new ItemInfo(31, "Gloves",            "]", "Leather Gloves, Gauntlets", "Hands slot."),
+        new ItemInfo(32, "Cloak",             "(", "Cloak", "Outer (cloak) slot."),
+        new ItemInfo(33, "Helm / Crown",      "]", "Leather Caps, Metal Cap, Iron/Steel Helm, Silver/Golden/Jewel-Encrusted Crown", "Head slot."),
+        new ItemInfo(34, "Shield",            ")", "Leather and Metal Shields (small, medium, large)", "Arm slot."),
+        new ItemInfo(35, "Hard Armour",       "[", "Chain Mails, Brigandine, Laminated, Partial/Full/Ribbed Plate", "Body slot."),
+        new ItemInfo(36, "Soft Armour",       "(", "Robe, Leather Armours, Woven Cord Armor, Leather Ring/Scale Mail", "Body slot."),
+        new ItemInfo(40, "Amulet",            "\"", "Wisdom, Charisma, Searching, Resist Acid, the Magi, DOOM", "Neck slot."),
+        new ItemInfo(45, "Ring",              "=", "Strength, Dexterity, Constitution, Intelligence, Speed, Resist Fire/Cold, Slaying", "Two ring slots (left and right hand)."),
+        new ItemInfo(55, "Staff",             "_", "Light, Detect Evil, Teleportation, Curing, Speed, Dispel Evil, *Destruction*", "Used, not aimed."),
+        new ItemInfo(65, "Wand",              "-", "Magic Missile, Frost/Fire/Lightning Bolts, Stone-to-Mud, Drain Life, Fire/Cold/Acid Balls", "Aimed in a direction."),
+        new ItemInfo(70, "Scroll",            "?", "Identify, Enchant Weapon/Armor, Remove Curse, Phase Door, Teleport, Magic Mapping, Genocide", "First scroll table (TV_SCROLL1)."),
+        new ItemInfo(71, "Scroll",            "?", "Word-of-Recall, Blessing, Holy Chant, Holy Prayer, *Enchant Weapon*, *Destruction*", "Second scroll table (TV_SCROLL2)."),
+        new ItemInfo(75, "Potion",            "!", "Cure Light/Serious/Critical Wounds, Healing, gain/restore stat potions", "First potion table (TV_POTION1)."),
+        new ItemInfo(76, "Potion",            "!", "Restore Mana, Invulnerability, Heroism, Restore Life Levels, Resist Heat/Cold", "Second potion table (TV_POTION2)."),
+        new ItemInfo(77, "Flask of Oil",      "!", "Flask of Oil", "Refuels a lantern; can be thrown."),
+        new ItemInfo(80, "Food",              ",", "Ration of Food, Slime Mold, Elvish Waybread, mushrooms", "Below 0 on the food counter you starve."),
+        new ItemInfo(90, "Magic Book",        "?", "Beginners-Magick, Magick I, Magick II, The Mages' Guide to Power", "Mage spells (Mage, Rogue, Ranger)."),
+        new ItemInfo(91, "Prayer Book",       "?", "Beginners Handbook, Words of Wisdom, Chants and Blessings, Exorcisms and Dispellings", "Priest prayers (Priest, Paladin)."),
     };
 
     /// <summary>Ego-weapon modifiers (Confirmed from <c>faq</c> Q8 and manual §8.2).</summary>

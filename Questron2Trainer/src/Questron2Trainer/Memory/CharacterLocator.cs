@@ -24,16 +24,17 @@ public sealed class LocatedCharacter
 /// Two strategies, tried in order:
 ///
 /// 1. <b>Anchor</b> — the copyright string "Questron II (C) 1988 S.S.I." appears in the game's
-///    data segment and loads verbatim into guest RAM. The locator scans for this string, then
-///    searches a 256 KB window forward for a valid character record (see
-///    <see cref="CharacterRecord.IsValidRecord"/>). The delta from the anchor to the character
-///    is not fixed (it depends on the session's memory layout), so the window is scanned rather
-///    than reading at a single hard-coded offset.
+///    data segment and loads verbatim into guest RAM. The locator scans for this string and
+///    reads the record exactly <see cref="CharacterFormat.RecordBeforeAnchor"/> bytes before it,
+///    a distance fixed by START.EXE's own layout (the record's far segment precedes DGROUP),
+///    accepting it only if it passes <see cref="CharacterRecord.IsValidRecord"/>. (Earlier
+///    versions scanned 256 KB forward of the anchor, where the live record never is.)
 ///
 /// 2. <b>Structural</b> — a fallback used when the anchor is not present. Scans all readable
 ///    memory for a <see cref="CharacterFormat.RecordSize"/>-byte window that passes
 ///    <see cref="CharacterRecord.IsValidRecord"/> — a printable ASCII name starting with a
-///    letter, plausible HP/Food/Gold, five attributes in 1..25, and a level in 0..20.
+///    letter, plausible HP/Food/Gold, five attributes in 1..80, real equipment ids, spell
+///    charges in 0..99 and a rank in 0..5.
 ///
 /// Questron II is a single-character RPG, so the locator returns at most one character.
 /// </summary>
@@ -41,7 +42,6 @@ public static class CharacterLocator
 {
     private const int ChunkSize = 1 << 20;   // 1 MiB scan window
     private const int PageSize = 0x1000;     // salvage granularity when a chunk read fails
-    private const int AnchorWindow = 0x40000; // 256 KB forward search from the anchor
 
     private static readonly byte[] AnchorBytes = Encoding.ASCII.GetBytes(GameFacts.CopyrightString);
 
@@ -57,20 +57,18 @@ public static class CharacterLocator
         return FindByStructure(mem, ct);
     }
 
-    // --- strategy 1: anchor + forward window scan ---------------------------
+    // --- strategy 1: anchor + fixed backward offset --------------------------
     private static LocatedCharacter? FindByAnchor(IMemorySource mem, CancellationToken ct)
     {
+        byte[] buf = new byte[CharacterFormat.RecordSize];
         foreach (var anchor in FindAnchors(mem, AnchorBytes, ct))
         {
-            // Search a 256 KB window forward from the anchor for a valid character record.
-            byte[] buf = new byte[AnchorWindow];
-            int read = mem.Read(anchor, buf, AnchorWindow);
-            for (int i = 0; i + CharacterFormat.RecordSize <= read; i++)
-            {
-                if (!CharacterRecord.IsValidRecord(buf, i)) continue;
-                var rec = new CharacterRecord(buf, i);
-                return new LocatedCharacter(anchor + (nuint)i, rec);
-            }
+            // The record sits a fixed distance before the anchor (START.EXE's own layout).
+            if (anchor < (nuint)CharacterFormat.RecordBeforeAnchor) continue;
+            nuint address = anchor - (nuint)CharacterFormat.RecordBeforeAnchor;
+            if (mem.Read(address, buf, CharacterFormat.RecordSize) != CharacterFormat.RecordSize) continue;
+            if (!CharacterRecord.IsValidRecord(buf, 0)) continue;
+            return new LocatedCharacter(address, new CharacterRecord(buf, 0));
         }
         return null;
     }

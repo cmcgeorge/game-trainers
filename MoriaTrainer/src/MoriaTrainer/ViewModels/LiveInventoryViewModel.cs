@@ -11,11 +11,11 @@ namespace MoriaTrainer.ViewModels;
 /// global (not inside <c>player_type</c>), it is found by scanning for the slot-0 <c>tval</c> byte
 /// the user identifies from their pack.
 ///
-/// <para><b>Confidence: Candidate.</b> The <see cref="InvenTypeFormat"/> offsets are derived from the
-/// UMoria 5.5.2 C source and natural DJGPP alignment rules but have not yet been confirmed against a
-/// Ghidra analysis of the live binary. Writes follow the read-validate-write pattern and are limited
-/// to the quantity, charges (P1), and subtype fields so a wrong struct size cannot corrupt adjacent
-/// globals.</para>
+/// <para>The <see cref="InvenTypeFormat"/> layout is <c>source/types.h</c> <c>inven_type</c> under the DJGPP
+/// ABI (44-byte records, <c>tval</c> at 20), computed rather than read off a running game. A candidate is
+/// accepted only if all 34 slots look like real slots (<see cref="InvenTypeFormat.LooksLikeInventory"/>),
+/// and every write re-reads the slot and refuses if it no longer holds the item that was shown. Writes
+/// are limited to the quantity (<c>number</c>) and charges (<c>p1</c>) fields.</para>
 ///
 /// <para>Workflow: the user selects one of their pack items from the Items reference, types the slot
 /// letter (a=0), then clicks Locate. The trainer scans memory for a tval byte matching that item at
@@ -51,7 +51,7 @@ public sealed class LiveInventoryViewModel : ObservableObject, IDisposable
     private string _hintTval = "";
     /// <summary>
     /// tval (decimal or 0xNN) of the item in the specified slot. Use the Items reference tab to find
-    /// the tval for your item category (e.g. sword = 5, potion = 26, scroll = 25).
+    /// the tval for your item category (e.g. sword = 23, potion = 75 or 76, scroll = 70 or 71).
     /// </summary>
     public string HintTval { get => _hintTval; set => SetField(ref _hintTval, value); }
 
@@ -118,8 +118,8 @@ public sealed class LiveInventoryViewModel : ObservableObject, IDisposable
         if (slotIndex < 0 || slotIndex >= PlayerFormat.InvenPack)
         { Status = "Slot must be a–v (pack slots 0–21)."; return; }
 
-        if (!ScanValue.TryParse(HintTval, out long tvalLong) || tvalLong < 1 || tvalLong > 127)
-        { Status = "Enter the tval for that item (1–127, decimal or 0xNN). See the Items reference tab."; return; }
+        if (!ScanValue.TryParse(HintTval, out long tvalLong) || tvalLong < 1 || tvalLong > 255 || ItemBook.ByTval((int)tvalLong) is null)
+        { Status = "Enter the tval for that item (decimal or 0xNN) as listed in the Items reference tab."; return; }
         byte tval = (byte)tvalLong;
 
         IsSearching = true;
@@ -164,8 +164,7 @@ public sealed class LiveInventoryViewModel : ObservableObject, IDisposable
                 PopulateSlots(mem);
                 IsLocated = true;
                 Status = $"Inventory located at 0x{(ulong)candidates[0]:X}. " +
-                         "⚠ Confidence: Candidate — struct offsets derived from source, not confirmed by Ghidra. " +
-                         "Verify slot contents before editing.";
+                         "The layout comes from the game's source (types.h), not from a live dump: check the slots match your pack before editing.";
                 break;
             default:
                 Status = $"{candidates.Count} candidates. Move or use the anchor item to change its quantity or " +
@@ -176,21 +175,22 @@ public sealed class LiveInventoryViewModel : ObservableObject, IDisposable
 
     private static bool ValidateInventoryBase(ProcessMemory mem, nuint invBase, int anchorSlot, byte expectedTval)
     {
-        // Validate anchor slot tval first (fast path).
-        nuint anchorOff = (nuint)(anchorSlot * InvenTypeFormat.StructSize + InvenTypeFormat.TvalOff);
-        var anchorBuf = mem.Read(invBase + anchorOff, 1);
-        if (anchorBuf.Length < 1 || anchorBuf[0] != expectedTval) return false;
+        // All 34 slots must look like inven_type records (OBJ_NOTHING when empty, a known tval, an
+        // object_list index and a stack count when occupied) and the pack must be packed.
+        var array = mem.Read(invBase, InvenTypeFormat.ArrayBytes);
+        return InvenTypeFormat.LooksLikeInventory(array, anchorSlot, expectedTval);
+    }
 
-        // Validate every slot's tval byte is in the valid UMoria range 0..127. Checking all 34 slots
-        // reduces the false-positive probability to ~2^-34 for random data, making the validator
-        // sufficiently selective despite not having confirmed struct sizes for a Ghidra cross-check.
-        for (int i = 0; i < PlayerFormat.InvenArraySize; i++)
-        {
-            nuint off = (nuint)(i * InvenTypeFormat.StructSize + InvenTypeFormat.TvalOff);
-            var buf = mem.Read(invBase + off, 1);
-            if (buf.Length < 1 || buf[0] > 127) return false;
-        }
-        return true;
+    /// <summary>
+    /// Read-validate-write guard: the slot must still hold a valid record with the tval and object index the
+    /// grid shows, so an inventory that changed (or a stale locate) is never written into.
+    /// </summary>
+    private bool SlotStillMatches(ProcessMemory mem, InvenSlotRow row)
+    {
+        var slot = mem.Read(row.Address, InvenTypeFormat.StructSize);
+        if (!InvenTypeFormat.IsValidSlot(slot) || slot[InvenTypeFormat.TvalOff] == 0) return false;
+        int index = slot[InvenTypeFormat.IndexOff] | (slot[InvenTypeFormat.IndexOff + 1] << 8);
+        return slot[InvenTypeFormat.TvalOff] == row.Tval && index == row.ObjectIndex;
     }
 
     private void PopulateSlots(ProcessMemory mem)
@@ -204,6 +204,7 @@ public sealed class LiveInventoryViewModel : ObservableObject, IDisposable
     private InvenSlotRow ReadSlot(ProcessMemory mem, int index)
     {
         nuint slotBase = _inventoryBase!.Value + (nuint)(index * InvenTypeFormat.StructSize);
+        ushort objIx = (ushort)ReadInt16(mem, slotBase + InvenTypeFormat.IndexOff);
         byte tval    = ReadByte(mem, slotBase + InvenTypeFormat.TvalOff);
         byte subval  = ReadByte(mem, slotBase + InvenTypeFormat.SubValOff);
         byte number  = ReadByte(mem, slotBase + InvenTypeFormat.NumberOff);
@@ -211,7 +212,7 @@ public sealed class LiveInventoryViewModel : ObservableObject, IDisposable
         ushort weight = (ushort)ReadInt16(mem, slotBase + InvenTypeFormat.WeightOff);
 
         var slot = new InvenSlot(index) { Tval = tval, SubVal = subval, Number = number, P1 = p1, Weight = weight };
-        return new InvenSlotRow(slot, slotBase);
+        return new InvenSlotRow(slot, slotBase) { ObjectIndex = objIx };
     }
 
     // --- poll ---------------------------------------------------------------
@@ -221,6 +222,7 @@ public sealed class LiveInventoryViewModel : ObservableObject, IDisposable
         foreach (var row in Slots)
         {
             nuint slotBase = row.Address;
+            row.ObjectIndex = (ushort)ReadInt16(mem, slotBase + InvenTypeFormat.IndexOff);
             row.Tval    = ReadByte(mem, slotBase + InvenTypeFormat.TvalOff);
             row.Number  = ReadByte(mem, slotBase + InvenTypeFormat.NumberOff);
             row.P1      = ReadInt16(mem, slotBase + InvenTypeFormat.P1Off);
@@ -233,6 +235,8 @@ public sealed class LiveInventoryViewModel : ObservableObject, IDisposable
         if (_mem is not { IsOpen: true } mem || Selected is not { } row) return;
         if (!byte.TryParse(row.EditNumber, out byte n))
         { Status = $"Invalid quantity '{row.EditNumber}' — must be 0–255."; return; }
+        if (n == 0) { Status = "Quantity must be at least 1 (an empty slot is a different record, not a zero count)."; return; }
+        if (!SlotStillMatches(mem, row)) { Status = $"Slot {row.Slot.SlotLabel} no longer holds the item shown — Reset and Locate again."; return; }
         if (!mem.Write(row.Address + InvenTypeFormat.NumberOff, new[] { n }))
         { Status = "Write failed — is DOSBox still running?"; return; }
         row.Number = n;
@@ -244,6 +248,7 @@ public sealed class LiveInventoryViewModel : ObservableObject, IDisposable
         if (_mem is not { IsOpen: true } mem || Selected is not { } row) return;
         if (!short.TryParse(row.EditCharges, out short p1))
         { Status = $"Invalid charges '{row.EditCharges}' — must be a signed 16-bit integer."; return; }
+        if (!SlotStillMatches(mem, row)) { Status = $"Slot {row.Slot.SlotLabel} no longer holds the item shown — Reset and Locate again."; return; }
         var bytes = new byte[] { (byte)(p1 & 0xFF), (byte)((p1 >> 8) & 0xFF) };
         if (!mem.Write(row.Address + InvenTypeFormat.P1Off, bytes))
         { Status = "Write failed — is DOSBox still running?"; return; }
@@ -321,6 +326,9 @@ public sealed class InvenSlotRow : ObservableObject
         get => _p1;
         set { if (SetField(ref _p1, value)) Slot.P1 = value; }
     }
+
+    /// <summary><c>index</c>: the <c>object_list</c> entry this slot was copied from (417 = empty).</summary>
+    public ushort ObjectIndex { get; set; }
 
     public string CategoryName => Slot.CategoryName;
     public bool IsOccupied => Slot.IsOccupied;

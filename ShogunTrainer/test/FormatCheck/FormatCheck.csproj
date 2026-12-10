@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Headless checks for the pure game-knowledge layer. Compiles ShogunGame.cs directly (it has
+       no WPF or process dependencies), so it needs no reference to the WPF app project. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\src\ShogunTrainer\Game\ShogunGame.cs" Link="Game\ShogunGame.cs" />
+  </ItemGroup>
+
+</Project>

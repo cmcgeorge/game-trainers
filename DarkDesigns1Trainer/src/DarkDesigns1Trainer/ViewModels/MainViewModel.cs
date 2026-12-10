@@ -620,6 +620,7 @@ public sealed class MainViewModel : ObservableObject, ICharacterHost, IDisposabl
             c.NextLevel = CharacterFormat.MaxNextLevel;
             c.Gold = Math.Max(c.Gold, CharacterFormat.MaxGold);
             c.Status = CharacterFormat.StatusFine;
+            c.RestoreKind();
         }
         SaveFile.MarkModified();
         SaveFile.Save();

@@ -121,9 +121,18 @@ anything format-related** and keep those constants the single source of the layo
 - Multi-byte fields are **little-endian**. Attributes (St, IQ, Dx, Cn, Lk) are u16 pairs:
   five **max** at 0x07 then five **current** at 0x11. Inventory is 8 u16 words at 0x25 —
   bit 15 = equipped, low bits = a **1-based** id into `ItemBook.ItemNames` (0 = empty).
-- Spell mastery is four bytes at 0x41 in the order **Magician, Conjurer, Sorcerer, Wizard**
-  (confirmed: CHRISTOPHER the Conjurer has byte index 1 = 1). `PartyFormat.SpellLevelIndexForClass`
+- Spell mastery is four bytes at 0x41, labelled **Magician, Conjurer, Sorcerer, Wizard**.
+  Only byte 1 = Conjurer is confirmed (CHRISTOPHER the Conjurer has byte index 1 = 1). Bytes 0
+  and 2 are **unconfirmed**: a PC hex guide (rpgclassics.com) says the order is Sorcerer,
+  Conjurer, Magician, Wizard, which is also the order the spell list was extracted in. Settle it
+  with a `.TPW` whose Magician and Sorcerer levels differ before you change the labels. If you
+  do change them, change `PartyFormat.SpellClasses`, `SpellLevelIndexForClass`, the `SpellClass`
+  enum values and the FormatCheck pin together. `PartyFormat.SpellLevelIndexForClass`
   maps a class id to this index; the casting classes are 6=Conjurer, 7=Magician, 8=Sorcerer, 9=Wizard.
+- **Spell → art** follows the DOS manual's spell lists, not the trainer's old labels: Magician =
+  VOPL … PHDO, YMCA, REST, DEST (enchanting objects); Sorcerer = MIJA … the WIND illusions, SESI,
+  SOSI (illusion and awareness). These two were swapped in the `Spellbook`, `ClassBook` and
+  cluebook text until they were checked against the manual. FormatCheck now pins them.
 - **The locator does not key off the record** (too loose). `PartyLocator` finds the data
   segment by scanning for the race-name table (`RaceTableBytes` at `DsRaceTable` 0x14A) and
   validating the item table (0x808) and class table (0xD91) at their fixed offsets, then

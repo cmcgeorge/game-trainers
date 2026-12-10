@@ -8,8 +8,10 @@ manual. **No live memory dump was taken and no live write-test was performed.**
 
 Every offset carries a confidence marker:
 
-- **[Static]** — confirmed against the `DEMOFILE` and/or the game manual.
+- **[Static]** — confirmed against the `DEMOFILE`, the game manual, and/or
+  `START.EXE`'s unpacked code (§2.2).
 - **[Inferred]** — plausible from the `DEMOFILE` but not independently confirmed.
+- **[Doubtful]** — kept for compatibility, but the code contradicts the label.
 
 The layout should be verified against a running game at the first opportunity.
 
@@ -51,7 +53,7 @@ The `START.EXE` file was parsed with a PowerShell MZ-header reader
 | Real CS:IP | `0x0262:0x38E3` | EXEPACK decompression stub entry |
 | Real SS:SP | `0x2CB4:0x0000` | |
 | Overlay count | 4 overlay segments | |
-| Decompressed size | 81,360 bytes | EXEPACK target size |
+| Decompressed size | 183,088 bytes | EXEPACK destination `0x2CB3` paragraphs (§2.2); an earlier reading gave 81,360 |
 | `"Packed file is corrupt"` | present | EXEPACK signature string |
 
 The entry point (`CS:IP = 0x0262:0x38E3`) lands inside the EXEPACK decompression
@@ -79,9 +81,57 @@ available on the system** to load the unpacked image for disassembly, and
 Ghidra's auto-analysis on the packed EXE directly is worthless (the entry code
 is the decompression stub, not the program).
 
-**Consequence:** full disassembly was not possible. All reverse engineering
-went through the **data** — the `DEMOFILE` save and the readable strings that
-survive inside the packed EXE — rather than through the code.
+**Consequence (at the time):** full disassembly was not possible. All reverse
+engineering went through the **data** — the `DEMOFILE` save and the readable
+strings that survive inside the packed EXE — rather than through the code. §2.2
+records a later unpack that worked, and what it corrected.
+
+### 2.2 EXEPACK Unpacked — Equipment Confirmed in the Code
+
+A second unpack succeeded with the standard EXEPACK algorithm. Read the stream
+backwards from the end of the packed image: skip the `0xFF` padding, then take a
+command byte and a 16-bit length. `0xB0` fills the next N bytes with one value and
+`0xB2` copies N literal bytes. Bit 0 set marks the last command. The bytes below the
+point where the read and write cursors meet are stored uncompressed and are already
+in place, so copy them across rather than zeroing them. The checks all close
+exactly: the cursors meet (at `0x2622`), the 2,376 relocations after the
+`"Packed file is corrupt"` string consume the packed block to its last byte, and the
+image comes out at `0x2CB3` paragraphs (183,088 bytes). The program sets
+`DS = 0x269C` (image-relative) on entry.
+
+What the code shows (offsets are DGROUP-relative or record-relative; the record lives
+at `seg:0x8020`):
+
+| Evidence in `START.EXE` | Meaning |
+|:---|:---|
+| `mov ax,0xFF / push ax / mov ax,0x8020 / mov dx,seg` then a file read | The save's first 255 bytes are the record, loaded to `seg:0x8020` |
+| A far-pointer message table at DGROUP `0x1CAC`: ranks, monsters, `Items` heading + 24 items, spells, `Weapons` heading + **14 weapons** at `0x1E08`, `Armor` heading + 7 armours at `0x1E44`, `Transports` … | The game's own name order |
+| Weapon picker: `mov word [0xA136],14`, list `0x1E08`, carried base `0x18`, current `[0x802C]`, result stored to `[0x802C]` | Readied weapon = record **`+0x0C`**; weapons carried = 14 bytes at **`+0x18`** |
+| Armour picker: count 7, list `0x1E44`, carried base `0x27`, current/result `[0x802D]` | Worn armour = record **`+0x0D`**; armour carried = 7 bytes at **`+0x27`** |
+| Combat text: "Hit with"/"Missed with" + `weaponNames[[0x802C]]`, or "hands" when bit 7 is set | Weapon byte is a 0-based index; `0xFF` = no weapon |
+| Weapon damage uses `[0x802C] + 2` (`0xFF` → 0); damage taken is divided by `[0x802D] + 2` | Later ids are stronger weapons and armour |
+| `cmp ax,0x0B` / `cmp ax,0x0D` on the weapon byte before asking "Which direction?" | Ids 11 (Shortbow) and 13 (Crossbow) are the ranged weapons |
+| Acid trap: `dec [0x8047+armour]`, `mov byte [0x802D],0xFF` | The armour is lost; `0xFF` = no armour |
+| New character: `[0x8047]=1`, `[0x8038]=1`, `[0x802C]=[0x802D]=0` | Starts with one Dagger and one Rawhide, both equipped (the manual's starting gear) |
+| After a load: `[0x8030]`, `[0x8031]` copied into the map-position globals; a scripted move sets both to 50 | `+0x10`/`+0x11` are most likely the saved map position, **not** equipment |
+| Status screen (overlay 2): `mov al,[0x806C]`, `bx = al*4`, `push far [bx+0x1CAC]` after printing "Rank:" | Rank = record **`+0x4C`**, an index into the first six message-table entries: Plebe, Adventurer, Scout, Apprentice, Knight, Baron |
+| Mesron's promotions (overlay 2) write `[0x806C]` = 1, 2, 3, 4; the last one checks `[0x806C] >= 4` and does `inc byte [0x806C]` | Rank 5 (Baron) is reached only by the final promotion |
+| After a load: `cmp [0x806C],4 / jle / mov [0x806C],4` | A saved game holds rank 0–4 |
+| Raise-attribute routine: `attr[i] + n`, clamped `if (v > 0x50) v = 0x50`; after a load: `cmp [bx+0x8027],0x50 / jle / mov …,0x50` for all five | Attributes run up to **80**, not 25 |
+| Promotions call it with Strength +5, +10, +5 (and Agility, Stamina, Intelligence) | A Knight's Strength is 35 |
+| `mov dx,0x1E7D` (relocated) beside `mov ax,0x8020` in the load routine; `DS = 0x269C`; `"Questron II (C) 1988 S.S.I."` at DGROUP `0x109A` | The record (image `0x267F0`) sits exactly **`0x126A` bytes before** the copyright string |
+
+So the `DEMOFILE`'s `+0x0C`/`+0x0D` = `00 00` are the Dagger and Rawhide, its
+`+0x18` = `01` is the one Dagger it carries, and its `+0x4C` = `00` is the rank Plebe
+(the manual: "You begin as a Plebe"). Earlier notes read `+0x10 = 07` as
+Shortbow and `+0x11 = 05` as Plate Mail; that reading was wrong. The weapon list also
+had only ten entries. It left out Staff, Axe, Sabre and Pike, so from id 3 upward every
+id named the wrong weapon. Earlier versions also edited `+0x18` as a
+"Level", showed four made-up rank names, and capped attributes at 25. That last limit
+made the locator reject any character a promotion had taken past 25. Their anchor scan
+also looked 256 KB *forward* of the copyright string, where the record never is.
+`FormatCheck` now matches all of this against the shipped `START.EXE` (packed and
+unpacked) and `DEMOFILE`.
 
 ---
 
@@ -102,10 +152,13 @@ decoded).
 | `0x04` | 2 | **Gold** | 162 | uint16 LE | [Static] | Manual says "begins at 200" — discrepancy noted |
 | `0x06` | 1 | **Flag / item count** | 03 | uint8 | [Inferred] | Three starting items per manual |
 | `0x07` | 5 | **Attributes** | all 15 | uint8 each | [Static] | Manual: five attributes, new chars start at 15 |
-| `0x10` | 1 | **Weapon ID** | 07 | uint8 | [Inferred] | Shortbow (0-indexed in weapon table) |
-| `0x11` | 1 | **Armor ID** | 05 | uint8 | [Inferred] | Plate Mail (0-indexed in armor table) |
-| `0x18` | 1 | **Level** | 01 | uint8 | [Inferred] | Adventurer per the level name table |
-| `0x20` | 48 | **Item flags** | sparse `01`s | byte bitmap | [Inferred] | `01` at `+0x27`, `+0x2F`, `+0x3F` (3 items) |
+| `0x0C` | 1 | **Readied weapon** | 00 | uint8 | [Static] | Dagger — `START.EXE` code, §2.2 |
+| `0x0D` | 1 | **Worn armour** | 00 | uint8 | [Static] | Rawhide — `START.EXE` code, §2.2 |
+| `0x10` | 2 | Map position (X, Y)? | 07 05 | uint8 each | [Inferred] | Copied into the map-position globals on load (§2.2); once misread as weapon/armour |
+| `0x18` | 14 | **Weapons carried** | `01` then 0s | uint8 each | [Static] | One Dagger (§2.2); once misread as "Level" |
+| `0x27` | 7 | **Armour carried** | `01` then 0s | uint8 each | [Static] | One Rawhide (§2.2) |
+| `0x20` | 48 | **Item flags** | sparse `01`s | byte bitmap | [Inferred] | `01` at `+0x27` (the Rawhide, above), `+0x2F`, `+0x3F` |
+| `0x4C` | 1 | **Rank** | 00 | uint8 | [Static] | Plebe (§2.2) |
 | `0x50` | 16 | **Name** | "The Thing" | ASCII, null-padded | [Static] | Readable in the DEMOFILE |
 | `0x86` | 8 | **Spell charges** | `01 01 01 01 01 01 01 01` | uint8 each | [Inferred] | One charge per spell |
 
@@ -135,14 +188,17 @@ null-terminated within a 16-byte field.
 | `0x02` | 2 | **Food** | uint16 LE | 0–9999 | [Static] |
 | `0x04` | 2 | **Gold** | uint16 LE | 0–65535 | [Static] |
 | `0x06` | 1 | Flag / item count | uint8 | — | [Inferred] |
-| `0x07` | 5 | **Attributes** (CHA, STR, AGI, STA, INT) | uint8 each | 1–25 | [Static] |
-| `0x0C`–`0x0F` | 4 | Unknown / padding | — | — | [Inferred] |
-| `0x10` | 1 | **Weapon ID** | uint8 | 0–9 | [Inferred] |
-| `0x11` | 1 | **Armor ID** | uint8 | 0–6 | [Inferred] |
+| `0x07` | 5 | **Attributes** (CHA, STR, AGI, STA, INT) | uint8 each | 1–80 | [Static] |
+| `0x0C` | 1 | **Readied weapon** (index into §5.2) | uint8 | 0–13, `0xFF` none | [Static] |
+| `0x0D` | 1 | **Worn armour** (index into §5.3) | uint8 | 0–6, `0xFF` none | [Static] |
+| `0x0E`–`0x0F` | 2 | Unknown (cleared for a new character) | — | — | [Inferred] |
+| `0x10`–`0x11` | 2 | Probably the saved map position (X, Y) | uint8 each | — | [Inferred] |
 | `0x12`–`0x17` | 6 | Unknown | — | — | [Inferred] |
-| `0x18` | 1 | **Level** | uint8 | 0–20 | [Inferred] |
-| `0x19`–`0x1F` | 7 | Unknown | — | — | [Inferred] |
+| `0x18` | 14 | **Weapons carried**, one byte per weapon id (`+0x18` = Daggers) | uint8 each | — | [Static] |
+| `0x26` | 1 | Unknown | — | — | [Inferred] |
+| `0x27` | 7 | **Armour carried**, one byte per armour id | uint8 each | — | [Static] |
 | `0x20` | 48 | **Item ownership flags** | byte bitmap | 0/1 | [Inferred] |
+| `0x4C` | 1 | **Rank** (index into §4.2) | uint8 | 0–5 (a save holds 0–4) | [Static] |
 | `0x50` | 16 | **Name** | ASCII, null-padded | 2–15 chars | [Static] |
 | `0x60` | 38 | **Combat / progression data** | — | — | [Inferred] |
 | `0x86` | 8 | **Spell charges** | uint8 each | 0–99 | [Inferred] |
@@ -154,29 +210,35 @@ Five attributes, one byte each at `+0x07` through `+0x0B`, in this order:
 
 | Index | Name | Abbreviation | Range |
 |:---:|:---|:---:|:---|
-| 0 | Charisma | CHA | 1–25 |
-| 1 | Strength | STR | 1–25 |
-| 2 | Agility | AGI | 1–25 |
-| 3 | Stamina | STA | 1–25 |
-| 4 | Intelligence | INT | 1–25 |
+| 0 | Charisma | CHA | 1–80 |
+| 1 | Strength | STR | 1–80 |
+| 2 | Agility | AGI | 1–80 |
+| 3 | Stamina | STA | 1–80 |
+| 4 | Intelligence | INT | 1–80 |
 
-The attribute order was confirmed by strings in `START.EXE`. New characters
-start with all attributes at 15, per the DEMOFILE and the manual.
+The attribute order was confirmed by strings in `START.EXE`; the status screen prints
+`+0x07`…`+0x0B` under them. New characters start with all attributes at 15, per the
+DEMOFILE and the manual. The ceiling is 80: the game's raise-attribute routine and its
+save loader both clamp to `0x50` (§2.2). Mesron's promotions alone add +5, +10 and +5 to
+Strength.
 
-### 4.2 Level / Rank Names
+### 4.2 Rank Names
 
-Four level/rank names were extracted from `START.EXE` strings:
+The manual's "LEVEL" is a name: "how far along you are in the quest. You begin as a
+Plebe." It is the rank byte at `+0x4C`. The status screen indexes the first six entries
+of the message table at DGROUP `0x1CAC` with it (§2.2):
 
-| Level | Rank Name |
-|:---:|:---|
-| 0 | Nothing |
-| 1 | Adventurer |
-| 2 | Apprentice |
-| 3 | Knight |
+| Rank | Name | How it is reached |
+|:---:|:---|:---|
+| 0 | Plebe | New character (the DEMOFILE) |
+| 1 | Adventurer | Mesron's first promotion |
+| 2 | Scout | Second promotion |
+| 3 | Apprentice | Third promotion |
+| 4 | Knight | Fourth promotion; the most a saved game holds |
+| 5 | Baron | The final promotion (`inc` from Knight) |
 
-The DEMOFILE character is level 1 ("Adventurer"), matching the first named
-rank. Levels above 3 use a fallback display (`?(n)`) since no further rank names
-were found in the EXE strings.
+Earlier notes listed four names (Nothing, Adventurer, Apprentice, Knight) and read
+`+0x18` as the level. `+0x18` is the Dagger count.
 
 ### 4.3 Spell Charges
 
@@ -215,28 +277,42 @@ strings only and is not listed in the manual.
 | 3 | Time Sap | Yes | Slows enemies' sense of time to freeze them |
 | 4 | Destruct | No | Powerful spell — found in strings only, not in the manual |
 
-### 5.2 Weapons (10)
+### 5.2 Weapons (14)
 
-Extracted from `START.EXE` strings. The equipped-weapon byte at `+0x10` indexes
-this table (0-based). The DEMOFILE carries weapon ID 07 (Shortbow).
+The game's own order: the string block after the `Weapons` heading, addressed by
+the far-pointer table at DGROUP `0x1E08` that the 14-entry weapon picker walks
+(§2.2). The readied-weapon byte at `+0x0C` and the carried counts at `+0x18 + id`
+index this table (0-based); `0xFF` = none. The DEMOFILE has weapon 00 (Dagger). The
+combat code gets a weapon's damage from its id, so later ids hit harder, and it
+treats ids 11 and 13 as ranged.
 
-| ID | Weapon |
-|:---:|:---|
-| 0 | Dagger |
-| 1 | Hammer |
-| 2 | Hatchet |
-| 3 | Cudgel |
-| 4 | Rapier |
-| 5 | Fauchard |
-| 6 | Weighted Spear |
-| 7 | Shortbow |
-| 8 | Broadsword |
-| 9 | Crossbow |
+| ID | Weapon | Notes |
+|:---:|:---|:---|
+| 0 | Dagger | Starting weapon |
+| 1 | Hammer | |
+| 2 | Hatchet | |
+| 3 | Staff | |
+| 4 | Cudgel | |
+| 5 | Rapier | |
+| 6 | Axe | |
+| 7 | Fauchard | |
+| 8 | Sabre | |
+| 9 | Weighted Spear | |
+| 10 | Pike | |
+| 11 | Shortbow | Ranged |
+| 12 | Broadsword | |
+| 13 | Crossbow | Ranged |
+
+An earlier version of this table had ten entries. It left out Staff, Axe, Sabre and
+Pike, so every id from 3 up named the wrong weapon.
 
 ### 5.3 Armor (7)
 
-Extracted from `START.EXE` strings. The equipped-armor byte at `+0x11` indexes
-this table (0-based). The DEMOFILE carries armor ID 05 (Plate Mail).
+The game's own order: the string block after the `Armor` heading, addressed by the
+far-pointer table at DGROUP `0x1E44` that the 7-entry armour picker walks (§2.2). The
+worn-armour byte at `+0x0D` and the carried counts at `+0x27 + id` index this table
+(0-based); `0xFF` = none (left by an acid trap). Damage taken is divided by id + 2.
+The DEMOFILE has armour 00 (Rawhide).
 
 | ID | Armor |
 |:---:|:---|
@@ -369,18 +445,18 @@ session-specific process address), so nothing may be hard-coded.
 The copyright string `"Questron II (C) 1988 S.S.I."` appears in the game's data
 segment and loads verbatim into guest RAM. The locator:
 
-1. Scans all readable memory for the 25-byte copyright string
+1. Scans all readable memory for the 27-byte copyright string
    (`GameFacts.CopyrightString`).
-2. For each anchor hit, reads a **256 KB window forward** from the anchor
-   address.
-3. Walks the window byte-by-byte, testing each 256-byte offset with
-   `CharacterRecord.IsValidRecord`.
-4. Returns the first valid character record found.
+2. For each anchor hit, reads the 256 bytes **`0x126A` bytes before** it
+   (`CharacterFormat.RecordBeforeAnchor`).
+3. Returns them if they pass `CharacterRecord.IsValidRecord`.
 
-The delta from the anchor to the character record is **not fixed** — it depends
-on the session's memory layout and where in the data segment the record happens
-to be allocated — so a window scan is used rather than reading at a single
-hard-coded offset.
+The distance **is fixed**. DOS loads `START.EXE`'s image contiguously. The record lives
+in a far segment (image `0x1E7D:0x8020` = `0x267F0`) just below DGROUP (`0x269C`), and
+the string is at DGROUP `0x109A` (image `0x27A5A`), as §2.2 shows. Earlier versions
+assumed the distance varied and scanned a 256 KB window *forward* of the anchor, which
+can never contain the record. `FormatCheck` loads the DEMOFILE into the real unpacked
+image and checks that the anchor finds it there.
 
 ### 6.2 Strategy 2 — Structural Scan (fallback)
 
@@ -390,11 +466,16 @@ memory** for a 256-byte window passing `IsValidRecord`:
 
 - **Name**: 2–15 printable ASCII characters starting with a letter, null-terminated
   within the 16-byte field at `+0x50`.
-- **HP**: uint16 LE at `+0x00`, in the range 1–99999.
-- **Food**: uint16 LE at `+0x02`, in the range 0–99999.
-- **Gold**: uint16 LE at `+0x04`, in the range 0–65535.
-- **Attributes**: five bytes at `+0x07`–`+0x0B`, each in the range 1–25.
-- **Level**: byte at `+0x18`, in the range 0–20.
+- **HP**: uint16 LE at `+0x00`, in the range 1–9999.
+- **Food**: uint16 LE at `+0x02`, in the range 0–9999.
+- **Attributes**: five bytes at `+0x07`–`+0x0B`, each in the range 1–80.
+- **Equipment**: weapon at `+0x0C` in 0–13 and armour at `+0x0D` in 0–6, or `0xFF` (none).
+- **Spell charges**: eight bytes at `+0x86`, each 0–99.
+- **Rank**: byte at `+0x4C`, in the range 0–5.
+
+Widening the attributes from 1–25 to 1–80 loosened the test. Swapping the old `+0x18`
+check (≤ 20) for the rank (≤ 5) tightens it again. `FormatCheck` runs the whole locator
+over the pristine unpacked `START.EXE` image and requires it to find nothing.
 
 The structural scan walks memory in 1 MiB chunks with `RecordSize - 1` bytes of
 overlap between chunks, so a record straddling a chunk boundary is not missed.
@@ -445,9 +526,10 @@ corrupted — if the record fails validation, the write is suppressed.
 The trainer edits:
 
 - **Vitals**: HP, Food, Gold (uint16 LE, with clamping to safe maximums).
-- **Attributes**: Five attributes (uint8, clamped to 1–25).
-- **Level**: uint8, clamped to 0–20, with rank name display.
-- **Equipment**: Weapon ID and Armor ID (uint8, indexing the reference tables).
+- **Attributes**: Five attributes (uint8, clamped to 1–80, the game's own cap).
+- **Rank**: uint8 at `+0x4C`, clamped to 0–4 (Plebe–Knight), shown by name. Nothing
+  writes `+0x18` any more.
+- **Equipment**: readied weapon (`+0x0C`) and worn armour (`+0x0D`) (uint8, indexing the reference tables in EXE order).
 - **Spells**: Eight spell-charge bytes (uint8, clamped to 0–99).
 - **Name**: 16-byte ASCII field (null-terminated, max 15 characters).
 
@@ -460,15 +542,15 @@ game has moved on.
 
 ### 8.4 Quick Actions
 
-One-click "max" actions set fields to conservative safe caps:
+One-click "max" actions set fields to these targets. "Max Everything" does **not**
+change the rank, which is quest progress:
 
 | Field | Max Target |
 |:---|:---|
-| Attributes | 25 |
+| Attributes | 80 |
 | HP | 9999 |
 | Food | 9999 |
 | Gold | 65535 |
-| Level | 20 |
 | Spell charges | 99 |
 
 ### 8.5 No Save Editor
@@ -480,9 +562,10 @@ is provided.
 
 ### 8.6 No Teleport
 
-Map position was not identified in the static analysis. The DEMOFILE does not
-contain an obvious coordinate pair, and without a live dump or disassembly there
-was no way to locate the position fields. The trainer does not teleport.
+Map position was not identified in the original static analysis. The later unpack
+(§2.2) suggests `+0x10`/`+0x11` are the saved map position, because the load routine
+copies them into the map-position globals. That has not been tested against a
+running game, so the trainer does not teleport.
 
 ---
 
@@ -496,29 +579,31 @@ was no way to locate the position fields. The trainer does not teleport.
   spell tiers rather than individual spells (only five spells are known). The
   mapping is inferred from the DEMOFILE's uniform `01 01 01 01 01 01 01 01`
   pattern.
-- **Item flag bitmap**: The 48-byte ownership bitmap at `+0x20`–`+0x4F` has
-  three set bits in the DEMOFILE, but the bit-to-item mapping was not
-  established.
+- **Item flag bitmap**: The 48-byte window at `+0x20`–`+0x4F` overlaps the
+  weapon counts (to `+0x25`) and armour counts (`+0x27`–`+0x2D`). An overlay holds a
+  third picker for the 24 keys and quest items, with carried counts from `+0x2F`; that
+  is not decoded yet.
 - **Missing monsters**: The manual claims "over 60" creatures; only ~39 were
   recovered from strings. The rest may be in compressed or overlay sections.
-- **EXEPACK full unpack**: The incomplete unpacking prevented disassembly and
-  code-level confirmation of the offsets. A successful unpack (or a Ghidra
-  session on the unpacked image) would allow the data-segment layout to be
-  mapped and the anchor-to-record delta to be pinned.
+- **EXEPACK full unpack**: done (§2.2). It confirmed the equipment fields, the
+  weapon/armour tables, the rank and its names, the attribute cap and the
+  anchor-to-record distance. The `+0x60` block and the spell-charge mapping can now be
+  read from the code but have not been yet.
 
 ---
 
 ## 10. Verification Plan
 
-All analysis above is **static** — from the `DEMOFILE`, `START.EXE` strings, and
-the game manual. The following should be confirmed against a running game at the
+All analysis above is **static** — from the `DEMOFILE`, `START.EXE`'s strings and
+unpacked code, and the game manual. The following should be confirmed against a running game at the
 first opportunity:
 
 1. **Anchor scan**: Launch Questron II in DOSBox, attach the trainer, and
-   verify the copyright string is found and the character record is located at
-   the expected offset from it.
+   verify the copyright string is found and the character record is located
+   `0x126A` bytes before it.
 2. **Field write-test**: Write sentinel values (e.g., HP 12345, Gold 999,
-   Strength 25) and read them back from the game's own character screen.
+   Strength 60, rank 3) and read them back from the game's own character screen
+   (it should show "Apprentice").
 3. **Record size**: Confirm whether the true record is smaller than 256 bytes by
    checking whether adjacent data changes independently of the character fields.
 4. **Combat block**: Identify experience, max HP, and other progression fields

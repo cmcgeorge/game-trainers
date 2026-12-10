@@ -55,7 +55,13 @@ public sealed class CharacterViewModel : ObservableObject
     public string Title => $"{Record.Name}  --  L{Record.Level} {Record.ClassName}";
     public string Summary =>
         $"HP {Record.HpCurrent}/{Record.HpMax}   AC {Record.ArmorClass}   " +
-        $"GP {Record.Gold:N0}   XP {Record.Experience:N0}   [{Record.StatusName}]";
+        $"GP {Record.Gold:N0}   XP {Record.Experience:N0}{NextLevelHint}   [{Record.StatusName}]";
+
+    /// <summary>" (L{n+1} at N)" from the game's per-class experience table, or empty for an unknown class.</summary>
+    private string NextLevelHint =>
+        Record.Class >= 0 && Record.Class < GameFacts.ExperienceTable.Length && Record.Level >= 1
+            ? $" (L{Record.Level + 1} at {GameFacts.ExperienceForLevel(Record.Class, Record.Level + 1):N0})"
+            : "";
     public string ListLabel => $"{Record.Name}  (L{Record.Level} {Record.ClassName})";
 
     public int RaceIndex

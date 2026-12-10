@@ -248,13 +248,14 @@
                                 </DataGrid.Columns>
                             </DataGrid>
                         </TabItem>
-                        <TabItem Header="Enemies">
+                        <TabItem Header="Units">
                             <DataGrid ItemsSource="{Binding Enemies}" AutoGenerateColumns="False"
                                       CanUserAddRows="False" CanUserDeleteRows="False" IsReadOnly="True"
                                       HeadersVisibility="Column">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="#" Binding="{Binding Index}" Width="40"/>
-                                    <DataGridTextColumn Header="Enemy" Binding="{Binding Name}" Width="160"/>
+                                    <DataGridTextColumn Header="Unit" Binding="{Binding Name}" Width="160"/>
+                                    <DataGridTextColumn Header="Points" Binding="{Binding Points}" Width="170"/>
                                     <DataGridTextColumn Header="Description" Binding="{Binding Description}" Width="*"/>
                                 </DataGrid.Columns>
                             </DataGrid>

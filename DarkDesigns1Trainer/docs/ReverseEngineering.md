@@ -129,7 +129,8 @@ Offset  Type      Size  Sample     Meaning                     Evidence
 0x01    byte      1     0B (=11)   Name length
 0x02    char[12]  12    CHRISTOPH… Name (null-padded)
 0x0E    byte      1     00         Unused — never read
-0x0F    byte      1     01         Status (1=fine … 5=DEAD)    cmp byte [rec+0x0F],5 → death
+0x0F    byte      1     01         Creature kind (1=humanoid)  create writes 1; read only on a
+                                                               spell/attack target (§4.2.1)
 0x10    byte      1     01         Class (1=FTR,2=PRI,3=WIZ)   cmp al,0/1 branch; FTR/PRI/WIZ
 0x11    uint16LE  2     17         Strength                    printed after "STR:"
 0x13    uint16LE  2     16         Dexterity                   printed after "DEX:"
@@ -150,7 +151,8 @@ Offset  Type      Size  Sample     Meaning                     Evidence
 0x32    byte      1     0          Unused — never read
 0x33    byte      1     0          Readied: armor              written after the "Armor:" prompt
 0x34    byte      1     0          Readied: ring               written after the "Ring:" prompt
-0x35    9         9     00…        Unused — never read
+0x35    8         8     00…        Unused — never read
+0x3D    byte      1     00         Status (0=fine … 4=DEAD)    status-line printer switch (§4.2.1)
 0x3E    byte[10]  10    00…        Carried pack, slots A–J     mov al,[rec+0x3D+slot], slot 1–10
 ```
 
@@ -168,6 +170,41 @@ right-hand quantities ("Level", "Exp", "Next", "Gold"), in that order.
 10,000 to `0x2D`. That independently confirms level at `0x1B`, the two *max* vitals at `0x27`/`0x2B`,
 NEXT as a 32-bit field at `0x21`, and gold as a 16-bit field at `0x2D`. The trainer's "max" targets
 are taken from this routine.
+
+#### 4.2.1 Status (`0x3D`) and creature kind (`0x0F`)
+
+An earlier version of this table put the status at `0x0F` with 1 = fine … 5 = DEAD. That was wrong,
+and it went unnoticed because the sample character reads 1 at `0x0F` and 0 at `0x3D`, so both
+readings print "fine". The code settles it (addresses are offsets into the unpacked load image;
+the party array is `DS:0x1360 + index × 0x48`, so `[di+0x139D]` is `+0x3D` and `[di+0x136F]` is
+`+0x0F`):
+
+- **The status-line printer** (`0x9547`, the routine that draws `NAME BODY STATUS MAGIC CLASS` for one
+  record passed by far pointer) does `mov al, es:[di+0x3D]` at `0x95DE` and prints `" fine"` for 0,
+  `"  KO"` for 1, `"STUNED"` for 2, `"STONE"` for 3 and `" DEAD"` for 4 — the five length-prefixed
+  strings at `0x951D`. It then prints magic `+0x25`/`+0x27` and the class from `+0x10`. Its caller
+  (`0x96B5`) highlights the line when `+0x3D` is non-zero.
+- **The game writes it.** The damage routine sets `+0x3D` to 1 (KO) when a party member's Body
+  (`+0x29`) drops to 0 or below but stays above −6 (`0xB6FA`), and to 4 (DEAD) from −6 down
+  (`0xB70B`); "And stuns him!" writes 2 (`0x4802`); "And petrifies him!" writes 3 (`0x4CF7`); the
+  cure/heal paths write 0. About seventy instructions address `[di+0x139D]` (a few of them, with a
+  slot index added, are pack slots).
+- **The create routine** builds the new record at `[bp-0x48]` and writes exists = 1
+  (`[bp-0x48]`), `+0x0F` = 1 (`[bp-0x39]`) and `+0x3D` = 0 (`[bp-0x0B]`) side by side.
+- **`0x0F` is read in exactly four places**, always on the *target* of a spell or blow: `cmp …, 5` →
+  `"CHAOS AVATAR reflects spell!"` (`0x4647`); `cmp …, 2` in Dispel Undead's `"feels the wrath of
+  GOD!"` (`0x4AC8`); and `cmp …, 4` twice in the damage path, which prints `"Golem is unharmed by the
+  attack!"` (`0x5016`, `0xB60A`). Nothing writes it after creation. The monster table (`0x16458`,
+  same 72-byte layout) carries the values: 0 beasts (WOLF, MANTICORE, the elementals …),
+  1 humanoids (KOBOLD, ORC, EVIL MAGE …), 2 undead (SKELETON … DEATH KNIGHT), 3 demons (IMP …
+  DEMON LORD), 4 GOLEM. It is a **creature kind**, and every player character is 1.
+
+Earlier builds of this trainer therefore edited the kind byte when asked to edit status: a character
+set to "KO" (2) became undead to Dispel Undead, "STONE" (4) a golem, "DEAD" (5) a chaos avatar that
+reflects spells — while the real status was untouched, and **Freeze Status** never fired at all
+(kind is always 1, which it took for "fine"). The trainer now edits `+0x3D`, and Full Heal / Max
+Everything (live and in the save editor) put a non-humanoid kind back to 1.
+`FormatCheck` pins all of the above against the unpacked EXE when it is present.
 
 **Superseded readings.** The sample character is a level-1 Fighter with status "fine", so `0x0F`,
 `0x10` and `0x1B` all read 1 and could not be told apart from it. An earlier pass therefore had
@@ -233,7 +270,7 @@ exception. That is the rule `ItemBook.Item.IsPlayerItem` implements, giving 41 o
 Dark Designs has **no charge counters**. Three independent lines of evidence:
 
 - A pack slot is a single byte holding an item id (§4.2). There is no per-slot counter anywhere in
-  the 72-byte record, and the bytes the record does not use (`0x0E`, `0x32`, `0x35`–`0x3D`) are
+  the 72-byte record, and the bytes the record does not use (`0x0E`, `0x32`, `0x35`–`0x3C`) are
   never read by any code.
 - The item screen's strings are `Use,Trd,Drop,Rdy:`, `Cannot act!`, `Use item (A-J):`,
   `No usable power!`, `Wrong class!`, `Trade item (A-J):`, `You are using it!`, `Give to (1-4):`,
@@ -344,7 +381,8 @@ confirmed by the same write.
 
 **The party status line.** The same screen's roster bar reads
 `CHRISTOPHER   35/35   fine   0/0   FTR`, independently confirming four more fields: body
-current/max (`+0x29`/`+0x2B`), status (`+0x0F`, printing "fine" for 1), class (`+0x10`, "FTR"), and
+current/max (`+0x29`/`+0x2B`), status (`+0x3D`, printing "fine" for 0 — this was first credited to
+`+0x0F`, which holds 1; see §4.2.1), class (`+0x10`, "FTR"), and
 **magic as a current/max pair** (`+0x25`/`+0x27`). That last one is decisive against the superseded
 layout, which had no magic-max field and read a lone magic value of 5 at `+0x2F` — the game shows
 `0/0`, as a Fighter should.
@@ -699,7 +737,7 @@ The character buffer (loaded from `DDCHARS.DAT`) is in BSS, which is allocated c
 
 If the anchor is not found (e.g., a different build or the string is at an unexpected offset), the trainer falls back to scanning all readable memory for a contiguous block of 72-byte records matching the character pattern:
 
-- Each record is either a **valid character** (exists flag = 1, name length 1–12, ASCII name, status 1–5, class 1–3, five attributes in 1–999, level 1–99, body max > 0) or an **empty slot** (all zeros).
+- Each record is either a **valid character** (exists flag = 1, name length 1–12, ASCII name, kind 1–5, status 0–4, class 1–3, five attributes in 1–999, level 1–99, body max > 0) or an **empty slot** (all zeros).
 - Occupied slots pack from slot 0.
 - At least one slot must be occupied.
 
@@ -718,8 +756,8 @@ segment out differently would simply find no mirrors and fall back to roster-onl
 - **Header**: The first 16 bytes of the DDCHARS.DAT header are decoded — four party roster slots and the party position (§4.1). The remaining 128 bytes at `0x10` are read into `DS:0x1328` and written straight back out; nothing found so far reads them by name, so they are round-tripped without interpretation.
 - **Map format**: Decoded, and live-verified (§6). What is *not* decoded is the 2,320-byte span at map offset `0x1480`: four 64-entry tables sit at its start, two of which the game reads as a per-event-code X and Y, and the rest is unaccounted for. Nothing the trainer does needs it, and the whole span is round-tripped. In four of the five shipped maps those tables are all `0xFF` or all `0x00`, which suggests they are left over from the map editor rather than used in play.
 - **Map editor**: `DARKDES.EXE` contains what looks like a built-in map editor (a second set of routines that write `walls[]` and `contents[]` and call `save_map`, around `0x6A35`–`0x6B30`). How it is reached, if at all, was not investigated.
-- **Status field**: The value 5 = DEAD is pinned by the game's own `status == 5` check, and the five status strings (" fine", "  KO", "STUNED", "STONE", " DEAD") give the ordering, but 2–4 have not been observed on a live character.
-- **Spell knowledge**: No spell-knowledge field was found. The 9 unused bytes at 0x35–0x3D are the only plausible home, and no code reads them via the record base — so if spells are stored per character, it is somewhere this sweep did not reach.
+- **Status field**: `+0x3D`, 0–4, pinned by the status-line printer and by the code that writes each value (§4.2.1); the non-fine values have not been observed on a live character.
+- **Spell knowledge**: No spell-knowledge field was found. The 8 unused bytes at 0x35–0x3C are the only plausible home, and no code reads them via the record base — so if spells are stored per character, it is somewhere this sweep did not reach.
 - **Record offset 0x2F**: read by the game in 18 places but not identified; left alone.
 - **Item name padding**: names in the item table are not reliably NUL-terminated — the bytes after a short name hold build garbage (`DAGGER` is followed by `LOADMONLIS`). The trainer's names were curated and then verified by assertion to be genuine prefixes of the table bytes rather than parsed at runtime.
 - **Live testing**: done — see §4.7 for the character record and §6.6 for the map and the party position, both of which were located, decoded, written and reverted against a running game. What remains untested live is the *writing* of individual non-item character fields (attributes, gold, level and so on); those are pinned by the disassembly and by the party display line, but only the pack bytes and the party position have been round-tripped through the game itself.

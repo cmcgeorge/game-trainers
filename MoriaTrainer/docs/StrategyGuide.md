@@ -20,11 +20,13 @@ are no fixed maps — only your knowledge of how the game works survives.
 
 ### Win condition
 
-- Reach dungeon level 50 and **kill the Balrog** (it spawns on most levels from 49 onward).
-- The Balrog cannot be polymorphed, slept, confused, genocided, or destroyed by `Word of Destruction`
-  (it teleports to another level instead). Only weapons and direct-damage spells (frost ball, fire
-  ball, lightning ball, etc.) actually kill it. **[Spoiler]**
-- On a win the character is retired (cannot be saved) and added to the scoreboard with a bonus.
+- Reach dungeon level 50 and **kill the Balrog**. From level 50 on, every newly generated level holds
+  either the Balrog or Evil Iggy, at even odds (`generate.c`, `misc1.c` `place_win_monster`); neither
+  appears any shallower.
+- The Balrog cannot be polymorphed, slept, confused or genocided, and `Word of Destruction` only removes
+  it from the level (the game treats it as teleporting away). Only weapons and direct-damage spells and
+  devices actually kill it. **[Spoiler]**
+- Killing it wins at once: *"You cannot save this game, but you may retire when ready."*
 
 ### Death
 
@@ -137,8 +139,9 @@ Toggled in-game; saved with your character:
 
 ### 4.1 The six stats
 
-Each ranges **3 to 18/100** (18/100 ≈ 19, 18/00 ≈ 18). Adjusted by race and class; can rise later via
-gain-stat potions, and can be drained by some monsters (restored with restore-stat potions).
+Each ranges **3 to 18/100**. Internally a stat is one byte: 3..18 as shown, 18/xx as 18 + xx, so 18/50
+is 68 and 18/100 is 118. Adjusted by race and class; can rise later via gain-stat potions, and can be
+drained by some monsters (restored with restore-stat potions).
 
 | Stat | Affects |
 |------|---------|
@@ -146,7 +149,7 @@ gain-stat potions, and can be drained by some monsters (restored with restore-st
 | **INT** | Mage's spell-learn chance and mana; disarm; magic-device use |
 | **WIS** | Priest's spell-learn chance and mana; saving throw |
 | **DEX** | Extra blows with light weapons, to-hit, dodging, disarming, anti-pickpocket |
-| **CON** | Hit points per level; resistance to poison |
+| **CON** | Hit points per level |
 | **CHR** | Store prices; starting money |
 
 > **Cheat-sheet:** warriors want STR/DEX/CON; mages want INT/DEX/CON; priests want WIS/DEX/CON; rogues
@@ -154,35 +157,41 @@ gain-stat potions, and can be drained by some monsters (restored with restore-st
 
 ### 4.2 The eight races
 
-| Race | Best classes | Key adjustments |
-|------|--------------|-----------------|
-| Human | any | no adjustments; **levels fastest** |
-| Half-Elf | any | +INT/DEX, −STR; +search/disarm/stealth/magic |
-| Elf | any except Paladin | +INT/WIS/DEX, −STR/CON; better magic than Half-Elf |
-| Halfling | Warrior, Mage, Rogue | +DEX, big −STR; great saving throw, search, stealth; infravision |
-| Gnome | Warrior, Mage, Priest, Rogue | +INT, −STR; great saving throw; infravision |
-| Dwarf | Warrior, Priest | +CON/STR, −DEX/CHR; great fighting; infravision; **resists poison** |
-| Half-Orc | Warrior, Priest, Rogue | +STR/CON, −CHR; great fighting |
-| Half-Troll | Warrior | +STR/CON huge, −INT/WIS/CHR; very strong, very dumb |
+From `player.c` `race[]` (stat adjustments STR/INT/WIS/DEX/CON/CHR, base hit die, experience factor):
+
+| Race | Allowed classes | Stats | Hit die | Exp | Notes |
+|------|-----------------|-------|---------|-----|-------|
+| Human | any | 0/0/0/0/0/0 | 10 | 100% | **levels fastest**; no infravision |
+| Half-Elf | any | −1/+1/0/+1/−1/+1 | 9 | 110% | slightly better at search/disarm/stealth/magic |
+| Elf | any except Paladin | −1/+2/+1/+1/−2/+1 | 8 | 120% | better magic, weaker fighting |
+| Halfling | Warrior, Mage, Rogue | −2/+2/+1/+3/+1/+1 | 6 | 110% | best saving throw, search, stealth and bows |
+| Gnome | Warrior, Mage, Priest, Rogue | −1/+2/0/+2/+1/−2 | 7 | 125% | good saving throw and disarming |
+| Dwarf | Warrior, Priest | +2/−3/+1/−2/+2/−3 | 9 | 120% | strong fighter; poor stealth |
+| Half-Orc | Warrior, Priest, Rogue | +2/−1/0/0/+1/−4 | 10 | 110% | strong fighter; pays more in shops |
+| Half-Troll | Warrior, Priest | +4/−4/−2/−4/+3/−6 | 12 | 120% | largest hit die; worst stealth/search/disarm/save |
+
+The character's hit die is the race's plus the class bonus below (a Half-Troll Warrior rolls d21).
 
 > **Cheat-sheet for beginners:** Dwarf Warrior or Half-Troll Warrior is the most forgiving combination
 > in the game — high HP, fast kills, no spells to fumble.
 
 ### 4.3 The six classes
 
-| Class | Prime | Hit die | Mana | Notes |
-|-------|-------|---------|------|-------|
-| Warrior | STR | d10 | none | Best melee; fastest fighting-skill gain |
-| Mage | INT | d4 | INT-based | Best magic; slowest melee-skill gain |
-| Priest | WIS | d4 | WIS-based | Blunt weapons only; strong vs undead |
-| Rogue | DEX | d6 | INT-based | Best disarm/search/stealth; cheap spells |
-| Ranger | DEX | d8 | INT-based | Good bows + dual-class magic |
-| Paladin | STR | d8 | WIS-based | Holy weapons + priest prayers |
+From `player.c` `class[]`; primary stats as the manual names them:
+
+| Class | Primary stats | Hit die | Spells | Exp | Notes |
+|-------|---------------|---------|--------|-----|-------|
+| Warrior | STR, CON | race + 9 | none | +0% | Best base to-hit; fastest fighting-skill gain |
+| Mage | INT, DEX | race + 0 | mage, INT, from level 1 | +30% | Chooses its spells; best base saving throw |
+| Priest | WIS, CHR | race + 2 | prayers, WIS, from level 1 | +20% | Prayers are granted at random. No weapon restriction in the code (the manual only says priests prefer blunt weapons) |
+| Rogue | INT, DEX | race + 6 | mage subset, INT, from level 5 | +0% | Best disarm/search/stealth |
+| Ranger | INT, DEX | race + 4 | mage (all but Genocide), INT, from level 3 | +40% | Best with bows |
+| Paladin | STR, CHR | race + 6 | prayers, WIS, from level 1 | +35% | Fighter second only to the Warrior |
 
 Class skill-gain rates (from `FEATURES.NEW`, higher is faster):
 
 ```
-              Fighting  Bows  Magic-Device  Disarm  Bows/Throw
+              Fighting  Bows  Magic-Device  Disarm  Saving throw
 Warrior           4      4        2           2        3
 Mage              2      2        4           3        3
 Priest            2      2        4           3        3
@@ -250,8 +259,9 @@ with a `*`-inscribed slot if you care.
   `>`** — the stairs are always there, even if a secret door hides them.
 - Going down **always** produces a new, procedurally-generated level. Going up from level 1 returns to
   the fixed town.
-- A **Word-of-Recall** scroll (or priest prayer) teleports you back to town from the dungeon, or back
-  to your deepest prior level from town. There's a delay before it fires — not a panic button.
+- A **Word-of-Recall** scroll teleports you back to town from the dungeon, or back to your deepest
+  prior level from town (there is no recall spell or prayer; the Temple and the Alchemy shop sell the
+  scroll). There's a delay before it fires — not a panic button.
 
 ### 6.2 Light
 
@@ -389,11 +399,15 @@ the same memory for all 279 creatures.
 25     = INVEN_BODY    body armor
 26     = INVEN_ARM     shield
 27     = INVEN_HANDS   gauntlets/gloves
-28     = INVEN_HAND    ring (left hand)
-29     = INVEN_AUX     ring (right hand)
+28     = INVEN_RIGHT   ring (right hand)
+29     = INVEN_LEFT    ring (left hand)
 30     = INVEN_FEET    boots
-31..33 = spare
+31     = INVEN_OUTER   cloak
+32     = INVEN_LIGHT   light source
+33     = INVEN_AUX     spare
 ```
+
+(`constant.h`.)
 
 Two rings may be worn at once. Cursed items (`damned` inscription) cannot be removed until a
 `Remove Curse` is cast.
@@ -485,27 +499,33 @@ finds. Deeper levels have more treasure per level, partially offsetting the lowe
   line shows **`Study`**; press `G` to learn a new spell from a book you carry.
 - You must carry the right book realm: **magic books** for mage spells, **holy books** for priest
   prayers. Warriors cannot read either.
-- Each spell has a fixed letter that **never changes** — even if you don't yet know spell `a`, the
-  second spell in a book is still `b`.
+- Each spell's letter is its position **in its book**, so every book starts again at `a`, and the
+  letter never changes — even if you don't yet know spell `a`, the second spell in a book is still `b`.
+- Mages, Rogues and Rangers choose which spell to learn; Priests and Paladins are granted a random
+  prayer they qualify for.
 - Casting without enough mana greatly increases failure chance and risks losing a point of
   **constitution**. The game prompts for confirmation first.
 
 ### 9.2 Mage spells (31 spells, 4 books)
 
-Damage table (5.x, **[Spoiler]**):
+Books (`treasure.c`): *Beginners-Magick* (Magic Missile … Stinking Cloud, 7 spells), *Magick I*
+(Confusion … Turn Stone to Mud, 9), *Magick II* (Create Food … Slow Monster, 8), *The Mages' Guide to
+Power* (Frost Ball … Genocide, 7). The trainer's Reference tab lists every spell with its letter,
+level, mana, failure rate and the Rogue/Ranger levels.
 
-| Spell | Damage |
-|-------|--------|
-| Magic Missile | 2d6 |
-| Stinking Cloud | 12 |
-| Lightning Bolt | 4d8 |
-| Lightning Ball | 32 |
-| Frost Bolt | 6d8 |
-| Frost/Cold Ball | 48 |
-| Acid Ball | 60 |
-| Fire Bolt | 9d8 |
-| Fire Ball | 72 |
-| Wand of Drain Life (mage spell equivalent) | 75 |
+Damage table (`magic.c`, **[Spoiler]**):
+
+| Spell | Mage level | Damage |
+|-------|-----------:|--------|
+| Magic Missile | 1 | 2d6 bolt |
+| Stinking Cloud | 3 | 12 ball |
+| Lightning Bolt | 5 | 4d8 bolt |
+| Frost Bolt | 7 | 6d8 bolt |
+| Fire Bolt | 15 | 9d8 bolt |
+| Frost Ball | 19 | 48 ball |
+| Fire Ball | 29 | 72 ball |
+
+There is no lightning-ball, acid-ball or drain-life spell; those exist only as wands.
 
 Notable utility:
 - **Phase Door** — short-range teleport.
@@ -513,10 +533,15 @@ Notable utility:
 - **Sleep I/II/III** — sleep one / adjacent / line-of-sight monster(s).
 - **Recharge Item I/II** — recharge a wand/staff; higher failure on high-level or already-many-charges
   wands. Recharge II is more reliable.
-- **Word of Destruction** — obliterates everything within 15 spaces; the **Balrog teleports away
-  instead of dying**, so don't rely on it for the win.
+- **Word of Destruction** — obliterates everything within 15 spaces and blinds you; the **Balrog is
+  removed from the level instead of dying**, so don't rely on it for the win.
 
 ### 9.3 Priest prayers (31 prayers, 4 books)
+
+Books (`treasure.c`): *Beginners Handbook* (Detect Evil … Slow Poison, 8 prayers), *Words of Wisdom*
+(Blind Creature … Resist Heat and Cold, 8), *Chants and Blessings* (Neutralize Poison … Turn Undead,
+9), *Exorcisms and Dispellings* (Prayer … Holy Word, 6). The only offensive ball is **Orb of
+Draining** (3d6 + level, double against evil).
 
 Notable utility:
 - **Bless** — +2 AC, +5 to-hit for a short time.
@@ -531,14 +556,17 @@ Notable utility:
 - **Dispel Undead/Evil** — 1..(3× your level) damage to all undead/evil in line of sight.
 - **Glyph of Warding** — draws a glyph monsters cannot enter (small break chance). Useful to set up a
   safe firing position; do **not** stand on the glyph expecting perfect safety.
-- **Holy Word** — full heal, cures poison & fear, dispels evil for 1..(4× your level); in 5.5.1+ also
+- **Holy Word** — heals 1000, cures poison & fear, dispels evil for 1..(4× your level), turns undead,
   restores all stats and grants 3 turns of invulnerability.
 
 ---
 
 ## 10. Winning — the Balrog **[Spoiler]**
 
-The Balrog spawns on most levels from **49 onward**. Prepare before descending past 49:
+From **level 50** on, every newly generated level holds the Balrog or Evil Iggy (even odds); neither
+appears shallower. The Balrog is `c_list` entry 278: native level 100, 75d40 hit points (always the
+maximum, 3000), AC 125, speed +3, fire breath, moves invisibly and through walls. Prepare before
+descending to 50:
 
 1. **Speed ≥ 3**: one permanent speed item + either a second permanent or a haste-self spell/staff.
 2. **Free action** item (avoid paralysis).
@@ -549,7 +577,8 @@ The Balrog spawns on most levels from **49 onward**. Prepare before descending p
 7. **Ranged attack**: frost/fire/lightning ball wands or spells; or a Slay Evil/Undead weapon for melee.
 
 Tactics:
-- Do **not** cast `Word of Destruction` on the Balrog — it teleports to another level and heals.
+- Do **not** cast `Word of Destruction` on the Balrog — it is removed from the level, not killed, and
+  the next one you meet has full hit points.
 - Do **not** try to polymorph, sleep, confuse, or genocide it. None work.
 - Do **not** try to bash it (impossible).
 - **Pillar-dance** like the AMHD technique: find/make a single wall tile with four open neighbours,
@@ -559,8 +588,7 @@ Tactics:
 - A priest can draw a **glyph corridor** (see the FAQ's emperor-lich technique) and fire `Orb of
   Draining` down it; if the Balrog breaks the glyph, teleport out and try again elsewhere.
 
-On the kill: the character is retired, gets a bonus score, and cannot be saved. You can still dump
-the final character sheet.
+On the kill the game is won at once: *"You cannot save this game, but you may retire when ready."*
 
 ---
 
@@ -572,15 +600,15 @@ fixed is the **structure** of the descent:
 ```mermaid
 flowchart TD
     T["Town (level 0, fixed)"] -->|">" down staircase| L1
-    L1["Level 1 — 50 ft"] --> L5["Levels 2-5 — 100-250 ft<br/>easy: kobolds, mice, centipedes"]
-    L5 --> L10["Levels 6-10 — 300-500 ft<br/>orcs, ogres, skeletons"]
-    L10 --> L20["Levels 11-20 — 550-1000 ft<br/>trolls, giant hounds, young dragons"]
-    L20 --> L25["Levels 21-25 — 1050-1250 ft<br/>gain-stat potions appear; wyrms begin"]
-    L25 --> L35["Levels 26-35 — 1300-1750 ft<br/>ancient dragons, liches, genocides"]
-    L35 --> L40["Levels 36-40 — 1800-2000 ft<br/>emperor liches; invulnerability potions"]
-    L40 --> L49["Levels 41-49 — 2050-2450 ft<br/>everything; ring of speed on 50 only"]
-    L49 --> L50["Level 50 — 2500 ft<br/>the Balrog"]
-    L50 -->|kill Balrog| W["WINNER — retired"]
+    L1["Level 1 — 50 ft"] --> L5["Levels 2-5 — 100-250 ft<br/>yeeks, centipedes, jellies, nagas"]
+    L5 --> L10["Levels 6-10 — 300-500 ft<br/>orcs, zombies, brigands"]
+    L10 --> L20["Levels 11-20 — 550-1000 ft<br/>ogres, giants, trolls (17), quylthulgs"]
+    L20 --> L25["Levels 21-25 — 1050-1250 ft<br/>gain-stat potions appear (25)"]
+    L25 --> L35["Levels 26-35 — 1300-1750 ft<br/>vampires (27), young dragons (29, 35), liches (34)"]
+    L35 --> L40["Levels 36-40 — 1800-2000 ft<br/>mature and ancient dragons, emperor liches (40)"]
+    L40 --> L49["Levels 41-49 — 2050-2450 ft<br/>no new native creatures; ring of speed is native to 50"]
+    L49 --> L50["Level 50+ — 2500 ft<br/>the Balrog or Evil Iggy on every new level"]
+    L50 -->|kill Balrog| W["WINNER — may retire, cannot save"]
 ```
 
 ### 11.1 Per-level guarantees

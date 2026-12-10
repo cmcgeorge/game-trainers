@@ -4,27 +4,26 @@ using MoriaTrainer.Game;
 namespace MoriaTrainer.ViewModels;
 
 /// <summary>
-/// Backs the Map Reveal tab. Locates the <c>cave[66][198]</c> grid in DOSBox guest RAM by scanning
-/// for the row-0 outer-wall signature (the first <see cref="PlayerFormat.CaveCols"/> cells all have
-/// <c>fval == FvalPermWall</c>), then writes <c>fm = 1</c> (field-mark) into every cell to reveal
-/// the entire current dungeon level on the in-game map (<c>m</c> command).
+/// Backs the Map Reveal tab. Locates the <c>cave[66][198]</c> grid in DOSBox guest RAM and applies the
+/// game's own magic mapping to the whole level. The cell layout is <see cref="CaveFormat"/>
+/// (<c>source/types.h</c> <c>cave_type</c>: <c>cptr</c>, <c>tptr</c>, <c>fval</c> at byte 2, then the
+/// <c>lr/fm/pl/tl</c> bits in byte 3).
 ///
 /// <para>
-/// The <c>cave_type</c> struct is 4 bytes (confirmed: <see cref="PlayerFormat.CaveCellSize"/>), with
-/// sub-field offsets in <see cref="PlayerFormat.CellFvalOff"/>..<see cref="PlayerFormat.CellTlOff"/>.
-/// The outer boundary (row 0, row 65, col 0, col 197) is guaranteed to be <c>FvalPermWall</c> (4),
-/// giving a selective 198-cell signature for the scan.
+/// Locate: slides over every readable region for a 52,272-byte window whose border cells are all
+/// <c>BOUNDARY_WALL</c> (15) and whose interior holds only floor (1..4) or granite/magma/quartz (12..14) —
+/// the shape <c>generate.c</c> leaves after <c>cave_gen</c> (<see cref="CaveFormat.LooksLikeDungeon"/>).
 /// </para>
 ///
 /// <para>
-/// Only the <c>fm</c> byte (offset +2) is written per cell — <c>fval</c>, <c>lr</c>, and <c>tl</c>
-/// are untouched so the game's terrain, lighting, and monster logic are unaffected. The writes are
-/// one byte per cell rather than a block re-write to avoid overwriting concurrent game-state changes.
+/// Reveal: re-reads the grid and refuses unless it still looks like a dungeon level, then for each cell
+/// <see cref="CaveFormat.RevealBits"/> names, re-reads that cell's <c>fval</c> and flag byte, skips it if the
+/// terrain changed, and writes back the flag byte with only the <c>pl</c>/<c>fm</c> bits OR-ed in. No other
+/// byte or bit is written.
 /// </para>
 ///
 /// <para>
-/// If the dungeon level changes (staircase / recall) the cave array is re-generated in the same
-/// memory region; Reset and Locate Cave again after descending.
+/// The cave array is regenerated on every level change; Reset and Locate Cave again after a staircase.
 /// </para>
 /// </summary>
 public sealed class DungeonMapViewModel : ObservableObject, IDisposable
@@ -90,8 +89,8 @@ public sealed class DungeonMapViewModel : ObservableObject, IDisposable
     // --- locate cave[] ------------------------------------------------------
 
     /// <summary>
-    /// Scans memory for a <see cref="PlayerFormat.CaveBytes"/>-byte region whose first row is all
-    /// <c>FvalPermWall</c> (4) — the permanent wall that borders the dungeon grid.
+    /// Scans memory for a <see cref="PlayerFormat.CaveBytes"/>-byte region shaped like a dungeon level
+    /// (<see cref="CaveFormat.LooksLikeDungeon"/>).
     /// </summary>
     private async Task LocateCaveAsync()
     {
@@ -126,7 +125,7 @@ public sealed class DungeonMapViewModel : ObservableObject, IDisposable
         IsLocated = true;
         CaveAddressHex = $"0x{(ulong)found.Value:X}";
         Status = $"cave[] located at {CaveAddressHex} ({PlayerFormat.CaveBytes:N0} bytes). " +
-                 "Click Reveal Map to set fm=1 on all cells (press 'm' in-game to view the map).";
+                 "Click Reveal Map to magic-map the whole level (walls and objects; press 'm' in-game to view the map).";
     }
 
     private static nuint? FindCaveBase(ProcessMemory mem, CancellationToken ct)
@@ -134,9 +133,8 @@ public sealed class DungeonMapViewModel : ObservableObject, IDisposable
         int caveBytes = PlayerFormat.CaveBytes;    // 52,272
         int cellSize  = PlayerFormat.CaveCellSize; // 4
         int cols      = PlayerFormat.CaveCols;     // 198
-        int rows      = PlayerFormat.CaveRows;     // 66
-        byte permWall = PlayerFormat.FvalPermWall; // 4
-        int fvalOff   = PlayerFormat.CellFvalOff;  // 0
+        int fvalOff   = CaveFormat.FvalOff;        // 2
+        byte boundary = CaveFormat.FvalBoundaryWall; // 15
 
         foreach (var region in mem.EnumerateRegions())
         {
@@ -152,33 +150,18 @@ public sealed class DungeonMapViewModel : ObservableObject, IDisposable
             {
                 ct.ThrowIfCancellationRequested();
 
-                // Fast pre-filter: first fval byte must be permWall.
-                if (data[offset + fvalOff] != permWall) continue;
-
-                // Check all 198 row-0 fval bytes == permWall.
+                // Fast pre-filter: the whole top row must be BOUNDARY_WALL.
+                if (data[offset + fvalOff] != boundary) continue;
                 bool rowOk = true;
-                for (int c = 0; c < cols; c++)
+                for (int c = 1; c < cols; c++)
                 {
-                    if (data[offset + c * cellSize + fvalOff] != permWall) { rowOk = false; break; }
+                    if (data[offset + c * cellSize + fvalOff] != boundary) { rowOk = false; break; }
                 }
                 if (!rowOk) continue;
 
-                // Check last row first cell also == permWall.
-                int lastRowOff = offset + (rows - 1) * cols * cellSize;
-                if (lastRowOff + cellSize > data.Length) continue;
-                if (data[lastRowOff + fvalOff] != permWall) continue;
-
-                // Middle row interior: all fval bytes in 1..14 (valid terrain).
-                int midOff = offset + (rows / 2) * cols * cellSize;
-                bool midOk = true;
-                for (int c = 1; c < cols - 1 && midOk; c++)
-                {
-                    byte fv = data[midOff + c * cellSize + fvalOff];
-                    if (fv < 1 || fv > 14) midOk = false;
-                }
-                if (!midOk) continue;
-
-                return region.Base + (nuint)offset;
+                // Full check: every border cell is boundary wall, every interior cell is valid terrain.
+                if (CaveFormat.LooksLikeDungeon(data.AsSpan(offset, caveBytes)))
+                    return region.Base + (nuint)offset;
             }
         }
         return null;
@@ -190,7 +173,7 @@ public sealed class DungeonMapViewModel : ObservableObject, IDisposable
         if (_mem is not { IsOpen: true } mem || _caveBase is not { } caveBase) return;
 
         IsSearching = true;
-        Status = "Revealing map (writing fm=1 to each cell)…";
+        Status = "Revealing map (magic-mapping the whole level)…";
         _cts?.Dispose();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
@@ -206,30 +189,36 @@ public sealed class DungeonMapViewModel : ObservableObject, IDisposable
 
         if (mem != _mem) return;
 
+        if (written < 0)
+        {
+            Status = "The grid no longer looks like a dungeon level (new level or town). Nothing was written. Reset and Locate Cave again.";
+            return;
+        }
         Status = $"Map revealed ({written:N0} cells marked). Press 'm' in-game to see the full level. " +
                  "After descending a staircase, Reset and Locate Cave again.";
     }
 
+    /// <summary>Returns the number of cells updated, or -1 when the grid is no longer a dungeon level.</summary>
     private static int RevealAll(ProcessMemory mem, nuint caveBase, CancellationToken ct)
     {
-        int cellSize = PlayerFormat.CaveCellSize;
-        int rows     = PlayerFormat.CaveRows;
-        int cols     = PlayerFormat.CaveCols;
-        int fmOff    = PlayerFormat.CellFmOff;
-        int written  = 0;
+        // Read-validate-write: the grid must still be a dungeon level (not regenerated, not the town).
+        byte[] grid = mem.Read(caveBase, PlayerFormat.CaveBytes);
+        if (!CaveFormat.LooksLikeDungeon(grid)) return -1;
 
-        // Write only the fm byte for each cell using a targeted single-byte write. This avoids the
-        // read-modify-write-block race where a bulk write would overwrite concurrent game changes to
-        // fval/lr/tl (monster moves, lighting changes, terrain updates).
-        var fmBuf = new byte[] { 1 };
-        for (int r = 0; r < rows; r++)
+        int written = 0;
+        foreach (var (cell, bits) in CaveFormat.RevealBits(grid))
         {
             ct.ThrowIfCancellationRequested();
-            for (int c = 0; c < cols; c++)
-            {
-                nuint fmAddr = caveBase + (nuint)((r * cols + c) * cellSize + fmOff);
-                if (mem.Write(fmAddr, fmBuf)) written++;
-            }
+            int cellOff = cell * PlayerFormat.CaveCellSize;
+            nuint cellAddr = caveBase + (nuint)cellOff;
+
+            // Re-read fval and the flag byte immediately before writing: skip the cell if its terrain
+            // changed, and OR into the current flags so lr/tl and anything the game set meanwhile survive.
+            var now = mem.Read(cellAddr + CaveFormat.FvalOff, 2);
+            if (now.Length < 2 || now[0] != grid[cellOff + CaveFormat.FvalOff]) continue;
+            byte updated = (byte)(now[1] | bits);
+            if (updated == now[1]) continue;
+            if (mem.Write(cellAddr + CaveFormat.FlagsOff, new[] { updated })) written++;
         }
         return written;
     }

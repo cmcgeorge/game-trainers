@@ -13,7 +13,7 @@ A WPF (.NET 8, `net8.0-windows`) live-memory trainer for the 1981 dungeon crawle
 ## Features
 
 - **Auto-locate**: structural scan finds the party roster without manual value searching (no Cheat-Engine-style workflow needed).
-- **Character editing**: name, race, class, alignment, all six attributes (STR/INT/PIE/VIT/AGI/LUK), HP, level, gold, experience, status, armor class.
+- **Character editing**: name, race, class, alignment, all six attributes (STR/INT/PIE/VIT/AGI/LUK), HP, level, gold, experience, status, armor class. The summary line shows the experience the character needs for the next level, from the game's own per-class table.
 - **Spell management**: learn individual or all 50 spells; set mage/priest spell charges per level.
 - **Freeze toggles**: freeze HP and status (prevents death) per character or party-wide.
 - **Quick actions**: Max Attributes, Max HP, Max Gold, Max XP, Learn All Spells, Full Heal, Max Everything.
@@ -73,6 +73,7 @@ The game runs under WIZDOS.COM, a UCSD p-system emulator for DOS. The game code 
 
 - **Attributes**: packed as six 5-bit values into 4 bytes ($2C-$2F) with a non-standard bit layout where some attributes wrap across byte boundaries. `$52 4A 52 4A` = all 18s.
 - **Gold/Experience**: TWIZLONG -- a base-10000 number stored as three little-endian uint16 words (value = LOW + MID * 10000 + HIGH * 100000000), not packed BCD.
+- **Experience to level**: per class, from the scenario's `ZEXP` record (`SCENARIO.DATA` block 72) -- e.g. 1,000 for a Fighter's level 2 but 1,450 for a Ninja's; past level 13 every level costs a fixed class increment. Baked into `GameFacts.ExperienceTable`.
 - **Spells**: 50-bit knowledge field (one bit per spell) plus 7 uint16 charge counters per class (mage/priest).
 
 Full details in `docs/ReverseEngineering.md`.

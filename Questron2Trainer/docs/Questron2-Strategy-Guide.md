@@ -4,13 +4,13 @@
 (Quest Software / SSI), running on an EXEPACK-compressed Microsoft C 1987 engine
 (`START.EXE`, version 1.2). You create **one** character and adventure across the
 continent of **Landor**, fighting monsters, exploring dungeons, collecting keys and
-quest items, and climbing the rank ladder from Nothing to Adventurer to Apprentice to
-**Knight** — the goal of the game.
+quest items, and climbing the rank ladder from Plebe through Adventurer, Scout and
+Apprentice to **Knight**, and finally **Baron**.
 
 Everything in this guide comes from the game's own manual, from strings extracted from
 `START.EXE`, or from the shipped `DEMOFILE` save (the demo character "The Thing": HP 200,
-Food 188, Gold 162, all attributes 15, Level 1). Mechanics marked **[Static]** were
-confirmed against the DEMOFILE and/or the manual; those marked **[Inferred]** are
+Food 188, Gold 162, all attributes 15, rank Plebe). Mechanics marked **[Static]** were
+confirmed against the DEMOFILE, the manual and/or `START.EXE`'s unpacked code; those marked **[Inferred]** are
 plausible from the DEMOFILE but not independently confirmed against a live game. See
 `docs/Questron2-Reverse-Engineering.md` for the full teardown.
 
@@ -18,19 +18,22 @@ plausible from the DEMOFILE but not independently confirmed against a live game.
 
 ## 1. How you win
 
-The goal is to become a **Knight** — the highest rank in Landor. You start as Nothing
-(rank 0), gain experience through combat, and progress through the ranks:
+Your "level" is a rank name: the manual calls it "how far along you are in the quest.
+You begin as a Plebe." Mesron promotes you at story milestones. There are six ranks,
+in the game's order **[Static]**:
 
-| Level | Rank | Title |
+| Rank | Name | Notes |
 | --- | --- | --- |
-| 0 | Nothing | Starting character |
-| 1 | Adventurer | First rank after creation |
-| 2 | Apprentice | Mid-game rank |
-| 3+ | Knight | The goal — endgame rank |
+| 0 | Plebe | Starting character |
+| 1 | Adventurer | First promotion (+5 Strength, +5 Agility) |
+| 2 | Scout | Second promotion (+10 Stamina) |
+| 3 | Apprentice | Third promotion (+10 Strength) |
+| 4 | Knight | Fourth promotion (+5 Strength, Agility and Intelligence); "Only a Knight with the Key may enter" the Conclave. The highest rank a saved game keeps |
+| 5 | Baron | The final promotion, at the end of the quest |
 
 Along the way you explore the continent, collect **twelve keys** to unlock gated areas,
 gather **eleven quest items** (the Unicorn Horn, the Wand of Power, the Eternal Flame,
-and so on), and ultimately complete the quest chain that elevates you to Knighthood.
+and so on), and ultimately complete the quest chain that takes you through Knighthood.
 
 The shape of play:
 
@@ -49,8 +52,9 @@ The shape of play:
 
 ### 2.1 Attributes
 
-Your character has **five attributes**, each ranging from **1 to 25** and starting at
-**15** for a new character **[Static]**:
+Your character has **five attributes**, each starting at **15** for a new character and
+capped by the game at **80** **[Static]**. Promotions raise them; Strength alone goes
+from 15 to 35 by the time you are a Knight:
 
 | Attribute | Abbreviation | Effect |
 | --- | --- | --- |
@@ -61,7 +65,7 @@ Your character has **five attributes**, each ranging from **1 to 25** and starti
 | **Intelligence** | INT | Spell effectiveness — damage, duration, and reliability |
 
 All five are stored as single bytes at record offset `+0x07` through `+0x0B` **[Static]**.
-The trainer can raise any attribute to the maximum of 25.
+The trainer can raise any attribute to the game's own maximum of 80.
 
 ### 2.2 Starting vitals
 
@@ -85,44 +89,49 @@ The character name is a 16-byte null-terminated ASCII field at record offset `+0
 
 ### 3.1 Melee combat
 
-You fight with whatever weapon you have equipped. The ten weapons, in the order they
-appear in the EXE's weapon table (the equipped-weapon byte at `+0x10` indexes this
-table) **[Inferred]**:
+You fight with whatever weapon you have readied. There are fourteen weapons. They are
+listed here in the order `START.EXE` stores and indexes them; the readied-weapon byte at
+`+0x0C` indexes this table **[Static]**:
 
 | ID | Weapon | Tier |
 | --- | --- | --- |
-| 0 | Dagger | Starting |
+| 0 | Dagger | Starting *(also the demo character's weapon)* |
 | 1 | Hammer | |
 | 2 | Hatchet | |
-| 3 | Cudgel | |
-| 4 | Rapier | |
-| 5 | Fauchard | |
-| 6 | Weighted Spear | |
-| 7 | Shortbow | *(demo character's weapon)* |
-| 8 | Broadsword | |
-| 9 | Crossbow | Best |
+| 3 | Staff | |
+| 4 | Cudgel | |
+| 5 | Rapier | |
+| 6 | Axe | |
+| 7 | Fauchard | |
+| 8 | Sabre | |
+| 9 | Weighted Spear | |
+| 10 | Pike | |
+| 11 | Shortbow | Ranged |
+| 12 | Broadsword | |
+| 13 | Crossbow | Ranged, best |
 
-Weapons get progressively more powerful. Buy the best you can afford — the damage
-difference between a Dagger and a Crossbow is significant, and higher-tier weapons are
+The game works out a weapon's damage from its id, so each weapon down the list hits
+harder than the one above it **[Static]**. The Shortbow and Crossbow are the two weapons
+the combat code treats as ranged. Buy the best you can afford; higher-tier weapons are
 essential against the tougher monsters in later areas.
 
 ### 3.2 Armor
 
-Seven armor types, indexed by the equipped-armor byte at `+0x11` **[Inferred]**:
+Seven armor types, indexed by the worn-armour byte at `+0x0D` **[Static]**:
 
 | ID | Armor | Tier |
 | --- | --- | --- |
-| 0 | Rawhide | Starting |
+| 0 | Rawhide | Starting *(also the demo character's armor)* |
 | 1 | Studded Leather | |
 | 2 | Ring Mail | |
 | 3 | Bar Mail | |
-| 4 | Chain Mail | *(demo character's armor)* |
+| 4 | Chain Mail | |
 | 5 | Plate Mail | |
 | 6 | Ribbed Plate | Best |
 
-Better armor reduces the damage you take. The demo character "The Thing" starts with
-Chain Mail (ID 5), which is a mid-tier armor — a new character will likely start with
-something cheaper and upgrade over time.
+Better armor reduces the damage you take: the game's damage formula divides by the
+armour's id + 2 **[Static]**. Every new character, including the demo character "The
+Thing", starts with a Dagger and Rawhide.
 
 ### 3.3 Spells
 
@@ -180,15 +189,14 @@ surrounded — it hits every adjacent enemy at once.
 ### 4.1 Weapon upgrade path
 
 ```
-Dagger → Hammer → Hatchet → Cudgel → Rapier → Fauchard → Weighted Spear → Shortbow → Broadsword → Crossbow
+Dagger → Hammer → Hatchet → Staff → Cudgel → Rapier → Axe → Fauchard → Sabre → Weighted Spear → Pike → Shortbow → Broadsword → Crossbow
 ```
 
 **Early game (Dagger–Cudgel):** Buy the best you can afford immediately. Even a Hammer
 or Hatchet is a meaningful upgrade over the starting Dagger.
 
-**Mid game (Rapier–Shortbow):** The Rapier and Fauchard offer good damage for their
-price. The Shortbow is the demo character's weapon — a solid mid-tier choice that also
-allows ranged attacks.
+**Mid game (Rapier–Pike):** The Rapier, Axe and Fauchard offer good damage for their
+price. The Shortbow, the first ranged weapon, follows the Pike.
 
 **Late game (Broadsword–Crossbow):** The Broadsword and Crossbow are the most powerful
 weapons in the game. Save up and buy one as soon as you can afford it.
@@ -202,8 +210,8 @@ Rawhide → Studded Leather → Ring Mail → Bar Mail → Chain Mail → Plate 
 **Early game (Rawhide–Ring Mail):** Even cheap armor is better than none. Upgrade to
 Studded Leather or Ring Mail as soon as you have spare gold.
 
-**Mid game (Bar Mail–Chain Mail):** Chain Mail (the demo character's starting armor) is
-a good mid-game target. It offers solid protection for a reasonable price.
+**Mid game (Bar Mail–Chain Mail):** Chain Mail is a good mid-game target. It offers
+solid protection for a reasonable price.
 
 **Late game (Plate Mail–Ribbed Plate):** Plate Mail and Ribbed Plate are the best armor
 in the game. Essential before tackling the Dungeon of Despair or the deeper tombs.
@@ -391,14 +399,14 @@ damage normally again.
 | Action | What it does |
 | --- | --- |
 | **Full Heal** | Sets HP to 9999 and Food to 9999 |
-| **Max Attributes** | Sets all five attributes to 25 |
+| **Max Attributes** | Sets all five attributes to 80 (the game's cap) |
 | **Max Gold** | Sets gold to 65535 |
 | **Max Spells** | Sets all eight spell charge slots to 99 |
-| **Max Everything** | All of the above plus Level 20 |
+| **Max Everything** | All of the above. It does **not** change your rank, which is quest progress |
 
-**Max Attributes** is the single biggest combat boost — Strength 25 means maximum
-melee damage, Agility 25 means you hit almost every swing and dodge frequently, and
-Intelligence 25 makes your spells devastating.
+**Max Attributes** is the single biggest combat boost. Strength 80 means maximum melee
+damage, Agility 80 means you hit almost every swing and dodge frequently, and
+Intelligence 80 makes your spells far more reliable.
 
 **Max Spells** gives you 99 charges of every spell. With 99 Fireballs and 99 Sonic
 Whines, you can clear entire dungeons without swinging a weapon. This is especially
@@ -415,12 +423,13 @@ Beyond the quick actions, you can edit any field individually:
 - **Name** — change your character's name (16 characters max).
 - **HP / Food / Gold** — type any value directly. Gold is a 16-bit unsigned integer, so
   the maximum is 65535.
-- **Attributes** — each attribute can be set independently from 1 to 25. This is useful
-  if you want a gradual progression rather than jumping straight to 25.
-- **Weapon / Armor** — change the equipped weapon or armor by ID. This lets you equip
-  the Crossbow (9) or Ribbed Plate (6) without buying them in a shop.
-- **Level** — set your level directly (0–20). This changes your rank title but may not
-  affect experience or other derived values the game tracks internally.
+- **Attributes** — each attribute can be set independently from 1 to 80. This is useful
+  if you want a gradual progression rather than jumping straight to 80.
+- **Weapon / Armor** — change the readied weapon or worn armor by ID. This lets you use
+  the Crossbow (13) or Ribbed Plate (6) without buying them in a shop.
+- **Rank** — set your rank directly (0 Plebe … 4 Knight). This changes your title and
+  what the shops stock, but it skips the attribute bonuses and story flags a real
+  promotion brings. The trainer will not set Baron.
 - **Spell charges** — set each spell's charges individually (0–99).
 
 ### 7.5 Important notes
@@ -441,7 +450,7 @@ Beyond the quick actions, you can edit any field individually:
 
 ## 8. General strategy
 
-### 8.1 Early game (rank 0–1, Adventurer)
+### 8.1 Early game (Plebe and Adventurer)
 
 - **Buy a better weapon immediately.** Even a Hammer or Hatchet is a major upgrade over
   the starting Dagger. Every gold piece spent on a weapon pays for itself in faster
@@ -456,12 +465,11 @@ Beyond the quick actions, you can edit any field individually:
 - **Keep food above 50.** Don't let food drop low — starvation is a silent killer. Buy
   food every time you visit a town.
 
-### 8.2 Mid game (rank 2, Apprentice)
+### 8.2 Mid game (Scout and Apprentice)
 
 - **Upgrade to a Rapier or Shortbow.** The damage increase is noticeable and lets you
   tackle mid-tier monsters like Slasher Boars and Antisaurs.
-- **Invest in Chain Mail.** It is the demo character's armor for good reason — solid
-  protection at a reasonable price.
+- **Invest in Chain Mail.** Solid protection at a reasonable price.
 - **Buy Fireball and Sonic Whine.** Fireball is a significant upgrade over Magic
   Missile, and Sonic Whine is essential when fighting groups.
 - **Explore the overland map.** Visit landmarks and search for keys. Some keys are in
@@ -471,7 +479,7 @@ Beyond the quick actions, you can edit any field individually:
   power boost available. If playing legitimately, focus on Strength and Agility first —
   they affect every fight.
 
-### 8.3 Late game (rank 3+, Knight)
+### 8.3 Late game (Knight)
 
 - **Buy the Broadsword or Crossbow.** These are the best weapons in the game and
   essential for the Dungeon of Despair.
@@ -481,8 +489,8 @@ Beyond the quick actions, you can edit any field individually:
   the toughest monsters like Constrictors and Mind Screams.
 - **Collect all quest items.** The Unicorn Horn, Wand of Power, Eternal Flame, and the
   rest are needed to complete the game. Search every tomb and dungeon thoroughly.
-- **Visit the Conclave of Sorcerers.** This is likely where the final quest is resolved
-  and your character is elevated to Knight.
+- **Visit the Conclave of Sorcerers.** Only a Knight with the Key may enter. This is
+  where the final quest is resolved.
 - **Watch for Destruct.** This spell is not in the manual and may be hidden — perhaps
   found in a deep dungeon or granted by the Conclave. If you find it, it is the most
   powerful spell in the game.
@@ -518,23 +526,23 @@ you can kill tough monsters for large rewards.
 
 ### 9.1 Trainer quick actions
 
-| Button | HP | Food | Gold | Attributes | Level | Spells |
+| Button | HP | Food | Gold | Attributes | Rank | Spells |
 | --- | --- | --- | --- | --- | --- | --- |
 | Full Heal | 9999 | 9999 | — | — | — | — |
-| Max Attributes | — | — | — | 25 each | — | — |
+| Max Attributes | — | — | — | 80 each | — | — |
 | Max Gold | — | — | 65535 | — | — | — |
 | Max Spells | — | — | — | — | — | 99 each |
-| Max Everything | 9999 | 9999 | 65535 | 25 each | 20 | 99 each |
+| Max Everything | 9999 | 9999 | 65535 | 80 each | unchanged | 99 each |
 
 ### 9.2 Attribute effects at a glance
 
 | Attribute | Max | Primary effect | Secondary effect |
 | --- | --- | --- | --- |
-| Charisma | 25 | Lower shop prices | Better NPC interactions |
-| Strength | 25 | More melee damage | — |
-| Agility | 25 | Better to-hit | Better defense / evasion |
-| Stamina | 25 | More hit points | More endurance |
-| Intelligence | 25 | Stronger spells | — |
+| Charisma | 80 | Lower shop prices | Better NPC interactions |
+| Strength | 80 | More melee damage | — |
+| Agility | 80 | Better to-hit | Better defense / evasion |
+| Stamina | 80 | More hit points | More endurance |
+| Intelligence | 80 | Stronger spells | — |
 
 ### 9.3 Spell summary
 

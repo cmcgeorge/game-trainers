@@ -58,11 +58,11 @@ public sealed class CharacterViewModel : ObservableObject
         set { Record.Name = value; Poke(CharacterFormat.OffName, CharacterFormat.NameLength); OnPropertyChanged(); RaiseDerived(); }
     }
 
-    public string Title => $"{Record.Name}  —  L{Record.Level} {Record.LevelName}";
+    public string Title => $"{Record.Name}  —  {Record.RankName}";
     public string Summary =>
         $"HP {Record.HP}   Food {Record.Food}   Gold {Record.Gold}   " +
         $"Weapon {WeaponBook.Name(Record.Weapon)}   Armor {ArmorBook.Name(Record.Armor)}";
-    public string ListLabel => $"{Record.Name}  (L{Record.Level} {Record.LevelName})";
+    public string ListLabel => $"{Record.Name}  ({Record.RankName})";
 
     // --- vitals -------------------------------------------------------------
     public int HP
@@ -94,10 +94,12 @@ public sealed class CharacterViewModel : ObservableObject
     }
 
     // --- progression --------------------------------------------------------
-    public int Level
+    /// <summary>Rank (0 = Plebe … 4 = Knight) at record +0x4C — the game's "level". Record +0x18,
+    /// once edited here as "Level", is the Dagger count and is no longer written.</summary>
+    public int Rank
     {
-        get => Record.Level;
-        set { Record.Level = value; Poke(CharacterFormat.OffLevel, 1); OnPropertyChanged(); RaiseDerived(); }
+        get => Record.Rank;
+        set { Record.Rank = value; Poke(CharacterFormat.OffRank, 1); OnPropertyChanged(); RaiseDerived(); }
     }
 
     // --- spells -------------------------------------------------------------
@@ -142,7 +144,7 @@ public sealed class CharacterViewModel : ObservableObject
         Record.HP = CharacterFormat.MaxHP; Poke(CharacterFormat.OffHP, 2);
         Record.Food = CharacterFormat.MaxFood; Poke(CharacterFormat.OffFood, 2);
         Record.Gold = CharacterFormat.MaxGold; Poke(CharacterFormat.OffGold, 2);
-        Record.Level = CharacterFormat.MaxLevel; Poke(CharacterFormat.OffLevel, 1);
+        // Rank is deliberately left alone: it is quest progress (Mesron's promotions), not a stat.
         MaxSpells();
         RefreshEditors(); RaiseDerived(); UpdateFreezeValues();
     }
@@ -193,7 +195,7 @@ public sealed class CharacterViewModel : ObservableObject
         foreach (var a in Attributes) a.Refresh();
         OnPropertyChanged(nameof(Name));
         OnPropertyChanged(nameof(HP)); OnPropertyChanged(nameof(Food)); OnPropertyChanged(nameof(Gold));
-        OnPropertyChanged(nameof(Level)); OnPropertyChanged(nameof(Weapon)); OnPropertyChanged(nameof(Armor));
+        OnPropertyChanged(nameof(Rank)); OnPropertyChanged(nameof(Weapon)); OnPropertyChanged(nameof(Armor));
     }
 
     private void UpdateFreezeValues()

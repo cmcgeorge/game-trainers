@@ -329,10 +329,50 @@ tile/scenery layout (the raw data shows tiled border/fill patterns).
 
 ### 8.4 `Screens.bin`
 Layout data for the 128-screen world (screen→region mapping and per-screen
-tile/exit data). A small `15 × 17` region grid is also appended to the tail of
-`String0.bin`, likely the schematic overview map.
+tile/exit data).
 
-### 8.5 Graphics banks
+### 8.5 The overview grid (tail of `String0.bin`)
+The last 255 bytes of `String0.bin` are a region grid: one byte per screen, holding the
+screen's region number (1-based, in the location-name order of §6 — 2 *Seventh Heaven*
+… 35 *The Old Mine*; region 1 *Heavens Above* never appears) or 0 for no screen. Exactly
+128 bytes are non-zero, one per screen.
+
+**Width: 32.** An earlier note read the 255 bytes as a `15 × 17` grid; laid out 17 wide
+the regions break into ~47 scattered fragments. Laid out **32 wide** (8 rows) every
+region is a compact block — 7 stray fragments across all 35 regions, where every other
+width from 8 to 64 gives at least 21 — the whole world is one connected piece,
+and the picture matches the general map in the game's manual (Temple of the Buddha and
+Gate of Heaven north-west, Shogun's Palace west, Mountains of Tears centre, West Palace
+north of centre, East Palace north-east, Old Palace and the shore south-east, Tunnel of
+Love bottom centre). So the area id is `row × 32 + column`: east `+1`, west `−1` (the
+one move observed live), south `+32`, north `−32`.
+
+**Alignment [Inferred].** 255 cells is one short of 8 × 32. The trainer counts the byte
+in front of them — the one a length-prefixed-string walk of the file takes for a record
+length — as an empty area 0, which gives a clean 8 × 32 picture whose 128 screens are
+all mutually reachable without any row wrap-around. Taking the first stored byte as area
+0 instead would shift every area number down by one and leave a lone *Near the Temple*
+screen (area 31) in the far north-east corner, reachable only by wrapping from the
+Temple at area 32. The executable was not available when this was fixed, so how the
+game indexes the table is unconfirmed; check it (find the code that turns `0xD0C2` into
+a location-name index) before relying on exact area numbers.
+
+```
+  area   columns 0 … 31 (west → east), N at top        (. = no screen)
+     0:  .  5  2  .  .  .  .  .  .  .  .  .  .  .  .  .  .  . 27 27 27  .  .  .  .  .  .  .  .  .  .  .
+    32:  5  3  5  .  .  .  .  .  .  .  .  .  . 14 16 14  .  . 27 27 27  . 24  .  .  .  . 30 30 30  .  .
+    64:  .  .  5  . 10 10 10 10  .  .  .  . 14 15 15 15 14  . 27 27 27 33 24  .  .  .  . 30 30 30  .  .
+    96:  .  .  4 10 10  9  9 10 10  .  .  . 14  .  .  . 14 14  . 27 27 33 24  .  .  .  . 30 30 34  .  .
+   128:  .  .  8 10  9  9  9  9 10  .  . 14 14  .  .  .  . 14 14  . 27 33 24 28 28 28 28 28 34 34  .  .
+   160:  .  .  8  8  .  .  9  . 10  . 12 13  .  .  . 19  .  . 21 26 26 25 25 26 26 29 29 34 34 34 32  .
+   192:  .  .  8  8  .  .  9  . 12 12 12 17 17 17 17 18 17 17 17 22 26 23  .  .  . 29 29 35 35 32 32 32
+   224:  .  .  6  7  .  . 11  .  .  .  .  .  .  . 20  .  .  .  .  .  . 23  .  .  . 29 29 35  .  . 31 31
+```
+
+The trainer's travel router (`ShogunGame.FindPath`) does a breadth-first search over this
+grid; `test/FormatCheck` pins its shape, the fragment counts above, and the router.
+
+### 8.6 Graphics banks
 - `Charsett.bin` (24 576) and `Charsetx.bin` (12 288) are the graphical
   character-set / tile banks for the two display builds (the halved size of
   `Charsetx` reflects a lower colour depth / single-plane layout). Their dominant

@@ -49,7 +49,7 @@ public sealed class MapsViewModel : ObservableObject
         if (l.IsTown)
             lines.Add("The town is the only fixed map in the game. Six stores, walled, one down-staircase.");
         if (l.IsBalrogLevel)
-            lines.Add("BALROG LEVEL: the Balrog of Moria spawns here. Killing it wins the game and retires the character.");
+            lines.Add("BALROG LEVEL: from level 50 on, every new level holds Evil Iggy or the Balrog (even odds). Killing the Balrog wins the game; you may then retire, but the game cannot be saved.");
         return string.Join(Environment.NewLine, lines);
     }
 }

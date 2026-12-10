@@ -139,6 +139,50 @@ edits the **live character roster** that the game builds in heap and the
 the table-of-contents layout; the per-record layouts are documented in the
 Pascal source.
 
+The table of contents is the Pascal `TSCNTOC` record: the name as a
+`STRING[40]` (padded to 42 bytes), then four 8-word arrays indexed by data
+type (`ZZERO, ZMAZE, ZENEMY, ZREWARD, ZOBJECT, ZCHAR, ZSPCCHRS, ZEXP`) --
+records per block, records on disk, record size, and starting block
+(`BLOFF`, at byte 90). In the shipped file `BLOFF` reads
+`0, 12, 32, 54, 62, 2, 72, 72` and the record sizes `6, 894, 94, 168, 46,
+208, 0, 624`.
+
+#### The experience table (`ZEXP`)
+
+The last type, `ZEXP`, is a single 624-byte record at block 72 (file offset
+`0x9000`): `TEXP = ARRAY[FIGHTER..NINJA] OF ARRAY[0..12] OF TWIZLONG`, i.e.
+eight rows of 13 base-10000 values. **Experience thresholds are per class.**
+The Review Board's `CHNEWLEV` (`CASTLE2.TEXT`) loads it and computes the total
+a level-`n` character needs for level `n + 1`:
+
+```
+IF CHARLEV <= 12 THEN EXPNXTLV := EXP2NEXT[CLASS][CHARLEV]
+ELSE EXPNXTLV := EXP2NEXT[CLASS][12] + (CHARLEV - 12) * EXP2NEXT[CLASS][0]
+IF EXPNXTLV <= EXP THEN MADELEV            (* one level per visit *)
+```
+
+So column `n` (1..12) is the total needed to reach level `n + 1`, and column 0
+is the fixed increment for every level past 13:
+
+| Class | [0] step | L2 | L3 | L4 | L5 | L6 | L7 | L8 | L9 | L10 | L11 | L12 | L13 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fighter | 289,709 | 1,000 | 1,724 | 2,972 | 5,124 | 8,834 | 15,231 | 26,260 | 45,275 | 78,060 | 134,586 | 232,044 | 400,075 |
+| Mage | 318,529 | 1,100 | 1,896 | 3,268 | 5,634 | 9,713 | 16,746 | 28,872 | 49,779 | 85,825 | 147,974 | 255,127 | 439,874 |
+| Priest | 304,132 | 1,050 | 1,810 | 3,120 | 5,379 | 9,274 | 15,989 | 27,567 | 47,529 | 81,946 | 141,286 | 243,596 | 419,993 |
+| Thief | 260,639 | 900 | 1,551 | 2,674 | 4,610 | 7,948 | 13,703 | 23,625 | 40,732 | 70,227 | 121,081 | 208,760 | 359,931 |
+| Bishop | 438,479 | 1,200 | 2,105 | 3,692 | 6,477 | 11,363 | 19,935 | 34,973 | 61,356 | 107,642 | 188,845 | 331,307 | 581,240 |
+| Samurai | 456,601 | 1,250 | 2,192 | 3,845 | 6,745 | 11,833 | 20,759 | 36,419 | 63,892 | 112,091 | 196,650 | 345,000 | 605,263 |
+| Lord | 475,008 | 1,300 | 2,280 | 4,000 | 7,017 | 12,310 | 21,596 | 37,887 | 66,468 | 116,610 | 204,578 | 358,908 | 629,663 |
+| Ninja | 529,756 | 1,450 | 2,543 | 4,461 | 7,826 | 13,729 | 24,085 | 42,254 | 74,129 | 130,050 | 228,157 | 400,275 | 702,236 |
+
+**[Confirmed]** -- decoded from the copy of `SCENARIO.DATA` extracted from the
+shipped `WIZ1.DSK`, and a second, independently extracted copy of the
+scenario carries identical bytes here. The trainer bakes the table into `GameFacts.ExperienceTable` /
+`ExperienceForLevel`, and `FormatCheck` pins it cell by cell (and, when the
+extracted `SCENARIO.DATA` is present, re-reads all 104 cells from the file).
+An earlier single-column table in the trainer, labelled "from the game
+manual", matched none of these rows and has been removed.
+
 ### 1.7 200.MONSTERS
 
 `200.MONSTERS` (16,384 bytes) holds the **monster table**. The "200" is the

@@ -120,7 +120,7 @@
                 <Button Content="Max Attributes (20 / 0)" Command="{Binding MaxAttributesHeroCommand}"/>
                 <Button Content="Max All 52 Skills" Command="{Binding MaxSkillsHeroCommand}"/>
                 <Button Content="Max All 85 Spells" Command="{Binding MaxSpellsHeroCommand}"/>
-                <Button Content="Give Sword Grimring (#175)" Command="{Binding GiveGrimringHeroCommand}"/>
+                <Button Content="Give Sword Grimring (#181)" Command="{Binding GiveGrimringHeroCommand}"/>
                 <Button Content="Max Hero Everything" Command="{Binding MaxHeroEverythingCommand}"/>
             </WrapPanel>
         </Border>

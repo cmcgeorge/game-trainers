@@ -32,23 +32,39 @@ Three projects in `MoriaTrainer.sln`: the WPF app, its test harness, and the sha
 - `src/MoriaTrainer/` — the WPF app (`AssemblyName` and `RootNamespace` `MoriaTrainer`), layered
   by concern:
   - `Game/` — pure data layer, no UI or process dependencies.
-    - `PlayerFormat.cs` — the **Confirmed** image-relative `player_type` struct offsets (misc /
-      stats sub-structs), inventory slot indices, the 3..18/100 stat encoding
-      (`DecodeStat`/`EncodeStat`/`FormatStat`), and the cave cell constants (size, fval values).
-      Offsets are kept for a future COFF-base locator; the value scanner does not add them to a
-      base, it searches for the field by value.
-    - `RaceBook.cs` — the 8 playable races (adjustments, infravision, allowed classes).
-    - `ClassBook.cs` — the 6 classes (prime stat, hit die, mana basis, skill-gain rates from
-      `FEATURES.NEW`).
-    - `MonsterBook.cs` — a curated subset of the 279-creature roster (early game, mid-game,
-      dragons, liches, and the Balrog at id 23) with recall text.
-    - `ItemBook.cs` — the item-category reference (the `tval` byte on each `inven_type`), plus
+    - `PlayerFormat.cs` — the `player_type py` offsets (`misc`, `stats`, `flags`) computed from
+      the UMoria 5.5.2 `source/types.h` under the DJGPP i386 ABI (natural alignment), relative to
+      `py`; inventory slot indices; the one-byte 3..118 stat encoding (`FormatStat`/`ParseStat`:
+      18/xx is stored as 18 + xx); and the cave grid size. `CharacterViewModel`'s
+      Auto-Detect adds these offsets to a gold hit and validates the neighbouring fields; the
+      guided value scans search by value. The offsets are source-derived, not yet read off a
+      running game.
+    - `RaceBook.cs` — the 8 playable races, transcribed from `player.c` `race[]` (stat
+      adjustments, hit die, experience factor, infravision, and the `rtclass` mask of allowed
+      classes — Half-Trolls may be Warriors or Priests).
+    - `ClassBook.cs` — the 6 classes from `player.c` `class[]`/`class_level_adj` (hit-die bonus
+      added to the race's, spell stat, first spell level, experience factor, skill gains). No
+      class has a weapon restriction in the code.
+    - `MonsterBook.cs` — all 279 creatures of `c_list`, generated from `monsters.c` (id = `c_list`
+      index; Balrog = 278, native level 100, placed only from dungeon level 50). Regenerate it
+      rather than hand-editing values.
+    - `CaveFormat.cs` — the `cave_type` cell from `types.h` (`cptr`, `tptr`, `fval` at byte 2, then
+      the `lr`/`fm`/`pl`/`tl` bits 0x01/0x02/0x04/0x08 in byte 3), the `constant.h` fval values
+      (floors 1..4, granite/magma/quartz 12..14, `BOUNDARY_WALL` 15), the dungeon-shape check the
+      Map Reveal locator uses, and `RevealBits` — the game's own `map_area` over the whole level,
+      which only ever ORs `pl`/`fm` into the flag byte.
+    - `InvenType.cs` — the 44-byte `inven_type` from `types.h` (`index` 0, `flags` 16, `tval` 20,
+      `p1` 22, `subval` 28, `number` 29, `weight` 30) and the strict inventory check the Items tab's
+      Locate and its pre-write guard use (empty slots are `OBJ_NOTHING` 417, the pack is packed).
+    - `ItemBook.cs` — the item categories with their real `constant.h` tval numbers (sword 23,
+      potions 75/76, scrolls 70/71, ring 45, …; the Items tab's Locate depends on them), plus
       the ego weapons (HA/DF/SA/SD/SE/SU/FT/FB), crowns (6), and wearable flags
       (RA/RC/RF/RL/R/FA/SI/PL/TL/SR/RG/FF/BB/HA/DF/ST).
-    - `SpellBook.cs` — the 31 mage spells + 31 priest prayers (letter, min level, mana cost,
-      book, effect, damage). Letters are stable across the game (a 5.x feature).
-    - `LevelBook.cs` — the 51-level descent reference (town + 50 dungeon levels), curated to 21
-      depth entries with notable monsters/items/notes per depth. Dungeon layouts are
+    - `SpellBook.cs` — the 31 mage spells + 31 priest prayers from `player.c` (`spell_names`,
+      `magic_spell`), the books from `treasure.c`, effects from `magic.c`/`prayer.c`. The letter is
+      the spell's position in its book, so each book restarts at `a`. There is no recall spell.
+    - `LevelBook.cs` — 22 milestone depths from town to level 50; each row names creatures native
+      to that depth and items first found there (source levels). Dungeon layouts are
       procedurally generated, so there are no fixed maps.
     - `ParagraphBook.cs` — renders the recall paragraph for a creature, mirroring what the
       in-game `/` and `l` commands print from `c_recall[]`.
@@ -97,8 +113,8 @@ read-validate-write pattern so a shifted layout is never corrupted.
 ## Testing Guidelines
 
 There is no xUnit/NUnit suite. `FormatCheck` asserts the Confirmed game-knowledge layer (the
-stat encoding round-trips, the cave cell constants, the roster/level/item counts, the curated
-monster roster including the Balrog, the 31+31 spell letters are unique), the
+one-byte stat encoding, the `player_type` offsets, the cave cell constants, and the spell, race,
+class, creature and level tables pinned to values in the UMoria 5.5.2 source), the
 value-parsing/width-fit helpers, and the frozen-value view-model logic (poke, freeze re-write,
 out-of-width rejection). It runs individual `Check(...)` assertions and returns exit code 0
 (pass) or 1 (fail). Any parser/format or view-model change must keep the assertions green.
@@ -112,13 +128,14 @@ the docs, or the live game. No PR template exists.
 ## Domain Notes
 
 UMoria's heap address changes every DOSBox session, so the trainer never hard-codes addresses —
-every field is located by value scanning. The stat encoding is two-layered: stats 3..18 are one
-byte; 18/01..18/100 use two bytes (18, then the /xx byte). The guided `str`/`int`/`wis`/`dex`/
-`con`/`chr` scans default to Byte width; if your stat is 18/xx, scan the /xx byte (the byte
-after 18) — see the recipe notes. Editing the level or experience doesn't auto-grant levels or
+every field is located by value scanning. Each stat is one byte holding 3..118 (18/xx is stored
+as 18 + xx; `types.h` keeps `max_stat`, `cur_stat`, `mod_stat` and `use_stat` arrays, and the `C`
+screen shows `use_stat`), so the guided stat scans use Byte width and take 18 + xx for 18/xx. HP
+and mana are `int16`; gold and experience `int32`. Editing the level or experience doesn't auto-grant levels or
 recalculate HP/mana — those are derived values the engine computes on rest/level-up. The
 teleport writes the raw `char_row` / `char_col` globals; the engine redraws the player on the
 new cell next frame, but walking into a wall or monster still triggers the normal collision
-logic. The live `c_recall[]`, `inventory[]`, and `cave[]` arrays can be read once a COFF-base
-locator is built (Candidate — see `.docs/ReverseEngineering.md` §7); until then the
-Paragraphs/Items/Maps tabs ship the static reference data.
+logic — and it does not move the player marker (`cave[][].cptr = 1`) the way the game's own
+`teleport` does (`misc3.c` `move_rec`), so monsters can still attack the old square. The Map Reveal
+and live Inventory tabs find `cave[]` and `inventory[]` by shape (`CaveFormat`, `InvenTypeFormat`);
+their layouts are computed from `types.h`, not yet checked on a running game. `c_recall[]` is not read.

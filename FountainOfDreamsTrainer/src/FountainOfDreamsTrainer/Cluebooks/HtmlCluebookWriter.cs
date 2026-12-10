@@ -42,7 +42,7 @@ public static class HtmlCluebookWriter
         Row(markup, "Title", GameFacts.GameTitle);
         Row(markup, "Publisher", GameFacts.Publisher);
         Row(markup, "Release", $"{GameFacts.ReleaseYear}, DOS");
-        Row(markup, "Party", $"Up to {CharacterFormat.MaxSlots} members");
+        Row(markup, "Party", $"Up to {CharacterFormat.RosterSlots} members: the 3 you create plus recruited NPCs");
         Row(markup, "Character record", $"{CharacterFormat.RecordSize} bytes");
         Row(markup, "Objective", "Find the Fountain of Dreams and stop the spread of mutations.");
         markup.AppendLine("</table>");
@@ -51,7 +51,7 @@ public static class HtmlCluebookWriter
 
     private static void Attributes(StringBuilder markup)
     {
-        markup.AppendLine("<h2 id=\"attributes\">Attributes</h2><p>Attributes normally range from 3 to 20. Build a party whose strengths cover combat, technical work, medicine, and wilderness travel.</p><table class=\"ref\"><tr><th>Abbr.</th><th>Attribute</th><th>Effect</th></tr>");
+        markup.AppendLine("<h2 id=\"attributes\">Attributes</h2><p>No attribute may exceed 20 when a character is created; points earned at each new rank can raise it to 35. Build a party whose strengths cover combat, technical work, medicine, and wilderness travel.</p><table class=\"ref\"><tr><th>Abbr.</th><th>Attribute</th><th>Effect</th></tr>");
         foreach (var attribute in AttributeBook.Attributes)
             markup.AppendLine($"<tr><td>{E(attribute.Abbr)}</td><td>{E(attribute.Name)}</td><td>{E(attribute.Description)}</td></tr>");
         markup.AppendLine("</table>");

@@ -3,7 +3,9 @@
 A WPF (.NET 8) trainer for **BeachHead 2000** (Digital Fusion / WizardWorks, 2000), the classic
 beach-defense arcade game shipped in the Steam "BeachHead Gold Edition" package. You man a
 fixed bunker and defend against waves of infantry barges, tanks, APCs, bombers, jets, and
-helicopters using three weapon types (bullets, projectiles, missiles). The trainer attaches
+helicopters with an AA gun and an AT cannon (`Space` toggles between them), heat-seeking
+missiles (`M`) and a last-ditch hand gun (`G`) — the level files' bullets, projectiles and
+missiles are the ammunition for the first three. The trainer attaches
 directly to the running game process (`Bh.exe` — a native 32-bit Windows executable, no
 emulator needed) and gives you a Cheat-Engine-style **value scanner** to pin down health,
 ammo, score, and the current level — plus a **freeze table** to hold them — and an offline
@@ -63,7 +65,10 @@ unit waves — the only offline-editable surface the game exposes.
   `Level_nn.bak` and then maxes its ammo, and **Restore Backups** copies those `.bak` files back
   over the level files to undo it. Changes take effect when the level is loaded in-game (restart
   the level or advance to it).
-- **Reference** — read-only weapon, enemy, and control tables for BeachHead 2000.
+- **Reference** — read-only weapon, unit, and control tables for BeachHead 2000, taken from the
+  game's own help screens (`scn\HELP*.PCX`, `WEAPONS.PCX`, the unit data sheets `*DATA.PCX`) and
+  `readme.txt`. The **Units** table gives each type's points from its data sheet; note that the
+  **C-130 is friendly** — it drops ammunition and supplies, and shooting it down costs 100 points.
 
 ---
 
@@ -93,7 +98,9 @@ dotnet run --project test/FormatCheck
 ```
 
 `FormatCheck` asserts the **Confirmed** game-facts constants (process name, image base, level
-count, aggression range, weapon/enemy counts), the level-file parser (parse, field extraction,
+count, aggression range, weapon/unit/control tables — including the help screens' `Space` =
+toggle weapons / `M` = missile bindings and the C-130 being a friendly −100-point unit), the
+level-file parser (parse, field extraction,
 round-trip with comments preserved, edge cases), the bulk backup / max-ammo / restore batch
 (one-shot `.bak` copies, every level edited, unrelated files left alone, a repeat run not
 clobbering the pristine backup, a full round-trip back to the originals, empty-directory
@@ -110,7 +117,7 @@ exits 0 (pass) or 1 (fail).
 ```
 src/BeachHead2000Trainer/
   Game/        GameFacts.cs       Confirmed constants: process name, image base, 61 levels,
-                                aggression range, weapon/enemy/control tables, max ammo
+                                aggression range, weapon/unit/control tables, max ammo
                LevelFile.cs       Level-file parser/editor: Parse/Load/Save/ToText, preserves
                                 all lines for round-trip, extracts Ammo/Time/Aggression/Artillery
                LevelDirectory.cs  Finds the game's beachhead\ folder (attached process, Steam)
@@ -142,7 +149,8 @@ than being duplicated here.
   the game install (Steam Gold Edition installs to the `509610` folder). They are plain text
   (ASCII) with a simple script format: `Ammo <bullets> <projectiles> <missiles>`, `Time
   <seconds>`, `Aggression <tank> <jet> <heliGun> <heliRocket>` (1–9), `Artillery <0|1>`,
-  then `Object`/`ObjectInc` blocks for enemy waves, terminated by `End`. The editor preserves
+  then `Object`/`ObjectInc` blocks for the unit waves (every level also schedules the friendly
+  C-130 supply plane), terminated by `End`. The editor preserves
   all lines and only rewrites the header fields.
 - **Backups.** The bulk buttons copy each `Level_nn` to `Level_nn.bak` before its **first** edit
   and never overwrite an existing `.bak`, so a backup always holds the level as it was before the

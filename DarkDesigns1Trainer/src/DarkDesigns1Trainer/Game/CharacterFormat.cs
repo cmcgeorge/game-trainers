@@ -55,7 +55,17 @@ public static class CharacterFormat
     public const int NameLength = 12;
 
     public const int OffUnknown0E = 0x0E;    // byte: never read by the game
-    public const int OffStatus = 0x0F;       // byte: 1=fine, 2=KO, 3=STUNED, 4=STONE, 5=DEAD
+
+    /// <summary>
+    /// Creature kind (see <see cref="KindNames"/>). Party members and monsters share this record
+    /// layout in combat, and the game reads this byte only on a spell or attack target: 5 reflects
+    /// spells ("CHAOS AVATAR reflects spell!", unpacked EXE 0x4647), 2 is what Dispel Undead
+    /// affects (0x4AC8), 4 is "unharmed by the attack" (0x5016, 0xB60A). The create routine writes
+    /// <see cref="KindHumanoid"/> into every character and nothing else in the game writes it.
+    /// Not the status byte — an earlier reading took it for one because the sample's 1 printed
+    /// "fine" next to a status byte that happened to be 0.
+    /// </summary>
+    public const int OffKind = 0x0F;
     public const int OffClass = 0x10;        // byte: 1=Fighter, 2=Priest, 3=Wizard
 
     // Five attributes, each uint16 LE
@@ -85,13 +95,24 @@ public static class CharacterFormat
     public const int OffReadyArmor = 0x33;
     public const int OffReadyRing = 0x34;
 
-    public const int OffUnknown35 = 0x35;    // 9 bytes: never read by the game
+    public const int OffUnknown35 = 0x35;    // 8 bytes (0x35–0x3C): never read by the game
+
+    /// <summary>
+    /// Status (condition): 0 fine, 1 KO, 2 STUNED, 3 STONE, 4 DEAD — see <see cref="StatusNames"/>.
+    /// Pinned by the game's own status-line printer (unpacked EXE 0x95DE: <c>mov al, es:[di+0x3D]</c>
+    /// then a switch printing " fine" / "  KO" / "STUNED" / "STONE" / " DEAD" for 0–4), by its damage
+    /// routine (a party member knocked to 0 or below gets 1 at 0xB6FA while Body is above −6, and 4
+    /// at 0xB70B from −6 down), by the Stun and petrify effects (0x4802 writes 2, 0x4CF7 writes 3),
+    /// and by the create routine, which writes 0. About seventy sites in the party array read or
+    /// write this byte.
+    /// </summary>
+    public const int OffStatus = 0x3D;
 
     // --- carried inventory ----------------------------------------------------
     /// <summary>
     /// First carried-item byte. The game indexes this pack as <c>base + 0x3D + slot</c> with
     /// <c>slot</c> running 1–10 (keys <c>A</c>–<c>J</c> on the item screen), so the ten carried
-    /// items are the last ten bytes of the record.
+    /// items are the last ten bytes of the record, directly after the status byte.
     /// </summary>
     public const int OffItems = 0x3E;
 
@@ -123,12 +144,20 @@ public static class CharacterFormat
     public const int ClassPriest = 2;
     public const int ClassWizard = 3;
 
-    // --- status constants ----------------------------------------------------
-    public const int StatusFine = 1;
-    public const int StatusKO = 2;
-    public const int StatusStuned = 3;
-    public const int StatusStone = 4;
-    public const int StatusDead = 5;
+    // --- status constants (byte at OffStatus, 0x3D) -------------------------------
+    public const int StatusFine = 0;
+    public const int StatusKO = 1;
+    public const int StatusStuned = 2;
+    public const int StatusStone = 3;
+    public const int StatusDead = 4;
+
+    // --- creature kind constants (byte at OffKind, 0x0F) ------------------------------
+    // Values from the monster table in the unpacked EXE (0x16458, same 72-byte layout): 0 beasts
+    // (WOLF, MANTICORE, the elementals…), 1 humanoids (KOBOLD, ORC, EVIL MAGE…), 2 undead
+    // (SKELETON … DEATH KNIGHT), 3 demons (IMP … DEMON LORD), 4 GOLEM; 5 is the Chaos Avatar the
+    // spell code tests for, which no table entry carries.
+    public const int KindHumanoid = 1;
+    public const int KindChaosAvatar = 5;
 
     // --- lookup tables -------------------------------------------------------
     public static readonly string[] AttributeNames =
@@ -147,8 +176,9 @@ public static class CharacterFormat
     public static string ClassName(int c) =>
         c >= 0 && c < ClassNames.Length ? ClassNames[c] : $"?({c})";
 
+    /// <summary>The status line's own words, indexed by the status byte (0–4).</summary>
     public static readonly string[] StatusNames =
-        { "(unknown)", "fine", "KO", "STUNED", "STONE", "DEAD" };
+        { "fine", "KO", "STUNED", "STONE", "DEAD" };
 
     public static string StatusName(int s)
     {
@@ -156,13 +186,20 @@ public static class CharacterFormat
         return $"?({s})";
     }
 
+    /// <summary>Creature kinds, indexed by the kind byte (0–5).</summary>
+    public static readonly string[] KindNames =
+        { "beast", "humanoid", "undead", "demon", "golem", "chaos avatar" };
+
     /// <summary>Byte offset of carried-item slot <paramref name="slot"/> (0-based, A–J).</summary>
     public static int ItemOffset(int slot) => OffItems + slot;
 
     /// <summary>
     /// Validates a 72-byte window as a plausible Dark Designs I character record:
-    /// exists flag = 1, name length 1–12, ASCII name starting with a letter, status 1–5,
-    /// class 1–3, five attributes in 1..999, level 1–99, body max &gt; 0.
+    /// exists flag = 1, name length 1–12, ASCII name starting with a letter, kind 1–5, status 0–4,
+    /// class 1–3, five attributes in 1..999, level 1–99, body max &gt; 0. A player character's kind
+    /// is always 1, but 2–5 are still accepted: earlier builds of this trainer wrote status codes
+    /// 1–5 into the kind byte, and a character damaged that way must stay locatable so
+    /// <see cref="CharacterRecord.RestoreKind"/> can repair it.
     /// </summary>
     public static bool LooksLikeRecord(byte[] b, int o)
     {
@@ -182,6 +219,9 @@ public static class CharacterFormat
             char c = (char)b[o + OffName + i];
             if (!char.IsLetterOrDigit(c) && c != ' ' && c != '-') return false;
         }
+
+        int kind = b[o + OffKind];
+        if (kind < KindHumanoid || kind > KindChaosAvatar) return false;
 
         int status = b[o + OffStatus];
         if (status < StatusFine || status > StatusDead) return false;

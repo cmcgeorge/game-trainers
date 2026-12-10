@@ -41,3 +41,5 @@ __pycache__/
 
 # Local prompt-authoring helper, not part of any trainer
 tools/New-TrainerPrompt.ps1
+
+COMMIT_MSG.md

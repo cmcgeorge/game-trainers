@@ -183,9 +183,34 @@ Check("weapon count is 3", WeaponInfo.Weapons.Count, 3);
 Check("first weapon is Bullets", WeaponInfo.Weapons[0].Name, "Bullets");
 Check("second weapon is Projectiles", WeaponInfo.Weapons[1].Name, "Projectiles");
 Check("third weapon is Missiles", WeaponInfo.Weapons[2].Name, "Missiles");
-Check("enemy count is 9", EnemyInfo.Enemies.Count, 9);
-Check("first enemy is Infantry Barge", EnemyInfo.Enemies[0].Name, "Infantry Barge");
-Check("last enemy is C-130", EnemyInfo.Enemies[^1].Name, "C-130");
+Check("unit count is 9", EnemyInfo.Enemies.Count, 9);
+Check("first unit is Infantry Barge", EnemyInfo.Enemies[0].Name, "Infantry Barge");
+// The C-130 is a friendly supply plane worth -100 (scn\C130DATA.PCX), not an enemy bonus target.
+Check("last unit is the C-130", EnemyInfo.Enemies[^1].Name, "C-130 (friendly)");
+Check("C-130 is flagged friendly", EnemyInfo.Enemies[^1].Friendly, true);
+Check("C-130 costs 100 points", EnemyInfo.Enemies[^1].Points, "-100");
+Check("C-130 is the only friendly unit", EnemyInfo.Enemies.Count(e => e.Friendly), 1);
+Check("no description calls the C-130 a bonus",
+    EnemyInfo.Enemies[^1].Description.Contains("bonus", StringComparison.OrdinalIgnoreCase), false);
+Check("tank is worth 50 (M48DATA.PCX)", EnemyInfo.Enemies[2].Points, "50");
+Check("jet is worth 100 (PHANTOND.PCX)", EnemyInfo.Enemies[5].Points, "100");
+Check("bomber is worth 50 (XB52DATA.PCX)", EnemyInfo.Enemies[4].Points, "50");
+Check("unit indices are 0..8 in order",
+    EnemyInfo.Enemies.Select((e, i) => e.Index == i).All(ok => ok), true);
+
+// Controls per the game's own keyboard help page (scn\HELPC.PCX): Space toggles weapons,
+// M shoots a missile; the mouse help (HELPA.PCX) documents only the left button.
+string ActionFor(string key) => ControlInfo.Controls.SingleOrDefault(c => c.Key == key)?.Action ?? "(missing)";
+Check("Spacebar toggles weapons", ActionFor("Spacebar"), "Toggle weapons (AA gun ⇄ AT cannon)");
+Check("M shoots a missile", ActionFor("M"), "Shoot a missile");
+Check("G is the hand gun", ActionFor("G"), "Hand gun (single-shot auto)");
+Check("A calls artillery", ActionFor("A"), "Artillery barrage (when artillery support is shown)");
+Check("4 toggles the sky map", ActionFor("4"), "Sky map on/off");
+Check("no right-mouse binding is claimed",
+    ControlInfo.Controls.Any(c => c.Key.Contains("Right", StringComparison.OrdinalIgnoreCase)), false);
+Check("control keys are unique",
+    ControlInfo.Controls.Select(c => c.Key).Distinct().Count(), ControlInfo.Controls.Count);
+Check("control count is 17", ControlInfo.Controls.Count, 17);
 Check("object types count is 8", GameFacts.ObjectTypes.Count, 8);
 Check("aggression axes count is 4", GameFacts.AggressionAxes.Count, 4);
 Console.WriteLine();

@@ -1089,8 +1089,34 @@ increases:
 - **Spell charges** (for spellcasting classes)
 - Occasionally **attributes** (rare)
 
-The XP needed per level increases sharply. The first few levels come quickly;
-levels 15+ require enormous XP totals.
+The experience needed depends on the **class** -- each class has its own
+table, read from the scenario's experience record (`ZEXP` in
+`SCENARIO.DATA`). The figures are **total** experience, not the gap between
+levels:
+
+| To reach | Fighter | Mage | Priest | Thief | Bishop | Samurai | Lord | Ninja |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2 | 1,000 | 1,100 | 1,050 | 900 | 1,200 | 1,250 | 1,300 | 1,450 |
+| 3 | 1,724 | 1,896 | 1,810 | 1,551 | 2,105 | 2,192 | 2,280 | 2,543 |
+| 4 | 2,972 | 3,268 | 3,120 | 2,674 | 3,692 | 3,845 | 4,000 | 4,461 |
+| 5 | 5,124 | 5,634 | 5,379 | 4,610 | 6,477 | 6,745 | 7,017 | 7,826 |
+| 6 | 8,834 | 9,713 | 9,274 | 7,948 | 11,363 | 11,833 | 12,310 | 13,729 |
+| 7 | 15,231 | 16,746 | 15,989 | 13,703 | 19,935 | 20,759 | 21,596 | 24,085 |
+| 8 | 26,260 | 28,872 | 27,567 | 23,625 | 34,973 | 36,419 | 37,887 | 42,254 |
+| 9 | 45,275 | 49,779 | 47,529 | 40,732 | 61,356 | 63,892 | 66,468 | 74,129 |
+| 10 | 78,060 | 85,825 | 81,946 | 70,227 | 107,642 | 112,091 | 116,610 | 130,050 |
+| 11 | 134,586 | 147,974 | 141,286 | 121,081 | 188,845 | 196,650 | 204,578 | 228,157 |
+| 12 | 232,044 | 255,127 | 243,596 | 208,760 | 331,307 | 345,000 | 358,908 | 400,275 |
+| 13 | 400,075 | 439,874 | 419,993 | 359,931 | 581,240 | 605,263 | 629,663 | 702,236 |
+| each level after 13 | +289,709 | +318,529 | +304,132 | +260,639 | +438,479 | +456,601 | +475,008 | +529,756 |
+
+Up to level 13 each level costs roughly 1.7 times the one before; **from
+level 14 on the cost stops growing** -- every further level adds the same
+fixed amount (a Fighter needs 689,784 for level 14, 979,493 for level 15, and
+so on). Thieves level fastest and Ninjas slowest. The Review Board raises a
+character **one level per visit**, so a character with experience to spare
+needs several visits. (The trainer's character summary shows the experience
+needed for the next level.)
 
 ### 12.3 Status conditions
 
