@@ -79,7 +79,22 @@ public sealed class CharacterRecord
         U8(CharacterFormat.OffAttributes + index, Math.Clamp(value, 1, CharacterFormat.MaxAttribute));
 
     // --- vitals / progression -----------------------------------------------
-    public long Cash { get => U32(CharacterFormat.OffCash); set => U32(CharacterFormat.OffCash, value); }
+    /// <summary>
+    /// The joining purse at +0x14 (uint32): what a recruited NPC brought, already added to the
+    /// party money when it joined. Read-only here: the game never reads it again, so editing it
+    /// would change nothing. The money the game uses is <see cref="PartyLayout.PartyMoneyOffset"/>.
+    /// </summary>
+    public long Purse => U32(CharacterFormat.OffPurse);
+
+    /// <summary>Person id at +0x49 (see <see cref="CharacterFormat.OffPersonId"/>).</summary>
+    public int PersonId => U8(CharacterFormat.OffPersonId);
+
+    /// <summary>
+    /// True for a recruited NPC, false for a character made in <c>FOD.EXE</c> (person id 0xFA or
+    /// above).
+    /// </summary>
+    public bool IsNpc => PersonId < CharacterFormat.FirstCreatedPersonId;
+
     /// <summary>Profession (ARCHTYPE index) at +0x48, clamped to 0..6.</summary>
     public int Profession { get => U8(CharacterFormat.OffProfession); set => U8(CharacterFormat.OffProfession, Math.Clamp(value, 0, 6)); }
 
@@ -211,13 +226,14 @@ public sealed class CharacterRecord
 
     /// <summary>
     /// True when this slot holds a real character — a thin wrapper over <see cref="IsValidRecord"/>,
-    /// the single occupancy test shared with the structural scanner (<c>PartyLocator</c>).
+    /// the single record test shared with both locators (<c>GameLocator</c> and its structural
+    /// fallback <c>PartyLocator</c>).
     /// </summary>
     public bool IsOccupied => IsValidRecord(Bytes, 0);
 
     /// <summary>
     /// The one raw-buffer occupancy test used by both the instance <see cref="IsOccupied"/> and the
-    /// structural <c>PartyLocator</c> scan, so the editor's clamps, the locator's gate and the
+    /// locators, so the editor's clamps, the locators' gate and the
     /// re-scan validity check can never drift apart. True when the
     /// <see cref="CharacterFormat.RecordSize"/>-byte record at <paramref name="offset"/> in
     /// <paramref name="buffer"/> has a well-formed name (1..18 printable-ASCII bytes,

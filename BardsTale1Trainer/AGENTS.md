@@ -121,14 +121,16 @@ anything format-related** and keep those constants the single source of the layo
 - Multi-byte fields are **little-endian**. Attributes (St, IQ, Dx, Cn, Lk) are u16 pairs:
   five **max** at 0x07 then five **current** at 0x11. Inventory is 8 u16 words at 0x25 —
   bit 15 = equipped, low bits = a **1-based** id into `ItemBook.ItemNames` (0 = empty).
-- Spell mastery is four bytes at 0x41, labelled **Magician, Conjurer, Sorcerer, Wizard**.
-  Only byte 1 = Conjurer is confirmed (CHRISTOPHER the Conjurer has byte index 1 = 1). Bytes 0
-  and 2 are **unconfirmed**: a PC hex guide (rpgclassics.com) says the order is Sorcerer,
-  Conjurer, Magician, Wizard, which is also the order the spell list was extracted in. Settle it
-  with a `.TPW` whose Magician and Sorcerer levels differ before you change the labels. If you
-  do change them, change `PartyFormat.SpellClasses`, `SpellLevelIndexForClass`, the `SpellClass`
-  enum values and the FormatCheck pin together. `PartyFormat.SpellLevelIndexForClass`
-  maps a class id to this index; the casting classes are 6=Conjurer, 7=Magician, 8=Sorcerer, 9=Wizard.
+- Spell mastery is four bytes at 0x41 in the order **Sorcerer, Conjurer, Magician, Wizard**
+  (the order of the game's spell table, so `SpellClass` values double as byte indices). It was
+  labelled Magician, Conjurer, Sorcerer, Wizard until checked: byte 1 = Conjurer (CHRISTOPHER,
+  `00 01 00 00`), byte 2 = Magician (OMAR, a level-2 Magician, holds `00 00 01 00` — sample `6.TPW` in
+  Chappell's open-source BTCE 1.6 editor; the same editor's table shows a level-3 Magician
+  levelled in play at `00 00 02 00`), and the full order is
+  given by the RPGClassics PC hex guide and Bard's Tale Online's DOS character-file guide. Bytes 0
+  and 3 are not pinned by a single-art file; see the README. `PartyFormat.SpellClasses`,
+  `SpellLevelIndexForClass`, the `SpellClass` enum values and the FormatCheck pins must change
+  together. The casting classes are 6=Conjurer, 7=Magician, 8=Sorcerer, 9=Wizard.
 - **Spell → art** follows the DOS manual's spell lists, not the trainer's old labels: Magician =
   VOPL … PHDO, YMCA, REST, DEST (enchanting objects); Sorcerer = MIJA … the WIND illusions, SESI,
   SOSI (illusion and awareness). These two were swapped in the `Spellbook`, `ClassBook` and

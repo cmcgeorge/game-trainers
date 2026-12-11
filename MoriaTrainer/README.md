@@ -5,7 +5,8 @@ DOSBox / DOSBox-X), locates the character's stats by **value scanning** (the gam
 DPMI program whose heap address changes every session — there is no static anchor), and lets
 you edit them live — HP, mana, gold, level, experience, the six stats — with a **freeze** table
 that re-writes them every tick. It also ships a **teleport** tab that locates `char_row` /
-`char_col` by relative scanning and writes them to teleport, plus read-only **Maps**,
+`char_col` by relative scanning and teleports the way the game does (moving the player marker in
+the cave grid as well as the two globals), plus read-only **Maps**,
 **Paragraphs** (monster memory), **Items**, and **Reference** (races/classes/spells) tabs.
 
 > Single-player cheat tool for your own game. Nothing here touches other machines or online services.
@@ -39,7 +40,8 @@ with Confirmed / Inferred / Candidate confidence tags. A strategy guide lives in
 6. **Teleport:** on the **Teleport** tab, click **Snapshot Position**, walk one square in a
    cardinal direction in-game, and click the matching **Walked** button. Repeat until two
    candidates remain, pin one as **Col** (it changes on E/W) and one as **Row** (it changes on
-   N/S), then type a target X/Y and click **Teleport**.
+   N/S). Then, on a dungeon level, click **Locate Cave** (shared with the Map Reveal tab), type a
+   target X/Y and click **Teleport**. Teleport while the game is waiting for a command.
 
 ---
 
@@ -56,7 +58,10 @@ pins survivors to a freeze table.
   type a value, narrow by Increased/Decreased/Changed/Unchanged).
 - **Freeze** any pinned value so the game can't move it (e.g. freeze Current HP at max for
   invincibility, freeze Gold at 9,999,999, freeze a drained stat at its max).
-- **Teleport** by writing the located `char_row` / `char_col` globals.
+- **Teleport** the way the game's own teleport does (`misc3.c` `teleport` → `move_rec`): the
+  trainer moves the player marker (`cptr` 1) from your cell to the target cell in `cave[]` and
+  writes the located `char_row` / `char_col` globals. Dungeon levels only; it refuses walls,
+  closed or secret doors, rubble, occupied squares and the town (see *Notes & caveats*).
 - **Map Reveal**: finds the `cave[66][198]` grid by its shape (a border of `BOUNDARY_WALL`, only
   floor or rock inside) and applies the game's own magic mapping to the whole level: walls next to
   a floor get the `pl` bit, cells holding a door, stair or item get `fm`. Each flag byte is read and
@@ -102,7 +107,10 @@ the full reasoning and the image-relative offsets a future COFF-base locator cou
 The teleport feature locates `char_row` / `char_col` (two `int16` globals that track cardinal
 moves) by **relative scanning**: snapshot an unknown-value baseline at Int16, walk one square,
 narrow by Increased/Decreased, repeat until two candidates remain, then disambiguate by which
-direction moves which one.
+direction moves which one. It also needs the cave grid, found by the same shape check as Map
+Reveal, because the game keeps the player in two places: the globals, and the cell whose `cptr`
+is 1. Monsters attack the cell holding that marker (`creature.c`), and a step moves whatever the
+old cell holds (`moria3.c` `move_char` → `move_rec`).
 
 ---
 
@@ -130,7 +138,8 @@ exercise — it can't be smoke-tested headlessly.
 ```
 src/MoriaTrainer/
   Game/        PlayerFormat.cs     player_type offsets, stat encoding, inventory slot indices (types.h/constant.h)
-               CaveFormat.cs       cave_type cell, fval values, dungeon-shape check, whole-level magic mapping
+               CaveFormat.cs       cave_type cell, cptr/fval values, dungeon-shape check, whole-level magic mapping
+               PlayerTeleport.cs   the game's teleport as read-validate-write: move the cptr marker, write char_row/char_col
                InvenType.cs        44-byte inven_type layout and the strict inventory check
                RaceBook.cs         the 8 playable races (player.c race[]: adjustments, hit die, classes)
                ClassBook.cs        the 6 classes (player.c class[]: hit-die bonus, spell stat, skill gains)
@@ -141,7 +150,7 @@ src/MoriaTrainer/
                ParagraphBook.cs    recall-paragraph renderer (mirrors in-game / and l commands)
                ScanGuide.cs        14 guided scan recipes (visible stat -> memory field + width + range)
   ViewModels/  MainViewModel       root: process attach, value scanner, freeze table, poll loop, guided scans
-               TeleportViewModel   relative-scan teleport (locates char_row/char_col, writes them)
+               TeleportViewModel   relative-scan teleport (locates char_row/char_col; teleports via PlayerTeleport)
                ParagraphsViewModel monster-memory reference (filter + recall text)
                ItemsViewModel      item-category reference (filter + ego/crowns/flags)
                MapsViewModel       51-level descent reference (selectable detail, jump-to-Balrog)
@@ -173,13 +182,25 @@ library rather than being duplicated here.
   experience are 32-bit.
 - **Edits take effect** the next time the game reads the field (e.g. opening the `C` character
   screen, or the next combat round for HP).
-- **Teleport** writes the raw `char_row` / `char_col` globals; the engine redraws the player on
-  the new cell next frame. Walking into a wall or a monster after a teleport still triggers the
-  normal collision/tunnel/attack logic. It does **not** move the player marker in `cave[]`
-  (the game's own teleport does), so a monster stepping onto your old square can still attack you.
+- **Teleport** does what the game's own teleport does to memory: it moves the player marker in
+  `cave[]` (old cell `cptr` 0, target cell `cptr` 1), clears the lamp-light bit (`tl`) on the
+  3 × 3 round the old square, and writes `char_col` / `char_row`. Before writing it re-reads the
+  globals and the grid and refuses (writing nothing) unless the grid is a dungeon level, the
+  marker is on the globals' square and nowhere else, and the target is inside the permanent wall,
+  is floor you can stand on (dark, lit or corridor floor; open doors are corridor floor) and holds
+  no creature. Objects, stairs and traps on the target are allowed, as in the game; a trap is not
+  set off by landing on it. A failed write is rolled back without ever leaving two markers.
+  The rest of the game's teleport is redrawing, which the game does on your next step: the view
+  recentres and your lamp lights the new square then, so the screen may not change until you move.
+- **No teleport in the town.** The town is a 22 × 66 corner of the same array (`generate.c`), not a
+  dungeon-shaped grid, so the cave locator cannot find it and the teleport refuses there.
+- **Saves keep the grid as it is.** A save made after a teleport by an older version of this
+  trainer (which wrote only the globals) still holds the stray marker, and reloading it adds the
+  real one back beside it; the teleport refuses that level until you change level.
 - **Layouts:** `player_type`, `cave_type` and `inven_type` offsets are computed from the UMoria
   5.5.2 source for the DJGPP build and pinned by the harness; they have not yet been read off a
   running game.
-- **Tested logic:** the game-knowledge layer and the scan helpers are verified by `FormatCheck`.
-  The live attach/scan/teleport path needs the game running to exercise.
+- **Tested logic:** the game-knowledge layer, the scan helpers and the teleport's checks, write
+  order and rollback (over a synthetic cave grid) are verified by `FormatCheck`. The live
+  attach/scan/teleport path needs the game running to exercise.
 - Requires the **.NET 8 SDK** to build and **Windows** (WPF + memory APIs).

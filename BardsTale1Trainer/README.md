@@ -164,7 +164,7 @@ All multi-byte fields are little-endian. Offsets are record-relative (add `0x10`
 | `0x35` | 4 | Experience (u32) |
 | `0x39` | 4 | Gold (u32) |
 | `0x3D` / `0x3F` | 2 / 2 | Level / level max (u16) |
-| `0x41` | 4 | Spell mastery level (0–7) per art, labelled Magician, Conjurer, Sorcerer, Wizard — only Conjurer (byte 1) is confirmed; bytes 0 and 2 may be Sorcerer and Magician (see below) |
+| `0x41` | 4 | Spell mastery level (0–7) per art, in the order **Sorcerer, Conjurer, Magician, Wizard** (see below) |
 | `0x59` | 1 | Race (0=Human 1=Elf 2=Dwarf 3=Hobbit 4=Half-Elf 5=Half-Orc 6=Gnome) |
 
 The friendly editors cover all of the above; the **Raw Bytes** tab annotates each known
@@ -196,14 +196,32 @@ Wind illusions, Second Sight, Sorcerer Sight). Earlier versions had these two ar
 swapped. The spell list, as it was extracted from the data segment, runs Sorcerer,
 Conjurer, Magician, Wizard.
 
-**Spell-level bytes — open question.** The four bytes at `0x41` are labelled Magician,
-Conjurer, Sorcerer, Wizard, but only byte 1 (Conjurer) is confirmed: CHRISTOPHER, a
-level-2 Conjurer, holds `00 01 00 00`. A PC hex-editing guide (rpgclassics.com, 2005)
-gives the order **Sorcerer, Conjurer, Magician, Wizard**, which is also the order of the
-spell table, so bytes 0 and 2 may be swapped. The labels stay as they are until a
-character whose Magician and Sorcerer levels differ (a pure Magician, say) settles it.
-Until then, check with the **Raw Bytes** tab before you rely on the Magician or
-Sorcerer spell-level editor.
+**Spell-level bytes.** The four bytes at `0x41` run **Sorcerer, Conjurer, Magician,
+Wizard** — the same order as the game's spell table. Earlier versions labelled them
+Magician, Conjurer, Sorcerer, Wizard (the spell-table order with two school names
+swapped), so the "Magician" editor actually changed the Sorcerer byte. The order is now
+pinned by:
+
+- **Character files.** CHRISTOPHER, a level-2 Conjurer, holds `00 01 00 00`. OMAR, a
+  level-2 Magician (sample `6.TPW` shipped with Michael Chappell's open-source BTCE 1.6
+  editor), holds `00 00 01 00`; MERLIN, a level-2 Conjurer from the same set, holds
+  `00 01 00 00`. BTCE's published table of the author's DOSBox characters shows a
+  level-3 Magician (GOLDMOON, in a party with 46 battles fought, so levelled in play)
+  at `00 00 02 00`.
+- **Two community format guides**, which give the full order: the RPGClassics PC
+  hex-editing guide (2005: "Spell Level in order: Sorcerer, Conjurer, Magician, Wizard")
+  and Bard's Tale Online's PC/DOS character-file guide (`.TPW` offsets `0x51`–`0x54`:
+  "Odd that it's not Co Ma So Wi, but this is the order they are stored"). BTCE's record
+  struct uses the same order.
+
+One older table (Bard's Tale Online's `bt1-msdos-character_file_format`, from
+bardstale.de) puts Conjurer, Magician, Sorcerer, Wizard at `.TPW` offsets 82–85. It agrees
+on Conjurer and Magician but puts Wizard one byte past the block, at record `0x45`, and
+level-13 Wizards hold `07 07 07 07` at `0x41` and `00` at `0x45`, so that table is off.
+**Still unconfirmed:** no unedited character file seen pins byte 0 or byte 3 on its own
+(every Sorcerer and Wizard seen holds 7 in all four), so byte 0 = Sorcerer and byte 3 =
+Wizard rest on the two guides and on bytes 1 and 2 being taken. The game's own code was
+not examined (no `BARD.EXE` was available).
 
 ### The bestiary (and what's still undecoded)
 

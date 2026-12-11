@@ -541,18 +541,26 @@ and the 8 January "Elvis" easter egg is documented for *Play the World* regicide
 | **Infinite map trading** | Selling your map to the same AI over and over. | **[Reported]** — CivFanatics Hall of Fame rules |
 | **Pop-rushing with joined workers** | Join cheap workers to a city, then hurry by forced labour (Despotism/Communism/Feudalism/Fascism) to spend their population. CivFanatics' competitions treat this "worker dog-piling" as an exploit. | **[Reported]** — CivFanatics |
 | **Scientific leader → great wonder** | A scientific leader can hurry any improvement, **including a great wonder**, in the city he stands in. | **[Verified]** — Civilopedia (Leaders) and CivFanatics FAQ |
+| **Military leader rush restrictions** | A military leader can hurry ordinary improvements and small wonders (or form an army), but **cannot hurry great wonders** (see §4.6). | **[Verified]** — Civilopedia, executable disassembly (`Unit_can_hurry_production`), and CivFanatics FAQ |
 | **Unique-unit golden age on demand** | Choose when to trigger your golden age by holding your unique unit back until you need it; one win against another civ starts it. | **[Verified]** — Civilopedia (Golden Age) |
 
 ### 9.3 Save and file tricks
 
+- **Treasury memory obfuscation:** If searching for treasury with an external memory scanner (like Cheat Engine)
+  rather than a dedicated trainer, direct value searches will fail. Civ3 stores treasury split across two 32-bit
+  integers (`Gold_Decrement` and `Gold_Encoded`) whose sum equals displayed gold; the decrement is initialized
+  with a session-specific negative salt. To locate it with a generic scanner, start with an *unknown initial value*
+  scan and narrow by *increased* / *decreased* across turns after buying or selling. Memory writes must update
+  only `Gold_Encoded` (`target_gold - Gold_Decrement`) to avoid corruption. **[Verified]** — confirmed by executable
+  disassembly and memory layout in this repository's trainer.
 - **Saves** go to `Conquests\Saves`; the game also autosaves. Reloading to change an outcome works
   (competitions ban it). **[Verified]** — standard behaviour; `conquests.ini` records the latest save.
 - **Replay a map:** note the world **seed** or use **Play Last World** to retry the same start with the
   same settings. **[Verified]** — v1.20 readme.
 - **Difficulty** is the biggest lever: Chieftain gives four content citizens per city and an AI that
-  pays twice what you pay; Sid gives the AI extra settlers, units and a 60% discount (§7.2).
+  pays twice what you pay; Sid gives the AI extra settlers, units and a 60% discount (§7.2). **[Verified]** — Civilopedia and editor help.
 - **Your own rules:** the shipped *Cheaper Upgrades* or *No Civ Traits* rule sets, or your own `.biq`,
-  change the game without any patching.
+  change the game without any patching. **[Verified]** — editor help and shipped rules files.
 
 For direct memory/save editing, see the [Civilization III: Conquests trainer](../Civilization3ConquestsTrainer/README.md).
 

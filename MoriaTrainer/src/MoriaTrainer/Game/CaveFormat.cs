@@ -35,12 +35,24 @@ public static class CaveFormat
     /// <summary><c>tl</c>: temporary light (the player's lamp).</summary>
     public const byte FlagTl = 0x08;
 
+    // --- cptr values (constant.h MIN_MONIX) --------------------------------------
+    /// <summary><c>cptr</c> of a cell with no creature on it.</summary>
+    public const byte CptrNone = 0;
+
+    /// <summary>
+    /// <c>cptr</c> of the player's own cell: <c>m_list</c> index 1 is the player, monsters start at
+    /// <c>MIN_MONIX</c> 2 (<c>constant.h</c>). Monsters attack whichever cell holds it
+    /// (<c>creature.c</c> <c>make_move</c>: <c>if (c_ptr-&gt;cptr == 1) make_attack(monptr)</c>).
+    /// </summary>
+    public const byte CptrPlayer = 1;
+
     // --- fval values (constant.h) ----------------------------------------------
     public const byte FvalNullWall     = 0;
     public const byte FvalDarkFloor    = 1;
     public const byte FvalLightFloor   = 2;
-    public const byte FvalCorrFloor    = 3;
-    public const byte FvalBlockedFloor = 4;  // corridor square holding a door or rubble
+    public const byte FvalCorrFloor    = 3;  // corridors, and open or broken doors (generate.c place_open_door)
+    public const byte FvalBlockedFloor = 4;  // closed/locked/stuck/secret door or rubble
+    public const byte FvalMaxOpenSpace = 3;  // MAX_OPEN_SPACE: the player can stand on fval <= 3
     public const byte FvalMaxCaveFloor = 4;  // MAX_CAVE_FLOOR: fval <= 4 is floor
     public const byte FvalTmp1Wall     = 8;  // only during generation
     public const byte FvalTmp2Wall     = 9;  // only during generation
@@ -48,6 +60,16 @@ public static class CaveFormat
     public const byte FvalMagmaWall    = 13;
     public const byte FvalQuartzWall   = 14;
     public const byte FvalBoundaryWall = 15; // the permanent wall around the level (generate.c place_boundary)
+
+    // --- the town (generate.c generate_cave) ----------------------------------------
+    /// <summary>
+    /// Rows the town uses: <c>cur_height = SCREEN_HEIGHT</c> (22). The town is the top-left 22 × 66 corner of
+    /// the same <c>cave</c> array (same 198-cell row stride); <c>blank_cave</c> zeroes the rest.
+    /// </summary>
+    public const int TownRows = 22;
+
+    /// <summary>Columns the town uses: <c>cur_width = SCREEN_WIDTH</c> (66).</summary>
+    public const int TownCols = 66;
 
     /// <summary>Byte offset of cell (<paramref name="row"/>, <paramref name="col"/>) within the grid.</summary>
     public static int CellOffset(int row, int col) => (row * PlayerFormat.CaveCols + col) * PlayerFormat.CaveCellSize;
@@ -59,6 +81,37 @@ public static class CaveFormat
     /// </summary>
     public static bool IsInteriorTerrain(byte fval) =>
         fval is >= FvalDarkFloor and <= FvalMaxCaveFloor or >= FvalGraniteWall and <= FvalQuartzWall;
+
+    /// <summary>
+    /// True for terrain the player can stand on: dark, lit or corridor floor (1..3; open and broken doors
+    /// are corridor floor). The game's own teleports refuse <c>fval &gt;= MIN_CLOSED_SPACE</c> (4)
+    /// (<c>misc3.c</c> <c>teleport</c>, <c>spells.c</c> <c>teleport_to</c>) and a step needs
+    /// <c>fval &lt;= MAX_OPEN_SPACE</c> (<c>moria3.c</c> <c>move_char</c>). <c>NULL_WALL</c> (0) satisfies
+    /// the game's test but never survives <c>fill_cave</c>, so it is refused here.
+    /// </summary>
+    public static bool IsOpenFloor(byte fval) => fval is >= FvalDarkFloor and <= FvalMaxOpenSpace;
+
+    /// <summary>
+    /// True when (<paramref name="row"/>, <paramref name="col"/>) is inside a dungeon level's permanent wall —
+    /// the game's <c>in_bounds</c> (<c>misc1.c</c>) with <c>cur_height</c> 66 and <c>cur_width</c> 198.
+    /// </summary>
+    public static bool IsInsideDungeon(int row, int col) =>
+        row > 0 && row < PlayerFormat.CaveRows - 1 && col > 0 && col < PlayerFormat.CaveCols - 1;
+
+    /// <summary>A short name for an <c>fval</c>, for refusal messages.</summary>
+    public static string DescribeFval(byte fval) => fval switch
+    {
+        FvalNullWall     => "blank (NULL_WALL)",
+        FvalDarkFloor    => "dark floor",
+        FvalLightFloor   => "lit floor",
+        FvalCorrFloor    => "corridor floor",
+        FvalBlockedFloor => "a closed or secret door or rubble",
+        FvalGraniteWall  => "a granite wall",
+        FvalMagmaWall    => "a magma vein",
+        FvalQuartzWall   => "a quartz vein",
+        FvalBoundaryWall => "the permanent wall",
+        _                => $"terrain {fval}",
+    };
 
     /// <summary>
     /// True when <paramref name="grid"/> (at least <see cref="PlayerFormat.CaveBytes"/> bytes) is the cave

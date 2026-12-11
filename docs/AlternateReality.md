@@ -1238,7 +1238,8 @@ For direct memory/save editing, see the [Alternate Reality trainer](../Alternate
   names, the building names and their squares, and the potion colour/taste/sip data quoted in this guide
   were read from the program itself. None of the game's data is reproduced beyond names and coordinates.
 * [Alternate Reality trainer — reverse-engineering notes](../AlternateRealityTrainer/docs/ReverseEngineering.md)
-  (file formats, live tests, the decoded street map, the debugger strings, the absence of copy protection).
+  (file formats, live tests, the decoded street map, the location-ID → building-name table at `CITY.EXE`
+  file offset `0x21C6C`, the debugger strings, the absence of copy protection).
 * [Alternate Reality trainer — strategy guide](../AlternateRealityTrainer/docs/StrategyGuide.md) and
   [city map](../AlternateRealityTrainer/docs/city-map.svg).
 * `alternate.txt`, a hint file distributed with this copy of the game. It is a scene-edited text derived

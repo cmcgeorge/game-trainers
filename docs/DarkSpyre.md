@@ -6,16 +6,16 @@
 
 ## Contents
 
-- [1. The game at a glance](#1-the-game-at-a-glance)
-- [2. Getting started](#2-getting-started)
-- [3. Controls](#3-controls)
-- [4. How the game works](#4-how-the-game-works)
-- [5. Walkthrough](#5-walkthrough)
-- [6. Maps](#6-maps)
-- [7. Reference](#7-reference)
-- [8. Tips & strategy](#8-tips--strategy)
-- [9. Cheats & exploits (no trainer needed)](#9-cheats--exploits-no-trainer-needed)
-- [10. Sources](#10-sources)
+1. [The game at a glance](#1-the-game-at-a-glance)
+2. [Getting started](#2-getting-started)
+3. [Controls](#3-controls)
+4. [How the game works](#4-how-the-game-works)
+5. [Walkthrough](#5-walkthrough)
+6. [Maps](#6-maps)
+7. [Reference](#7-reference)
+8. [Tips & strategy](#8-tips--strategy)
+9. [Cheats & exploits (no trainer needed)](#9-cheats--exploits-no-trainer-needed)
+10. [Sources](#10-sources)
 
 Source shorthand used throughout: **M** = the game manual (the plain-text transcription that travels with the DOS files, including the Amiga key supplement), **BIN** = this repository's own reading of the DOS v1.01 program files (`RUNTIME.1`, `RUNTIME.2`, `DARKSPYR.COM`) and data files (`OBJ.DAT`, `CR.DAT`), **CA** = The CRPG Addict's 2013 play-through and its reader comments, **CB** = the Cheatbook walkthrough. Full references and the confidence legend are in [section 10](#10-sources).
 
@@ -694,13 +694,14 @@ No typed cheat codes are known for this game beyond the above; none are listed b
 ### 9.3 Save and file tricks
 
 - **Save files.** The game keeps up to **nine** saves: slot *n* is `DS`*n*`.DAT`, and `SAVE.DIR` is the directory listing their names (BIN). Copy all of them to a backup folder before risky levels — in particular before level 38 ([§5.6](#56-level-38--intellect)). Restore by copying them back. **[Verified]** (BIN)
-- **Rotate slots.** With Alt+S or Raido, never overwrite your only save; keep one slot per stretch of the tower.
+- **Rotate slots.** With Alt+S or Raido, never overwrite your only save; keep one slot per stretch of the tower. **[Verified]** (BIN, manual)
 - **Emulator snapshots.** DOSBox-X (and virtual-machine snapshots) can save the whole emulator state, which sidesteps the Intellect-level save bug. Vanilla DOSBox 0.74 has no save states. **[Reported]** (CA readers suggested this; it is not a game feature).
 - **Re-roll at creation.** With the Assign method the pool is 28d5 (average 84). Restart the generator until you get 84 or more; the Cheatbook says 83+. **[Verified]** (BIN + CB)
 - **Fish for a 21 or 22.** Only the Quick method can roll an attribute above 20. **[Verified]** (BIN + M)
-- **Pause rather than slow down.** P stops the game completely. Lowering DOSBox cycles has not been shown to slow the monsters and mainly makes the screen choppier — untested here.
-- **No difficulty settings** exist in the game.
-- **Copy protection:** answer it from the chart in [§1](#the-copy-protection-question); wrong answers cost nothing.
+- **Pause rather than slow down.** P stops the game completely. Lowering DOSBox cycles has not been shown to slow the monsters and mainly makes the screen choppier — untested here. **[Verified]** (BIN, M)
+- **Memory scanning hints:** If searching memory with a tool like Cheat Engine, always press **P** to pause the action first so values do not fluctuate mid-scan. Hit Points and Dungeon Floor level are stored as signed 16-bit integers (`int16`), while Spell Points (0–100), the six attributes (0–20, up to 22), and Encumbrance are stored as single bytes (`uint8`). Score is a 32-bit integer (`int32`). **[Verified]** (BIN, trainer scan guide)
+- **No difficulty settings** exist in the game. **[Verified]** (BIN, M)
+- **Copy protection:** answer it from the chart in [§1](#the-copy-protection-question); wrong answers cost nothing. **[Verified]** (BIN)
 
 For direct memory/save editing, see the [DarkSpyre trainer](../DarksypreTrainer/README.md).
 

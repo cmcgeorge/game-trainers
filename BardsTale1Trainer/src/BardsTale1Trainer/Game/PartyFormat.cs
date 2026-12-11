@@ -62,14 +62,24 @@ public static class PartyFormat
     public const int OffLevelMax = 0x3F;       // u16 (best-effort: highest level attained?)
 
     /// <summary>
-    /// Four spell-class levels (0–7), one byte each, labelled Magician, Conjurer, Sorcerer,
-    /// Wizard. Byte 1 = Conjurer is confirmed (CHRISTOPHER-64.TPW, a level-2 Conjurer, holds
-    /// 00 01 00 00); byte 3 = Wizard is assumed. Bytes 0 and 2 are <b>unconfirmed</b>: a PC
-    /// hex-editing guide (rpgclassics.com, 2005) gives the order Sorcerer, Conjurer, Magician,
-    /// Wizard, and the spell list extracted from the data segment runs in that order too —
-    /// so the Magician and Sorcerer labels may be swapped. Neither source was
-    /// checked against a character whose Magician and Sorcerer levels differ, so the
-    /// labels are left as they were until one is.
+    /// Four spell-class levels (0–7), one byte each, in the order <b>Sorcerer, Conjurer,
+    /// Magician, Wizard</b> — the same order as the game's own spell table in the data
+    /// segment. Evidence:
+    /// <list type="bullet">
+    /// <item>byte 1 = Conjurer: CHRISTOPHER-64.TPW (level-2 Conjurer) holds 00 01 00 00;</item>
+    /// <item>byte 2 = Magician: a level-2 Magician ("OMAR", sample 6.TPW in Michael
+    /// Chappell's open-source BTCE 1.6 editor) holds 00 00 01 00, and the same editor's table
+    /// of the author's DOSBox characters shows a level-3 Magician, levelled in play, at
+    /// 00 00 02 00;</item>
+    /// <item>the full order is given by two community guides, the RPGClassics PC hex guide (2005) and
+    /// Bard's Tale Online's PC/DOS character-file guide (file offsets 0x51–0x54, "Odd that
+    /// it's not Co Ma So Wi, but this is the order they are stored"), and BTCE's record
+    /// struct uses it.</item>
+    /// </list>
+    /// Byte 0 = Sorcerer and byte 3 = Wizard are not pinned by a single-art character file
+    /// (every Sorcerer/Wizard seen has 7 in all four); they follow from the sources above
+    /// and from bytes 1 and 2. The trainer used to label byte 0 "Magician" and byte 2
+    /// "Sorcerer" — the spell-table order with the two school names swapped.
     /// </summary>
     public const int OffSpellLevels = 0x41;    // 4 bytes -> 0x41..0x44
     public const int SpellClassCount = 4;
@@ -122,22 +132,22 @@ public static class PartyFormat
         { "Human", "Elf", "Dwarf", "Hobbit", "Half-Elf", "Half-Orc", "Gnome" };
 
     /// <summary>Labels of the four spell-level bytes at <see cref="OffSpellLevels"/>, in byte
-    /// order. Only index 1 (Conjurer) is confirmed; 0 and 2 may be swapped (see there).</summary>
-    public static readonly string[] SpellClasses = { "Magician", "Conjurer", "Sorcerer", "Wizard" };
+    /// order (evidence there). Index = <see cref="SpellClass"/> value.</summary>
+    public static readonly string[] SpellClasses = { "Sorcerer", "Conjurer", "Magician", "Wizard" };
 
     public static string ClassName(int c) => c >= 0 && c < Classes.Length ? Classes[c] : $"?({c})";
     public static string RaceName(int r) => r >= 0 && r < Races.Length ? Races[r] : $"?({r})";
 
     /// <summary>
     /// Index into the four spell-level bytes for a caster class, or -1 for non-casters.
-    /// Class ids: 6=Conjurer, 7=Magician, 8=Sorcerer, 9=Wizard; byte order as labelled in
-    /// <see cref="SpellClasses"/> (Magician/Sorcerer unconfirmed — see <see cref="OffSpellLevels"/>).
+    /// Class ids: 6=Conjurer, 7=Magician, 8=Sorcerer, 9=Wizard; byte order as in
+    /// <see cref="SpellClasses"/> (Sorcerer, Conjurer, Magician, Wizard — see <see cref="OffSpellLevels"/>).
     /// </summary>
     public static int SpellLevelIndexForClass(int classId) => classId switch
     {
         6 => 1,   // Conjurer
-        7 => 0,   // Magician
-        8 => 2,   // Sorcerer
+        7 => 2,   // Magician (OMAR, a level-2 Magician, holds 00 00 01 00)
+        8 => 0,   // Sorcerer
         9 => 3,   // Wizard
         _ => -1,
     };

@@ -23,7 +23,10 @@ internal sealed class Program
         TestItemBook();
         TestCharacterRecordRoundTrip();
         TestIsValidRecord();
-        TestLocator();
+        TestPartyLayout();
+        TestGameLocator();
+        TestStructuralFallback();
+        TestWriteGuardsAndRefresh();
         TestLocatorEmptyMemory();
         TestLocatorCancellation();
         TestInventoryRemoval();
@@ -43,12 +46,13 @@ internal sealed class Program
 
     private static byte[] MakeRecord(string name, int[] attrs, int con, int maxCon,
         int rank = 1, int profession = 0, int cash = 0, int itemCount = 0,
-        long xp = 0, long nextLvlXp = 1500, int sex = 1)
+        long xp = 0, long nextLvlXp = 1500, int sex = 1, int personId = CharacterFormat.FirstCreatedPersonId)
     {
         var buf = new byte[CharacterFormat.RecordSize];
         var nameBytes = System.Text.Encoding.ASCII.GetBytes(name);
         Array.Copy(nameBytes, 0, buf, CharacterFormat.OffName, Math.Min(nameBytes.Length, CharacterFormat.NameFieldLength - 1));
-        WriteU32(buf, CharacterFormat.OffCash, (uint)cash);
+        WriteU32(buf, CharacterFormat.OffPurse, (uint)cash);
+        buf[CharacterFormat.OffPersonId] = (byte)personId;
         for (int i = 0; i < 7 && i < attrs.Length; i++)
             buf[CharacterFormat.OffAttributes + i] = (byte)attrs[i];
         buf[CharacterFormat.OffProfession] = (byte)profession;
@@ -85,9 +89,11 @@ internal sealed class Program
     {
         Console.WriteLine("Format constants");
         Check(CharacterFormat.RecordSize == 332, "RecordSize == 332");
-        Check(CharacterFormat.MaxSlots == 3, "MaxSlots == 3");
         Check(CharacterFormat.OffName == 0x00, "OffName == 0x00");
-        Check(CharacterFormat.OffCash == 0x14, "OffCash == 0x14");
+        // +0x14 is the purse an NPC brings (KEH 0xD87A adds it to the party pool), not spendable cash.
+        Check(CharacterFormat.OffPurse == 0x14, "OffPurse == 0x14 (NPC joining purse, KEH 0xD87A)");
+        Check(CharacterFormat.OffPersonId == 0x49, "OffPersonId == 0x49 (KEH flags index 0xD88F, 0x10470)");
+        Check(CharacterFormat.FirstCreatedPersonId == 0xFA, "Created characters get person id 0xFA + i (FOD 0x0404)");
         Check(CharacterFormat.OffAttributes == 0x18, "OffAttributes == 0x18");
         Check(CharacterFormat.AttributeCount == 7, "AttributeCount == 7");
         // Pinned to the code (unpacked images). An earlier table had CON at +0x23, AC at +0x44,
@@ -128,9 +134,11 @@ internal sealed class Program
         Check(CharacterFormat.SkillCount == 32, "SkillCount == 32");
         Check(CharacterFormat.OffSkills + CharacterFormat.SkillCount == 0x44, "Skills end at +0x44");
 
-        // The game's roster is 5 slots (KEH.EXE 0x70F2: cmp i,5); the locator scans 3.
+        // The game's roster is 5 slots (KEH.EXE 0x70F2: cmp i,5) and the trainer now reads all five.
+        // (Two checks here used to pin a 3-slot locator window, MaxSlots == 3; that window was the
+        // bug that hid a fourth and fifth member, and the constant is gone.)
         Check(CharacterFormat.RosterSlots == 5, "RosterSlots == 5 (party of up to 5)");
-        Check(CharacterFormat.MaxSlots == 3, "Locator window MaxSlots == 3");
+        Check(CharacterFormat.RosterBytes == 5 * 332, "RosterBytes == 1,660");
         Check(CharacterFormat.AttributeFullNames[4] == "Aptitude", "AttributeFullNames[4] == Aptitude");
 
         Check(GameFacts.MainExeSize == 78_403, "KEH.EXE is 78,403 bytes");
@@ -235,14 +243,15 @@ internal sealed class Program
     {
         Console.WriteLine("CharacterRecord round-trip");
         var buf = MakeRecord("TestChar", new[] { 15, 16, 14, 12, 13, 11, 17 }, 20, 25,
-            rank: 5, profession: 1, cash: 1234, itemCount: 0, xp: 5000, nextLvlXp: 200_000);
+            rank: 5, profession: 1, cash: 1234, itemCount: 0, xp: 5000, nextLvlXp: 200_000, personId: 41);
         buf[CharacterFormat.OffSkills + 20] = 3;   // Brawling
         var rec = new CharacterRecord(buf);
 
         Check(rec.Name == "TestChar", "Name round-trip");
         Check(rec.GetAttribute(0) == 15, "ST round-trip");
         Check(rec.GetAttribute(6) == 17, "LK round-trip");
-        Check(rec.Cash == 1234, "Cash round-trip");
+        Check(rec.Purse == 1234, "Joining purse (+0x14) reads back");
+        Check(rec.PersonId == 41 && rec.IsNpc, "Person id 41 is an NPC");
         Check(rec.Con == 20, "Con round-trip");
         Check(rec.MaxCon == 25, "MaxCon round-trip");
         Check(rec.Rank == 5, "Rank round-trip");
@@ -253,9 +262,7 @@ internal sealed class Program
         Check(rec.Experience == 5000, "Experience round-trip");
         Check(rec.NextLevelXp == 200_000, "NextLevelXp round-trip (uint32, past 65535)");
 
-        // Write back
-        rec.Cash = 99999;
-        Check(rec.Cash == 99999, "Cash write");
+        // Write back (the purse has no setter: the game never reads it after the NPC joins)
         rec.SetAttribute(0, 20);
         Check(rec.GetAttribute(0) == 20, "ST write");
         rec.Con = 25;
@@ -533,9 +540,33 @@ internal sealed class Program
         }
         else Console.WriteLine("  (skipped: ARCHTYPE not found)");
 
-        var party = PartyLocator.Find(new FakeMemorySource(d));
-        Check(party != null && party.Members.Count == 3 && party.Members[2].Record.Name == "Ignatz Krebs",
-            "PartyLocator finds the three DISK1 characters");
+        // The save header: DISK1 is a verbatim image of KEH's DS:0xBEEA block.
+        int Hdr(int dsOffset) => dsOffset - PartyLayout.SaveBlockOffset;
+        long money = PartyLayout.ReadMoney(d.AsSpan(Hdr(PartyLayout.PartyMoneyOffset)));
+        Check(d.Length == PartyLayout.SaveBlockLength, "DISK1 is exactly one save block (0xEC0 bytes)");
+        Check(money == 175, "DISK1 party money (block +0x0E) is $175");
+        Check(money == PartyLayout.NewGameMoney + ojnab.Purse + junior.Purse + ignatz.Purse,
+            "$175 = the new-game $100 + the purses Junior (25) and Ignatz (50) brought when they joined (KEH 0xD87A)");
+        Check(d[Hdr(PartyLayout.PartyCountOffset)] == 3 && d.Skip(Hdr(PartyLayout.MarchingOrderOffset)).Take(3).SequenceEqual(new byte[] { 0, 1, 2 }),
+            "DISK1 party count 3, marching order 0, 1, 2");
+        Check(ojnab.PersonId == 250 && junior.PersonId == 41 && ignatz.PersonId == 40, "DISK1 person ids (+0x49): 250, 41, 40");
+        Check(!ojnab.IsNpc && junior.IsNpc && ignatz.IsNpc, "Ojnab Bob was created; Junior and Ignatz are recruited NPCs");
+        int flags = Hdr(PartyLayout.PersonFlagsOffset);
+        Check((d[flags + 250] & 1) != 0 && (d[flags + 41] & 1) != 0 && (d[flags + 40] & 1) != 0 && (d[flags + 250] & 2) != 0,
+            "Person flags: all three in the party (bit 0); Ojnab Bob dead (bit 1)");
+        foreach (var other in GameFacts.SaveFiles.Skip(1))
+        {
+            if (!File.Exists(P(other))) continue;
+            var o = File.ReadAllBytes(P(other));
+            Check(PartyLayout.ReadMoney(o.AsSpan(0x0E)) == PartyLayout.NewGameMoney && o[0x31] == 1,
+                $"{other} (a fresh game: Ojnab Bob alone) has the new-game $100");
+        }
+
+        // A copy of the save file is found by the structural fallback only, and labelled as a copy.
+        var party = GameLocator.Locate(new FakeMemorySource(d)).Party;
+        Check(party != null && party.Method == LocateMethod.StructuralSaveImage && party.Members.Count == 3
+              && party.Members[2].Record.Name == "Ignatz Krebs" && party.PartyMoney == 175,
+            "DISK1's bytes alone: found by the fallback as a save-file copy (3 members, $175), not as the game");
 
         // Executables (sizes the RE notes quote; both EXEPACK: no relocations, "RB" at CS:0x10).
         foreach (var (name, size) in new[] { (GameFacts.MainExe, GameFacts.MainExeSize), (GameFacts.CreationExe, GameFacts.CreationExeSize) })
@@ -549,6 +580,188 @@ internal sealed class Program
             Check((x[6] | (x[7] << 8)) == 0 && sig + 1 < x.Length && x[sig] == (byte)'R' && x[sig + 1] == (byte)'B',
                 $"{name} is EXEPACK-compressed");
         }
+
+        TestKehImage(P(GameFacts.MainExe), d);
+        TestFodImage(P(GameFacts.CreationExe));
+    }
+
+    // --- the executables' own instructions ----------------------------------------
+    /// <summary>
+    /// Unpacks an EXEPACK executable (backward B0 fill / B2 copy commands, low bit = last). The
+    /// packed data is copied first, because EXEPACK expands in place and leaves the prefix it never
+    /// reaches where it already is. Returns the image and the real entry point, or null.
+    /// </summary>
+    private static (byte[] Image, int Entry)? UnpackExepack(byte[] exe)
+    {
+        int U16(byte[] b, int o) => b[o] | (b[o + 1] << 8);
+        int header = U16(exe, 8) * 16;
+        int cs = U16(exe, 0x16);
+        var img = exe.AsSpan(header).ToArray();
+        int o = cs * 16;
+        if (o + 16 > img.Length) return null;
+        int ip = U16(img, o), realCs = U16(img, o + 2), destLen = U16(img, o + 12) * 16;
+        var output = new byte[destLen];
+        Array.Copy(img, output, Math.Min(o, destLen));
+        int src = o - 1, dst = destLen - 1;
+        while (src > 0 && img[src] == 0xFF) src--;
+        while (true)
+        {
+            if (src < 2) return null;
+            int cmd = img[src--];
+            int length = (img[src] << 8) | img[src - 1];
+            src -= 2;
+            if ((cmd & 0xFE) == 0xB0)
+            {
+                byte v = img[src--];
+                for (int k = 0; k < length; k++) output[dst--] = v;
+            }
+            else if ((cmd & 0xFE) == 0xB2)
+            {
+                for (int k = 0; k < length; k++) output[dst--] = img[src--];
+            }
+            else return null;
+            if ((cmd & 1) != 0) break;
+        }
+        return (output, realCs * 16 + ip);
+    }
+
+    private static bool BytesAt(byte[] image, int address, string hex)
+    {
+        var want = Convert.FromHexString(hex.Replace(" ", ""));
+        return address + want.Length <= image.Length && image.AsSpan(address, want.Length).SequenceEqual(want);
+    }
+
+    /// <summary>The little-endian word at <paramref name="address"/> — an instruction's immediate or displacement.</summary>
+    private static int W(byte[] image, int address) => image[address] | (image[address + 1] << 8);
+
+    private static int Occurrences(byte[] haystack, byte[] needle)
+    {
+        int n = 0;
+        for (int i = haystack.AsSpan().IndexOf(needle); i >= 0;)
+        {
+            n++;
+            int next = haystack.AsSpan(i + 1).IndexOf(needle);
+            i = next < 0 ? -1 : i + 1 + next;
+        }
+        return n;
+    }
+
+    /// <summary>Pins PartyLayout to KEH.EXE's own instructions and literals, and runs the locator over its real image.</summary>
+    private static void TestKehImage(string path, byte[] disk1)
+    {
+        if (!File.Exists(path)) { Console.WriteLine("  (skipped: KEH.EXE not found)"); return; }
+        var packed = File.ReadAllBytes(path);
+        var unpacked = UnpackExepack(packed);
+        Check(unpacked != null && unpacked.Value.Image.Length == 118_992, "KEH.EXE unpacks to 118,992 bytes");
+        if (unpacked == null) return;
+        var (k, entry) = unpacked.Value;
+        int dg = PartyLayout.DgroupImageOffset;
+
+        // The data group, and the BSS the party lives in.
+        Check(entry == 0xE688 && BytesAt(k, entry, "B4 30 CD 21"), "Entry 0000:E688 (MSC startup: DOS version check)");
+        Check(BytesAt(k, 0xE692, "BF 24 11") && BytesAt(k, 0xE6A5, "8E D7"), "0xE692 mov di,0x1124 / mov ss,di: DGROUP = paragraph 0x1124");
+        Check(BytesAt(k, 0xE6EE, "BF 8C BE") && BytesAt(k, 0xE6F1, "B9 F0 DD"), "0xE6EE zeroes the BSS DS:0xBE8C..0xDDF0");
+        Check(k.Length - dg == 0xBE90, "Initialized data ends at DS:0xBE90 (the party is BSS)");
+
+        // The constants themselves, read out of the instructions that use them.
+        Check(W(k, 0xE693) == PartyLayout.DgroupParagraph, "PartyLayout.DgroupParagraph == the immediate at 0xE693");
+        Check(W(k, 0xE6EF) == PartyLayout.BssStart && W(k, 0xE6F2) == PartyLayout.BssEnd, "PartyLayout.BssStart/BssEnd == the immediates at 0xE6EF/0xE6F2");
+        Check(W(k, 0x01E4) == PartyLayout.SaveBlockOffset && W(k, 0x01E9) == PartyLayout.SaveBlockLength
+              && W(k, 0x882E) == PartyLayout.SaveBlockOffset && W(k, 0x8868) == PartyLayout.SaveBlockLength,
+            "PartyLayout.SaveBlockOffset/Length == the load and save immediates");
+        Check(W(k, 0xD2A6) == PartyLayout.PartyMoneyOffset && W(k, 0xD882) == PartyLayout.PartyMoneyOffset
+              && W(k, 0x9682) == PartyLayout.PartyMoneyOffset, "PartyLayout.PartyMoneyOffset == the address the game prints, credits and sets");
+        Check((W(k, 0x9666) | (W(k, 0x9669) << 16)) == PartyLayout.MaxPartyMoney, "PartyLayout.MaxPartyMoney == the game's clamp at 0x9665");
+        Check(W(k, 0xD88A) == PartyLayout.PartyCountOffset && W(k, 0x10482) == PartyLayout.PartyCountOffset,
+            "PartyLayout.PartyCountOffset == the byte recruiting increments and storing decrements");
+        Check(W(k, 0x7208) == PartyLayout.MarchingOrderOffset && W(k, 0xD781) == PartyLayout.MarchingOrderOffset,
+            "PartyLayout.MarchingOrderOffset == where retrieving and recruiting record the new member's slot");
+        Check(W(k, 0x7112) == PartyLayout.RosterOffset && k[0x7105] == CharacterFormat.RosterSlots && W(k, 0x7109) == CharacterFormat.RecordSize,
+            "PartyLayout.RosterOffset, RosterSlots and RecordSize == the free-slot search at 0x7102");
+        Check(W(k, 0x03A6) == PartyLayout.MemberPointersOffset && W(k, 0x03A0) == PartyLayout.RosterOffset,
+            "PartyLayout.MemberPointersOffset == the table built at 0x039F");
+        Check(k[0xD892] == CharacterFormat.OffPersonId && W(k, 0xD897) == PartyLayout.PersonFlagsOffset,
+            "CharacterFormat.OffPersonId and PartyLayout.PersonFlagsOffset == the join's flag update at 0xD88F");
+        Check(k[0xD87C] == CharacterFormat.OffPurse, "CharacterFormat.OffPurse == the field a joining NPC's money comes from (0xD87A)");
+
+        // The save block is the save file (load and save).
+        Check(BytesAt(k, 0x01E3, "B8 EA BE") && BytesAt(k, 0x01E8, "B8 C0 0E"), "Load reads 0xEC0 bytes into DS:0xBEEA (0x01E3)");
+        Check(BytesAt(k, 0x882D, "B8 EA BE") && BytesAt(k, 0x8867, "B8 C0 0E"), "Save writes 0xEC0 bytes from DS:0xBEEA (0x882D)");
+
+        // Party money: shown, checked, spent, earned, and where an NPC's purse goes.
+        Check(BytesAt(k, 0xD2A0, "FF 36 FA BE FF 36 F8 BE B8 88 17"), "'Cash: $%lu' prints the uint32 at DS:0xBEF8 (0xD2A0)");
+        Check(BytesAt(k, 0xB4AB, "FF 36 FA BE FF 36 F8 BE") && BytesAt(k, 0xB4B6, "B8 00 12"), "Shop '%s, you have $%lu' prints DS:0xBEF8 (0xB4AB)");
+        Check(BytesAt(k, 0xB6DD, "A1 F8 BE 8B 16 FA BE") && BytesAt(k, 0xB7BF, "29 06 F8 BE 19 16 FA BE"), "Buying checks then subtracts DS:0xBEF8");
+        Check(BytesAt(k, 0xB9BD, "01 06 F8 BE 11 16 FA BE") && BytesAt(k, 0x80C6, "01 06 F8 BE 11 16 FA BE"), "Selling and picked-up Dollars add to DS:0xBEF8");
+        Check(BytesAt(k, 0xBEC5, "29 06 F8 BE 19 16 FA BE"), "Services subtract from DS:0xBEF8");
+        Check(BytesAt(k, 0xD87A, "8B 47 14 8B 57 16 01 06 F8 BE 11 16 FA BE FE 06 1B BF"),
+            "A joining NPC's +0x14 is added to DS:0xBEF8 and the count DS:0xBF1B goes up (0xD87A)");
+        Check(BytesAt(k, 0x9665, "B8 3F 42 BA 0F 00") && BytesAt(k, 0x9681, "A3 F8 BE 89 16 FA BE"), "The game caps party money at 0xF423F = 999,999 (0x9665)");
+
+        // The roster: five slots, empty = name byte 0, not packed, and the member pointers.
+        Check(BytesAt(k, 0x7102, "83 7E FE 05") && BytesAt(k, 0x7110, "80 BF 24 BF 00"), "Free-slot search: i < 5, name byte at DS:0xBF24 + i*0x14C == 0");
+        Check(BytesAt(k, 0x1047D, "C6 07 00 FE 0E 1B BF"), "Storing a member zeroes its name byte in place and decrements the count");
+        Check(BytesAt(k, 0x039F, "05 24 BF D1 E3 89 87 E8 DA"), "Member pointers DS:0xDAE8[k] = 0xBF24 + order[k]*0x14C (0x039F)");
+        Check(BytesAt(k, 0xD719, "80 3E 1B BF 05"), "Recruiting refuses at a party count of 5 (0xD719)");
+        Check(BytesAt(k, 0xD88F, "26 8A 5F 49 2A FF 80 8F A0 C5 01") && BytesAt(k, 0x10470, "8A 5F 49 2A FF 80 A7 A0 C5 FE"),
+            "Person id +0x49 indexes the flags at DS:0xC5A0 (join sets bit 0, storing clears it)");
+        Check(BytesAt(k, 0x71B2, "26 83 7F 1E 00") && BytesAt(k, 0x72CD, "26 83 7F 1E 03") && BytesAt(k, 0x7358, "B9 A6 00 F2 A5"),
+            "The store list (far buffer +0x1E count, max 3, 0x14C-byte copies) is a second, header-less copy of records");
+
+        // The locator's literals: at their offsets, used where PartyLayout says, and unique.
+        foreach (var lit in PartyLayout.Validators.Prepend(PartyLayout.Anchor))
+        {
+            Check(k.AsSpan(dg + lit.DgroupOffset, lit.Bytes.Length).SequenceEqual(lit.Bytes), $"Literal at DS:0x{lit.DgroupOffset:X4} ({lit.Description})");
+            Check(Occurrences(k, lit.Bytes) == 1, $"Literal at DS:0x{lit.DgroupOffset:X4} occurs once in the unpacked image");
+        }
+        Check(BytesAt(k, 0x7181, "B8 69 0C") && BytesAt(k, 0xB4B6, "B8 00 12") && BytesAt(k, 0xD2A8, "B8 88 17") && BytesAt(k, 0xE382, "BF 34 A8"),
+            "Each validator is referenced by the code");
+
+        // The packed file on disk carries the strings, but with the zero runs between them
+        // compressed: anchoring there lines up no validator.
+        var r = GameLocator.Locate(new FakeMemorySource(packed, 0x40_0000));
+        Check(Occurrences(packed, PartyLayout.Anchor.Bytes) == 1 && r.Party == null && r.DgroupWithoutParty == 0,
+            "A copy of the packed KEH.EXE is not taken for the data group");
+
+        // The real image loaded into a guest: before a save is loaded the BSS is zero...
+        const int load = 0x10_0000;
+        var guest = new byte[3 << 20];
+        Array.Copy(k, 0, guest, load, k.Length);
+        var src = new FakeMemorySource(guest, (nuint)GuestBase);
+        nuint dgroup = (nuint)(GuestBase + load + (ulong)dg);
+        r = GameLocator.Locate(src);
+        Check(r.Party == null && r.DgroupWithoutParty == dgroup, "Real image, BSS still zero: data group found (4/4), no party yet");
+
+        // ...then the game reads DISK1 into DS:0xBEEA and builds its member pointers (0x0391).
+        Array.Copy(disk1, 0, guest, load + dg + PartyLayout.SaveBlockOffset, PartyLayout.SaveBlockLength);
+        for (int i = 0; i < disk1[0x31]; i++)
+            WriteU16(guest, load + dg + PartyLayout.MemberPointersOffset + 2 * i,
+                (ushort)(PartyLayout.RosterOffset + disk1[0x32 + i] * CharacterFormat.RecordSize));
+        r = GameLocator.Locate(src);
+        var p = r.Party;
+        Check(p != null && p.Method == LocateMethod.DataGroup && p.Dgroup == dgroup && p.ValidatorsMatched == 4,
+            "Real image with DISK1 loaded: found through the data group, 4/4 validators");
+        Check(p != null && Names(p) == "Ojnab Bo,Junior,Ignatz Krebs" && p.PartyMoney == 175 && p.PointersConsistent,
+            "Real image with DISK1 loaded: the three members, $175, pointers agree");
+    }
+
+    /// <summary>Pins the creation program's half: the new-game money and the created characters' person ids.</summary>
+    private static void TestFodImage(string path)
+    {
+        if (!File.Exists(path)) { Console.WriteLine("  (skipped: FOD.EXE not found)"); return; }
+        var unpacked = UnpackExepack(File.ReadAllBytes(path));
+        Check(unpacked != null && unpacked.Value.Image.Length == 28_432, "FOD.EXE unpacks to 28,432 bytes");
+        if (unpacked == null) return;
+        var f = unpacked.Value.Image;
+        // FOD's own copy of the save block is DS:0x231E (written to DISK1 at 0x0430), roster +0x3A = 0x2358.
+        Check(BytesAt(f, 0x1AF6, "BF C3 04"), "FOD.EXE DGROUP = paragraph 0x04C3");
+        Check(BytesAt(f, 0x0430, "B8 1E 23 1E 50 B8 C0 0E"), "FOD writes 0xEC0 bytes from its block at DS:0x231E");
+        Check(BytesAt(f, 0x0298, "C7 06 2C 23 64 00"), "New game: block +0x0E (DS:0x232C) = 100 (0x0298)");
+        Check(W(f, 0x029A) - 0x231E == PartyLayout.PartyMoneyOffset - PartyLayout.SaveBlockOffset && W(f, 0x029C) == PartyLayout.NewGameMoney,
+            "PartyLayout.NewGameMoney == FOD's immediate, at the same block offset as KEH's money");
+        Check(BytesAt(f, 0x0404, "2C 06 88 87 A1 23"), "Created character i gets person id i - 6 = 0xFA + i at +0x49 (0x0404)");
+        Check(W(f, 0x0408) - 0x2358 == CharacterFormat.OffPersonId && 0x100 - f[0x0405] == CharacterFormat.FirstCreatedPersonId,
+            "CharacterFormat.OffPersonId and FirstCreatedPersonId == FOD's store at 0x0406");
     }
 
     /// <summary>Condition and armour class, which the game derives rather than stores.</summary>
@@ -578,101 +791,445 @@ internal sealed class Program
         Check(ProfessionBook.Professions.Select(p => p.BaseAc).SequenceEqual(new[] { 0, 0, 0, 0, 0, 0, 1 }), "Base AC by profession");
     }
 
-    // --- fake memory source for locator tests --------------------------------
+    // --- fake memory source: a synthetic guest ----------------------------------
+    /// <summary>
+    /// A synthetic address space. Reads are all-or-nothing, like <c>ReadProcessMemory</c>; they may
+    /// span regions that touch, and fail on a gap or on a page marked unreadable.
+    /// </summary>
     private sealed class FakeMemorySource : IMemorySource
     {
-        private readonly byte[] _data;
-        private readonly nuint _base;
+        private readonly List<(nuint Base, byte[] Data)> _regions = new();
+        private readonly HashSet<ulong> _badPages = new();
 
-        public FakeMemorySource(byte[] data, nuint baseAddr = 0x10000)
+        public FakeMemorySource() { }
+
+        public FakeMemorySource(byte[] data, nuint baseAddr = 0x10000) => Add(baseAddr, data);
+
+        public FakeMemorySource Add(nuint baseAddr, byte[] data)
         {
-            _data = data;
-            _base = baseAddr;
+            _regions.Add((baseAddr, data));
+            _regions.Sort((a, b) => a.Base.CompareTo(b.Base));
+            return this;
+        }
+
+        public FakeMemorySource Poison(nuint address)
+        {
+            _badPages.Add((ulong)address & ~0xFFFUL);
+            return this;
         }
 
         public IEnumerable<MemoryRegion> EnumerateRegions()
         {
-            yield return new MemoryRegion(_base, (nuint)_data.Length);
+            foreach (var (b, d) in _regions) yield return new MemoryRegion(b, (nuint)d.Length);
         }
 
         public int Read(nuint address, byte[] buffer, int count)
         {
-            long off = (long)address - (long)_base;
-            if (off < 0 || off >= _data.Length) return 0;
-            int n = Math.Min(count, _data.Length - (int)off);
-            Array.Copy(_data, (int)off, buffer, 0, n);
-            return n;
+            if (count <= 0) return 0;
+            ulong a = address, end = a + (ulong)count;
+            for (ulong pg = a & ~0xFFFUL; pg < end; pg += 0x1000)
+                if (_badPages.Contains(pg)) return 0;
+            int done = 0;
+            while (a < end)
+            {
+                int r = _regions.FindIndex(x => a >= x.Base && a < (ulong)x.Base + (ulong)x.Data.Length);
+                if (r < 0) return 0;
+                var (b, d) = _regions[r];
+                int off = (int)(a - b);
+                int n = (int)Math.Min((ulong)(d.Length - off), end - a);
+                Array.Copy(d, off, buffer, done, n);
+                done += n;
+                a += (ulong)n;
+            }
+            return count;
         }
 
         public byte[] Read(nuint address, int count)
         {
-            long off = (long)address - (long)_base;
-            if (off < 0 || off >= _data.Length) return Array.Empty<byte>();
-            int n = Math.Min(count, _data.Length - (int)off);
-            var result = new byte[n];
-            Array.Copy(_data, (int)off, result, 0, n);
-            return result;
+            var b = new byte[count];
+            return Read(address, b, count) == count ? b : Array.Empty<byte>();
         }
     }
 
-    private static byte[] MakeRoster(params string[] names)
+    private static readonly int[] Attrs = { 11, 16, 11, 11, 16, 11, 11 };
+
+    private static void Put(byte[] buf, int off, byte[] bytes) => Array.Copy(bytes, 0, buf, off, bytes.Length);
+
+    /// <summary>
+    /// Writes a party state into <paramref name="buf"/> whose roster slot 0 is at
+    /// <paramref name="roster"/>: money, count, marching order, five slots (an empty slot keeps stale
+    /// bytes behind a 0 name byte, as the game leaves it) and, optionally, the member pointer table.
+    /// </summary>
+    private static void PutParty(byte[] buf, int roster, string?[] slots, int[]? order = null, long money = 175,
+        bool pointers = true, int[]? personIds = null, int? count = null)
     {
-        var roster = new byte[CharacterFormat.MaxSlots * CharacterFormat.RecordSize];
-        var attrs = new[] { 11, 16, 11, 11, 16, 11, 11 };
-        for (int i = 0; i < names.Length; i++)
+        int occupied = 0;
+        for (int s = 0; s < CharacterFormat.RosterSlots; s++)
         {
-            var rec = MakeRecord(names[i], attrs, 21, 25);
-            Array.Copy(rec, 0, roster, i * CharacterFormat.RecordSize, CharacterFormat.RecordSize);
+            int off = roster + s * CharacterFormat.RecordSize;
+            string? name = s < slots.Length ? slots[s] : null;
+            var rec = MakeRecord(name ?? "Stale Bob", Attrs, 21, 25,
+                personId: personIds?[s] ?? CharacterFormat.FirstCreatedPersonId + s);
+            Put(buf, off, rec);
+            if (name == null) buf[off] = 0; else occupied++;
         }
-        return roster;
+        order ??= Enumerable.Range(0, CharacterFormat.RosterSlots).Where(s => s < slots.Length && slots[s] != null).ToArray();
+        int head = roster - PartyLayout.RosterOffset;   // the data group's base, relative to buf
+        buf[head + PartyLayout.PartyCountOffset] = (byte)(count ?? order.Length);
+        for (int k = 0; k < CharacterFormat.RosterSlots; k++)
+            buf[head + PartyLayout.MarchingOrderOffset + k] = (byte)(k < order.Length ? order[k] : k);
+        Put(buf, head + PartyLayout.PartyMoneyOffset, PartyLayout.EncodeMoney(money));
+        if (pointers)
+            for (int k = 0; k < order.Length; k++)
+                WriteU16(buf, head + PartyLayout.MemberPointersOffset + 2 * k,
+                    (ushort)(PartyLayout.RosterOffset + order[k] * CharacterFormat.RecordSize));
     }
 
-    private static void TestLocator()
+    /// <summary>A 64 KB data group: the anchor, the first <paramref name="validators"/> validators, and a party.</summary>
+    private static byte[] MakeDgroup(string?[] slots, int[]? order = null, long money = 175, int validators = 4,
+        bool anchor = true, bool pointers = true, int[]? personIds = null, int? count = null)
     {
-        Console.WriteLine("PartyLocator");
-        var roster = MakeRoster("Alice", "Bob", "Carol");
-        var src = new FakeMemorySource(roster);
+        var dg = new byte[0x10000];
+        if (anchor) Put(dg, PartyLayout.Anchor.DgroupOffset, PartyLayout.Anchor.Bytes);
+        for (int v = 0; v < validators; v++) Put(dg, PartyLayout.Validators[v].DgroupOffset, PartyLayout.Validators[v].Bytes);
+        PutParty(dg, PartyLayout.RosterOffset, slots, order, money, pointers, personIds, count);
+        return dg;
+    }
 
-        var party = PartyLocator.Find(src);
-        Check(party != null, "Party found");
-        Check(party!.Members.Count == 3, "3 members found");
-        Check(party.Members[0].Record.Name == "Alice", "Member 0 name == Alice");
-        Check(party.Members[1].Record.Name == "Bob", "Member 1 name == Bob");
-        Check(party.Members[2].Record.Name == "Carol", "Member 2 name == Carol");
+    /// <summary>A 3 MiB guest region at <see cref="GuestBase"/> with <paramref name="dgroup"/> copied in at <paramref name="at"/>.</summary>
+    private static byte[] MakeGuest(byte[] dgroup, int at)
+    {
+        var guest = new byte[3 << 20];
+        Put(guest, at, dgroup);
+        return guest;
+    }
 
-        // Partial roster (1 character, 2 empty slots)
-        var roster2 = MakeRoster("Solo");
-        var src2 = new FakeMemorySource(roster2);
-        var party2 = PartyLocator.Find(src2);
-        Check(party2 != null, "Solo party found");
-        Check(party2!.Members.Count == 1, "Solo party has 1 member");
-        Check(party2.Members[0].Record.Name == "Solo", "Solo member name == Solo");
+    private const ulong GuestBase = 0x2000_0000;
+    private const int LiveAt = 0x18_0000;   // where the live data group sits in the synthetic guest
+
+    /// <summary>A save-file image (0x3A-byte header + roster), as a copy of DISK1 in some buffer would look.</summary>
+    private static byte[] MakeSaveImage(string?[] slots, long money = 90)
+    {
+        var block = new byte[PartyLayout.SaveBlockLength];
+        // PutParty addresses the header relative to the data group; shift so the block starts at 0.
+        var dg = new byte[0x10000];
+        PutParty(dg, PartyLayout.RosterOffset, slots, money: money, pointers: false);
+        Array.Copy(dg, PartyLayout.SaveBlockOffset, block, 0, block.Length);
+        return block;
+    }
+
+    /// <summary>The "Store a member" list: a count word, then up to three packed records, no save header.</summary>
+    private static byte[] MakeStoreList(params string[] names)
+    {
+        var buf = new byte[0x20 + 3 * CharacterFormat.RecordSize];
+        WriteU16(buf, 0x1E, (ushort)names.Length);
+        for (int i = 0; i < names.Length; i++)
+            Put(buf, 0x20 + i * CharacterFormat.RecordSize, MakeRecord(names[i], Attrs, 21, 25, personId: 60 + i));
+        return buf;
+    }
+
+    private static string Names(LocatedParty? p) => p == null ? "(none)" : string.Join(",", p.Members.Select(m => m.Record.Name));
+
+    // --- tests: the data-group layout ------------------------------------------
+    private static void TestPartyLayout()
+    {
+        Console.WriteLine("PartyLayout (KEH.EXE data group)");
+        // The save file is a verbatim image of DS:0xBEEA..+0xEC0 (load 0x01E3, save 0x882D).
+        Check(PartyLayout.DgroupParagraph == 0x1124 && PartyLayout.DgroupImageOffset == 0x11240, "DGROUP = image paragraph 0x1124 (KEH 0xE692)");
+        Check(PartyLayout.SaveBlockOffset == 0xBEEA && PartyLayout.SaveBlockLength == 0xEC0, "Save block DS:0xBEEA, 0xEC0 bytes");
+        Check(PartyLayout.SaveBlockLength == 3776, "Save block is DISK1's 3,776 bytes");
+        Check(PartyLayout.PartyMoneyOffset == 0xBEF8 && PartyLayout.PartyMoneyOffset - PartyLayout.SaveBlockOffset == 0x0E,
+            "Party money DS:0xBEF8 = save block +0x0E");
+        Check(PartyLayout.PartyCountOffset == 0xBF1B && PartyLayout.PartyCountOffset - PartyLayout.SaveBlockOffset == 0x31,
+            "Party count DS:0xBF1B = save block +0x31");
+        Check(PartyLayout.MarchingOrderOffset == 0xBF1C && PartyLayout.MarchingOrderOffset - PartyLayout.SaveBlockOffset == 0x32,
+            "Marching order DS:0xBF1C = save block +0x32");
+        Check(PartyLayout.RosterOffset == 0xBF24 && PartyLayout.RosterOffset - PartyLayout.SaveBlockOffset == 0x3A,
+            "Roster DS:0xBF24 = save block +0x3A (DISK1 file offset 0x3A)");
+        Check(PartyLayout.RosterOffset + CharacterFormat.RosterBytes == PartyLayout.PersonFlagsOffset
+              && PartyLayout.PersonFlagsOffset == 0xC5A0, "Person flags follow the roster at DS:0xC5A0");
+        Check(PartyLayout.BssStart <= PartyLayout.SaveBlockOffset
+              && PartyLayout.SaveBlockOffset + PartyLayout.SaveBlockLength <= PartyLayout.BssEnd, "Save block lies in the BSS");
+        Check(PartyLayout.MemberPointersOffset == 0xDAE8 && PartyLayout.MemberPointersOffset >= PartyLayout.SaveBlockOffset + PartyLayout.SaveBlockLength
+              && PartyLayout.MemberPointersOffset + 10 <= PartyLayout.BssEnd, "Member pointers DS:0xDAE8: BSS, outside the save block");
+        Check(PartyLayout.PartyStateLength == 0x6A8, "Party state re-read is money..end of roster (0x6A8 bytes)");
+        Check(PartyLayout.MaxPartyMoney == 0xF423F, "Money ceiling 999,999 (KEH 0x9665 clamps to 0xF423F)");
+        Check(PartyLayout.NewGameMoney == 100, "A new game starts with $100 (FOD 0x0298)");
+
+        var all = PartyLayout.Validators.Prepend(PartyLayout.Anchor).ToArray();
+        Check(PartyLayout.Anchor.DgroupOffset == 0xB97F && PartyLayout.Validators.Length == 4 && PartyLayout.MinValidators == 2,
+            "Anchor at DS:0xB97F, four validators, two required");
+        Check(all.All(l => l.DgroupOffset + l.Bytes.Length <= PartyLayout.BssStart), "Every literal lies in the initialized data");
+        Check(all.All(l => l.Bytes[^1] == 0 && l.Bytes.Length >= 11), "Every literal is NUL-terminated and at least 11 bytes");
+        bool overlap = false;
+        for (int i = 0; i < all.Length; i++)
+            for (int j = i + 1; j < all.Length; j++)
+                if (all[i].DgroupOffset < all[j].DgroupOffset + all[j].Bytes.Length && all[j].DgroupOffset < all[i].DgroupOffset + all[i].Bytes.Length)
+                    overlap = true;
+        Check(!overlap, "Literals do not overlap");
+
+        // Empty slots: name byte 0, the rest stale (KEH 0x7110; storing writes the 0 at 0x1047D).
+        var roster = new byte[CharacterFormat.RosterBytes];
+        for (int s = 0; s < 5; s++) Put(roster, s * 332, MakeRecord("Somebody", Attrs, 21, 25));
+        roster[1 * 332] = 0; roster[3 * 332] = 0;
+        Check(PartyLayout.OccupiedSlots(roster).SequenceEqual(new[] { 0, 2, 4 }), "OccupiedSlots: name byte 0 is empty, stale bytes ignored, gaps allowed");
+        var occ = PartyLayout.OccupiedSlots(roster);
+        Check(PartyLayout.MarchingOrder(3, new byte[] { 4, 0, 2, 9, 9 }, occ)?.SequenceEqual(new[] { 4, 0, 2 }) == true, "MarchingOrder: a valid order");
+        Check(PartyLayout.MarchingOrder(2, new byte[] { 4, 0, 2, 9, 9 }, occ) == null, "MarchingOrder: count disagrees with occupancy");
+        Check(PartyLayout.MarchingOrder(3, new byte[] { 4, 4, 2, 0, 0 }, occ) == null, "MarchingOrder: duplicate slot");
+        Check(PartyLayout.MarchingOrder(3, new byte[] { 4, 1, 2, 0, 0 }, occ) == null, "MarchingOrder: lists an empty slot");
+        Check(PartyLayout.MarchingOrder(0, new byte[5], new List<int>()) == null, "MarchingOrder: count 0 (mid-reorder, KEH 0xD33D)");
+        var ptrs = new byte[10];
+        WriteU16(ptrs, 0, 0xBF24 + 4 * 332); WriteU16(ptrs, 2, 0xBF24); WriteU16(ptrs, 4, 0xBF24 + 2 * 332);
+        Check(PartyLayout.PointersMatch(new[] { 4, 0, 2 }, ptrs), "PointersMatch: 0xBF24 + order[k] * 0x14C");
+        Check(!PartyLayout.PointersMatch(new[] { 0, 4, 2 }, ptrs), "PointersMatch: a different order fails");
+        Check(PartyLayout.EncodeMoney(-5).All(b => b == 0) && PartyLayout.ReadMoney(PartyLayout.EncodeMoney(2_000_000)) == 999_999,
+            "Money clamps to 0..999,999");
+        Check(PartyLayout.ReadMoney(PartyLayout.EncodeMoney(123_456)) == 123_456, "Money round-trips as uint32 LE");
+    }
+
+    // --- tests: the anchored locator --------------------------------------------
+    private static void TestGameLocator()
+    {
+        Console.WriteLine("GameLocator (data group)");
+        nuint live = (nuint)(GuestBase + LiveAt);
+
+        // 1. Three members, as DISK1 has them.
+        var src = new FakeMemorySource(MakeGuest(MakeDgroup(new[] { "Ojnab Bo", "Junior", "Ignatz Krebs", null, null },
+            personIds: new[] { 250, 41, 40, 0, 0 }), LiveAt), (nuint)GuestBase);
+        var r = GameLocator.Locate(src);
+        var p = r.Party;
+        Check(p != null && p.Method == LocateMethod.DataGroup, "3 members: found through the data group");
+        Check(p!.Dgroup == live && p.RosterBase == live + 0xBF24 && p.PartyMoneyAddress == live + 0xBEF8, "DGROUP, roster and money addresses");
+        Check(p.ValidatorsMatched == 4 && p.OrderConsistent && p.PointersConsistent && p.IsConfirmedLive, "4/4 validators; order and pointers agree");
+        Check(Names(p) == "Ojnab Bo,Junior,Ignatz Krebs" && p.PartyMoney == 175, "Members in marching order; money 175");
+        Check(!p.Members[0].Record.IsNpc && p.Members[1].Record.IsNpc && p.Members[2].Record.IsNpc, "Created vs NPC by person id");
+
+        // 2. Five members: the fourth and fifth are found too.
+        src = new FakeMemorySource(MakeGuest(MakeDgroup(new[] { "Ojnab Bob", "Junior", "Ignatz Krebs", "Gramps", "Doc Brewhoe" },
+            personIds: new[] { 250, 41, 40, 17, 23 }), LiveAt), (nuint)GuestBase);
+        p = GameLocator.Locate(src).Party;
+        Check(p != null && p.Members.Count == 5, "5 members found (was capped at 3)");
+        Check(p!.Members[3].Record.Name == "Gramps" && p.Members[4].Record.Name == "Doc Brewhoe"
+              && p.Members[3].Slot == 3 && p.Members[4].Address == live + 0xBF24 + 4 * 332, "4th and 5th members: names, slots, addresses");
+        Check(p.Members.Select(m => m.Position).SequenceEqual(new[] { 0, 1, 2, 3, 4 }), "Positions 1..5");
+
+        // 3. A roster with gaps (members stored from slots 1 and 3) and a non-trivial marching order.
+        src = new FakeMemorySource(MakeGuest(MakeDgroup(new[] { "Alpha", null, "Gamma", null, "Epsilon" }, order: new[] { 2, 0, 4 }), LiveAt), (nuint)GuestBase);
+        p = GameLocator.Locate(src).Party;
+        Check(p != null && Names(p) == "Gamma,Alpha,Epsilon", "Gapped roster: members in marching order");
+        Check(p!.Members.Select(m => m.Slot).SequenceEqual(new[] { 2, 0, 4 }), "Gapped roster: slots kept");
+
+        // 4. Data group present but no party (BSS still zero / title): reported, and no fallback.
+        var guest = MakeGuest(MakeDgroup(new string?[] { null, null, null, null, null }, count: 0), LiveAt);
+        Put(guest, 0x4_0000, MakeSaveImage(new[] { "Decoy One", "Decoy Two" }));
+        r = GameLocator.Locate(new FakeMemorySource(guest, (nuint)GuestBase));
+        Check(r.Party == null && r.DgroupWithoutParty == live, "Empty roster: 'data group found, no party'");
+        Check(r.Message.Contains("no party"), "Empty roster: message says so");
+
+        // 5. An implausible occupied slot (attribute 0): the data group is found but not believed.
+        guest = MakeGuest(MakeDgroup(new[] { "Alpha", "Beta", null, null, null }), LiveAt);
+        guest[LiveAt + 0xBF24 + 332 + CharacterFormat.OffAttributes] = 0;
+        r = GameLocator.Locate(new FakeMemorySource(guest, (nuint)GuestBase));
+        Check(r.Party == null && r.DgroupWithoutParty == live, "Implausible record: rejected, reported as found-but-not-plausible");
+
+        // 6. Decoys at lower addresses: a save-file copy and the store list. The data group wins.
+        guest = MakeGuest(MakeDgroup(new[] { "Live One", "Live Two", null, "Live Four", null }), LiveAt);
+        Put(guest, 0x1000, MakeSaveImage(new[] { "Saved A", "Saved B", "Saved C", "Saved D", "Saved E" }));
+        Put(guest, 0x8000, MakeStoreList("Stored 1", "Stored 2", "Stored 3"));
+        p = GameLocator.Locate(new FakeMemorySource(guest, (nuint)GuestBase)).Party;
+        Check(p != null && p.Method == LocateMethod.DataGroup && Names(p) == "Live One,Live Two,Live Four",
+            "Save-file copy and store list ignored; the live roster is read");
+
+        // 7. A lone anchor with no validators, lower in memory, is skipped.
+        guest = MakeGuest(MakeDgroup(new[] { "Real" }), LiveAt);
+        var lone = MakeDgroup(new[] { "Fake" }, validators: 0, pointers: false);
+        Put(guest, 0x2_0000, lone);
+        p = GameLocator.Locate(new FakeMemorySource(guest, (nuint)GuestBase)).Party;
+        Check(p != null && p.Dgroup == live && Names(p) == "Real", "Lone anchor without validators skipped");
+        var onlyLone = new byte[0x40000];
+        Put(onlyLone, 0x1000, PartyLayout.Anchor.Bytes);
+        r = GameLocator.Locate(new FakeMemorySource(onlyLone, (nuint)GuestBase));
+        Check(r.Party == null && r.DgroupWithoutParty == 0 && r.Message.Contains("validators"), "Only a lone anchor: not found, and says why");
+
+        // 8. Exactly MinValidators accepted; one fewer is not a data group (the fallback labels it).
+        p = GameLocator.Locate(new FakeMemorySource(MakeGuest(MakeDgroup(new[] { "Two" }, validators: 2), LiveAt), (nuint)GuestBase)).Party;
+        Check(p != null && p.Method == LocateMethod.DataGroup && p.ValidatorsMatched == 2, "Exactly 2 validators: accepted");
+        p = GameLocator.Locate(new FakeMemorySource(MakeGuest(MakeDgroup(new[] { "One" }, validators: 1), LiveAt), (nuint)GuestBase)).Party;
+        Check(p != null && p.Method == LocateMethod.StructuralLive && p.Dgroup == 0, "1 validator: not a data group; structural fallback, labelled");
+
+        // 9. A stronger candidate beats a weaker one found first.
+        guest = MakeGuest(MakeDgroup(new[] { "Strong" }), LiveAt);
+        Put(guest, 0x2_0000, MakeDgroup(new[] { "Weak" }, validators: 2));
+        p = GameLocator.Locate(new FakeMemorySource(guest, (nuint)GuestBase)).Party;
+        Check(p != null && Names(p) == "Strong" && p.ValidatorsMatched == 4, "4/4 candidate preferred over an earlier 2/4");
+        guest = MakeGuest(MakeDgroup(new string?[] { null, null, null, null, null }, count: 0), LiveAt);
+        Put(guest, 0x2_0000, MakeDgroup(new[] { "Stale" }, validators: 2));
+        r = GameLocator.Locate(new FakeMemorySource(guest, (nuint)GuestBase));
+        Check(r.Party == null && r.DgroupWithoutParty == live, "A 4/4 data group with no party outranks a 2/4 copy that has one");
+
+        // 10. The anchor straddling the 1 MiB chunk seam, at several split points.
+        int seamOk = 0;
+        int[] splits = { 1, 2, 17, 33, PartyLayout.Anchor.Bytes.Length - 1 };
+        foreach (int split in splits)
+        {
+            int at = (1 << 20) - PartyLayout.Anchor.DgroupOffset - split;
+            var sg = MakeGuest(MakeDgroup(new[] { "Seam" }), at);
+            p = GameLocator.Locate(new FakeMemorySource(sg, (nuint)GuestBase)).Party;
+            if (p != null && p.Method == LocateMethod.DataGroup && p.Dgroup == (nuint)(GuestBase + (ulong)at)) seamOk++;
+        }
+        Check(seamOk == splits.Length, "Anchor split across a 1 MiB chunk seam is found at every split");
+
+        // 11. Two regions that touch, with the anchor across their boundary.
+        var whole = MakeGuest(MakeDgroup(new[] { "Joined" }), 0x10_0000 - 0xB97F - 20);
+        var lo = whole.AsSpan(0, 0x10_0000).ToArray();
+        var hi = whole.AsSpan(0x10_0000).ToArray();
+        p = GameLocator.Locate(new FakeMemorySource().Add((nuint)GuestBase, lo).Add((nuint)(GuestBase + 0x10_0000), hi)).Party;
+        Check(p != null && Names(p) == "Joined", "Anchor across two touching regions is found");
+
+        // 12. An unreadable page elsewhere in the region does not hide the data group.
+        var pg = MakeGuest(MakeDgroup(new[] { "Salvaged" }), LiveAt);
+        p = GameLocator.Locate(new FakeMemorySource(pg, (nuint)GuestBase).Poison((nuint)(GuestBase + 0x8_0000))).Party;
+        Check(p != null && Names(p) == "Salvaged", "Unreadable page salvaged around");
+
+        // 13. No underflow near address zero.
+        var low = new byte[0x2000];
+        Put(low, 0x10, PartyLayout.Anchor.Bytes);
+        r = GameLocator.Locate(new FakeMemorySource(low, 0));
+        Check(r.Party == null, "Anchor too near address 0 for its offset: skipped, no underflow");
+    }
+
+    // --- tests: the structural fallback ------------------------------------------
+    private static void TestStructuralFallback()
+    {
+        Console.WriteLine("PartyLocator (structural fallback)");
+        // No anchors anywhere: a live party state (header + member pointers) higher up, a save-file
+        // copy and the store list lower down.
+        var guest = MakeGuest(MakeDgroup(new[] { "Live One", null, "Live Three" }, anchor: false, validators: 0), LiveAt);
+        Put(guest, 0x1000, MakeSaveImage(new[] { "Saved A", "Saved B", "Saved C", "Saved D" }));
+        Put(guest, 0x8000, MakeStoreList("Stored 1", "Stored 2", "Stored 3"));
+        var r = GameLocator.Locate(new FakeMemorySource(guest, (nuint)GuestBase));
+        var p = r.Party;
+        Check(p != null && p.Method == LocateMethod.StructuralLive && Names(p) == "Live One,Live Three",
+            "Fallback prefers the live roster (pointer table agrees) over a larger save-file copy");
+        Check(r.Message.StartsWith("Structural fallback") && p!.Dgroup == 0 && p.RosterBase == (nuint)(GuestBase + LiveAt + 0xBF24),
+            "Fallback is labelled and has the live roster address");
+
+        guest = new byte[0x40000];
+        Put(guest, 0x1000, MakeSaveImage(new[] { "Saved A", "Saved B", "Saved C", "Saved D" }));
+        Put(guest, 0x8000, MakeStoreList("Stored 1", "Stored 2", "Stored 3"));
+        p = PartyLocator.Find(new FakeMemorySource(guest, (nuint)GuestBase));
+        Check(p != null && p.Method == LocateMethod.StructuralSaveImage && p.Members.Count == 4 && !p.IsConfirmedLive,
+            "Only a save-file copy: found, labelled as a possible copy");
+        Check(p!.Evidence.Contains("copy of a save file"), "Save-image evidence warns that edits may change nothing");
+
+        guest = new byte[0x40000];
+        Put(guest, 0x8000, MakeStoreList("Stored 1", "Stored 2", "Stored 3"));
+        Check(PartyLocator.Find(new FakeMemorySource(guest, (nuint)GuestBase)) == null, "The store list alone (no save header) is not a party");
+
+        // Slot 0 empty: the scan must still anchor on a later slot.
+        guest = MakeGuest(MakeDgroup(new[] { null, "Beta", null, "Delta", null }, order: new[] { 3, 1 }, anchor: false, validators: 0), LiveAt);
+        p = PartyLocator.Find(new FakeMemorySource(guest, (nuint)GuestBase));
+        Check(p != null && Names(p) == "Delta,Beta" && p.Members[0].Slot == 3, "Fallback finds a roster whose slot 0 is empty");
+
+        guest = MakeGuest(MakeDgroup(new[] { "A1", "B2", "C3", "D4", "E5" }, anchor: false, validators: 0), LiveAt);
+        p = PartyLocator.Find(new FakeMemorySource(guest, (nuint)GuestBase));
+        Check(p != null && p.Members.Count == 5 && p.Method == LocateMethod.StructuralLive, "Fallback finds all five members");
+
+        // A header that disagrees with the roster (count 2 for 3 occupied slots) is rejected.
+        guest = new byte[0x40000];
+        var img = MakeSaveImage(new[] { "X1", "X2", "X3" });
+        img[0x31] = 2;
+        Put(guest, 0x1000, img);
+        Check(PartyLocator.Find(new FakeMemorySource(guest, (nuint)GuestBase)) == null, "Header count disagreeing with the roster: rejected");
     }
 
     private static void TestLocatorEmptyMemory()
     {
-        Console.WriteLine("PartyLocator empty memory");
-        var empty = new byte[1024];
-        var src = new FakeMemorySource(empty);
-        var party = PartyLocator.Find(src);
-        Check(party == null, "No party in empty memory");
+        Console.WriteLine("Locators on empty memory");
+        var src = new FakeMemorySource(new byte[1024]);
+        Check(PartyLocator.Find(src) == null, "Fallback: nothing in empty memory");
+        var r = GameLocator.Locate(src);
+        Check(r.Party == null && r.DgroupWithoutParty == 0 && r.Message.Contains("not found"), "GameLocator: nothing found, says so");
     }
 
     private static void TestLocatorCancellation()
     {
-        Console.WriteLine("PartyLocator cancellation");
-        var roster = MakeRoster("Alice", "Bob", "Carol");
-        var src = new FakeMemorySource(roster);
+        Console.WriteLine("Locator cancellation");
+        var src = new FakeMemorySource(MakeGuest(MakeDgroup(new[] { "Alice", "Bob", "Carol" }), LiveAt), (nuint)GuestBase);
         var cts = new CancellationTokenSource();
         cts.Cancel();
-        try
-        {
-            _ = PartyLocator.Find(src, cts.Token);
-            Check(false, "Cancellation should throw");
-        }
-        catch (OperationCanceledException)
-        {
-            Check(true, "Cancellation honoured");
-        }
+        bool threw = false;
+        try { _ = GameLocator.Locate(src, cts.Token); } catch (OperationCanceledException) { threw = true; }
+        Check(threw, "GameLocator honours cancellation");
+        threw = false;
+        try { _ = PartyLocator.Find(src, cts.Token); } catch (OperationCanceledException) { threw = true; }
+        Check(threw, "PartyLocator honours cancellation");
+    }
+
+    // --- tests: re-validation before writes, and membership refresh -------------
+    private static void TestWriteGuardsAndRefresh()
+    {
+        Console.WriteLine("Write guards and refresh");
+        int dg = LiveAt;
+        int roster = dg + PartyLayout.RosterOffset;
+        var guest = MakeGuest(MakeDgroup(new[] { "Ojnab Bob", "Junior", "Ignatz Krebs", null, null },
+            personIds: new[] { 250, 41, 40, 0, 0 }), dg);
+        var src = new FakeMemorySource(guest, (nuint)GuestBase);
+        var party = GameLocator.Locate(src).Party!;
+        var junior = party.Members[1];
+
+        Check(GameLocator.StillValid(src, party) && GameLocator.CanWriteMember(src, party, junior), "Fresh locate: writes allowed");
+        guest[roster + 332] = 0;
+        Check(!GameLocator.CanWriteMember(src, party, junior), "Member stored (name byte 0): write refused");
+        guest[roster + 332] = (byte)'J';
+        guest[roster + 332 + CharacterFormat.OffPersonId] = 77;
+        Check(!GameLocator.CanWriteMember(src, party, junior), "Different person now in the slot: write refused");
+        guest[roster + 332 + CharacterFormat.OffPersonId] = 41;
+        Check(GameLocator.CanWriteMember(src, party, junior), "Same person back: write allowed again");
+        guest[dg + PartyLayout.Anchor.DgroupOffset + 5] ^= 0xFF;
+        Check(!GameLocator.StillValid(src, party) && !GameLocator.CanWriteMember(src, party, junior), "Anchor changed (game gone): every write refused");
+        guest[dg + PartyLayout.Anchor.DgroupOffset + 5] ^= 0xFF;
+        Check(GameLocator.StillValid(src, party), "Anchor restored: valid again");
+
+        // Recruit a fourth and fifth member the way the game does (first free slot, order, count, pointer).
+        var snap = GameLocator.ReadSnapshot(src, party)!;
+        string before = snap.MembershipKey;
+        Check(before == "0:250,1:41,2:40" && snap.Money == 175 && snap.Count == 3, "Snapshot: membership key, money, count");
+        Put(guest, roster + 3 * 332, MakeRecord("Gramps", Attrs, 30, 30, personId: 17));
+        Put(guest, roster + 4 * 332, MakeRecord("Doc Brewhoe", Attrs, 30, 30, personId: 23));
+        guest[dg + PartyLayout.PartyCountOffset] = 5;
+        guest[dg + PartyLayout.MarchingOrderOffset + 3] = 3;
+        guest[dg + PartyLayout.MarchingOrderOffset + 4] = 4;
+        WriteU16(guest, dg + PartyLayout.MemberPointersOffset + 6, 0xBF24 + 3 * 332);
+        WriteU16(guest, dg + PartyLayout.MemberPointersOffset + 8, 0xBF24 + 4 * 332);
+        snap = GameLocator.ReadSnapshot(src, party)!;
+        Check(snap.MembershipKey != before, "Recruiting changes the membership key");
+        var again = GameLocator.Refresh(src, party);
+        Check(again != null && again.Members.Count == 5 && again.Members[4].Record.Name == "Doc Brewhoe" && again.PointersConsistent,
+            "Refresh (no sweep) picks up the fourth and fifth members");
+
+        // Store Junior (slot 1) the way the game does: name byte 0, count down, order shifted (0x1045A).
+        guest[roster + 332] = 0;
+        guest[dg + PartyLayout.PartyCountOffset] = 4;
+        byte[] order = { 0, 2, 3, 4, 4 };
+        Put(guest, dg + PartyLayout.MarchingOrderOffset, order);
+        again = GameLocator.Refresh(src, party);
+        Check(again != null && Names(again) == "Ojnab Bob,Ignatz Krebs,Gramps,Doc Brewhoe"
+              && again.Members.Select(m => m.Slot).SequenceEqual(new[] { 0, 2, 3, 4 }), "Refresh after storing a member: slot 1 gone, the rest keep their slots");
+
+        // The reorder command zeroes the count while the player picks (0xD33D): order unknown, members still listed.
+        guest[dg + PartyLayout.PartyCountOffset] = 0;
+        again = GameLocator.Refresh(src, party);
+        Check(again != null && again.Members.Count == 4 && !again.OrderConsistent && again.Members.All(m => m.Position == -1),
+            "Mid-reorder (count 0): members still listed by slot, positions unknown");
+
+        // A structural locate's guard is its header.
+        var sguest = MakeGuest(MakeDgroup(new[] { "S1", "S2" }, anchor: false, validators: 0), dg);
+        var ssrc = new FakeMemorySource(sguest, (nuint)GuestBase);
+        var sp = GameLocator.Locate(ssrc).Party!;
+        Check(sp.Method == LocateMethod.StructuralLive && GameLocator.StillValid(ssrc, sp), "Structural locate: valid while its header agrees");
+        sguest[dg + PartyLayout.PartyCountOffset] = 4;
+        Check(!GameLocator.StillValid(ssrc, sp) && !GameLocator.CanWriteMember(ssrc, sp, sp.Members[0]), "Structural locate: header disagrees, writes refused");
     }
 }

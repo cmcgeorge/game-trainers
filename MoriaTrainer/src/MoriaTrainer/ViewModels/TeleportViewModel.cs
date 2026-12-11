@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Windows.Input;
 using System.Windows.Threading;
 using MoriaTrainer.Game;
@@ -8,7 +9,8 @@ namespace MoriaTrainer.ViewModels;
 
 /// <summary>
 /// Backs the Teleport tab: locates the player's <c>char_row</c> and <c>char_col</c> globals by
-/// relative scanning, then writes them to teleport. UMoria is DPMI so the addresses change every
+/// relative scanning, then teleports the way the game does — moving the player marker in the cave grid
+/// and writing both globals (<see cref="PlayerTeleport"/>). UMoria is DPMI so the addresses change every
 /// session — there is no static anchor. The workflow mirrors a Cheat-Engine unknown-value scan,
 /// done **twice** — once per axis:
 ///
@@ -21,8 +23,11 @@ namespace MoriaTrainer.ViewModels;
 ///    eliminates the other coordinate (it didn't change), so you must scan one axis at a time.
 /// 4. **Pin** the survivor as Col (if you walked E/W) or Row (if you walked N/S).
 /// 5. **Reset** and **Snapshot Position** again, then repeat steps 2-4 for the other axis.
-/// 6. Type a target X (column) and Y (row) and click **Teleport**. The engine redraws the player on
-///    the new cell next frame.
+/// 6. **Locate Cave** (here or on the Map Reveal tab; both share one located grid).
+/// 7. Type a target X (column) and Y (row) and click **Teleport**. The trainer re-reads the globals and the
+///    grid and refuses unless the grid is a dungeon level, the player marker (<c>cptr == 1</c>) is on the
+///    globals' square and nowhere else, and the target is open floor inside the level with no creature on
+///    it. The screen catches up on the player's next step.
 ///
 /// Matching by direction (not by exact delta) is deliberate: the trainer doesn't know the dungeon
 /// bounds in advance, and a relative scan tolerates a candidate that drifted by 1 even if another
@@ -34,6 +39,7 @@ public sealed class TeleportViewModel : ObservableObject, IScanHost, IDisposable
     private MemorySearcher? _searcher;
     private CancellationTokenSource? _scanCts;
     private readonly DispatcherTimer _poll;
+    private readonly DungeonMapViewModel _cave;
 
     private const int MaxResultRows = 500;
     private const int LiveRefreshThreshold = 100;
@@ -58,6 +64,17 @@ public sealed class TeleportViewModel : ObservableObject, IScanHost, IDisposable
         "Attach on the Character tab first, then Snapshot Position and walk cardinal directions in-game to narrow.";
     public string Status { get => _status; set => SetField(ref _status, value); }
 
+    // --- the cave grid (located by the Map Reveal tab's locator, shared) ------
+    /// <summary>True once the cave grid has been located (here or on the Map Reveal tab).</summary>
+    public bool HasCave => _cave.CaveBase != null;
+    public string CaveAddressHex => _cave.CaveBase is { } a ? $"0x{(ulong)a:X}" : "(not located)";
+
+    /// <summary>The cave locator's progress or failure while the grid is not located; empty once it is.</summary>
+    public string CaveStatus => HasCave ? "" : _cave.Status;
+
+    /// <summary>The Map Reveal tab's Locate Cave command; one located grid serves both tabs.</summary>
+    public ICommand LocateCaveCommand => _cave.LocateCaveCommand;
+
     // --- pinned addresses (located char_col / char_row) ---------------------
     private nuint? _colAddress;
     public bool HasCol => _colAddress != null;
@@ -68,12 +85,12 @@ public sealed class TeleportViewModel : ObservableObject, IScanHost, IDisposable
     public string RowAddressHex => _rowAddress is { } a ? $"0x{(ulong)a:X}" : "(not pinned)";
 
     private int _targetX = 30;
-    /// <summary>Target column (char_col). UMoria's dungeon grid is 66×198, so 0..197.</summary>
-    public int TargetX { get => _targetX; set => SetField(ref _targetX, Math.Clamp(value, 0, PlayerFormat.CaveCols - 1)); }
+    /// <summary>Target column (char_col): 1..196, inside the permanent wall of the 66×198 grid.</summary>
+    public int TargetX { get => _targetX; set => SetField(ref _targetX, Math.Clamp(value, 1, PlayerFormat.CaveCols - 2)); }
 
     private int _targetY = 10;
-    /// <summary>Target row (char_row). 0..65.</summary>
-    public int TargetY { get => _targetY; set => SetField(ref _targetY, Math.Clamp(value, 0, PlayerFormat.CaveRows - 1)); }
+    /// <summary>Target row (char_row): 1..64.</summary>
+    public int TargetY { get => _targetY; set => SetField(ref _targetY, Math.Clamp(value, 1, PlayerFormat.CaveRows - 2)); }
 
     // --- live position (read from pinned addresses for the green-dot display) ---
     private int _liveX = -1;
@@ -101,8 +118,12 @@ public sealed class TeleportViewModel : ObservableObject, IScanHost, IDisposable
     public ICommand PinAsRowCommand { get; }
     public ICommand TeleportCommand { get; }
 
-    public TeleportViewModel()
+    /// <param name="cave">The Map Reveal tab's view-model, whose located grid the teleport shares.</param>
+    public TeleportViewModel(DungeonMapViewModel cave)
     {
+        _cave = cave;
+        _cave.PropertyChanged += OnCavePropertyChanged;
+
         SnapshotCommand    = new RelayCommand(_ => Snapshot(),     _ => IsAttached && !_isScanning && !HasCandidates);
         WalkedNorthCommand = new RelayCommand(_ => Walked(ScanCompare.Decreased), _ => IsAttached && !_isScanning && HasCandidates);
         WalkedSouthCommand = new RelayCommand(_ => Walked(ScanCompare.Increased), _ => IsAttached && !_isScanning && HasCandidates);
@@ -112,7 +133,7 @@ public sealed class TeleportViewModel : ObservableObject, IScanHost, IDisposable
         ResetScanCommand   = new RelayCommand(_ => ResetScan(),   _ => !_isScanning && HasCandidates);
         PinAsColCommand    = new RelayCommand(_ => PinAsCol(),    _ => IsAttached && SelectedCandidate != null);
         PinAsRowCommand    = new RelayCommand(_ => PinAsRow(),    _ => IsAttached && SelectedCandidate != null);
-        TeleportCommand    = new RelayCommand(_ => Teleport(),    _ => IsAttached && HasCol && HasRow);
+        TeleportCommand    = new RelayCommand(_ => Teleport(),    _ => IsAttached && HasCol && HasRow && HasCave);
 
         _poll = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) };
         _poll.Tick += (_, _) => PollTick();
@@ -258,45 +279,43 @@ public sealed class TeleportViewModel : ObservableObject, IScanHost, IDisposable
     }
 
     // --- teleport -----------------------------------------------------------
+    /// <summary>
+    /// Moves the player marker and writes both globals through <see cref="PlayerTeleport.Execute"/>, which
+    /// re-reads and validates everything first and refuses (writing nothing) when any check fails.
+    /// </summary>
     private void Teleport()
     {
-        if (_mem is not { IsOpen: true }) { Status = "Attach on the Character tab first."; return; }
+        if (_mem is not { IsOpen: true } mem) { Status = "Attach on the Character tab first."; return; }
         if (_colAddress is not { } colAddr || _rowAddress is not { } rowAddr)
         {
             Status = "Pin both char_col and char_row before teleporting.";
             return;
         }
-        if (colAddr == rowAddr)
+        if (_cave.CaveBase is not { } caveBase)
         {
-            Status = "Column and row must be pinned to different addresses. Reset and scan each axis separately.";
+            Status = "Locate the cave grid first (Locate Cave, here or on the Map Reveal tab), inside a dungeon level.";
             return;
         }
 
-        // Read the current values so we can roll back the first write if the second fails.
-        if (!ReadAt(colAddr, ScanWidth.Int16, out long prevX) || !ReadAt(rowAddr, ScanWidth.Int16, out long prevY))
-        {
-            Status = "Could not read both coordinate globals. The addresses may have gone stale — re-snapshot.";
-            return;
-        }
+        var result = PlayerTeleport.Execute(new ProcessGuestMemory(mem), caveBase, rowAddr, colAddr, TargetY, TargetX);
+        Status = result.Message;
+    }
 
-        if (!WriteAt(colAddr, TargetX, ScanWidth.Int16))
-        {
-            Status = "Could not write the column coordinate. The address may have gone stale — re-snapshot.";
-            return;
-        }
+    private void OnCavePropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(DungeonMapViewModel.Status)) { OnPropertyChanged(nameof(CaveStatus)); return; }
+        if (e.PropertyName != nameof(DungeonMapViewModel.CaveBase)) return;
+        OnPropertyChanged(nameof(HasCave));
+        OnPropertyChanged(nameof(CaveStatus));
+        OnPropertyChanged(nameof(CaveAddressHex));
+        RaiseCommands();
+    }
 
-        if (!WriteAt(rowAddr, TargetY, ScanWidth.Int16))
-        {
-            // Roll back the column write so we don't leave the game at a mixed position. If the
-            // rollback itself fails the user needs to know the position may be inconsistent.
-            bool restored = WriteAt(colAddr, prevX, ScanWidth.Int16);
-            Status = restored
-                ? "Could not write the row coordinate; the column was restored. Re-snapshot before teleporting."
-                : "Could not write the row coordinate, and the column rollback also failed. Re-attach and re-snapshot — position may be inconsistent.";
-            return;
-        }
-
-        Status = $"Teleported to col {TargetX}, row {TargetY}. The game redraws the player next frame.";
+    /// <summary><see cref="IGuestMemory"/> over the attached emulator process.</summary>
+    private sealed class ProcessGuestMemory(ProcessMemory mem) : IGuestMemory
+    {
+        public byte[] Read(nuint address, int count) => mem.IsOpen ? mem.Read(address, count) : Array.Empty<byte>();
+        public bool Write(nuint address, byte[] bytes) => mem.IsOpen && mem.Write(address, bytes);
     }
 
     // --- poll loop (refresh live X/Y from pinned addresses) -----------------
@@ -324,7 +343,6 @@ public sealed class TeleportViewModel : ObservableObject, IScanHost, IDisposable
         Status = $"Write failed at 0x{(ulong)address:X}.";
 
     private bool ReadAt(nuint address, ScanWidth width, out long value) => ScanIo.ReadAt(_mem, address, width, out value);
-    private bool WriteAt(nuint address, long value, ScanWidth width) => ScanIo.WriteAt(_mem, address, value, width);
 
     private void RaiseCommands()
     {
@@ -339,6 +357,7 @@ public sealed class TeleportViewModel : ObservableObject, IScanHost, IDisposable
 
     public void Dispose()
     {
+        _cave.PropertyChanged -= OnCavePropertyChanged;
         _poll.Stop();
         _scanCts?.Cancel();
         _scanCts?.Dispose();

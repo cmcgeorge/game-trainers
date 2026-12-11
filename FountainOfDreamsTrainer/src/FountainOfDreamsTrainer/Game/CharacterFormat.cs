@@ -5,9 +5,11 @@ namespace FountainOfDreamsTrainer.Game;
 /// memory of a running game (DOSBox / DOSBox-X), plus the constants used to find the party.
 ///
 /// The party roster is an array of <see cref="RosterSlots"/> fixed-size records
-/// (<see cref="RecordSize"/> bytes each); the trainer locates and shows the first
-/// <see cref="MaxSlots"/>. Occupied members pack from slot 0; an unused slot has a 0x00 name byte
-/// (the rest of it may hold stale data).
+/// (<see cref="RecordSize"/> bytes each) at <c>KEH.EXE</c> <c>DS:0xBF24</c>
+/// (<see cref="PartyLayout.RosterOffset"/>). An unused slot has a 0x00 name byte (the rest of it
+/// may hold stale data). Occupied slots are <b>not</b> necessarily packed from slot 0: storing a
+/// member frees its slot in place, and the marching order (<see cref="PartyLayout.MarchingOrderOffset"/>)
+/// says which slots are in the party and in what order.
 ///
 /// The layout was reverse-engineered from static analysis of the shipped DISK1 save file
 /// (three starting characters: Ojnab Bob, Junior, Ignatz Krebs), the ARCHTYPE profession
@@ -27,27 +29,33 @@ public static class CharacterFormat
     public const int RecordSize = 0x14C;   // 332
 
     /// <summary>
-    /// Number of consecutive roster slots the trainer's <c>PartyLocator</c> scans for and shows.
-    /// The game's party holds up to <see cref="RosterSlots"/> members; slots 3 and 4 (the fourth
-    /// and fifth members, usually recruited NPCs) are not located or edited.
-    /// </summary>
-    public const int MaxSlots = 3;
-
-    /// <summary>
     /// [Static] Slots in the game's own roster: up to 5 members, the 3 created characters plus NPCs
     /// (manual, "The Party &amp; Recruitment"). <c>KEH.EXE</c>'s find-a-free-slot routine (unpacked
     /// image 0x70F2) walks <c>i &lt; 5</c> records of 0x14C bytes testing each name byte, and the
     /// shipped <c>DISK1</c> holds five 332-byte slots from file offset 0x3A (two of them empty).
+    /// The trainer reads and edits all five.
     /// </summary>
     public const int RosterSlots = 5;
+
+    /// <summary>Bytes in the whole roster.</summary>
+    public const int RosterBytes = RosterSlots * RecordSize;   // 1,660
 
     // --- record field offsets ------------------------------------------------
     /// <summary>Name field: null-terminated ASCII, followed by variable-length quote text up to +0x13.</summary>
     public const int OffName = 0x00;
     public const int NameFieldLength = 20;      // +0x00..+0x13 (name + quote + padding)
 
-    /// <summary>Cash in dollars, uint32 LE (confirmed: 0, 25, 50 for three test characters).</summary>
-    public const int OffCash = 0x14;
+    /// <summary>
+    /// [Static] Joining purse, uint32 LE: the dollars a recruited NPC brings. It is <b>not</b> the
+    /// money the game shows or spends — that is the party-wide pool at
+    /// <see cref="PartyLayout.PartyMoneyOffset"/>. <c>KEH.EXE</c> reads this field in one place: when
+    /// an NPC joins (<c>0xD712</c>), it copies the NPC's first 0x54 bytes into a free slot and adds
+    /// this word pair to the pool (<c>0xD87A</c>-<c>0xD884</c>). Characters made in <c>FOD.EXE</c>
+    /// carry 0. <c>DISK1</c>: 0 (Ojnab Bob), 25 (Junior), 50 (Ignatz Krebs) — and the saved pool is
+    /// 175, the new-game $100 plus the two NPCs' 25 and 50. Writing it changes nothing the game
+    /// shows, so the trainer only displays it.
+    /// </summary>
+    public const int OffPurse = 0x14;
 
     /// <summary>Seven attributes, one byte each, at +0x18..+0x1E (ST, IQ, DX, WP, AP, CH, LK).</summary>
     public const int OffAttributes = 0x18;
@@ -78,6 +86,20 @@ public static class CharacterFormat
     /// 3 Hood — and each record's +0x51 equals that profession's ARCHTYPE +0x7B (45, 35, 50).
     /// </summary>
     public const int OffProfession = 0x48;
+
+    /// <summary>
+    /// [Static] Person id: the index of this person's byte in the per-person flags
+    /// (<see cref="PartyLayout.PersonFlagsOffset"/>; joining sets bit 0 at <c>0xD88F</c>-<c>0xD895</c>,
+    /// storing clears it at <c>0x10470</c>-<c>0x10475</c>). A recruited NPC brings its own id; the
+    /// characters <c>FOD.EXE</c> creates get <c>0xFA</c> + their creation index
+    /// (<c>sub al,6</c> / <c>mov [bx+0x23A1],al</c> at <c>FOD 0x0401</c>-<c>0x0406</c>). <c>DISK1</c>:
+    /// 250 (Ojnab Bob), 41 (Junior), 40 (Ignatz Krebs). The trainer uses it to label NPCs and,
+    /// before every write, to check that a slot still holds the same person.
+    /// </summary>
+    public const int OffPersonId = 0x49;
+
+    /// <summary>[Static] The lowest person id <c>FOD.EXE</c> gives a created character (0xFA = 250).</summary>
+    public const int FirstCreatedPersonId = 0xFA;
 
     /// <summary>
     /// [Static] Inventory slot index of the readied weapon, 0xFF = none (<c>KEH.EXE</c>'s set-item
@@ -169,7 +191,6 @@ public static class CharacterFormat
     public const int MaxAttribute = 35;
     public const int MaxSkillLevel = 10;
     public const int MaxCon = 99;
-    public const long MaxCash = 9_999_999;
     public const long MaxExperience = 9_999_999;
 
     /// <summary>Highest rank: KEH.EXE stops incrementing <see cref="OffRank"/> at 0x63.</summary>

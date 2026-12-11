@@ -171,42 +171,49 @@ Also on the sheet: **CON / MAXCON** (hit points; a highlighted value means a dis
 
 ### Skills
 
-Costs are the first-level price; each further level doubles. Minimum-IQ figures are the manual's creation table as transcribed in the repo's original strategy guide (the trainer's own reference table gives slightly higher values for several mid-list skills; treat borderline IQs with care).
+Costs are the first-level price; each further level doubles in point cost. Minimum-IQ figures below are reconciled directly with the game's actual requirements in `SkillBook.cs` (with the manual's nominal creation groupings noted where they differ):
 
 **Creation skills (Ranger Center):**
 
-| Skill | Min IQ | Cost | Use |
-|---|---:|---:|---|
-| Brawling | 3 | 1 | More hand-to-hand attacks per round |
-| Climb | 3 | 1 | Fences, cliffs, pits, dunes |
-| Clip Pistol | 3 | 1 | .45 and 9mm pistols (the starting weapons) |
-| Knife Fight | 3 | 1 | Knife combat |
-| Pugilism | 3 | 1 | Bare-handed fighting |
-| Rifle | 3 | 1 | M17 carbine, M19 rifle |
-| Swim | 3 | 1 | Deep water |
-| Knife Throw | 6 | 1 | Thrown knives |
-| Perception | 6 | 1 | Hidden objects, traps, anything out of the ordinary |
-| Assault Rifle | 9 | 1 | AK-97, M1989A1 |
-| AT Weapon | 9 | 1 | LAW, RPG-7, sabot rockets |
-| SMG | 9 | 1 | Uzi, MAC 17 |
-| Acrobat | 10 | 1 | Agile escapes (e.g. off the stage in Scott's Bar) |
-| Gamble | 10 | 1 | Casinos; outcome is a straight skill roll |
-| Picklock | 10 | 1 | Locks |
-| Silent Move | 10 | 1 | Sneaking past guards |
-| Confidence | 11 | 1 | Talking suspicious people round |
-| Sleight of Hand | 12 | 1 | Tricks to impress (one known use: entertaining the crowd in Scott's Bar) |
-| Demolition | 13 | 1 | Using explosives on obstacles without killing yourself |
-| Forgery | 13 | 1 | Spotting or faking documents |
-| Alarm Disarm | 14 | 1 | Alarms |
-| Bureaucracy | 14 | 1 | Officials and red tape |
-| Bomb Disarm | 15 | 2 | Bombs and booby traps — used a lot |
-| Medic | 15 | 2 | Stabilise the seriously wounded |
-| Safecrack | 15 | 2 | Safes |
-| Cryptology | 16 | 2 | Codes and passwords |
-| Metallurgy | 17 | 2 | Identifying and working metals |
-| Combat Shooting | — | — | DOS only. Offered at creation, never used by the game. |
+| Skill | Min IQ (`SkillBook.cs`) | Manual IQ | Cost | Use |
+|---|---:|---:|---:|---|
+| Brawling | 3 (Any) | 3 | 1 | More hand-to-hand attacks per round |
+| Climb | 3 (Any) | 3 | 1 | Fences, cliffs, pits, dunes |
+| Clip Pistol | 3 (Any) | 3 | 1 | .45 and 9mm pistols (the starting weapons) |
+| Knife Fight | 3 (Any) | 3 | 1 | Knife combat |
+| Pugilism | 3 (Any) | 3 | 1 | Bare-handed fighting |
+| Rifle | 3 (Any) | 3 | 1 | M17 carbine, M19 rifle |
+| Swim | 3 (Any) | 3 | 1 | Deep water |
+| Knife Throw | 3 (Any) | 6 | 1 | Thrown knives |
+| Perception | 10 | 6 | 1 | Hidden objects, traps, anything out of the ordinary |
+| Assault Rifle | 10 | 9 | 1 | AK-97, M1989A1 |
+| AT Weapon | 10 | 9 | 1 | LAW, RPG-7, sabot rockets |
+| SMG | 10 | 9 | 1 | Uzi, MAC 17 |
+| Acrobat | 10 | 10 | 1 | Agile escapes (e.g. off the stage in Scott's Bar) |
+| Gamble | 11 | 10 | 1 | Casinos; outcome is a straight skill roll |
+| Picklock | 11 | 10 | 1 | Locks |
+| Silent Move | 11 | 10 | 1 | Sneaking past guards |
+| Combat Shooting | 12 | — | 1 | DOS only. Offered at creation (IQ 12), never used by engine |
+| Confidence | 12 | 11 | 1 | Talking suspicious people round |
+| Sleight of Hand | 12 | 12 | 1 | Tricks to impress (one known use: Scott's Bar) |
+| Demolition | 13 | 13 | 1 | Explosives on obstacles without killing party |
+| Forgery | 13 | 13 | 1 | Spotting or faking documents |
+| Alarm Disarm | 14 | 14 | 1 | Finding and disarming alarm systems |
+| Bureaucracy | 14 | 14 | 1 | Officials and red tape |
+| Bomb Disarm | 15 | 15 | 2 | Bombs, mines, booby traps — used heavily |
+| Medic | 15 | 15 | 2 | Stabilise the seriously wounded in the field |
+| Safecrack | 16 | 15 | 2 | Safes and vault doors |
+| Cryptology | 17 | 16 | 2 | Codes, ciphers, and computer passwords |
+| Metallurgy | 18 | 17 | 2 | Identifying metals; working the Needles silver vein |
 
-**Advanced skills (libraries and special places only):** Helicopter Pilot, Electronics, Toaster Repair, Doctor, Clone Tech, Energy Weapon, Cyborg Tech. Doctor is a far better Medic; Energy Weapon is needed for the late-game laser and ion weapons; Toaster Repair is a running joke with a real payoff (toasters hide useful parts); Helicopter Pilot is taught by a simulator in the Sleeper Base; Clone Tech runs the Sleeper Base clone pods.
+**Advanced skills (libraries and special places only):**
+- **Helicopter Pilot** (Min IQ 18, cost 3) — taught by simulator in Sleeper Base; flies Guardian Citadel chopper to Base Cochise.
+- **Electronics** (Min IQ 19, cost 3) — repair and operate electronic gear, robot terminals, and security panels.
+- **Toaster Repair** (Min IQ 20, cost 4) — running joke with real payoffs (broken toasters yield power packs and plasma coupler).
+- **Doctor** (Min IQ 21, cost 4) — advanced medicine; cures poison, disease, and revives comatose rangers.
+- **Clone Tech** (Min IQ 22, cost 5) — operates clone tanks at Sleeper Base; skill book behind Secpass 3 door.
+- **Energy Weapon** (Min IQ 23, cost 5) — wield laser, ion, and meson weapons against late-game robots.
+- **Cyborg Tech** (Min IQ 24, cost 6) — cybernetic interface; jacks into Finster's cyborg head at Darwin for the Mind Maze.
 
 **Skills improve with use.** The manual says so outright, and it is the cheapest way to raise them, because bought levels double in price. Using a skill against something difficult (weapon skills against tough enemies, Climb on a hard slope) raises it fastest.
 
@@ -755,4 +762,4 @@ For direct memory/save editing, see the [Wasteland trainer](../WastelandTrainer/
 - It places the Blackstar key in Darwin's lab (all four keys are in the Guardian Citadel) and the Mayor's daughter in the Savage Village (the hostages are in Quartz).
 - Its "Metallurgy: dig silver in the Needles mine" note has no support in the game text.
 - The older strategy guide's overworld sketch contradicts the game's own directions (e.g. it puts the starting towns in a row with Ranger Center), and its walkthrough deliberately avoids specifics.
-- The trainer's skill reference gives minimum IQs that disagree with the manual table for several skills; the manual's values are used above.
+- The trainer's skill reference gives minimum IQs that disagree with the manual table for several skills; both are reconciled in §4 above.

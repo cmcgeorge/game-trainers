@@ -904,12 +904,11 @@ For direct memory/save editing, see the [Syndicate Plus trainer](../SyndicatePlu
 
 **This repository**
 
-- `SyndicatePlusTrainer/docs/Syndicate-Reverse-Engineering.md` and
-  `SyndicatePlusTrainer/docs/Syndicate-Strategy-Guide.md` — executable layout, item and territory
-  tables, starting Budget, save slots. Cross-checked rather than copied (see the note below).
-- `SyndicatePlusTrainer/.re_work/` — extracted strings of `SYNDICAT\MAIN.EXE` and the Ghidra
-  decompilation of the routines that test the company-name cheats, set up a new game, run the clock and
-  draw the debriefing screen. This is the evidence for every **[Verified] (executable)** statement above.
+- `SyndicatePlusTrainer/` (`GameConnection.cs`, `AGENTS.md`) — reverse-engineered memory offsets,
+  budget, active agent health and weapons, and signature scan anchors.
+- Static disassembly and binary analysis of `SYNDICAT\MAIN.EXE` — the routines that test the
+  company-name cheats, set up a new game, run the clock, and draw the debriefing screen. This is the
+  evidence for every **[Verified] (executable)** statement above.
 - The original DOS **Syndicate manual** (Electronic Arts, 1993; text by Neil Cook), as hosted by the
   libsyndicate project: <https://ipv4.icculus.org/projects/libsyndicate/ressources/syndicat.pdf>
 

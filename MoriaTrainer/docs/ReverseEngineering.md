@@ -138,7 +138,7 @@ free_act, the resistances, the sustains, …). The trainer only uses `food`.
 
 | Global | Type | Size | Purpose |
 |--------|------|-----:|---------|
-| `char_row`, `char_col` | `int16` each | 4 | **Player's current Y/X in the `cave` grid** — the teleport target. |
+| `char_row`, `char_col` | `int16` each | 4 | **Player's current Y/X in the `cave` grid** — the teleport target. The game also marks the player's cell with `cptr` 1 (§4.1); a teleport must move both. |
 | `cave[MAX_HEIGHT][MAX_WIDTH]` | `cave_type[66][198]` | 52,272 | The live dungeon/town map. Each cell is 4 bytes: `cptr`, `tptr`, `fval`, then the `lr`/`fm`/`pl`/`tl` bits in one byte. See §4. |
 | `inventory[INVEN_ARRAY_SIZE]` | `inven_type[34]` | 1,496 | The 22-slot pack + 12 equipment slots, one contiguous array. `INVEN_WIELD=22`, `INVEN_HEAD=23`, `INVEN_NECK=24`, `INVEN_BODY=25`, `INVEN_ARM=26`, `INVEN_HANDS=27`, `INVEN_RIGHT=28` and `INVEN_LEFT=29` (rings), `INVEN_FEET=30`, `INVEN_OUTER=31`, `INVEN_LIGHT=32`, `INVEN_AUX=33`. 34 × 44 = 1,496 bytes (§3.6). The trainer's "items" tab decodes these. |
 | `c_recall[MAX_CREATURES]` | `recall_type[279]` | ~7,768 | **Monster memories** — one `recall_type` per creature (279 of them). Each holds the bitfield of observed attacks/defenses/flags the player has personally suffered or witnessed. The trainer's "paragraphs" tab renders these as recall text, exactly like the in-game `/` and `l` commands. |
@@ -266,6 +266,58 @@ An earlier version of this section gave an invented layout (`fval` at byte 0, `f
 invented fval numbers (permanent wall = 4, which is really `BLOCKED_FLOOR`); the old locator searched for
 that, so it could not find a real level, and its reveal would have written byte 2 — the terrain.
 
+### 4.1 The player marker and the teleport
+
+The player is in the grid as well as in `char_row`/`char_col`: the cell under the player holds
+`cptr` 1 (`m_list` index 1 is the player; monsters start at `MIN_MONIX` 2, `constant.h`). Both copies
+are load-bearing:
+
+- a monster that tries to step onto a cell holding `cptr` 1 attacks instead (`creature.c` `make_move`,
+  `if (c_ptr->cptr == 1) … make_attack(monptr)`), while it chooses where to step from `char_row`/`char_col`;
+- a player step calls `move_rec(old_row, old_col, char_row, char_col)` (`moria3.c` `move_char`), which
+  moves *whatever the old cell holds* (`moria1.c` `move_rec`: `tmp = cave[y1][x1].cptr; cave[y1][x1].cptr = 0;
+  cave[y2][x2].cptr = tmp;`).
+
+So writing the globals alone leaves the marker on the old square for the rest of the level: monsters
+keep attacking that empty square, a monster can walk onto the player's real square (its `cptr` is 0),
+and every later step carries the 0 along. Saves store `cptr` verbatim (`save.c`) and `dungeon()` marks
+the player's square again when play resumes (`dungeon.c`: `cave[char_row][char_col].cptr = 1`), so after a
+reload the stray marker is still there beside the real one; only a new level clears it (`generate_cave`
+→ `blank_cave`).
+
+The game's teleport (`misc3.c` `teleport`; `spells.c` `teleport_to` is the same with `in_bounds`) picks a
+square with `fval < MIN_CLOSED_SPACE` (4) and `cptr < 2`, then:
+
+| Step | What it does | Trainer |
+|------|--------------|---------|
+| `move_rec(char_row, char_col, y, x)` | marker off the old cell, onto the new one | **done** (old `cptr` 0, then new `cptr` 1) |
+| `tl = FALSE` + `lite_spot` on the old 3 × 3 | drop the lamp light round the old square | **done** (`tl` bit only, each flag byte re-read). Nothing else clears it — the next `move_light` clears round the *new* square — and `update_mon` (`creature.c`) treats `tl` as light, so a stale bit keeps monsters on those squares visible until the next level |
+| `char_row = y; char_col = x;` | the globals | **done** |
+| `check_view()` | recentre the panel (`get_panel`/`prt_map`), `move_light` at the new square, `light_room` | not done: redraw/lighting the game repeats on the player's next step (`move_char` calls `get_panel`, `light_room`, `move_light`) |
+| `creatures(FALSE)` | refresh which monsters are visible | not done: the game calls `creatures` every turn |
+| `teleport_flag = FALSE` | acknowledge a teleport trap (`moria3.c` `hit_trap` case 8) | not done: the flag belongs to the trap handler (`dungeon.c` runs `teleport(100)` when it is set) and is clear while the game waits for a command |
+
+`fval` values the player can stand on are 1..3 (`MAX_OPEN_SPACE`): dark, lit and corridor floor; open
+and broken doors are corridor floor (`generate.c` `place_open_door`/`place_broken_door`), while closed,
+locked, stuck and secret doors and rubble are `BLOCKED_FLOOR` 4. Objects, stairs and traps on the target
+are allowed, as in the game; landing on a trap does not set it off (only `move_char` calls `hit_trap`).
+
+`PlayerTeleport.Execute` does the three memory steps with read-validate-write: it re-reads the globals
+and the whole grid and refuses, writing nothing, unless the grid is a dungeon level
+(`LooksLikeDungeon`), the globals' square is inside the level and holds `cptr` 1, that is the only `cptr` 1
+in the grid, and the target is inside `in_bounds` (rows 1..64, cols 1..196), open floor and `cptr` 0. It
+writes old `cptr` 0 → new `cptr` 1 → `char_col` → `char_row`; lifting the old marker first means no
+failure can leave two markers. A failed write is undone in reverse order, and the old marker is put back
+only after the new one is cleared. The `cave` array is a fixed global (`variable.c`; only the Mac build
+allocates it), so a located base holds for the session; the checks above catch a level that has changed
+underneath it.
+
+**The town is refused.** `generate_cave` sets `cur_height`/`cur_width` to `SCREEN_HEIGHT` × `SCREEN_WIDTH`
+(22 × 66) for depth 0 and builds the town in that corner of the same array (same 198-cell row stride):
+`blank_cave` zeroes everything, the stores are blocks of `BOUNDARY_WALL`, store doors are corridor floor
+holding a door object, and the rest is dark floor. It fails the dungeon-shape check, so the cave
+locator cannot find it and the teleport refuses there rather than carry a second set of bounds.
+
 **Important:** dungeon levels are **procedurally generated** each time the player descends — the cave
 grid is rebuilt from scratch on every level transition. The town level (depth 0) is the only fixed
 layout. The trainer's Maps tab therefore shows the **live** `cave` array, not a static reference.
@@ -328,8 +380,8 @@ The guided scans the trainer ships:
 For teleportation specifically, the trainer uses an **unknown-value + relative** scan: snapshot, walk
 one square east, scan "increased by 1" on `char_col`, walk another, scan "increased by 1" again, until
 one address remains; that address is `char_col`. Same for `char_row` (moving south increases it by 1).
-Then writing the located X/Y is a one-shot teleport (the engine redraws the player on the new cell next
-frame — see the Wasteland/Dragon Wars teleport note in `AGENTS.md`).
+The teleport then also needs the cave grid (the Map Reveal locator) and moves the player marker as well
+as the globals — see §4.1. The screen catches up on the player's next step.
 
 ### 6.1 Why no anchor is attempted in the first revision
 
@@ -372,4 +424,4 @@ per-version RE, and is the same pattern the repo already uses for two other DPMI
 | Spell, race, class, creature and level tables (`SpellBook`, `RaceBook`, `ClassBook`, `MonsterBook`, `LevelBook`) | **Confirmed** | Transcribed from `player.c`, `monsters.c`, `treasure.c`, `magic.c`, `prayer.c` and pinned in `FormatCheck` |
 | `c_list` / `object_list` as Candidate anchors | **Candidate** | ASCII names present in COFF, but no dump yet confirms their live address is stable per session |
 | Value-scanning as the v1 location strategy | **Confirmed** (approach) | Same approach as two shipped DPMI trainers in this repo |
-| Teleport by writing `char_row`/`char_col` after locating them by relative scan | **Inferred** | Source confirms the globals; the engine reads them every turn, so a write takes effect immediately |
+| Teleport by moving the `cptr` marker and writing `char_row`/`char_col` (§4.1) | **Inferred** | The steps, their order and the accepted terrain are **Confirmed** from `misc3.c` `teleport`, `moria1.c` `move_rec`, `creature.c` `make_move` and `moria3.c` `move_char`, and the checks/rollback are pinned in `FormatCheck` over a synthetic grid; not yet exercised on a running game |

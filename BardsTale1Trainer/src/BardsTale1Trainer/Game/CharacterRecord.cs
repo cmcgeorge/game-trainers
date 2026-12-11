@@ -198,8 +198,8 @@ public sealed class CharacterRecord
     public ushort GetItemWord(int index) => GetU16(PartyFormat.OffItems + index * 2);
     public void SetItemWord(int index, ushort v) => SetU16(PartyFormat.OffItems + index * 2, v);
 
-    /// <summary>Spell level for spell-class <paramref name="index"/> (0=Magician,1=Conjurer,2=Sorcerer,3=Wizard
-    /// as labelled; 0 and 2 are unconfirmed — see <see cref="PartyFormat.OffSpellLevels"/>).</summary>
+    /// <summary>Spell level for spell-class <paramref name="index"/> (0=Sorcerer, 1=Conjurer, 2=Magician,
+    /// 3=Wizard — see <see cref="PartyFormat.OffSpellLevels"/>).</summary>
     public byte GetSpellLevel(int index) => _data[PartyFormat.OffSpellLevels + index];
     public void SetSpellLevel(int index, byte v) => _data[PartyFormat.OffSpellLevels + index] = v;
 

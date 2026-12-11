@@ -45,15 +45,24 @@
 
         <!-- Party-wide actions -->
         <Border DockPanel.Dock="Top" Background="#F6F6F6" Padding="6">
-            <StackPanel Orientation="Horizontal">
+            <WrapPanel Orientation="Horizontal">
                 <CheckBox Content="Freeze Health (CON)" IsChecked="{Binding FreezeHealth}" VerticalAlignment="Center" Margin="4,0"
                           ToolTip="Keeps the whole party pinned to full constitution (CON = hit points)."/>
                 <Separator Style="{x:Null}" Width="12"/>
                 <Button Content="Heal Party" Command="{Binding HealPartyCommand}"/>
                 <Button Content="Max Attributes" Command="{Binding MaxAttributesPartyCommand}"/>
-                <Button Content="Max Money" Command="{Binding MaxMoneyPartyCommand}"/>
+                <Button Content="Max Money" Command="{Binding MaxMoneyPartyCommand}"
+                        ToolTip="Sets the party money to $999,999, the most the game itself allows."/>
                 <Button Content="Max Everything" Command="{Binding MaxEverythingPartyCommand}"/>
-            </StackPanel>
+                <Separator Style="{x:Null}" Width="12"/>
+                <TextBlock Text="Party money $" VerticalAlignment="Center" Margin="4,0,2,0"
+                           ToolTip="The game keeps one money pool for the whole party (the &quot;Cash:&quot; line and every shop use it). 0 to 999,999."/>
+                <TextBox Width="90" Text="{Binding PartyMoney}" IsEnabled="{Binding CanEdit}"/>
+                <CheckBox Content="Freeze money" IsChecked="{Binding FreezeMoney}" IsEnabled="{Binding CanEdit}"
+                          VerticalAlignment="Center" Margin="6,0"
+                          ToolTip="Holds the party money at its current value (or the value you type)."/>
+                <TextBlock Text="{Binding PartyMoneyLive}" VerticalAlignment="Center" Foreground="#555" Margin="4,0"/>
+            </WrapPanel>
         </Border>
 
         <!-- Status bar -->
@@ -81,6 +90,7 @@
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <StackPanel Margin="6">
                                 <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="14" Margin="0,0,0,2"/>
+                                <TextBlock Text="{Binding RoleLabel}" Foreground="#555" TextWrapping="Wrap" Margin="0,0,0,2"/>
                                 <TextBlock Text="{Binding Summary}" Foreground="#555" TextWrapping="Wrap" Margin="0,0,0,8"/>
 
                                 <Grid>
@@ -105,8 +115,9 @@
                                     <TextBlock Grid.Row="1" Grid.Column="0" Text="Experience" Style="{StaticResource FieldLabel}"
                                                ToolTip="Experience toward the next rank. At the threshold the game ranks up and subtracts it."/>
                                     <TextBox   Grid.Row="1" Grid.Column="1" Text="{Binding Experience}"/>
-                                    <TextBlock Grid.Row="1" Grid.Column="2" Text="Cash ($)" Style="{StaticResource FieldLabel}"/>
-                                    <TextBox   Grid.Row="1" Grid.Column="3" Text="{Binding Cash}"/>
+                                    <TextBlock Grid.Row="1" Grid.Column="2" Text="Joined with" Style="{StaticResource FieldLabel}"
+                                               ToolTip="The purse an NPC brought when it joined (record +0x14). The game added it to the party money then and never reads it again, so it is not editable. Edit the party money above."/>
+                                    <TextBlock Grid.Row="1" Grid.Column="3" Text="{Binding Purse, StringFormat='${0:N0}'}" VerticalAlignment="Center"/>
 
                                     <TextBlock Grid.Row="2" Grid.Column="0" Text="Items carried" Style="{StaticResource FieldLabel}"/>
                                     <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding ItemCount, StringFormat='{}{0} / 32'}" VerticalAlignment="Center"
@@ -157,7 +168,6 @@
                                 <WrapPanel Margin="0,8,0,0">
                                     <Button Content="Full Heal" Click="FullHeal_Click"/>
                                     <Button Content="Max Attributes" Click="MaxAttributes_Click"/>
-                                    <Button Content="Max Money" Click="MaxMoney_Click"/>
                                     <Button Content="Max Everything" Click="MaxEverything_Click"/>
                                     <CheckBox Content="Freeze Health" IsChecked="{Binding FreezeHealth}" VerticalAlignment="Center" Margin="8,0"/>
                                 </WrapPanel>

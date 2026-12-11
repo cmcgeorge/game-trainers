@@ -26,7 +26,7 @@ public sealed class ProcessEntry
 /// Cheat-Engine-style <b>value scan</b>: attach to the emulator, snapshot memory, and narrow by what
 /// the on-screen number does (HP, gold, level, stats…). Survivors are pinned to a freeze table that
 /// re-writes them every poll tick. The Teleport tab uses a separate relative-scan workflow to locate
-/// <c>char_row</c>/<c>char_col</c> for teleportation. The Maps/Paragraphs/Items/Reference tabs are
+/// <c>char_row</c>/<c>char_col</c>, and moves the player marker in the cave grid the Map Reveal tab locates. The Maps/Paragraphs/Items/Reference tabs are
 /// read-only game-knowledge surfaces that need no attach.
 /// </summary>
 public sealed class MainViewModel : ObservableObject, IScanHost, IDisposable
@@ -53,7 +53,7 @@ public sealed class MainViewModel : ObservableObject, IScanHost, IDisposable
     public IReadOnlyList<ScanRecipe> Recipes => ScanGuide.Recipes;
 
     // --- child tabs ---------------------------------------------------------
-    public TeleportViewModel Teleport { get; } = new();
+    public TeleportViewModel Teleport { get; }
     public CharacterViewModel Character { get; } = new();
     public LiveInventoryViewModel LiveInventory { get; } = new();
     public DungeonMapViewModel DungeonMap { get; } = new();
@@ -122,6 +122,7 @@ public sealed class MainViewModel : ObservableObject, IScanHost, IDisposable
 
     public MainViewModel()
     {
+        Teleport = new TeleportViewModel(DungeonMap);   // shares the Map Reveal tab's located cave grid
         RefreshProcessesCommand = new RelayCommand(_ => RefreshProcesses());
         AttachCommand = new RelayCommand(_ => Attach(), _ => SelectedProcess != null && !IsAttached && !IsScanning);
         DetachCommand = new RelayCommand(_ => Detach(), _ => IsAttached && !IsScanning);

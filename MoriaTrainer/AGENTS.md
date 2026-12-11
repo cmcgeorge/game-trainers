@@ -20,9 +20,13 @@ tags, and the open Ghidra leads.
 The teleport feature is unique among the value-scanner trainers: it locates `char_row` /
 `char_col` (two `int16` globals that track cardinal moves) by **relative scanning** (snapshot an
 unknown-value Int16 baseline, walk one square in-game, narrow by Increased/Decreased, repeat
-until two candidates remain, then disambiguate by which direction moves which one) and writes
-them to teleport — a workflow the other DPMI trainers don't need because their games don't expose
-a single character position the player can step cardinal directions in.
+until two candidates remain, then disambiguate by which direction moves which one) — a workflow
+the other DPMI trainers don't need because their games don't expose a single character position
+the player can step cardinal directions in. Writing those globals alone is not a teleport: the game
+also keeps the player as the cave cell whose `cptr` is 1, monsters attack that cell (`creature.c`),
+and a step moves whatever the old cell holds (`moria3.c` `move_char` → `moria1.c` `move_rec`). So
+the teleport also needs the cave grid (the Map Reveal tab's shape locator, shared) and does what
+`misc3.c` `teleport` does to memory, through `Game/PlayerTeleport`.
 
 ## Project Structure & Module Organization
 
@@ -52,7 +56,18 @@ Three projects in `MoriaTrainer.sln`: the WPF app, its test harness, and the sha
       the `lr`/`fm`/`pl`/`tl` bits 0x01/0x02/0x04/0x08 in byte 3), the `constant.h` fval values
       (floors 1..4, granite/magma/quartz 12..14, `BOUNDARY_WALL` 15), the dungeon-shape check the
       Map Reveal locator uses, and `RevealBits` — the game's own `map_area` over the whole level,
-      which only ever ORs `pl`/`fm` into the flag byte.
+      which only ever ORs `pl`/`fm` into the flag byte. Also the `cptr` values (0 none, 1 the
+      player — `MIN_MONIX` is 2), `MAX_OPEN_SPACE` 3 and `IsOpenFloor` (what the game's teleport
+      and `move_char` let the player stand on), `in_bounds` as `IsInsideDungeon`, and the town's
+      22 × 66 size.
+    - `PlayerTeleport.cs` — the game's `teleport` (`misc3.c`) as read-validate-write over a small
+      `IGuestMemory` interface: re-read `char_row`/`char_col` and the grid; refuse unless the grid is
+      a dungeon level, the marker is on the globals' square and nowhere else, and the target is
+      inside the wall, open floor (1..3) and creature-free; then write old `cptr` 0 → new `cptr` 1 →
+      `char_col` → `char_row` (lifting the old marker first, so a failure never leaves two), undo in
+      reverse on a failed write, and clear `tl` on the old 3 × 3. `check_view`/`creatures`/panel
+      recentring are redraws the game does on the next step; `teleport_flag` belongs to the trap
+      handler. The town is refused (it fails `LooksLikeDungeon`).
     - `InvenType.cs` — the 44-byte `inven_type` from `types.h` (`index` 0, `flags` 16, `tval` 20,
       `p1` 22, `subval` 28, `number` 29, `weight` 30) and the strict inventory check the Items tab's
       Locate and its pre-write guard use (empty slots are `OBJ_NOTHING` 417, the pack is packed).
@@ -77,8 +92,10 @@ Three projects in `MoriaTrainer.sln`: the WPF app, its test harness, and the sha
       the guided-scan buttons. Implements `IScanHost` and `IDisposable`; owns the `Teleport`,
       `Maps`, `Paragraphs`, `Items`, `Reference` child view-models.
     - `TeleportViewModel` — the teleport feature: locates `char_row` / `char_col` by relative
-      scanning with its own `MemorySearcher` (Int16 width), then writes them. Has its own poll
-      loop for live X/Y. Implements `IScanHost` and `IDisposable`.
+      scanning with its own `MemorySearcher` (Int16 width), takes the cave grid from
+      `DungeonMapViewModel.CaveBase` (its Locate Cave button is the Map Reveal tab's command), and
+      teleports through `PlayerTeleport.Execute`. Has its own poll loop for live X/Y. Implements
+      `IScanHost` and `IDisposable`.
     - `ParagraphsViewModel` / `ItemsViewModel` / `MapsViewModel` / `ReferenceViewModel` — the
       read-only reference tabs (no live attach needed). Filter and selection bound to the UI.
     - `ScanValue` — decimal/hex parsing + width-fit + canonicalize helpers (pure, unit-tested).
@@ -115,8 +132,11 @@ read-validate-write pattern so a shifted layout is never corrupted.
 There is no xUnit/NUnit suite. `FormatCheck` asserts the Confirmed game-knowledge layer (the
 one-byte stat encoding, the `player_type` offsets, the cave cell constants, and the spell, race,
 class, creature and level tables pinned to values in the UMoria 5.5.2 source), the
-value-parsing/width-fit helpers, and the frozen-value view-model logic (poke, freeze re-write,
-out-of-width rejection). It runs individual `Check(...)` assertions and returns exit code 0
+value-parsing/width-fit helpers, the frozen-value view-model logic (poke, freeze re-write,
+out-of-width rejection), and the teleport over a synthetic guest (`FakeGuestMemory`): the happy
+path, every refusal (occupied, wall, closed door, out of bounds, stale or duplicate marker, the
+town, bad addresses, unreadable grid) writing nothing, and each failed write rolling back without
+ever leaving two player markers. It runs individual `Check(...)` assertions and returns exit code 0
 (pass) or 1 (fail). Any parser/format or view-model change must keep the assertions green.
 
 ## Commit & Pull Request Guidelines
@@ -133,9 +153,10 @@ as 18 + xx; `types.h` keeps `max_stat`, `cur_stat`, `mod_stat` and `use_stat` ar
 screen shows `use_stat`), so the guided stat scans use Byte width and take 18 + xx for 18/xx. HP
 and mana are `int16`; gold and experience `int32`. Editing the level or experience doesn't auto-grant levels or
 recalculate HP/mana — those are derived values the engine computes on rest/level-up. The
-teleport writes the raw `char_row` / `char_col` globals; the engine redraws the player on the
-new cell next frame, but walking into a wall or monster still triggers the normal collision
-logic — and it does not move the player marker (`cave[][].cptr = 1`) the way the game's own
-`teleport` does (`misc3.c` `move_rec`), so monsters can still attack the old square. The Map Reveal
+teleport moves the player marker (`cave[][].cptr = 1`) and writes `char_row` / `char_col`, as the
+game's own `teleport` does (`misc3.c`, `moria1.c` `move_rec`), and clears `tl` round the old square;
+the screen catches up on the player's next step. Dungeon levels only — the town is a 22 × 66 corner
+of the same array and fails the shape check. Saves store `cptr` verbatim (`save.c`), so only a level
+change clears a stray marker left by an older build that wrote the globals alone. The Map Reveal
 and live Inventory tabs find `cave[]` and `inventory[]` by shape (`CaveFormat`, `InvenTypeFormat`);
 their layouts are computed from `types.h`, not yet checked on a running game. `c_recall[]` is not read.

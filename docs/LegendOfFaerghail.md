@@ -1573,7 +1573,9 @@ For direct memory/save editing, see the [Legend of Faerghail trainer](../LegendO
 - `LegendOfFaerghailTrainer/docs/LegendOfFaerghail-Reverse-Engineering.md`. The program and its
   build, the character record (abilities, languages, the 48-slot inventory, spells), the item and
   spell tables and their numbering, the save and roster files, the failed-load observation, and the
-  debug-menu strings.
+  debug-menu strings (note: the routine that adds 1,000,000 gold and 100,000 XP to each party member
+  is the game's victory/ending reward routine rather than a debug-menu handler; the actual debug keys
+  are gated by `Scroll Lock` + `Insert` in §9.1).
 - `LegendOfFaerghailTrainer/docs/LegendOfFaerghail-Strategy-Guide.md` and `README.md`. Emulator
   speed, party advice and the route outline. Cross-checked here; corrections were made to the field
   command letters, the pause key and the castle riddle answer.

@@ -667,15 +667,22 @@ malfunction". **[Reported]**
 
 ### 9.3 Save and file tricks
 
-- **Saves** are `COLONY00.SAV`–`COLONY09.SAV` in the game folder (the autosave uses the last slot).
-  Copy them to keep more games or to save-scum before a risky attack, a native war or the declaration.
-  The format has no checksum. **[Verified]** — this repo's save-format analysis.
+- **Saves** are `COLONY00.SAV`–`COLONY09.SAV` in the game folder (the autosave uses slot 9). Copy them
+  to keep backups before risky attacks or declaring independence. The format is a flat little-endian
+  memory serialization with **no checksum and no encryption**. **[Verified]** — this repo's save-format analysis.
+- **Save layout and treasury:** The file begins with a 158-byte (`0x9E`) header, followed by four 52-byte
+  player records and a 24-byte block, putting colony records at `0x186`. Because sections after the header
+  are count-addressed, nation records begin at `0x186 + 202 · colony_count + 28 · unit_count`. The player's
+  treasury is a 32-bit little-endian integer at offset `0x2A` of their nation block. If editing by hand,
+  cap gold at 999,999,999 to avoid pushing the UI tax display off-screen. A wandering Treasure unit's value
+  is not in the treasury; it is stored in that unit's `profession` byte as `gold / 100` (e.g. `0x32` = 5,000 gold).
+  **[Verified]** — confirmed empirically and against executable disassembly.
 - **Retire vs Exit.** *Retire* (Game menu) scores the game and offers the Hall of Fame; *Exit* quits
-  without scoring.
+  without scoring. **[Verified]** — manual and in-game menu behaviour.
 - **Difficulty.** Lower levels give a smaller REF and tolerate more Tories (10 at Discoverer vs 6 at
-  Viceroy).
+  Viceroy). **[Verified]** — manual and scoring rules.
 - **DOSBox.** Colonization is turn-based, so emulated speed only affects animation and scrolling; if the
-  game locks up, follow the readme's memory advice (`FILES=50`, `STACKS=9,256`, EMS enabled).
+  game locks up, follow the readme's memory advice (`FILES=50`, `STACKS=9,256`, EMS enabled). **[Verified]** — official v3.0 readme.
 
 For direct memory/save editing, see the [Colonization trainer](../ColonizationTrainer/README.md).
 

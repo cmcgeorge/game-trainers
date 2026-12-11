@@ -1,17 +1,16 @@
 namespace BardsTale1Trainer.Game;
 
 /// <summary>
-/// The four magic arts. Each value is the index of the spell-level byte at record offset
-/// 0x41..0x44 that the trainer edits for that art (<see cref="PartyFormat.SpellClasses"/>).
-/// Only Conjurer = 1 is confirmed against a character file (CHRISTOPHER the Conjurer);
-/// bytes 0 and 2 are unconfirmed and may be the other way round — see
-/// <see cref="PartyFormat.OffSpellLevels"/>.
+/// The four magic arts. Each value is the index of the art's spell-level byte at record
+/// offset 0x41..0x44 (<see cref="PartyFormat.SpellClasses"/>) and of its group in the
+/// game's spell table — both run Sorcerer, Conjurer, Magician, Wizard. Conjurer = 1 and
+/// Magician = 2 are pinned by character files; see <see cref="PartyFormat.OffSpellLevels"/>.
 /// </summary>
 public enum SpellClass
 {
-    Magician = 0,
+    Sorcerer = 0,
     Conjurer = 1,
-    Sorcerer = 2,
+    Magician = 2,
     Wizard = 3,
     None = -1,
 }
@@ -30,7 +29,8 @@ public sealed record Spell(SpellClass Class, int Level, string Code, string Name
 /// lists ("CONJURER / MAGICIAN / SORCERER / WIZARD SPELLS"): Magicians enchant objects
 /// (VOPL … PHDO, REST, DEST), Sorcerers cast illusions and sight spells (MIJA, the WIND
 /// illusions, SESI, SOSI). The list is kept in the order it was extracted from the data
-/// segment, which runs Sorcerer, Conjurer, Magician, Wizard.
+/// segment, which runs Sorcerer, Conjurer, Magician, Wizard — the same order as the four
+/// spell-level bytes in the character record.
 /// </summary>
 public static class Spellbook
 {

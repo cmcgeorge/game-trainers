@@ -35,6 +35,7 @@ Check("backpack pack slots is 22", PlayerFormat.InvenPack, 22);
 Check("total inventory slots is 34", PlayerFormat.InvenArraySize, 34);
 Check("cave cell size is 4 bytes", PlayerFormat.CaveCellSize, 4);
 Check("cave grid bytes is 66*198*4", PlayerFormat.CaveBytes, 66 * 198 * 4);
+Check("town is SCREEN_HEIGHT x SCREEN_WIDTH = 22 x 66 (generate.c generate_cave)", (CaveFormat.TownRows, CaveFormat.TownCols), (22, 66));
 Check("wield slot is 22", PlayerFormat.InvenWield, 22);
 Check("body slot is 25", PlayerFormat.InvenBody, 25);
 Check("feet slot is 30", PlayerFormat.InvenFeet, 30);
@@ -109,6 +110,159 @@ for (int i = 0; i < cave.Length; i++)
 Check("reveal leaves cptr/tptr/fval bytes unchanged", othersSame, true);
 Check("reveal keeps existing lr/tl bits on (9,20)", applied[CaveFormat.CellOffset(9, 20) + CaveFormat.FlagsOff], (byte)(CaveFormat.FlagLr | CaveFormat.FlagTl | CaveFormat.FlagPl));
 Check("a second reveal has nothing left to do", CaveFormat.RevealBits(applied).Count, 0);
+Console.WriteLine();
+
+Console.WriteLine("Teleport (misc3.c teleport / moria1.c move_rec, read-validate-write):");
+Check("player marker cptr is 1, empty is 0 (constant.h MIN_MONIX 2)", (CaveFormat.CptrPlayer, CaveFormat.CptrNone), ((byte)1, (byte)0));
+Check("MAX_OPEN_SPACE is 3", CaveFormat.FvalMaxOpenSpace, (byte)3);
+Check("open floor: dark/lit/corridor (1/2/3) yes", CaveFormat.IsOpenFloor(1) && CaveFormat.IsOpenFloor(2) && CaveFormat.IsOpenFloor(3), true);
+Check("open floor: blank 0, closed door/rubble 4, walls 12..15 no",
+      CaveFormat.IsOpenFloor(0) || CaveFormat.IsOpenFloor(4) || CaveFormat.IsOpenFloor(12) || CaveFormat.IsOpenFloor(13) ||
+      CaveFormat.IsOpenFloor(14) || CaveFormat.IsOpenFloor(15), false);
+Check("in_bounds: (1,1) and (64,196) inside", CaveFormat.IsInsideDungeon(1, 1) && CaveFormat.IsInsideDungeon(64, 196), true);
+Check("in_bounds: rows 0/65, cols 0/197 and negatives outside",
+      CaveFormat.IsInsideDungeon(0, 5) || CaveFormat.IsInsideDungeon(65, 5) || CaveFormat.IsInsideDungeon(5, 0) ||
+      CaveFormat.IsInsideDungeon(5, 197) || CaveFormat.IsInsideDungeon(-1, 5) || CaveFormat.IsInsideDungeon(5, -1), false);
+
+// Synthetic guest: the MakeCave level plus a monster (m_list 7) on (10,20), a corridor square holding an object on
+// (30,100), a lit-floor square on (30,101), and lamp light (tl) on the player's 3x3 with lr kept on one cell.
+const ulong TpCave = 0x40000, TpRow = 0x1000, TpCol = 0x1002;
+static byte[] MakeTeleportCave()
+{
+    var g = MakeCave();
+    g[CaveFormat.CellOffset(10, 20) + CaveFormat.CptrOff] = 7;
+    g[CaveFormat.CellOffset(30, 100) + CaveFormat.FvalOff] = CaveFormat.FvalCorrFloor;
+    g[CaveFormat.CellOffset(30, 100) + CaveFormat.TptrOff] = 9;
+    g[CaveFormat.CellOffset(30, 101) + CaveFormat.FvalOff] = CaveFormat.FvalLightFloor;
+    for (int r = 10; r <= 12; r++)
+        for (int c = 20; c <= 22; c++)
+            g[CaveFormat.CellOffset(r, c) + CaveFormat.FlagsOff] |= CaveFormat.FlagTl;
+    g[CaveFormat.CellOffset(10, 22) + CaveFormat.FlagsOff] |= CaveFormat.FlagLr;
+    return g;
+}
+static FakeGuestMemory MakeGuest(byte[] grid, int row, int col)
+{
+    var m = new FakeGuestMemory();
+    m.Map((nuint)TpCave, (byte[])grid.Clone());
+    m.Map((nuint)TpRow, new byte[] { (byte)row, (byte)(row >> 8), (byte)col, (byte)(col >> 8) });   // char_row, char_col
+    return m;
+}
+static TeleportResult Tp(FakeGuestMemory m, int destRow, int destCol) =>
+    PlayerTeleport.Execute(m, (nuint)TpCave, (nuint)TpRow, (nuint)TpCol, destRow, destCol);
+static byte CptrAt(FakeGuestMemory m, int r, int c) => m.Peek((nuint)TpCave + (nuint)(CaveFormat.CellOffset(r, c) + CaveFormat.CptrOff));
+static int Markers(FakeGuestMemory m) => PlayerTeleport.CountPlayerMarkers(m.Read((nuint)TpCave, PlayerFormat.CaveBytes));
+static (int Row, int Col) Globals(FakeGuestMemory m)
+{
+    var b = m.Read((nuint)TpRow, 4);
+    return (BitConverter.ToInt16(b, 0), BitConverter.ToInt16(b, 2));
+}
+nuint CptrAddr(int r, int c) => (nuint)TpCave + (nuint)(CaveFormat.CellOffset(r, c) + CaveFormat.CptrOff);
+
+var tpCave = MakeTeleportCave();
+Check("teleport fixture is a dungeon level with one player marker",
+      (CaveFormat.LooksLikeDungeon(tpCave), PlayerTeleport.CountPlayerMarkers(tpCave)), (true, 1));
+
+// Happy path: onto an object on a corridor square (the game's teleport allows objects; open doors are corridor floor).
+var guest = MakeGuest(tpCave, 11, 21);
+var res = Tp(guest, 30, 100);
+Check("happy path: Done", (res.Outcome, res.Verdict), (TeleportOutcome.Done, TeleportVerdict.Ok));
+Check("happy path: old cell cptr cleared, new cell cptr 1", (CptrAt(guest, 11, 21), CptrAt(guest, 30, 100)), ((byte)0, (byte)1));
+Check("happy path: exactly one player marker", Markers(guest), 1);
+Check("happy path: char_row/char_col written", Globals(guest), (30, 100));
+var after = guest.Read((nuint)TpCave, PlayerFormat.CaveBytes);
+bool lampCleared = true;
+for (int r = 10; r <= 12; r++)
+    for (int c = 20; c <= 22; c++)
+        if ((after[CaveFormat.CellOffset(r, c) + CaveFormat.FlagsOff] & CaveFormat.FlagTl) != 0) lampCleared = false;
+Check("happy path: tl cleared on the old 3x3 (misc3.c teleport)", lampCleared, true);
+Check("happy path: lr kept on (10,22)", after[CaveFormat.CellOffset(10, 22) + CaveFormat.FlagsOff], CaveFormat.FlagLr);
+int changed = 0;
+for (int i = 0; i < after.Length; i++) if (after[i] != tpCave[i]) changed++;
+Check("happy path: only the two cptr bytes and the 9 lit flag bytes changed", changed, 2 + 9);
+Check("happy path: the object on the destination is kept", after[CaveFormat.CellOffset(30, 100) + CaveFormat.TptrOff], (byte)9);
+Check("happy path: write order lifts the old marker first, then sets the new one, then col, then row",
+      guest.WriteLog.Take(4).Select(w => w.Address).ToArray().SequenceEqual(new[] { CptrAddr(11, 21), CptrAddr(30, 100), (nuint)TpCol, (nuint)TpRow }), true);
+Check("lit floor is a valid destination", PlayerTeleport.Validate(tpCave, 11, 21, 30, 101), TeleportVerdict.Ok);
+
+// Refusals: nothing may be written.
+void Refusal(string name, byte[] grid, int row, int col, int destRow, int destCol, TeleportVerdict expected, string? mentions = null)
+{
+    var m = MakeGuest(grid, row, col);
+    var r = Tp(m, destRow, destCol);
+    Check($"{name}: refused as {expected}", (r.Outcome, r.Verdict), (TeleportOutcome.Refused, expected));
+    Check($"{name}: nothing written", m.WriteLog.Count, 0);
+    if (mentions != null) Check($"{name}: message mentions '{mentions}'", r.Message.Contains(mentions), true);
+}
+Refusal("occupied destination", tpCave, 11, 21, 10, 20, TeleportVerdict.DestinationOccupied, "m_list index 7");
+Refusal("granite destination", tpCave, 11, 21, 40, 100, TeleportVerdict.DestinationBlocked, "granite");
+Refusal("closed-door destination (BLOCKED_FLOOR)", tpCave, 11, 21, 11, 23, TeleportVerdict.DestinationBlocked, "closed or secret door");
+Refusal("boundary-row destination", tpCave, 11, 21, 0, 50, TeleportVerdict.DestinationOffGrid);
+Refusal("destination past the last column", tpCave, 11, 21, 20, 197, TeleportVerdict.DestinationOffGrid);
+Refusal("destination off the grid", tpCave, 11, 21, 66, 5, TeleportVerdict.DestinationOffGrid);
+Refusal("negative destination", tpCave, 11, 21, -1, 5, TeleportVerdict.DestinationOffGrid);
+Refusal("same square", tpCave, 11, 21, 11, 21, TeleportVerdict.SameSquare);
+Refusal("stale player cell (globals off the marker)", tpCave, 12, 20, 30, 100, TeleportVerdict.PlayerCellStale, "marker is on row 11, col 21");
+Refusal("row and col swapped", tpCave, 21, 11, 30, 100, TeleportVerdict.PlayerCellStale);
+Refusal("globals mid-generation (-1, -1)", tpCave, -1, -1, 30, 100, TeleportVerdict.PlayerOffGrid);
+var twoMarkers = (byte[])tpCave.Clone();
+twoMarkers[CaveFormat.CellOffset(12, 22) + CaveFormat.CptrOff] = CaveFormat.CptrPlayer;   // what the old trainer left behind
+Refusal("a second player marker", twoMarkers, 11, 21, 30, 100, TeleportVerdict.ExtraPlayerMarkers);
+var noMarker = (byte[])tpCave.Clone();
+noMarker[CaveFormat.CellOffset(11, 21) + CaveFormat.CptrOff] = 0;
+Refusal("no player marker", noMarker, 11, 21, 30, 100, TeleportVerdict.PlayerCellStale, "no player marker");
+
+// The town (generate.c town_gen): a 22 x 66 corner of the zeroed array, stores as BOUNDARY_WALL blocks, a store door
+// on corridor floor, the rest dark floor. It must never be teleported in.
+var townGrid = new byte[PlayerFormat.CaveBytes];
+for (int r = 0; r < CaveFormat.TownRows; r++)
+    for (int c = 0; c < CaveFormat.TownCols; c++)
+    {
+        bool edge = r == 0 || r == CaveFormat.TownRows - 1 || c == 0 || c == CaveFormat.TownCols - 1;
+        bool store = r >= 3 && r <= 7 && c >= 10 && c <= 20;
+        townGrid[CaveFormat.CellOffset(r, c) + CaveFormat.FvalOff] = edge || store ? CaveFormat.FvalBoundaryWall : CaveFormat.FvalDarkFloor;
+    }
+townGrid[CaveFormat.CellOffset(7, 15) + CaveFormat.FvalOff] = CaveFormat.FvalCorrFloor;
+townGrid[CaveFormat.CellOffset(15, 30) + CaveFormat.CptrOff] = CaveFormat.CptrPlayer;
+Refusal("town", townGrid, 15, 30, 15, 40, TeleportVerdict.NotDungeon, "dungeon levels only");
+
+// Address sanity and unreadable memory.
+var bad = MakeGuest(tpCave, 11, 21);
+var badRes = PlayerTeleport.Execute(bad, (nuint)TpCave, (nuint)TpRow, (nuint)TpCave + 400, 30, 100);
+Check("col pinned inside the cave grid: refused, nothing written", (badRes.Verdict, bad.WriteLog.Count), (TeleportVerdict.BadAddresses, 0));
+badRes = PlayerTeleport.Execute(bad, (nuint)TpCave, (nuint)TpRow, (nuint)TpRow + 1, 30, 100);
+Check("row and col overlapping: refused, nothing written", (badRes.Verdict, bad.WriteLog.Count), (TeleportVerdict.BadAddresses, 0));
+var unmapped = new FakeGuestMemory();
+unmapped.Map((nuint)TpRow, new byte[] { 11, 0, 21, 0 });
+var unmappedRes = Tp(unmapped, 30, 100);
+Check("unreadable grid: ReadFailed, nothing written", (unmappedRes.Outcome, unmapped.WriteLog.Count), (TeleportOutcome.ReadFailed, 0));
+
+// Failed writes roll back, and no failure ever leaves two player markers.
+void Rollback(string name, Action<FakeGuestMemory> fail, TeleportOutcome expected, bool restoredExactly, int expectMarkers)
+{
+    var m = MakeGuest(tpCave, 11, 21);
+    fail(m);
+    var r = Tp(m, 30, 100);
+    Check($"{name}: {expected}", r.Outcome, expected);
+    Check($"{name}: {expectMarkers} player marker(s), never two", Markers(m), expectMarkers);
+    if (restoredExactly)
+    {
+        Check($"{name}: grid restored byte for byte", m.Read((nuint)TpCave, PlayerFormat.CaveBytes).AsSpan().SequenceEqual(tpCave), true);
+        Check($"{name}: globals restored", Globals(m), (11, 21));
+    }
+}
+Rollback("old-cell write fails", m => m.FailFrom(CptrAddr(11, 21), 1), TeleportOutcome.RolledBack, true, 1);
+Rollback("destination write fails", m => m.FailFrom(CptrAddr(30, 100), 1), TeleportOutcome.RolledBack, true, 1);
+Rollback("char_col write fails", m => m.FailFrom((nuint)TpCol, 1), TeleportOutcome.RolledBack, true, 1);
+Rollback("char_row write fails (char_col put back)", m => m.FailFrom((nuint)TpRow, 1), TeleportOutcome.RolledBack, true, 1);
+Rollback("char_row write and clearing the new marker fail", m => { m.FailFrom((nuint)TpRow, 1); m.FailFrom(CptrAddr(30, 100), 2); },
+         TeleportOutcome.Inconsistent, false, 1);
+Rollback("destination write and restoring the old marker fail", m => { m.FailFrom(CptrAddr(30, 100), 1); m.FailFrom(CptrAddr(11, 21), 2); },
+         TeleportOutcome.Inconsistent, false, 0);
+var lampFail = MakeGuest(tpCave, 11, 21);
+lampFail.FailFrom((nuint)TpCave + (nuint)(CaveFormat.CellOffset(10, 20) + CaveFormat.FlagsOff), 1);
+var lampRes = Tp(lampFail, 30, 100);
+Check("a lamp-light write failing does not undo the teleport", (lampRes.Outcome, Globals(lampFail), Markers(lampFail)), (TeleportOutcome.Done, (30, 100), 1));
+Check("a lamp-light write failing is reported", lampRes.Message.Contains("lamp-light"), true);
 Console.WriteLine();
 
 Console.WriteLine("inven_type (types.h, DJGPP layout):");
@@ -427,6 +581,46 @@ Console.WriteLine();
 Console.WriteLine();
 Console.WriteLine(failures == 0 ? "ALL CHECKS PASSED" : $"{failures} CHECK(S) FAILED");
 return failures == 0 ? 0 : 1;
+
+/// <summary>A sparse guest address space for the teleport checks; chosen addresses can be made to fail writes.</summary>
+sealed class FakeGuestMemory : IGuestMemory
+{
+    private readonly List<(nuint Base, byte[] Bytes)> _regions = new();
+    private readonly Dictionary<nuint, int> _failFrom = new();
+    private readonly Dictionary<nuint, int> _writeCounts = new();
+
+    /// <summary>Every successful write, in order.</summary>
+    public List<(nuint Address, byte[] Bytes)> WriteLog { get; } = new();
+
+    public void Map(nuint address, byte[] bytes) => _regions.Add((address, bytes));
+
+    /// <summary>Writes to <paramref name="address"/> fail from the <paramref name="nth"/> one (1-based) on.</summary>
+    public void FailFrom(nuint address, int nth) => _failFrom[address] = nth;
+
+    public byte Peek(nuint address) => Read(address, 1)[0];
+
+    public byte[] Read(nuint address, int count)
+    {
+        foreach (var (b, bytes) in _regions)
+            if (address >= b && address + (nuint)count <= b + (nuint)bytes.Length)
+                return bytes.AsSpan((int)(address - b), count).ToArray();
+        return Array.Empty<byte>();
+    }
+
+    public bool Write(nuint address, byte[] data)
+    {
+        int n = _writeCounts[address] = _writeCounts.GetValueOrDefault(address) + 1;
+        if (_failFrom.TryGetValue(address, out int from) && n >= from) return false;
+        foreach (var (b, bytes) in _regions)
+        {
+            if (address < b || address + (nuint)data.Length > b + (nuint)bytes.Length) continue;
+            data.CopyTo(bytes, (int)(address - b));
+            WriteLog.Add((address, (byte[])data.Clone()));
+            return true;
+        }
+        return false;
+    }
+}
 
 sealed class FakeHost(List<(nuint, long, ScanWidth)> writes) : IScanHost
 {

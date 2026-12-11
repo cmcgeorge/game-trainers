@@ -345,7 +345,9 @@ public static class HtmlCluebookWriter
         s.AppendLine("<h2 id=\"spells\">Spells</h2>");
         s.AppendLine("<p>A spell is chosen in the game by its level and its number within that level, which is " +
                      "how they are listed here. Clerics and Paladins cast the first list; Sorcerers and Archers " +
-                     "the second.</p>");
+                     "the second. A spell costs as many spell points as its level, except the four marked " +
+                     "\u201cper caster level\u201d, which cost one point per level of the caster; gems are " +
+                     "used up on top (the game's own cost table, which the 1987 manual matches).</p>");
 
         SpellTable(s, "Cleric", Spellbook.Cleric);
         SpellTable(s, "Sorcerer", Spellbook.Sorcerer);

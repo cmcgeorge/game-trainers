@@ -21,9 +21,6 @@ public partial class MainWindow : Window
     private void MaxAttributes_Click(object sender, RoutedEventArgs e) =>
         _vm.SelectedCharacter?.MaxAttributes();
 
-    private void MaxMoney_Click(object sender, RoutedEventArgs e) =>
-        _vm.SelectedCharacter?.MaxMoney();
-
     private void MaxEverything_Click(object sender, RoutedEventArgs e) =>
         _vm.SelectedCharacter?.MaxEverything();
 

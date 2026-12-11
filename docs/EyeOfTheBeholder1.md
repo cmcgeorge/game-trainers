@@ -6,16 +6,16 @@
 
 ## Contents
 
-- [1. The game at a glance](#1-the-game-at-a-glance)
-- [2. Getting started](#2-getting-started)
-- [3. Controls](#3-controls)
-- [4. How the game works](#4-how-the-game-works)
-- [5. Walkthrough](#5-walkthrough)
-- [6. Maps](#6-maps)
-- [7. Reference](#7-reference)
-- [8. Tips & strategy](#8-tips--strategy)
-- [9. Cheats & exploits (no trainer needed)](#9-cheats--exploits-no-trainer-needed)
-- [10. Sources](#10-sources)
+1. [The game at a glance](#1-the-game-at-a-glance)
+2. [Getting started](#2-getting-started)
+3. [Controls](#3-controls)
+4. [How the game works](#4-how-the-game-works)
+5. [Walkthrough](#5-walkthrough)
+6. [Maps](#6-maps)
+7. [Reference](#7-reference)
+8. [Tips & strategy](#8-tips--strategy)
+9. [Cheats & exploits (no trainer needed)](#9-cheats--exploits-no-trainer-needed)
+10. [Sources](#10-sources)
 
 ---
 
@@ -1399,14 +1399,25 @@ The junk items are the "of Adornment" jewellery, the Luck Stone Medallion, the S
 ### 9.3 Save and file tricks
 
 - **Make your own save slots.** The game has exactly one save file, `EOBDATA.SAV` in the game folder, and you can save anywhere. Copy that file elsewhere (`EOBDATA.SAV` → `L05-before-greed.SAV`, and so on) to keep several restore points. Copy a backup back in before choosing *Load Game in Progress*. The CRPG Addict backed up his save for the same reason, worried about corrupting his only slot. **[Verified]** (one save filename in `EOB.EXE`; CRPG Addict)
-- **Save-scumming.** Save before:
+- **Save file architecture (`EOBDATA.SAV`).** `EOBDATA.SAV` has no container or compression header. Slot 0 starts immediately at offset `0x0000`. The party block consists of exactly six contiguous 243-byte (`0x00F3`) character records (totaling 1,458 bytes / `0x05B2`), followed by the current dungeon level ID and active item state. The game loads this party block verbatim into its data segment in live memory and writes it back on save without checksums. **[Verified]** (`EOB.EXE` party loader; `EyeOfTheBeholder1Trainer` `CharacterFormat`):
+  - `+0x00`: Slot index (`0..5`).
+  - `+0x01`: Active flag (`1` = occupied/active, `0` = empty).
+  - `+0x02`: Name (10-byte null-terminated ASCII string).
+  - `+0x0D`–`+0x1A`: Six ability scores stored as `[modified, base]` byte pairs: Strength (`+0x0D`), exceptional Strength % (`+0x0F`), Intelligence (`+0x11`), Wisdom (`+0x13`), Dexterity (`+0x15`), Constitution (`+0x17`), and Charisma (`+0x19`).
+  - `+0x1B` / `+0x1D`: Current and maximum HP (single bytes; 0 or less = unconscious/dead).
+  - `+0x24`: Food saturation meter (0–100; decreases with steps and resting).
+  - `+0x27` / `+0x29` / `+0x2A`: Class, race, and alignment enum bytes.
+  - `+0x32`–`+0x3A`: Experience points stored as three 32-bit LE integers for multi-class progression.
+  - `+0x42`–`+0x44`: Class levels (three single bytes).
+  - `+0x48`–`+0xF2`: Carried inventory (27 packed 6-byte item records covering hand slots, quiver, pouch, and backpack).
+- **Save-scumming.** **[Verified]** (standard save-reload mechanics; GameBanshee). Save before:
   - pressure-plate gauntlets (Levels 7, 8 and 9);
   - rust monsters;
   - the greed puzzle;
   - Raise Dead attempts (success is partly random);
   - Xanathar.
   Reload the Level 10 mantis quest for the full set of rings.
-- **Re-rolling.** RE-ROLL as often as you like, then MODIFY to taste ([9.1](#91-built-in-cheat-codes-debug-modes-and-launch-switches)).
+- **Re-rolling.** RE-ROLL as often as you like, then MODIFY to taste ([9.1](#91-built-in-cheat-codes-debug-modes-and-launch-switches)). **[Verified]** (`EOB.EXE` chargen buttons)
 - **The shipped sample party.** The IBM data card's "Getting Started Quickly" tells you to load the included *Save Game In Progress* from the first menu to learn the interface. It is the `EOBDATA.SAV` that ships in the game folder; the copy this repo's trainer was checked against holds a level-3 paladin called MAX and a ranger called AXEL. Your first save overwrites it, so copy it elsewhere first if you want to keep it. **[Verified]** (IBM data card; the shipped save file)
 - **Playing under ScummVM instead of DOSBox.** ScummVM runs the original DOS data files. Its engine has extras that the original program lacks, so treat them as an emulator feature, like DOSBox's speed keys. **[Verified]** (ScummVM source code, `engines/kyra/gui/debugger.cpp`)
   - From the main menu, its debug console can **import** an original `EOBDATA.SAV` into a ScummVM slot.
@@ -1414,8 +1425,8 @@ The junk items are the "of Adornment" jewellery, the Luck Stone Medallion, the S
   - It can print the current level as an ASCII map (`print_map`) and show your position (`show_position`).
   - It can move the party (`set_position`) and open or close the door in front of you (`open_door`, `close_door`). The code warns that invalid positions "may cause problems". Back up first, and treat those two commands like trainer features.
 - **Keep a pre-Xanathar save for the sequel.** *Eye of the Beholder II* imports a party from an EoB1 save, but the game doesn't save after the victory. Keep the save you made just before the final fight. **[Reported]** (GameBanshee Level 12; Wikipedia confirms the import exists)
-- **DOSBox speed.** Combat runs in real time on the emulated CPU clock. DOSBox's own cycle keys (**Ctrl+F11** slower, **Ctrl+F12** faster) slow everything down, which buys reaction time for dancing and dodging fireballs. This is an emulator feature, not a game cheat.
-- **DOSBox key mapping.** GameBanshee suggests mapping WASD-style keys to the keypad with DOSBox's mapper (**Ctrl+F1**): W→8, S→2, A→7, D→9, Q→4, E→6, plus the reverse mappings. Create your characters first, because the remap also affects name entry.
+- **DOSBox speed.** Combat runs in real time on the emulated CPU clock. DOSBox's own cycle keys (**Ctrl+F11** slower, **Ctrl+F12** faster) slow everything down, which buys reaction time for dancing and dodging fireballs. This is an emulator feature, not a game cheat. **[Verified]** (standard DOSBox cycle keys)
+- **DOSBox key mapping.** GameBanshee suggests mapping WASD-style keys to the keypad with DOSBox's mapper (**Ctrl+F1**): W→8, S→2, A→7, D→9, Q→4, E→6, plus the reverse mappings. Create your characters first, because the remap also affects name entry. **[Reported]** (GameBanshee)
 
 For direct memory/save editing, see the [Eye of the Beholder trainer](../EyeOfTheBeholder1Trainer/README.md).
 

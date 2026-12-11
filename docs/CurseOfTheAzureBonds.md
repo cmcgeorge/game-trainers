@@ -1429,11 +1429,11 @@ All five come from the same GOG thread. The CRPG Addict also confirms that Feebl
 - **Save often, in several slots** [Verified]. There are ten slots, A–J. The *Pool of Radiance* data card documents the slots, and Curse saves are lettered the same way (`SAVGAMA.DAT`). Keep a spare slot from before each one-way area: the Pit, the Dark Shrine and the final temple.
 
 - **Back up the `SAVE` folder** [Verified, from this install]. It holds everything:
-  - the saved games (`SAVGAMx.DAT`);
+  - the saved games (`SAVGAMx.DAT`, the ~13 KB game-state block with coordinates, clock, and quest flags);
   - each party member's record and effects (`CHRDATAn.SAV`, `.FX`, `.ITM`);
   - characters stored on disk (`.GUY`).
 
-  Copying the folder is a complete backup.
+  Each `CHRDATAn.SAV` and `.GUY` file is a flat 422-byte (`0x1A6`) character record that directly mirrors the in-memory party representation: Pascal-length name at `0x00`, seven (current, maximum) ability-score pairs at `0x10`–`0x1D` (STR, INT, WIS, DEX, CON, CHA, and exceptional STR %), HP max at `0x78`, seven 16-bit currency fields at `0xFB`–`0x108` (copper, silver, electrum, gold, platinum, gems, jewelry), and class levels at `0x109`–`0x110`. The `.FX` files store 9-byte active-effect records. Copying the folder is a complete backup.
 
 - **Copying characters and gear by file** [Reported]. Pilgrim says he duplicated equipment by copying a character's files and overwriting the originals, rather than by the in-game Remove/Load trick. This is plain file copying; no editing is involved.
 
@@ -1456,7 +1456,7 @@ All five come from the same GOG thread. The CRPG Addict also confirms that Feebl
   - Turn off monster pictures and animations with Alter → Pics.
   - In DOSBox, adjust the emulated speed with the usual Ctrl+F11 / Ctrl+F12 keys. GameBanshee used DOSBox precisely to slow battles enough to follow them.
 
-- **Difficulty** — the rule book describes **no difficulty setting**.
+- **Difficulty** — the rule book describes **no difficulty setting** [Verified].
 
 - **Copy protection** — answer the start-up prompt with the translation wheel (§1). Unlike *Pool of Radiance*, whose GOG build takes any answer, two GOG-forum players (2016 and 2017) report Curse answering "incorrect" to everything they typed, even with the wheel. No cause or fix is documented. **[Reported]**
 

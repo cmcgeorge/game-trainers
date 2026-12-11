@@ -6,16 +6,16 @@
 
 ## Contents
 
-1. [The game at a glance](#1-the-game-at-a-glance)
-2. [Getting started](#2-getting-started)
-3. [Controls](#3-controls)
-4. [How the game works](#4-how-the-game-works)
-5. [Walkthrough](#5-walkthrough)
-6. [Maps](#6-maps)
-7. [Reference](#7-reference)
-8. [Tips & strategy](#8-tips--strategy)
-9. [Cheats & exploits (no trainer needed)](#9-cheats--exploits-no-trainer-needed)
-10. [Sources](#10-sources)
+- [1. The game at a glance](#1-the-game-at-a-glance)
+- [2. Getting started](#2-getting-started)
+- [3. Controls](#3-controls)
+- [4. How the game works](#4-how-the-game-works)
+- [5. Walkthrough](#5-walkthrough)
+- [6. Maps](#6-maps)
+- [7. Reference](#7-reference)
+- [8. Tips & strategy](#8-tips--strategy)
+- [9. Cheats & exploits (no trainer needed)](#9-cheats--exploits-no-trainer-needed)
+- [10. Sources](#10-sources)
 
 **Where the facts come from.** Three kinds of evidence are used and marked where it matters:
 
@@ -1437,7 +1437,7 @@ For direct memory/save editing, see the [Wizardry I trainer](../Wizardry1Trainer
 ## 10. Sources
 
 **This release's files** (analysed for this guide; nothing copied into the repository):
-- `WIZ1.DSK` from `C:\Temp\Scratch\Win31DOSBox\C-DRIVE\GAMES\WIZ1` — boot block, file directory, `SYSTEM.PASCAL` segment table, and `SCENARIO.DATA` (maze records, item records, monster records, encounter tables, experience tables). `WIZDOS.COM` banner text; `WIZ1.BAT`.
+- The original `WIZ1.DSK` disk image — boot block, file directory, `SYSTEM.PASCAL` segment table, and `SCENARIO.DATA` (maze records, item records, monster records, encounter tables, experience tables). `WIZDOS.COM` banner text; `WIZ1.BAT`.
 
 **Reconstructed source and bug research** *(source)*:
 - Eric Labelle (Snafaru), *Wizardry Proving Grounds v3.x* project — re-engineered Pascal source by Thomas William Ewers on the project's disk images, per-fix READMEs and the *Coding Bugs and Issues* list: https://github.com/snafaru/Wizardry.Code and https://www.zimlab.com/wizardry/proving-grounds-v3/files/Wizardry-PG-Coding-Bugs-and-Issues-v3.2.pdf

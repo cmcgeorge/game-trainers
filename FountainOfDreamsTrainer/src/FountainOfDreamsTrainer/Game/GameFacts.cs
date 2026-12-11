@@ -44,9 +44,8 @@ public static class GameFacts
     /// <summary>Save game files (DISK1-DISK4).</summary>
     public static readonly string[] SaveFiles = { "DISK1", "DISK2", "DISK3", "DISK4" };
 
-    /// <summary>Starting cash for new characters ranges from 0 to 50.</summary>
-    public const int StartingCashMin = 0;
-    public const int StartingCashMax = 50;
+    // Money is one party-wide pool (PartyLayout.PartyMoneyOffset; $100 in a new game), not a
+    // per-character amount, so there is no per-character starting-cash range to record here.
 
     /// <summary>Attribute range for new characters: 3-20.</summary>
     public const int AttributeMin = 3;

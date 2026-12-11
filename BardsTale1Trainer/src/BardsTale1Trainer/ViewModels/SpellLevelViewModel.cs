@@ -2,8 +2,8 @@ using BardsTale1Trainer.Game;
 
 namespace BardsTale1Trainer.ViewModels;
 
-/// <summary>One of the four magic-art mastery levels (Magician/Conjurer/Sorcerer/Wizard),
-/// stored as a single byte (0–7) at 0x41..0x44. A character only casts from the art that
+/// <summary>One of the four magic-art mastery levels, stored as a single byte (0–7) at
+/// 0x41..0x44 in the order Sorcerer, Conjurer, Magician, Wizard. A character only casts from the art that
 /// matches its class, but the four levels are stored independently (class changes carry
 /// the old art's level over), so all four are editable.</summary>
 public sealed class SpellLevelViewModel : ObservableObject

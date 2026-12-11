@@ -269,6 +269,87 @@ Check("XP requirement doubles each level",
 Check("XP cumulative is the running sum",
     ClassBook.ExperienceTable[0].Cumulative == 2000 && ClassBook.ExperienceTable[1].Cumulative == 6000);
 
+// ---- Spellbook: every spell's cost, pinned to MM.EXE's cost table and casting routine ----
+// MM.EXE DS:0xC63A, 47 Cleric then 47 Sorcerer bytes in menu order: low 7 bits = gems, bit 7 = "SP per
+// caster level". Both casting routines charge the spell's level in SP unless bit 7 is set, in which case
+// they charge the caster's level (record byte 0x24). The 1987 manual's COST lines agree for all 94.
+// The table used to carry a community list's higher SP figures (2 for Power Cure, 9 for level 6,
+// 10 for level 7, 15 for Divine Intervention, 105 for Duplication), which the game never charges.
+Console.WriteLine("\nSpellbook (spell costs vs MM.EXE):");
+byte[] gameCostTable =
+{
+    // Cleric, levels 1..7
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x81, 0x00, 0x00,
+    0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01,
+    0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x02, 0x02,
+    0x00, 0x00, 0x00, 0x03, 0x03,
+    0x04, 0x04, 0x04, 0x04, 0x04,
+    0x0A, 0x05, 0x05, 0x05, 0x05,
+    // Sorcerer, levels 1..7
+    0x00, 0x00, 0x81, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x81, 0x00, 0x01, 0x81, 0x00, 0x00, 0x01, 0x00,
+    0x00, 0x00, 0x02, 0x00, 0x00, 0x02, 0x02, 0x02,
+    0x00, 0x00, 0x03, 0x03, 0x03,
+    0x04, 0x04, 0x04, 0x04, 0x04,
+    0x05, 0x64, 0x05, 0x05, 0x05,
+};
+var allSpells = Spellbook.Cleric.Concat(Spellbook.Sorcerer).ToList();
+Check("47 spells per school, numbered 8/8/8/8/5/5/5 in menu order",
+    Spellbook.Cleric.Count == Spellbook.SpellsPerSchool && Spellbook.Sorcerer.Count == Spellbook.SpellsPerSchool
+    && new[] { Spellbook.Cleric, Spellbook.Sorcerer }.All(list =>
+        list.Select(sp => (sp.Level, sp.Number)).SequenceEqual(
+            new[] { 8, 8, 8, 8, 5, 5, 5 }.SelectMany((n, i) => Enumerable.Range(1, n).Select(k => (i + 1, k))))));
+var costMisses = allSpells
+    .Select((sp, i) => (sp, b: gameCostTable[i]))
+    .Where(t => t.sp.GemCost != (t.b & 0x7F)
+             || t.sp.SpPerCasterLevel != ((t.b & Spellbook.CostPerCasterLevelFlag) != 0)
+             || t.sp.SpCost != (t.sp.SpPerCasterLevel ? 1 : t.sp.Level))
+    .Select(t => $"{t.sp.School} {t.sp.Level}-{t.sp.Number} {t.sp.Name} ({t.sp.CostText})")
+    .ToList();
+Check($"every spell's SP and gem cost matches the game's rule and cost table{Detail(costMisses)}",
+    costMisses.Count == 0);
+Check("exactly four spells cost SP per caster level: Power Cure, Energy Blast, Fire Ball, Lightning Bolt",
+    allSpells.Where(sp => sp.SpPerCasterLevel).Select(sp => sp.Name)
+        .SequenceEqual(new[] { "Power Cure", "Energy Blast", "Fire Ball", "Lightning Bolt" }));
+Check("manual figures: Divine Intervention 7 SP + 10 gems, Duplication 7 SP + 100 gems, Moon Ray 6 SP + 4 gems",
+    Spellbook.Cleric.Single(sp => sp.Name == "Divine Intervention").CostText == "7 SP + 10 gems"
+    && Spellbook.Sorcerer.Single(sp => sp.Name == "Duplication").CostText == "7 SP + 100 gems"
+    && Spellbook.Cleric.Single(sp => sp.Name == "Moon Ray").CostText == "6 SP + 4 gems");
+var fireBall = Spellbook.Sorcerer.Single(sp => sp.Name == "Fire Ball");
+Check("a per-level spell reads \"1 SP per caster level + 1 gem\" and charges the caster's level",
+    fireBall.CostText == "1 SP per caster level + 1 gem" && fireBall.SpChargedAt(12) == 12
+    && Spellbook.Cleric.Single(sp => sp.Name == "Holy Word").SpChargedAt(12) == 7);
+
+// With a copy of the game to hand (.game\Mm.exe beside the trainer, or MM1_GAME_DIR), read the table
+// straight out of the executable rather than trusting the transcription above.
+string? mmExe = new[]
+    {
+        Path.Combine(trainerRoot, ".game"),
+        Environment.GetEnvironmentVariable("MM1_GAME_DIR") ?? "",
+    }
+    .Where(dir => dir.Length > 0)
+    .Select(dir => Path.Combine(dir, "Mm.exe"))
+    .FirstOrDefault(File.Exists);
+if (mmExe == null)
+{
+    Console.WriteLine("  (no Mm.exe in .game\\ or MM1_GAME_DIR — skipping the cost table read from the game)");
+}
+else
+{
+    var exe = File.ReadAllBytes(mmExe);
+    int image = BitConverter.ToUInt16(exe, 0x08) * 16;     // MZ header size in paragraphs
+    const int dsInImage = 0x10790;                          // DS = load segment + 0x1079 (offset-map.md)
+    int Ds(int off) => image + dsInImage + off;
+    bool anchored = exe.Length >= Ds(Spellbook.GameCostTableDsOffset + 2 * Spellbook.SpellsPerSchool)
+        && System.Text.Encoding.ASCII.GetString(exe, Ds(0x3062), 26) == "FOR DEFEATING THE MONSTERS";
+    Check($"{Path.GetFileName(mmExe)} is the build the offsets were taken from (anchor at DS:0x3062)", anchored);
+    if (anchored)
+        Check("the transcribed cost table equals MM.EXE's bytes at DS:0xC63A, all 94",
+            exe.AsSpan(Ds(Spellbook.GameCostTableDsOffset), gameCostTable.Length).SequenceEqual(gameCostTable));
+}
+
 // ---- Walkthrough: the sectioned solution guide ----
 Console.WriteLine("\nWalkthrough (solution guide):");
 Check("walkthrough has multiple sections", Walkthrough.Sections.Count >= 8);

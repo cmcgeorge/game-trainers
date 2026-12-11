@@ -1052,13 +1052,13 @@ Easter egg you *can* trigger: in the north-east corner of the Adventurers' room 
 
 ### 9.3 Save and file tricks
 
-- **Multiple save slots by copying `DATA1`.** On the PC, `DATA1` holds your characters and your one saved game; `DATA2` is static. Quit the game, copy `DATA1` to a backup name (e.g. `DATA1.TARS`), and copy a backup back over `DATA1` to restore. Do this before every new area, Quag crossing, Dragon Valley and Nisir. It also lets you keep several parties. **[Verified]** (Cordes; the IBM reference card's DWTRAN instructions write imported characters into `DATA1`)
+- **Multiple save slots by copying `DATA1`.** On the PC, `DATA1` is a chunk-based archive holding your characters and your one saved game; `DATA2` is static. The party roster consists of seven contiguous 512-byte (`0x200`) records (4 player characters + 3 NPCs), storing attributes as current/base byte pairs, 27 skill levels, Health/Stun/Power, and 12 inventory slots, with names encoded in high-bit ASCII (bit 7 set on all but the last character). Quit the game, copy `DATA1` to a backup name (e.g. `DATA1.TARS`), and copy a backup back over `DATA1` to restore. Do this before every new area, Quag crossing, Dragon Valley and Nisir. It also lets you keep several parties. **[Verified]** (Cordes; the IBM reference card's DWTRAN instructions write imported characters into `DATA1`; confirmed by repository reverse-engineering)
 - **Save-scum the random checks.** Irkalla's blessing, the Tars slab, the Purgatory harbour jump and Enkidu's wrestling are all retryable rolls with no penalty for failure; Murk Tree fights and the Nisir battles are where a reload most often saves a character. **[Reported]** (Cordes)
 - **Re-roll the party for free.** Creation uses points, not dice, so there's nothing to re-roll — but a new character can't be created in a continued game, so build all four before pressing **B**. **[Verified]** (reference card)
 - **Macros:** record **U, [medic], S, A, B, [target]** on Alt+F1 and bandage with a single key; macros are lost when you quit. **[Verified]** (IBM reference card; CRPG Addict)
 - **DOSBox speed:** use DOSBox's **Ctrl+F12 / Ctrl+F11** to speed up or slow down the emulated CPU — handy for long walks and rat grinding; slow back down if combat text flies by (the ← / → keys also change combat message speed in game). **[Reported]** (DOSBox documentation)
-- **Copy protection:** it is just the manual's paragraph booklet. Use any copy of the manual — and skip the fake paragraphs listed in 7.10.
-- **Difficulty:** there is no difficulty setting.
+- **Copy protection:** it is just the manual's paragraph booklet. Use any copy of the manual — and skip the fake paragraphs listed in 7.10. **[Verified]** (manual paragraph book)
+- **Difficulty:** there is no difficulty setting. **[Verified]** (reference card and manual)
 
 For direct memory/save editing, see the [Dragon Wars trainer](../DragonWarsTrainer/README.md).
 

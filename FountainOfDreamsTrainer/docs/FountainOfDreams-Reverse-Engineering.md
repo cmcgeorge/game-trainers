@@ -2,7 +2,7 @@
 
 Live-memory layout and file format analysis of the 1990 Electronic Arts post-apocalyptic RPG **Fountain of Dreams**, as it runs under **DOSBox**. These notes back the `FountainOfDreamsTrainer`: everything below was recovered from static analysis of save files, the game's internal data files, and strings extracted from the packed executables.
 
-**Note:** No live testing was performed. All addresses and offsets are based on static analysis of `DISK1` saves and the `KEH.EXE` engine.
+**Note:** No live testing was performed. All addresses and offsets are based on static analysis of `DISK1` saves and the unpacked `KEH.EXE`/`FOD.EXE`. That includes the data-group locator (§2): it is pinned to the executables' own instructions and exercised against the real unpacked image in a synthetic guest, but it has never been run against a live DOSBox.
 
 ---
 
@@ -23,18 +23,38 @@ Both files are **EXEPACK-compressed** Microsoft C 1988 executables (no relocatio
 
 The roster occupies a block in memory (`DS:0xBF24`) and in the `DISK1` save file (from file offset `0x3A`) holding **5 character records** of 332 bytes. The party holds up to 5 members — the 3 characters created in `FOD.EXE` plus NPCs recruited with **H**ire (manual, "The Party & Recruitment"). The code agrees: the find-a-free-slot routine at `0x70F2` loops `i < 5` over `0xBF24 + i × 0x14C`, testing each name byte for zero, and the shipped `DISK1` holds three characters followed by two empty slots (name byte `0x00`, the rest a stale copy of the default character).
 
-**Trainer limitation:** `PartyLocator` scans for a window of **3** records (`CharacterFormat.MaxSlots`), so it finds the first three roster slots; a fourth or fifth member is not located or edited.
+**Empty slots and order.** A slot is free when its name byte is 0 — the game's own test (`0x7110`, `cmp byte [bx+0xBF24],0`). The rest of a free slot keeps stale data. Occupied slots are **not packed**: "Store a member" frees the slot in place (the far routine at `0x1045A` writes the 0 at `0x1047D`, decrements the count and shifts the marching order), and the next recruit or retrieved member takes the *first* free slot (`0x70F2`). Which slots are in the party, and in what order, is the marching order in front of the roster (§2.1). Earlier versions of the trainer assumed packing and scanned a 3-slot window, so a fourth or fifth member was never shown, and a gap left by storing a member made it show only the members after the gap.
+
+### 2.1 The save block, the party money and the marching order
+
+`DISK1`..`DISK4` are each a verbatim image of one 0xEC0-byte block at `DS:0xBEEA`: the loader reads the file straight into it (`0x01E3`–`0x01F1`, `mov ax,0xBEEA` / `mov ax,0xEC0`) and the saver writes it straight back (`0x882D`–`0x8870`). The startup code zeroes `DS:0xBE8C`–`0xDDF0` (`0xE6EE`), so the whole block is BSS. Its fields, by `DS:` offset (file offset = `DS` − `0xBEEA`):
+
+| `DS:` | File | Size | Field | Evidence |
+|:---:|:---:|:---:|:---|:---|
+| `0xBEEA` | `0x00` | 4 | Save sequence number | The loader opens every `DISK` file and keeps the highest (`0x01BE`–`0x033A`); the saver stores a running counter here (`0x883C`–`0x8850`). `DISK1`: 1, the others 0. |
+| `0xBEF8` | `0x0E` | 4 | **Party money** (uint32) | See below. `DISK1`: 175; `DISK2`–`DISK4` (fresh games): 100. |
+| `0xBF1B` | `0x31` | 1 | **Party count** | Incremented on recruiting (`0xD888`) and retrieving (`0x7246`), decremented on storing (`0x10480`); "There is no room in the party." at 5 (`0xD719`). `DISK1`: 3. |
+| `0xBF1C` | `0x32` | 5 | **Marching order** | Roster slot numbers, leader first; the first *count* are live. `DISK1`: 0, 1, 2. The **R**eorder command (manual, "Character Roster Options"; `0xD2F9`) zeroes the count while the player picks the new order (`0xD33D`) and rebuilds it one pick at a time. |
+| `0xBF24` | `0x3A` | 5 × 332 | **Roster** | The record layout below. |
+| `0xC5A0` | `0x6B6` | 256 | **Per-person flags** | Indexed by record `+0x49`: bit 0 in the party (set on joining, `0xD895`; cleared on storing, `0x10475`), bit 1 dead (set, for example, when the stat-setting routine drives CON to −60, `0x959F`). `DISK1`: flags 40, 41 and 250 have bit 0; 250 (Ojnab Bob) also bit 1. |
+
+Outside the block, `DS:0xDAE8` holds five near pointers to the members' records in marching order — entry *k* is `0xBF24 + order[k] × 0x14C` (built after a load at `0x0391`–`0x03A4`, and kept by every roster change). A save file never carries it; only the running game does.
+
+**Money is one party-wide pool, not per character.** The uint32 at `DS:0xBEF8` is the only money the game shows or spends: the status screen prints `Cash: $%lu` from it (`0xD2A0`, string `DS:0x1788`); a shop greets the buyer by name but prints the pool (`"%s, you have $%lu"`, `0xB4AB`, string `DS:0x1200`), checks a price against it (`0xB6DD`) and subtracts it (`0xB7BF`); selling adds to it (`0xB9BD`), so does picking up Dollars (`0x80C6`, a 16-bit amount), and services subtract from it (`0xBEC5`). The game's own stat-setting routine (`0x94C2`, case 7 at `0x9665`) clamps a new value to 0..`0xF423F` (999,999). `FOD.EXE` starts a new game at $100 (`0x0298`, `mov word [0x232C],0x64` — its own copy of the block is at `DS:0x231E`).
+
+The record's `+0x14` is **not** a balance. It is the purse an NPC brings: recruiting (`0xD712`) copies the NPC's first 0x54 bytes into a free slot and adds that word pair to the pool (`0xD87A`–`0xD884`). Nothing else reads it, and characters made in `FOD.EXE` carry 0. `DISK1` shows the arithmetic: $100 (new game) + 25 (Junior) + 50 (Ignatz Krebs) = **175**, the saved pool. Retrieving a stored member (`0x71AE`) does not credit it again. Earlier versions of the trainer edited `+0x14` as "Cash", which changed nothing the game shows; the trainer now edits the pool and only displays the purse.
 
 ### Locating the roster
 
-The roster is a static global (`DS:0xBF24`), so a data-group anchor would work, but the trainer currently uses a **structural scan**, searching for a 3-record window where:
-- Occupied slots pack from slot 0 (an empty slot never precedes an occupied one).
-- At least one slot is occupied.
-- Each occupied record passes a validity test:
-    - A printable ASCII name starting with a letter (+0x00).
-    - 7 attribute bytes in the range `1..35` (+0x18) — 35 is the game's ceiling, not 20.
-    - MaxCON (+0x46) in `1..999`, rank (+0x4E) at most 99, profession (+0x48) in `0..6`.
-    - Current CON is not checked: it is legitimately negative for the unconscious and the dead.
+The roster is a static global, so the trainer finds `KEH.EXE`'s **data group** rather than the records' shape (`GameLocator`, `PartyLayout`):
+
+1. Sweep the emulator for the disk-error prompt `Please close the door on the disk drive.\r\r<space bar> when ready.` (`DS:0xB97F`); subtract the offset to get `DGROUP:0000`.
+2. Believe the candidate only when at least **two** of four further literals sit at their own offsets: `\rYou see miles of impassable ocean…` (`DS:0xA834`, the message table scanned at `0xE382`), the storage menu `What do you wish?…1. Retrieve a member…` (`DS:0x0C69`, `0x7181`), `%s, you have $%lu` (`DS:0x1200`) and `Cash: $%lu` (`DS:0x1788`). Each of the five occurs exactly once in the unpacked image. They come from three different stretches of the data group on purpose: `KEH.EXE` on disk is only run-length packed, so the strings survive verbatim in it, but the zero runs between the stretches are compressed — a copy of the packed file lines the anchor up with none of the validators.
+3. Read the five slots at `DS:0xBF24` and the money at `DS:0xBEF8`. Every slot must be empty (name byte 0) or pass the record test (a printable name starting with a letter, seven attributes in `1..35`, MaxCON `1..999`, rank ≤ 99, profession `0..6`; current CON and sex are not checked). The count, marching order and member pointers are checked and reported but not required, because the reorder command passes through states where they disagree. An all-empty roster means the game is running with no party loaded yet; the trainer says so rather than falling back.
+
+Every write — a record field or the money — re-reads the anchor first, and a record write also checks that its slot still holds a character with the same person id (`+0x49`), so a member stored and replaced since the scan is never written to. The poll loop re-reads the party state each tick and re-resolves the members (without a sweep) when someone joins, leaves or the order changes.
+
+**Fallback.** Only when no data group is found at all (for instance a guest OS that pages the DOS program's memory, so the 64 KB data group is not one contiguous run in the emulator) does a **structural scan** run, labelled as such. It accepts a five-slot window only if the save header in front of it agrees with it (count = occupied slots, marching order lists exactly those slots). That rejects the "Store a member" list — up to three packed 332-byte records in the current area's far buffer (`[DS:0x1A2E]` + 0x20, count at +0x1E, max 3 at `0x72CD`, copied at `0x7349`) — which has no such header. A copy of a save file (say, in the emulator's own file buffers) *does* carry the header, so a window whose member pointer table also agrees is preferred and called live; any other match is labelled as possibly a copy, where edits change nothing.
 
 ### Character Record Layout (332 bytes / 0x14C)
 
@@ -43,7 +63,7 @@ Every field below `0x24` is pinned to code in the unpacked executables as well a
 | Offset | Size | Field | Notes / Evidence |
 |:---:|:---:|:---|:---|
 | `0x00` | 20 | **Name** | Null-terminated ASCII. Followed by variable-length quote text up to `0x13`. |
-| `0x14` | 4 | **Cash** | uint32 LE. Confirmed `0`, `25`, `50` in test characters. |
+| `0x14` | 4 | **Joining purse** | uint32 LE — *not* spendable money (§2.1). Recruiting an NPC adds it to the party pool at `DS:0xBEF8` (`0xD87A`–`0xD884`); nothing reads it afterwards. `DISK1`: 0 (Ojnab Bob, created), 25 (Junior), 50 (Ignatz Krebs). |
 | `0x18` | 1 | **ST** (Strength) | At most 20 at creation (ARCHTYPE `+0x20`); rank-up points raise attributes to 35 (ARCHTYPE `+0x2C`, checked at `0x7C60`). |
 | `0x19` | 1 | **IQ** | Raises a skill ceiling. |
 | `0x1A` | 1 | **DX** (Dexterity) | |
@@ -57,6 +77,7 @@ Every field below `0x24` is pinned to code in the unpacked executables as well a
 | `0x44` | 2 | **Current CON** | **Signed** int16 LE. `FOD 0x0B72` sets it to MaxCON at creation; the sheet prints it as "Con" (`0xC739`); healing raises it a point at a time up to MaxCON (`0x11E2`–`0x11EE`); `0x90F6` derives the condition: 1+ OK, 0..−59 UNC/SER/CRT/COM in steps of 15, −60 or less DED. `DISK1`: −60 (Ojnab Bob is dead), 15, 17. (Earlier notes called this byte "AC".) |
 | `0x46` | 2 | **MaxCON** | uint16 LE. `FOD 0x0B67` rolls it from ARCHTYPE `+0x70`/`+0x72`; each rank-up adds `random(ARCHTYPE +0x7C, +0x7D)`, capped at ARCHTYPE `+0x74` (999; `0x7D03`–`0x7D40`). `DISK1`: 25, 15, 17. |
 | `0x48` | 1 | **Profession** | ARCHTYPE index 0–6. `FOD 0x0C37` stores the chosen profession; KEH multiplies it by 128 to reach the ARCHTYPE record (`0x7CC1`, `0x7DEA`). `DISK1`: 4 Mechanic, 5 Yuppie, 3 Hood — and each record's `+0x51` equals that profession's ARCHTYPE `+0x7B` (45, 35, 50), copied there at `FOD 0x0C43`. (Earlier notes put the profession at `0x1F`, which is 0 for all three.) |
+| `0x49` | 1 | **Person id** | Index into the per-person flags at `DS:0xC5A0` (join `0xD88F`–`0xD895`, store `0x10470`–`0x10475`). An NPC brings its own id; `FOD.EXE` gives created character *i* the id `0xFA + i` (`sub al,6` / `mov [bx+0x23A1],al`, `FOD 0x0401`–`0x0406`). `DISK1`: 250, 41, 40 — so Junior and Ignatz Krebs are recruited NPCs, as their purses and the quote text after their names also show. |
 | `0x4A` | 1 | **Readied weapon** | Inventory slot index, `0xFF` = none. Junior `4` (Meat Cleaver), Ignatz `0` (9mm Browning Pistol). |
 | `0x4B` | 3 | **Worn armour** | Three inventory slot indices (helmet, vest, suit stack), `0xFF` = none. |
 | `0x4E` | 1 | **Rank** (the level) | uint8, 1–99. The sheet prints "Rank: %u" from it (`0xC6C3`); rank-up increments it while below `0x63` (`0x7CFA`–`0x7D00`); `FOD 0x0211` sets 1. `DISK1`: 1, 2, 3. |
@@ -152,14 +173,15 @@ Analysis of the game's data files recovered the following reference catalogs:
 - **HDSPCT** (1,180 bytes): the attribute and skill name table (§4), followed by the affliction names (Poisoned, Irradiated, Rabid, Envenomed).
 - **WEAPONS**: Contains attack verbs (e.g., "hits", "slashes").
 - **SERVICES**: List of 24 medical and training services available at Doc Marino's, Doc Brewhoe's, and DeMedici's.
-- **KEH.EXE Strings**: Display format strings at `0x10DD0` in the image confirm the encoding of cash (`%lu`), Rank (`%u`), and attributes (`%3s%2u`). The character sheet (`0xC68D`) prints, in order, the name, `Rank: %u` from `+0x4E`, the condition, ` Con: %3u  MaxCon:  %3u` from `+0x44`/`+0x46` (or the condition word from `DS:0x00CE` — OK, UNC, SER, CRT, COM, DED — when CON is below 1), and `  AC: %3u`.
+- **KEH.EXE Strings**: Display format strings at `0x10DD0` in the image confirm the encoding of the party money (`Cash: $%lu`, §2.1), Rank (`%u`), and attributes (`%3s%2u`). The character sheet (`0xC68D`) prints, in order, the name, `Rank: %u` from `+0x4E`, the condition, ` Con: %3u  MaxCon:  %3u` from `+0x44`/`+0x46` (or the condition word from `DS:0x00CE` — OK, UNC, SER, CRT, COM, DED — when CON is below 1), and `  AC: %3u`.
 - **Armour class is computed, not stored** (`0x7D9B`): the sum of `GLOBALS` byte 21 (the AC) over the up to three worn slots (`+0x4B`–`+0x4D`), or, when that is 0, the profession's base AC (ARCHTYPE `+0x7A`). `DISK1`: 0 (Ojnab wears nothing), 1 (Junior's Leather Cap), 1 (Ignatz's Leather Vest).
 
 ---
 
 ## 6. Trainer Implications
 
-- **Structural Scanning:** Since `KEH.EXE` is packed and the BSS layout is not fully mapped, the structural scan is the only reliable way to find the roster.
-- **Read-Validate-Write:** The trainer uses the 332-byte record size to ensure writes only touch valid character slots.
+- **Data-group anchor:** The trainer finds `KEH.EXE`'s data group by its literals and reads the party at fixed `DS:` offsets (§2, "Locating the roster"); the structural scan survives only as a labelled fallback.
+- **Read-Validate-Write:** Every write re-reads the anchor and, for a record, checks the slot still holds the same person (`+0x49`) immediately before writing, and touches only the bytes of the field edited.
+- **Money:** The trainer edits (and can freeze or max) the party pool at `DS:0xBEF8`, clamped to the game's own 0..999,999. The record's `+0x14` purse is displayed, not edited.
 - **Calculated Fields:** Armour class and condition are derived by the game (above), so the trainer displays them and never writes them. It writes current CON (`+0x44`, two bytes), MaxCON, rank, experience (`+0x5A`) and the threshold (`+0x5E`) directly; it never writes `+0x23` or the mutation bytes `+0x53`–`+0x57`.
-- **Save Editing:** `DISK1` (3,776 bytes) is a `0x3A`-byte header, the five 332-byte roster slots (`0x3A`–`0x6B5`), then game state, so the same record logic would apply to it. The trainer has no save editor.
+- **Save Editing:** `DISK1` (3,776 bytes) is a verbatim image of the `DS:0xBEEA` block (§2.1): a `0x3A`-byte header (party money at `0x0E`, count at `0x31`, marching order at `0x32`), the five 332-byte roster slots (`0x3A`–`0x6B5`), then the per-person flags and other game state, so the same record logic would apply to it. The trainer has no save editor.

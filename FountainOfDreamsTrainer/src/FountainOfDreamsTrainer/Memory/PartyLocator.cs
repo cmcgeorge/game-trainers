@@ -2,93 +2,64 @@ using FountainOfDreamsTrainer.Game;
 
 namespace FountainOfDreamsTrainer.Memory;
 
-/// <summary>A located character record: its live process address, roster slot, and decoded view.</summary>
-public sealed class LocatedCharacter
-{
-    public nuint Address { get; }
-    public int Slot { get; }
-    public CharacterRecord Record { get; }
-
-    public LocatedCharacter(nuint address, int slot, CharacterRecord record)
-    {
-        Address = address;
-        Slot = slot;
-        Record = record;
-    }
-
-    public override string ToString() => $"{Record.Name} @ 0x{(ulong)Address:X}";
-}
-
-/// <summary>The located party: the base address of roster slot 0 plus every occupied member.</summary>
-public sealed class LocatedParty
-{
-    public nuint RosterBase { get; }
-    public IReadOnlyList<LocatedCharacter> Members { get; }
-
-    public LocatedParty(nuint rosterBase, IReadOnlyList<LocatedCharacter> members)
-    {
-        RosterBase = rosterBase;
-        Members = members;
-    }
-}
-
 /// <summary>
-/// Locates the Fountain of Dreams party roster inside the attached emulator's memory.
+/// The <b>structural fallback</b> for <see cref="GameLocator"/>: finds the roster by its shape
+/// when <c>KEH.EXE</c>'s data group cannot be found (for instance a guest OS that pages the DOS
+/// program's memory, so the 64 KB data group is not one contiguous run in the emulator).
 ///
-/// Fountain of Dreams' record allocation moves every session and has no stable static byte-run
-/// adjacent to it to anchor to, so the roster is found by <b>structure</b>: it is an array of
-/// <see cref="CharacterFormat.MaxSlots"/> contiguous <see cref="CharacterFormat.RecordSize"/>-byte
-/// records where the occupied members pack from slot 0 (an occupied slot never follows an empty
-/// one), at least one slot is occupied, and every occupied slot passes
-/// <see cref="CharacterRecord.IsValidRecord"/> — a 1..18-char NUL-terminated printable-ASCII name
-/// starting with a letter, seven attribute bytes each in 1..20, a plausible MaxCON (1..999),
-/// a plausible level (1..99), and a profession in 0..6.
+/// <para>A candidate is a window of <see cref="CharacterFormat.RosterSlots"/> contiguous
+/// <see cref="CharacterFormat.RecordSize"/>-byte slots in which every slot is empty (name byte 0,
+/// the game's own test) or passes <see cref="CharacterRecord.IsValidRecord"/>, at least one is
+/// occupied, <b>and</b> the save-block header in front of it agrees: the party count byte equals
+/// the number of occupied slots and the marching order lists exactly those slots. The occupied
+/// slots need not be packed from slot 0 — storing a member frees its slot in place — so every
+/// valid record found is tried at each of the five slot positions.</para>
 ///
-/// Unlike Wasteland, there is no party-state header before the roster, so the locator accepts the
-/// first valid packed roster it finds (the party has at most 3 members, which is a tight enough
-/// constraint to avoid most false positives). The whole address space is swept.
+/// <para>The header requirement is what rejects the game's "Store a member" list — up to three
+/// packed records in the current area's far buffer (<c>[DS:0x1A2E]</c> + 0x20, count word at +0x1E,
+/// <c>KEH.EXE</c> 0x7349) — which has no such header. A copy of a save file <i>does</i> carry the
+/// header, so candidates are ranked: a window whose member pointer table (<c>DS:0xDAE8</c>, outside
+/// the save block, filled only by the running game) also agrees is <see cref="LocateMethod.StructuralLive"/>
+/// and wins outright; otherwise the best <see cref="LocateMethod.StructuralSaveImage"/> window
+/// (most members, first found) is returned and labelled as possibly a copy.</para>
 /// </summary>
 public static class PartyLocator
 {
     private const int ChunkSize = 1 << 20;   // 1 MiB scan window
     private const int PageSize = 0x1000;      // salvage granularity
-    private static readonly int RosterBytes = CharacterFormat.MaxSlots * CharacterFormat.RecordSize;
 
-    /// <summary>Finds the live roster, or null if none can be located.</summary>
+    /// <summary>Bytes from the party money (the start of what a candidate needs) to roster slot 0.</summary>
+    private static readonly int HeaderBytes = PartyLayout.RosterOffset - PartyLayout.PartyMoneyOffset;
+
+    /// <summary>Finds the best roster-shaped window, or null.</summary>
     public static LocatedParty? Find(IMemorySource mem, CancellationToken ct = default)
     {
+        ArgumentNullException.ThrowIfNull(mem);
+        var tried = new HashSet<nuint>();
         LocatedParty? best = null;
-        int bestCount = 0;
-        int overlap = RosterBytes - 1;
+        int overlap = CharacterFormat.RecordSize - 1;
         byte[] buf = new byte[ChunkSize + overlap];
 
-        foreach (var region in mem.EnumerateRegions())
+        foreach (var region in GameLocator.Coalesce(mem.EnumerateRegions()))
         {
             ct.ThrowIfCancellationRequested();
             nuint regionEnd = region.Base + region.Size;
+            if (regionEnd < region.Base) regionEnd = nuint.MaxValue;
             for (nuint start = region.Base; start < regionEnd;)
             {
+                ct.ThrowIfCancellationRequested();
                 nuint remaining = regionEnd - start;
                 int want = (int)Math.Min((nuint)ChunkSize, remaining);
                 int readLen = (int)Math.Min((nuint)(want + overlap), remaining);
                 int read = mem.Read(start, buf, readLen);
 
-                for (int i = 0; i + RosterBytes <= read; i++)
+                if (read >= CharacterFormat.RecordSize)
                 {
-                    if (!CharacterRecord.IsValidRecord(buf, i)) continue;
-                    var party = TryReadRoster(buf, i, start);
-                    if (party == null) continue;
-                    if (best == null || party.Members.Count > bestCount)
-                    {
-                        best = party;
-                        bestCount = party.Members.Count;
-                    }
-                    if (bestCount >= CharacterFormat.MaxSlots) return best;
+                    if (ScanBuffer(mem, buf, read, start, tried, ref best)) return best;
                 }
-
-                if (read < readLen && want > PageSize)
+                else if (want > PageSize)
                 {
-                    ScanByPage(mem, start, regionEnd, ct, ref best, ref bestCount);
+                    if (ScanByPage(mem, start, regionEnd, ct, tried, ref best)) return best;
                     break;
                 }
 
@@ -100,10 +71,10 @@ public static class PartyLocator
     }
 
     /// <summary>Page-granular fallback for a region whose bulk read failed on an unreadable page.</summary>
-    private static void ScanByPage(IMemorySource mem, nuint regionStart, nuint regionEnd,
-        CancellationToken ct, ref LocatedParty? best, ref int bestCount)
+    private static bool ScanByPage(IMemorySource mem, nuint regionStart, nuint regionEnd, CancellationToken ct,
+        HashSet<nuint> tried, ref LocatedParty? best)
     {
-        int overlap = RosterBytes - 1;
+        int overlap = CharacterFormat.RecordSize - 1;
         byte[] buf = new byte[PageSize + overlap];
         for (nuint start = regionStart; start < regionEnd;)
         {
@@ -112,61 +83,60 @@ public static class PartyLocator
             int want = (int)Math.Min((nuint)PageSize, remaining);
             int readLen = (int)Math.Min((nuint)(want + overlap), remaining);
             int read = mem.Read(start, buf, readLen);
-
-            if (read == 0 && readLen > want)
-                read = mem.Read(start, buf, want);
-
-            for (int i = 0; i + RosterBytes <= read; i++)
-            {
-                if (!CharacterRecord.IsValidRecord(buf, i)) continue;
-                var party = TryReadRoster(buf, i, start);
-                if (party == null) continue;
-                if (best == null || party.Members.Count > bestCount)
-                {
-                    best = party;
-                    bestCount = party.Members.Count;
-                }
-                if (bestCount >= CharacterFormat.MaxSlots) return;
-            }
-
+            if (read == 0 && readLen > want) read = mem.Read(start, buf, want);
+            if (read >= CharacterFormat.RecordSize && ScanBuffer(mem, buf, read, start, tried, ref best)) return true;
             start += (nuint)want;
         }
+        return false;
     }
 
-    /// <summary>
-    /// Validates the MaxSlots-slot window and, if it holds, returns its occupied members with live
-    /// addresses; otherwise null.
-    /// </summary>
-    private static LocatedParty? TryReadRoster(byte[] buf, int offset, nuint windowBase)
+    /// <summary>Tries every valid record in the buffer at each slot position. True when a live roster was found.</summary>
+    private static bool ScanBuffer(IMemorySource mem, byte[] buf, int read, nuint windowBase,
+        HashSet<nuint> tried, ref LocatedParty? best)
     {
-        var slots = new List<LocatedCharacter>();
-        bool seenEmpty = false;
-        for (int i = 0; i < CharacterFormat.MaxSlots; i++)
+        for (int i = 0; i + CharacterFormat.RecordSize <= read; i++)
         {
-            int off = offset + i * CharacterFormat.RecordSize;
-            if (CharacterRecord.IsValidRecord(buf, off))
+            if (!CharacterRecord.IsValidRecord(buf, i)) continue;
+            nuint record = windowBase + (nuint)i;
+            for (int slot = 0; slot < CharacterFormat.RosterSlots; slot++)
             {
-                if (seenEmpty) return null;
-                var rec = new CharacterRecord(buf, off);
-                slots.Add(new LocatedCharacter(windowBase + (nuint)off, i, rec));
-            }
-            else if (IsEmptySlot(buf, off))
-            {
-                seenEmpty = true;
-            }
-            else
-            {
-                return null;
+                nuint offsetBack = (nuint)(slot * CharacterFormat.RecordSize + HeaderBytes);
+                if (record < offsetBack) continue;
+                nuint rosterBase = record - (nuint)(slot * CharacterFormat.RecordSize);
+                if (!tried.Add(rosterBase)) continue;
+
+                var candidate = Evaluate(mem, rosterBase);
+                if (candidate == null) continue;
+                if (candidate.Method == LocateMethod.StructuralLive) { best = candidate; return true; }
+                if (best == null || candidate.Members.Count > best.Members.Count) best = candidate;
             }
         }
-        return slots.Count > 0 ? new LocatedParty(windowBase + (nuint)offset, slots) : null;
+        return false;
     }
 
-    /// <summary>A roster slot is empty when its name field begins with a 0x00 pad byte.</summary>
-    private static bool IsEmptySlot(byte[] buf, int off) =>
-        buf[off + CharacterFormat.OffName] == 0x00;
+    /// <summary>Evaluates the window whose slot 0 is at <paramref name="rosterBase"/>, or null.</summary>
+    internal static LocatedParty? Evaluate(IMemorySource mem, nuint rosterBase)
+    {
+        var snap = GameLocator.ReadSnapshot(mem, rosterBase);
+        if (snap == null || snap.Occupied.Count == 0 || snap.Order == null) return null;
+        var rec = new byte[CharacterFormat.RecordSize];
+        for (int s = 0; s < CharacterFormat.RosterSlots; s++)
+        {
+            snap.CopySlot(s, rec);
+            if (rec[CharacterFormat.OffName] == 0) continue;   // empty slot: stale bytes are fine
+            if (!CharacterRecord.IsValidRecord(rec, 0)) return null;
+        }
 
-    /// <summary>Re-reads a single record into a caller-supplied scratch buffer for the poll loop.</summary>
-    public static bool Reread(IMemorySource mem, nuint address, byte[] buffer) =>
-        mem.Read(address, buffer, CharacterFormat.RecordSize) == CharacterFormat.RecordSize;
+        bool live = GameLocator.PointersAgree(mem, rosterBase, snap.Order);
+        var members = GameLocator.BuildMembers(snap, rosterBase);
+        string evidence = live
+            ? $"Structural fallback: found {members.Count} party member(s) at 0x{(ulong)rosterBase:X}; its save header " +
+              "and the game's member pointers agree, so this is the running game's roster, found without the data-group anchor. " +
+              $"Party money ${snap.Money:N0}."
+            : $"Structural fallback: found {members.Count} party member(s) at 0x{(ulong)rosterBase:X} with a matching save header " +
+              "but no member pointer table — this may be a copy of a save file, where edits change nothing. " +
+              "Check that an edit shows up in the game.";
+        return new LocatedParty(live ? LocateMethod.StructuralLive : LocateMethod.StructuralSaveImage,
+            0, rosterBase, 0, members, true, live, snap.Money, evidence);
+    }
 }

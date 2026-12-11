@@ -104,6 +104,18 @@ keys it will send are shown under **Keys sent**; click **▶ Cast spell** to pla
 Sorcerer spell grouped by level, with costs and descriptions — handy regardless of
 which character is selected. It's modeless, so you can keep it open beside the trainer.
 
+**Spell costs are the game's own.** `MM.EXE`'s two casting routines (in and out of combat)
+charge **spell points equal to the spell's level**, except for the four "per level" spells
+(Power Cure, Energy Blast, Fire Ball, Lightning Bolt), which charge **one point per level of
+the caster**. Gems come from a 94-byte table in the data segment (`DS:0xC63A`, 47 Cleric then
+47 Sorcerer bytes in menu order: the low seven bits are the gem cost, bit 7 marks a "per
+level" spell). This is exactly the 1987 manual's cost list, Duplication's 100 gems
+included. Earlier versions of the trainer showed a community list's higher spell-point
+figures (2 for Power Cure, 9 for every level-6 spell, 10 for level 7, 15 for Divine
+Intervention, 105 for Duplication), which the game never charges. `FormatCheck` pins every
+spell's cost to that table and, given a copy of the game (`.game\Mm.exe` beside the trainer,
+or a folder in `MM1_GAME_DIR`), reads the table out of `MM.EXE` itself.
+
 ### Quick-cast macros (Spells tab)
 
 For sequences the spell picker doesn't cover, the **Quick-cast macros** section below

@@ -263,7 +263,8 @@ advice is the same: get both IQ and AP well above 15.
 Experience is never displayed. CRPG Addict found levels came quickly up to about 5 or 6 and
 nearly stalled after about 8. The character sheet calls the level "Rank". The game refuses to
 raise an attribute past its ceiling ("You have attained the highest level for that attribute").
-The profession templates suggest that ceiling is 35, but this has not been tested in play.
+Reverse engineering of `KEH.EXE` (`0x7C5E`–`0x7C6D`) and `ARCHTYPE` (`+0x2C`) confirms that ceiling
+is **35** for all attributes.
 
 ### 4.2 Health: CON, condition and afflictions
 
@@ -352,18 +353,31 @@ There are 20 skills: 8 Active, which you invoke, and 12 Passive, which kick in a
 
 - A clock and calendar run constantly (hours, minutes, day). Several NPCs are only home at
   certain hours, and the Bahia gun shipment arrives at a fixed time (§5.3).
-- **Money** is carried per character. Shops greet the buyer by name and quote that character's
-  balance. Ammunition is scarce in shops; MPD badges sell at the General Store for $99,999.
+- **Money** is one shared pool for the whole party (the "Cash:" line), held as a uint32 at
+  `DS:0xBEF8` in `KEH.EXE` and clamped to 0..999,999 (`$999,999`) by the game's stat routine
+  at `0x94C2`/`0x9665`. Shops greet the buyer by name but display, check, and spend this shared
+  pool. Per-character record `+0x14` is **not** a balance — it is the "Joined with" purse an NPC
+  brings (characters made in `FOD.EXE` start with 0). When an NPC is recruited, the engine adds
+  this purse to the party pool and never reads `+0x14` again. Ammunition is scarce in shops; MPD
+  badges sell at the General Store for $99,999.
 - **The world is persistent.** Taken items stay taken and dead people stay dead. Leaving a
   location asks "Enter New Location?", and answering **Y** writes the changes to disk and
-  makes that moment your new saved game. **Q → 5** saves on demand. There is **one** save, and
-  it loads automatically when you start the game.
+  makes that moment your new saved game. **Q → 5** saves on demand. The saved game
+  (`DISK1`..`DISK4`) is a verbatim image of a single **`0xEC0`-byte save slab** at `DS:0xBEEA`:
+  save sequence counter (`0xBEEA`), party cash pool (`0xBEF8`), party count (`0xBF1B`), marching
+  order (`0xBF1C`), the five 332-byte roster slots (`0xBF24`), and per-person flags (`0xC5A0`).
+  There is **one** active save, and it loads automatically when you start the game.
 
 ### 4.7 Recruiting and storing characters
 
-- The party holds **5**: the up-to-3 characters you created plus NPCs (any mix, but you need at
-  least one created character to start). Use **H**ire in an encounter. An NPC who refuses may
-  change their mind later, especially once you carry or have done something they want.
+- The party holds up to **5** members in a five-slot roster at `DS:0xBF24` (the up-to-3 characters
+  you created in `FOD.EXE` plus recruited NPCs). Slots are 332 bytes each and are **not packed**:
+  a slot is free when its name byte is `0x00`, and storing a member frees their slot in place while
+  new recruits take the first free slot. Each member has a person ID at `+0x49` (created characters
+  receive `0xFA` + slot index; NPCs bring a fixed ID) that indexes the 256 per-person flags at
+  `DS:0xC5A0` (bit 0 = in party, bit 1 = dead).
+- Use **H**ire in an encounter. An NPC who refuses may change their mind later, especially once
+  you carry or have done something they want.
 - More NPCs want to join than there are slots, so the game provides **storage** spots: "1.
   Retrieve a member / 2. Store a member". In order of appearance:
   - the **starting compound**, which is risky (§5.1);
@@ -757,6 +771,39 @@ per point of CON is not confirmed.
 | Mutation | DeSoto rum or Healing Water holds it off for 2 days | Cure Mutation (DeMedici) |
 | Wounds, unconsciousness | Medic skill; rest (hold Esc) | Heal |
 
+### 7.8 Character record and save slab layout
+
+The game stores its party and persistent save state in one **0xEC0-byte (3,776-byte) slab** at `DS:0xBEEA`, mirrored byte-for-byte in save files `DISK1`..`DISK4`:
+
+| `DS:` offset | File offset | Size | Description |
+|---|---|---|---|
+| `0xBEEA` | `0x00` | 4 | Save sequence counter (uint32 LE) |
+| `0xBEF8` | `0x0E` | 4 | **Party cash pool** (uint32 LE; max $999,999) |
+| `0xBF1B` | `0x31` | 1 | Party count (1..5) |
+| `0xBF1C` | `0x32` | 5 | Marching order (roster slot indices 0..4) |
+| `0xBF24` | `0x3A` | 5 × 332 | **5 roster slots** (332 bytes each; empty if name byte is 0) |
+| `0xC5A0` | `0x6B6` | 256 | Per-person flags indexed by record `+0x49` (bit 0 = in party, bit 1 = dead) |
+
+**Character record (332 bytes / 0x14C):**
+- `+0x00` (20 bytes): Name (NUL-terminated ASCII)
+- `+0x14` (4 bytes): Joined purse (uint32 LE; added to party cash pool on recruitment, not a balance)
+- `+0x18`..`+0x1E` (7 bytes): Attributes ST, IQ, DX, WP, AP, CH, LK (capped at 20 at creation, 35 ceiling)
+- `+0x24`..`+0x33` (16 bytes): Active skill levels (HDSPCT Active list)
+- `+0x34`..`+0x43` (16 bytes): Passive skill levels (HDSPCT Passive list)
+- `+0x44` (2 bytes): Current CON (signed int16 LE; 0..-59 UNC/SER/CRT/COM, <= -60 DED)
+- `+0x46` (2 bytes): MaxCON (uint16 LE)
+- `+0x48` (1 byte): Profession index (0 Survivalist, 1 Vigilante, 2 Medic, 3 Hood, 4 Mechanic, 5 Yuppie, 6 Clown)
+- `+0x49` (1 byte): Person ID (indexes flags at `DS:0xC5A0`; created characters start at 0xFA + slot)
+- `+0x4A` (1 byte): Readied weapon slot index (0xFF = none)
+- `+0x4B`..`+0x4D` (3 bytes): Worn armour slot indices (helmet, vest, suit; 0xFF = none)
+- `+0x4E` (1 byte): Rank / level (1..99)
+- `+0x50` (1 byte): Sex (0 other, 1 male, 2 female)
+- `+0x52` (1 byte): Item count (0..32)
+- `+0x53`..`+0x57` (5 bytes): Mutation state (pending mutation, body mask, timers)
+- `+0x5A` (4 bytes): Experience toward next rank (uint32 LE)
+- `+0x5E` (4 bytes): Next-rank threshold (uint32 LE)
+- `+0x62` (192 bytes): 32 packed 6-byte inventory slots (byte 0 indexes `GLOBALS`)
+
 ---
 
 ## 8. Tips & strategy
@@ -855,9 +902,11 @@ feature in the engine.)
   creation short of reinstalling (CRPG Addict). Copy `DISK1`–`DISK4` before your first session,
   and restoring them resets the game without a reinstall. **[Reported]** (1990 note by "Dark
   Fiber" hosted on Wasteland Ranger HQ; the underlying single-save behaviour is confirmed by the
-  manual, QuestBusters and CRPG Addict.) The manual says the game writes location changes back to
-  disk as you play, and which files those are has not been confirmed. **Copying the entire game
-  folder** is therefore the safe way to make any number of restore points: before the DeSoto
+  manual, QuestBusters and CRPG Addict.) Each `DISK1`..`DISK4` file (3,776 bytes) is a verbatim
+  image of the `0xEC0`-byte save slab at `DS:0xBEEA`, storing the save sequence counter, the
+  party cash pool, party count, marching order, five 332-byte roster slots, and per-person flags.
+  The manual says the game writes location changes back to disk as you play. **Copying the entire
+  game folder** is therefore the safe way to make any number of restore points: before the DeSoto
   compound, before the Kollege approach, before the final battle.
 - **Reload by quitting without saving.** Every "Enter New Location? Y" and every **Q → 5**
   becomes the save point. When a fight or a trap goes wrong, press **Q → 1** (quit without
@@ -925,13 +974,16 @@ labelled "game data" were read directly from the shipped files.
   known. Wasteland Ranger HQ links to it, but both of its addresses were on GeoCities
   (`geocities.com/hentaihelper/…`) and could not be retrieved, so the walkthrough above still rests
   on QuestBusters and the CRPG Addict.
-- Heal pricing and the attribute ceiling remain unconfirmed. The game's `SERVICES` file lists one
-  price per service, and the program's shop text ("Which service?", "Price", "Heal whom?") does not
-  say whether Heal is charged per point. No source states the attribute maximum.
+- Heal pricing remains unconfirmed. The game's `SERVICES` file lists one price per service, and the
+  program's shop text ("Which service?", "Price", "Heal whom?") does not say whether Heal is charged
+  per point. The attribute ceiling is confirmed as **35** by `KEH.EXE` code (`0x7C5E`–`0x7C6D`) and
+  `ARCHTYPE` (`+0x2C`).
 
 **This repository**
-- `FountainOfDreamsTrainer/` README, AGENTS.md and `docs/`. These were used for the file layout
-  only. Several claims in its strategy guide, reference tables and generated cluebook were found
-  to be wrong and were **not** used. AP is "Aptitude", not "Appeal". Brawling and Handgun are
-  Passive skills, not Active. The party takes NPCs (five slots), contrary to "no NPC
-  recruitment". The skill and item tables and all ten area maps do not match the game.
+- `FountainOfDreamsTrainer/` README, AGENTS.md, and `docs/FountainOfDreams-Reverse-Engineering.md`.
+  Static analysis of the unpacked `KEH.EXE`/`FOD.EXE` confirmed that money is a single party-wide
+  pool at `DS:0xBEF8` (capped at $999,999 in the engine), while per-character `+0x14` is only the
+  joining purse brought by an NPC. The five-slot roster sits at `DS:0xBF24` inside the 0xEC0-byte
+  save slab at `DS:0xBEEA` (mirrored in `DISK1`..`DISK4`), using 332-byte records with person ID
+  at `+0x49` indexing flags at `DS:0xC5A0`. AP is "Aptitude" (not Appeal), and Brawling and Handgun
+  are Passive skills (HDSPCT entries 20 and 22).

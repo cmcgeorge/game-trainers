@@ -6,16 +6,16 @@
 
 ## Contents
 
-- [1. The game at a glance](#1-the-game-at-a-glance)
-- [2. Getting started](#2-getting-started)
-- [3. Controls](#3-controls)
-- [4. How the game works](#4-how-the-game-works)
-- [5. Walkthrough](#5-walkthrough)
-- [6. Maps](#6-maps)
-- [7. Reference](#7-reference)
-- [8. Tips & strategy](#8-tips--strategy)
-- [9. Cheats & exploits (no trainer needed)](#9-cheats--exploits-no-trainer-needed)
-- [10. Sources](#10-sources)
+1. [The game at a glance](#1-the-game-at-a-glance)
+2. [Getting started](#2-getting-started)
+3. [Controls](#3-controls)
+4. [How the game works](#4-how-the-game-works)
+5. [Walkthrough](#5-walkthrough)
+6. [Maps](#6-maps)
+7. [Reference](#7-reference)
+8. [Tips & strategy](#8-tips--strategy)
+9. [Cheats & exploits (no trainer needed)](#9-cheats--exploits-no-trainer-needed)
+10. [Sources](#10-sources)
 
 A note on sources: most hard numbers here come from the official **Darklands Clue Book** (MicroProse, 1992), which says its saint and combat data were taken from the game's own code. The manual was printed before the game was finished, and the clue book corrects it where they disagree. The clue book was written for version 6 (483.06). This guide targets the later 483.07, so version notes are called out where the clue book gives them.
 
@@ -1150,10 +1150,10 @@ Tags: **[Verified]** means two independent sources, or this repo's own reverse-e
 - **Retire and come back.** Retiring at an inn shows your Fame and writes a save game; loading that save brings the party back. The manual asks you not to delete it. **[Reported]** (manual)
 - **Stash gear before a character retires.** Individual characters can retire at a city inn and be invited back later, but anyone who joins a party — old friend or newcomer — arrives with **no equipment**, only their knowledge. Leave their gear in that inn's storage first (mind the 255-item limit, §9.2). **[Reported]** (original `README.TXT`)
 - **Missing companions.** A character shown with "?" marks has an uncertain fate: dead, held prisoner in a nearby city, or waiting at a nearby inn. To free a prisoner, break into the city hall dungeons; if it comes to a fight you must kill **all** the guards. **[Reported]** (original `README.TXT`)
-- **Back up the `SAVES` folder.** Copy it to keep characters and worlds safe. **Never delete `SAVES\DEFAULT`**: it is the character-creation template, and new games cannot be created without it. **[Verified]** (this repo's RE notes, citing the game's README)
+- **Back up the `SAVES` folder.** Copy it to keep characters and worlds safe. **Never delete `SAVES\DEFAULT`**: it is the character-creation template, and new games cannot be created without it. **[Verified]** (this repo's RE notes, citing the game's README). Because `DARKLAND.EXE` is compressed with PKLITE and uses a DOS extender (DOS/16M) that relocates state dynamically into extended memory, live memory addresses shift every run; saved games in `SAVES\` are unencrypted binary files and are the only persistent representation.
 - **Difficulty.** Expert gives the biggest Fame and improvement rewards. Dropping to an easier level, even briefly, cuts rewards for a while (§4.3). **[Verified]** (manual + clue book Fame tables)
 - **DOSBox speed.** Battles can be paused at any moment (Space, or Alt+P), so emulator speed tricks matter less here than in most real-time games. If the game runs too fast or too slow, DOSBox's own cycle hotkeys (**Ctrl+F11** slower, **Ctrl+F12** faster) adjust the emulated CPU speed, which this repo's Legend of Faerghail trainer also relies on. **[Reported]** (repo `AGENTS.md`, general DOSBox behaviour)
-- **Copy protection.** Neither the manual nor the clue book describes any copy-protection check, so there is no answer key to give.
+- **Copy protection.** Neither the manual nor the clue book describes any copy-protection check, so there is no answer key to give. **[Verified]** (manual and clue book contain no copy-protection lookup)
 
 For direct memory/save editing, see the [Darklands trainer](../DarklandsTrainer/README.md).
 

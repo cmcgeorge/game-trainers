@@ -81,14 +81,50 @@ Check("ClassBook: Magician is a starting class, Sorcerer and Wizard need other a
     && ClassBook.Classes[8].Description.Contains("one other art")
     && ClassBook.Classes[9].Description.Contains("two other arts"));
 
-// Spell-mastery bytes at 0x41 are labelled Magician, Conjurer, Sorcerer, Wizard. Only byte 1 =
-// Conjurer is confirmed (CHRISTOPHER below); bytes 0 and 2 are unconfirmed — a PC hex guide
-// says Sorcerer, Conjurer, Magician, Wizard (see PartyFormat.OffSpellLevels).
-Check("SpellLevelIndexForClass maps casters to their mastery byte (Mag0/Con1/Sor2/Wiz3)",
-    PartyFormat.SpellLevelIndexForClass(7) == 0 && PartyFormat.SpellLevelIndexForClass(6) == 1
-    && PartyFormat.SpellLevelIndexForClass(8) == 2 && PartyFormat.SpellLevelIndexForClass(9) == 3,
-    $"{PartyFormat.SpellLevelIndexForClass(7)},{PartyFormat.SpellLevelIndexForClass(6)}," +
-    $"{PartyFormat.SpellLevelIndexForClass(8)},{PartyFormat.SpellLevelIndexForClass(9)}");
+// Spell-mastery bytes at 0x41..0x44 run Sorcerer, Conjurer, Magician, Wizard. They were
+// labelled Magician, Conjurer, Sorcerer, Wizard until checked against character files:
+// byte 1 = Conjurer (CHRISTOPHER below; MERLIN), byte 2 = Magician (OMAR, a level-2 Magician,
+// holds 00 00 01 00 — sample 6.TPW in Chappell's open-source BTCE 1.6 editor), and the
+// whole order is given by the RPGClassics PC hex guide and Bard's Tale Online's DOS
+// character-file guide (see PartyFormat.OffSpellLevels).
+Check("spell-level bytes are labelled Sorcerer, Conjurer, Magician, Wizard",
+    PartyFormat.OffSpellLevels == 0x41 && PartyFormat.SpellClassCount == 4
+    && PartyFormat.SpellClasses.SequenceEqual(new[] { "Sorcerer", "Conjurer", "Magician", "Wizard" }),
+    string.Join(",", PartyFormat.SpellClasses));
+Check("SpellLevelIndexForClass maps casters to their mastery byte (Sor0/Con1/Mag2/Wiz3)",
+    PartyFormat.SpellLevelIndexForClass(8) == 0 && PartyFormat.SpellLevelIndexForClass(6) == 1
+    && PartyFormat.SpellLevelIndexForClass(7) == 2 && PartyFormat.SpellLevelIndexForClass(9) == 3,
+    $"{PartyFormat.SpellLevelIndexForClass(8)},{PartyFormat.SpellLevelIndexForClass(6)}," +
+    $"{PartyFormat.SpellLevelIndexForClass(7)},{PartyFormat.SpellLevelIndexForClass(9)}");
+Check("SpellClass values are the byte indices, and each byte's label names its art",
+    Enumerable.Range(0, 10).All(c => (int)Spellbook.ArtForClass(c) == PartyFormat.SpellLevelIndexForClass(c))
+    && new[] { SpellClass.Sorcerer, SpellClass.Conjurer, SpellClass.Magician, SpellClass.Wizard }
+        .All(a => PartyFormat.SpellClasses[(int)a] == Spellbook.ArtName(a)));
+Check("the spell table (data-segment order) runs in byte order: Sorcerer, Conjurer, Magician, Wizard",
+    Spellbook.All.Select(s => (int)s.Class).Distinct().SequenceEqual(new[] { 0, 1, 2, 3 })
+    && Spellbook.All.Zip(Spellbook.All.Skip(1)).All(p => p.First.Class <= p.Second.Class));
+{
+    // OMAR (Elf Magician, level 2) and MERLIN (Gnome Conjurer, level 2), as they sit in BTCE's
+    // sample .TPW files: spell bytes 00 00 01 00 and 00 01 00 00. Only the fields that matter here
+    // are reproduced (class at 0x05, level at 0x3D, the four spell bytes).
+    CharacterRecord Mage(int cls, params byte[] spells)
+    {
+        var tpw = new byte[PartyFormat.TpwFileSize];
+        tpw[PartyFormat.TpwRecordOffset] = 1;
+        tpw[PartyFormat.TpwRecordOffset + PartyFormat.OffClass] = (byte)cls;
+        tpw[PartyFormat.TpwRecordOffset + PartyFormat.OffLevel] = 2;
+        spells.CopyTo(tpw, PartyFormat.TpwRecordOffset + PartyFormat.OffSpellLevels);
+        return CharacterRecord.FromTpw(tpw)!;
+    }
+    var omar = Mage(7, 0, 0, 1, 0);
+    var merlin = Mage(6, 0, 1, 0, 0);
+    Check("level-2 Magician (OMAR, 00 00 01 00): his own art's byte reads 1, labelled Magician",
+        omar.GetSpellLevel(PartyFormat.SpellLevelIndexForClass(omar.Class)) == 1
+        && PartyFormat.SpellClasses[PartyFormat.SpellLevelIndexForClass(omar.Class)] == "Magician");
+    Check("level-2 Conjurer (MERLIN, 00 01 00 00): his own art's byte reads 1, labelled Conjurer",
+        merlin.GetSpellLevel(PartyFormat.SpellLevelIndexForClass(merlin.Class)) == 1
+        && PartyFormat.SpellClasses[PartyFormat.SpellLevelIndexForClass(merlin.Class)] == "Conjurer");
+}
 Check("SpellLevelIndexForClass returns -1 for non-casters",
     PartyFormat.SpellLevelIndexForClass(0) == -1 && PartyFormat.SpellLevelIndexForClass(3) == -1);
 Check("10 classes, 7 races", PartyFormat.Classes.Length == 10 && PartyFormat.Races.Length == 7);
@@ -115,6 +151,9 @@ CheckTpw("CHRISTOPHER", Path.Combine(docs, "CHRISTOPHER-64.TPW"), rec =>
         (w1 & PartyFormat.ItemEquippedFlag) != 0 && (w1 & 0x7FFF) == 16, $"0x{w1:X4}");
     Check("  CHRISTOPHER Conjurer spell level 1",
         rec.GetSpellLevel(1) == 1, $"{rec.GetSpellLevel(1)}");
+    Check("  CHRISTOPHER spell bytes 00 01 00 00, the 1 in his own class's byte",
+        Enumerable.Range(0, 4).Select(rec.GetSpellLevel).SequenceEqual(new byte[] { 0, 1, 0, 0 })
+        && PartyFormat.SpellLevelIndexForClass(rec.Class) == 1);
     Check("  CHRISTOPHER name parsed", rec.Name == "CHRISTOPHER", rec.Name);
 });
 

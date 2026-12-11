@@ -238,6 +238,9 @@ public static class TextCluebookWriter
         if (!c.Options.IncludeSpells) return;
 
         doc.Heading("SPELLS");
+        doc.Paragraph("A spell costs as many spell points as its level, except the four marked \"per caster " +
+                      "level\", which cost one point per level of the caster; gems are used up on top (the " +
+                      "game's own cost table, which the 1987 manual matches).", "  ");
         SpellList(doc, "Cleric", Spellbook.Cleric);
         SpellList(doc, "Sorcerer", Spellbook.Sorcerer);
     }

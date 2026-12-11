@@ -1380,8 +1380,8 @@ For direct memory/save editing, see the [Realms of Arkania: Blade of Destiny tra
   [reverse-engineering notes](../RealmsOfArkaniaBladeOfDestiny/docs/ReverseEngineering.md) — file formats, the
   start date (17 Praios 15 Hal, verified live) and calendar.
 - The trainer's existing [StrategyGuide.md](../RealmsOfArkaniaBladeOfDestiny/docs/StrategyGuide.md) was consulted
-  but **not relied on**: its informant list, town table, skill and spell lists and item numbers disagree with the
-  game data and the official cluebook (see the report accompanying this guide).
+  but **not relied on**: its informant list, town table (e.g. listing Prem as town 47 instead of `TownBook`'s 39),
+  skill and spell lists and item numbers disagree with the game data and the official cluebook.
 
 **Web**
 

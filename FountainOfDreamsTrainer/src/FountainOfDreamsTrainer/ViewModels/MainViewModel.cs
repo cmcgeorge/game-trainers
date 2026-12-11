@@ -22,8 +22,15 @@ public sealed class ProcessEntry
 }
 
 /// <summary>
-/// Root view-model: process attach/scan, the located party list, the freeze poll loop, and the
-/// party-wide quick actions.
+/// Root view-model: process attach/scan, the located party list and party money, the freeze poll
+/// loop, and the party-wide quick actions.
+///
+/// <para>Every write — a record field or the party money — re-validates the located addresses
+/// immediately before it is committed (<see cref="GameLocator.StillValid"/> /
+/// <see cref="GameLocator.CanWriteMember"/>). The poll loop does the same check each tick: when the
+/// anchor stops matching the trainer goes stale and writes nothing until a re-scan, and when the
+/// roster's membership changes (a recruit, a stored member, a new marching order) it re-reads the
+/// party from the same addresses, so a fourth or fifth member appears without a re-scan.</para>
 /// </summary>
 public sealed class MainViewModel : ObservableObject, ICharacterHost, IDisposable
 {
@@ -31,6 +38,9 @@ public sealed class MainViewModel : ObservableObject, ICharacterHost, IDisposabl
     private IMemorySource? _source;
     private readonly DispatcherTimer _poll;
     private CancellationTokenSource? _scanCts;
+    private LocatedParty? _party;
+    private string _membershipKey = "";
+    private bool _stale;
 
     public ObservableCollection<ProcessEntry> Processes { get; } = new();
     public ObservableCollection<CharacterViewModel> Party { get; } = new();
@@ -65,6 +75,54 @@ public sealed class MainViewModel : ObservableObject, ICharacterHost, IDisposabl
     private string _status = "Launch Fountain of Dreams in DOSBox, then pick the process and Attach.";
     public string Status { get => _status; set => SetField(ref _status, value); }
 
+    /// <summary>True when a party is located and its addresses still validate, so edits are written.</summary>
+    public bool CanEdit => _party != null && !_stale && IsAttached;
+
+    // --- party money (KEH.EXE DS:0xBEF8) ----------------------------------------
+    private long _partyMoney;
+    private long _partyMoneyLive;
+
+    /// <summary>
+    /// The party's money — the one pool the game shows ("Cash: $%lu") and spends. Editable; clamped
+    /// to 0..<see cref="PartyLayout.MaxPartyMoney"/>, the game's own ceiling. Refreshed from the game
+    /// on locate and after an action, not every tick, so a value being typed is never overwritten.
+    /// </summary>
+    public long PartyMoney
+    {
+        get => _partyMoney;
+        set
+        {
+            long v = Math.Clamp(value, 0, PartyLayout.MaxPartyMoney);
+            if (WriteMoney(v))
+            {
+                _partyMoney = v;
+                if (FreezeMoney) _frozenMoney = v;
+            }
+            OnPropertyChanged();
+        }
+    }
+
+    /// <summary>The party money as last read by the poll loop.</summary>
+    public string PartyMoneyLive => _party == null ? "" : $"In game: ${_partyMoneyLive:N0}";
+
+    private bool _freezeMoney;
+    private long _frozenMoney;
+
+    /// <summary>Holds the party money at the value it had when the freeze was switched on (or was last edited).</summary>
+    public bool FreezeMoney
+    {
+        get => _freezeMoney;
+        set
+        {
+            if (value && _party == null) { OnPropertyChanged(); return; }
+            if (SetField(ref _freezeMoney, value))
+            {
+                if (value) _frozenMoney = _partyMoneyLive;
+                Status = value ? $"Party money frozen at ${_frozenMoney:N0}." : "Money freeze OFF.";
+            }
+        }
+    }
+
     // --- party-wide freeze toggles ------------------------------------------
     private bool _freezeHealth;
     public bool FreezeHealth
@@ -98,8 +156,8 @@ public sealed class MainViewModel : ObservableObject, ICharacterHost, IDisposabl
         ScanCommand = new RelayCommand(_ => Scan(), _ => IsAttached && !IsScanning);
         HealPartyCommand = new RelayCommand(_ => HealParty(), _ => Party.Count > 0);
         MaxAttributesPartyCommand = new RelayCommand(_ => ForEachParty(c => c.MaxAttributes()), _ => Party.Count > 0);
-        MaxMoneyPartyCommand = new RelayCommand(_ => ForEachParty(c => c.MaxMoney()), _ => Party.Count > 0);
-        MaxEverythingPartyCommand = new RelayCommand(_ => ForEachParty(c => c.MaxEverything()), _ => Party.Count > 0);
+        MaxMoneyPartyCommand = new RelayCommand(_ => MaxMoney(), _ => CanEdit);
+        MaxEverythingPartyCommand = new RelayCommand(_ => { ForEachParty(c => c.MaxEverything()); MaxMoney(); }, _ => Party.Count > 0);
 
         _poll = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(600) };
         _poll.Tick += (_, _) => PollTick();
@@ -172,12 +230,25 @@ public sealed class MainViewModel : ObservableObject, ICharacterHost, IDisposabl
         _mem?.Dispose();
         _mem = null;
         _source = null;
-        Party.Clear();
-        SelectedCharacter = null;
+        ClearParty();
         _freezeHealth = false; OnPropertyChanged(nameof(FreezeHealth));
         OnPropertyChanged(nameof(IsAttached));
         RaiseCommands();
         Status = "Detached.";
+    }
+
+    private void ClearParty()
+    {
+        _party = null;
+        _membershipKey = "";
+        _stale = false;
+        Party.Clear();
+        SelectedCharacter = null;
+        _freezeMoney = false; OnPropertyChanged(nameof(FreezeMoney));
+        _partyMoney = _partyMoneyLive = 0;
+        OnPropertyChanged(nameof(PartyMoney));
+        OnPropertyChanged(nameof(PartyMoneyLive));
+        OnPropertyChanged(nameof(CanEdit));
     }
 
     // --- scanning ------------------------------------------------------------
@@ -192,27 +263,76 @@ public sealed class MainViewModel : ObservableObject, ICharacterHost, IDisposabl
         var ct = _scanCts.Token;
         int gen = ++_scanGen;
         IsScanning = true;
-        Status = "Scanning memory for the party roster…";
+        Status = "Scanning memory for Fountain of Dreams' data group…";
         var source = _source;
         try
         {
-            var found = await Task.Run(() => PartyLocator.Find(source, ct), ct);
+            var result = await Task.Run(() => GameLocator.Locate(source, ct), ct);
             if (source != _source || gen != _scanGen) return;
-            Party.Clear();
-            if (found != null)
-            {
-                foreach (var lc in found.Members)
-                    Party.Add(new CharacterViewModel(this, lc));
-            }
-            SelectedCharacter = Party.FirstOrDefault();
-            if (FreezeHealth) foreach (var c in Party) c.FreezeHealth = true;
-            Status = Party.Count == 0
-                ? "No party found. Make sure characters are loaded (past the title screen), then Re-scan."
-                : $"Found {Party.Count} character(s).";
+            ClearParty();
+            if (result.Party != null) LoadParty(result.Party);
+            Status = result.Message;
         }
         catch (OperationCanceledException) { if (gen == _scanGen && IsAttached) Status = "Scan cancelled."; }
         catch (Exception ex) { if (gen == _scanGen) Status = "Scan error: " + ex.Message; }
         finally { if (gen == _scanGen) { IsScanning = false; RaiseCommands(); } }
+    }
+
+    /// <summary>Shows <paramref name="party"/>'s members, keeping the selection on the same person where possible.</summary>
+    private void LoadParty(LocatedParty party)
+    {
+        var keep = SelectedCharacter is { } sel ? (sel.Slot, sel.PersonId) : ((int, int)?)null;
+        _party = party;
+        _stale = false;
+        Party.Clear();
+        foreach (var lc in party.Members)
+            Party.Add(new CharacterViewModel(this, lc));
+        SelectedCharacter = Party.FirstOrDefault(c => keep != null && c.Slot == keep.Value.Item1 && c.PersonId == keep.Value.Item2)
+                            ?? Party.FirstOrDefault();
+        if (FreezeHealth) foreach (var c in Party) c.FreezeHealth = true;
+        var snap = _source == null ? null : GameLocator.ReadSnapshot(_source, party);
+        _membershipKey = snap?.MembershipKey ?? "";
+        _partyMoney = _partyMoneyLive = snap?.Money ?? party.PartyMoney;
+        OnPropertyChanged(nameof(PartyMoney));
+        OnPropertyChanged(nameof(PartyMoneyLive));
+        OnPropertyChanged(nameof(CanEdit));
+        RaiseCommands();
+    }
+
+    /// <summary>Stops all writes until the party is found again.</summary>
+    private void MarkStale(string reason)
+    {
+        Status = reason;
+        if (_stale) return;
+        _stale = true;
+        OnPropertyChanged(nameof(CanEdit));
+        RaiseCommands();
+    }
+
+    // --- party money -----------------------------------------------------------
+    /// <summary>Writes the party money, after re-checking the located addresses.</summary>
+    private bool WriteMoney(long value)
+    {
+        if (_mem is not { IsOpen: true } || _source == null || _party == null || _stale) return false;
+        if (!GameLocator.StillValid(_source, _party))
+        {
+            MarkStale("Write refused: the game's data no longer validates (did it exit or reload?). Re-scan.");
+            return false;
+        }
+        bool ok = _mem.Write(_party.PartyMoneyAddress, PartyLayout.EncodeMoney(value));
+        if (ok) { _partyMoneyLive = value; OnPropertyChanged(nameof(PartyMoneyLive)); }
+        else Status = "Writing the party money failed.";
+        return ok;
+    }
+
+    /// <summary>Sets the party money to the game's own ceiling.</summary>
+    public void MaxMoney()
+    {
+        if (!WriteMoney(PartyLayout.MaxPartyMoney)) return;
+        _partyMoney = PartyLayout.MaxPartyMoney;
+        if (FreezeMoney) _frozenMoney = _partyMoney;
+        OnPropertyChanged(nameof(PartyMoney));
+        Status = $"Party money set to ${PartyLayout.MaxPartyMoney:N0}.";
     }
 
     // --- party-wide actions --------------------------------------------------
@@ -233,22 +353,74 @@ public sealed class MainViewModel : ObservableObject, ICharacterHost, IDisposabl
 
     private void PollTick()
     {
-        if (_source == null) return;
+        if (_source == null || _party == null || IsScanning) return;
+
+        if (!GameLocator.StillValid(_source, _party))
+        {
+            MarkStale(_party.Method == LocateMethod.DataGroup
+                ? "Fountain of Dreams' data group is no longer where it was (the game exited or restarted). Edits are paused; Re-scan."
+                : "The roster found by the structural fallback no longer validates. Edits are paused; Re-scan.");
+            return;
+        }
+        if (_stale)
+        {
+            _stale = false;
+            OnPropertyChanged(nameof(CanEdit));
+            RaiseCommands();
+            Status = "The party's data validates again; edits resumed.";
+        }
+
+        var snap = GameLocator.ReadSnapshot(_source, _party);
+        if (snap == null) return;
+
+        if (snap.MembershipKey != _membershipKey)
+        {
+            // Someone joined, was stored, or the marching order changed: re-read from the same
+            // addresses (no sweep) so a fourth or fifth member shows up on its own.
+            // If the roster does not validate yet (mid-copy), leave the key alone and try again
+            // next tick; nothing is written or frozen meanwhile.
+            var again = GameLocator.Refresh(_source, _party);
+            if (again == null)
+            {
+                const string unsettled = "The roster is changing in the game; waiting for it to settle.";
+                if (Status != unsettled) Status = unsettled;
+                return;
+            }
+            LoadParty(again);
+            Status = $"The party changed in the game; now {again.Members.Count} member(s).";
+            return;
+        }
+
         foreach (var c in Party)
         {
-            if (PartyLocator.Reread(_source, c.Address, _pollBuf))
-            {
-                c.RefreshLiveSummary(_pollBuf);
-                c.ApplyFreeze();
-            }
+            snap.CopySlot(c.Slot, _pollBuf);
+            c.RefreshLiveSummary(_pollBuf);
+            c.ApplyFreeze();
         }
+
+        _partyMoneyLive = snap.Money;
+        if (FreezeMoney && _partyMoneyLive != _frozenMoney) WriteMoney(_frozenMoney);
+        OnPropertyChanged(nameof(PartyMoneyLive));
     }
 
     // --- ICharacterHost ------------------------------------------------------
-    bool ICharacterHost.IsAttached => _mem is { IsOpen: true };
+    bool ICharacterHost.IsAttached => _mem is { IsOpen: true } && _party != null && !_stale;
 
-    bool ICharacterHost.WriteBytes(nuint recordAddress, byte[] source, int offset, int length) =>
-        _mem?.WriteRange(recordAddress, source, offset, length) ?? false;
+    bool ICharacterHost.WriteBytes(LocatedCharacter target, byte[] source, int offset, int length)
+    {
+        if (_mem is not { IsOpen: true } || _source == null || _party == null || _stale) return false;
+        if (!GameLocator.CanWriteMember(_source, _party, target))
+        {
+            if (!GameLocator.StillValid(_source, _party))
+                MarkStale("Write refused: the game's data no longer validates (did it exit or reload?). Re-scan.");
+            else
+                Status = $"Write refused: roster slot {target.Slot + 1} no longer holds {target.Record.Name}. The party list will refresh.";
+            return false;
+        }
+        bool ok = _mem.WriteRange(target.Address, source, offset, length);
+        if (!ok) Status = "A write to the game failed.";
+        return ok;
+    }
 
     private void RaiseCommands()
     {

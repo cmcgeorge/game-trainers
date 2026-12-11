@@ -215,7 +215,7 @@
                                        Text="Must be inside a dungeon level (not the town). After descending a staircase, Reset and Locate Cave again."/>
                             <StackPanel Orientation="Horizontal">
                                 <Button Content="Locate Cave" Command="{Binding DungeonMap.LocateCaveCommand}"
-                                        ToolTip="Scan memory for a 66x198 grid whose border is BOUNDARY_WALL (15) and whose interior is floor or rock."/>
+                                        ToolTip="Scan memory for a 66x198 grid whose border is BOUNDARY_WALL (15) and whose interior is floor or rock. The Teleport tab uses the same located grid."/>
                                 <Button Content="Reveal Map" Command="{Binding DungeonMap.RevealMapCommand}" Margin="4,0,0,0"
                                         ToolTip="OR the pl bit into walls next to floor and the fm bit into cells holding objects; then press 'm' in-game."/>
                                 <Button Content="Reset" Command="{Binding DungeonMap.ResetCommand}" Margin="4,0,0,0"/>
@@ -269,7 +269,7 @@
                     <Border DockPanel.Dock="Top" Background="#F6F6F6" Padding="6">
                         <StackPanel>
                             <TextBlock Style="{StaticResource Header}"
-                                       Text="Locate char_row / char_col by relative scan, then write them to teleport."/>
+                                       Text="Locate char_row / char_col by relative scan and the cave grid by its shape, then teleport the way the game does."/>
                             <StackPanel Orientation="Horizontal">
                                 <Button Content="Snapshot Position" Command="{Binding Teleport.SnapshotCommand}"
                                         ToolTip="Capture an unknown-value Int16 baseline across all committed memory."/>
@@ -321,17 +321,24 @@
                                 <Button Content="Pin as Row" Command="{Binding Teleport.PinAsRowCommand}"
                                         ToolTip="Mark the selected candidate as char_row."/>
                             </StackPanel>
-                            <TextBlock Text="Teleport target (write both):" Margin="0,12,0,2" Style="{StaticResource Header}"/>
+                            <TextBlock Text="Cave grid (dungeon levels only):" Margin="0,12,0,2" Style="{StaticResource Header}"/>
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="X (col 0..197):" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                <Button Content="Locate Cave" Command="{Binding Teleport.LocateCaveCommand}"
+                                        ToolTip="Find cave[66][198] by its shape. Shared with the Map Reveal tab; the town cannot be located."/>
+                                <TextBlock Text="{Binding Teleport.CaveAddressHex}" FontFamily="Consolas" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                            </StackPanel>
+                            <TextBlock Text="Teleport target:" Margin="0,12,0,2" Style="{StaticResource Header}"/>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="X (col 1..196):" VerticalAlignment="Center" Margin="0,0,4,0"/>
                                 <TextBox Width="60" Text="{Binding Teleport.TargetX, UpdateSourceTrigger=PropertyChanged}"/>
                             </StackPanel>
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="Y (row 0..65):" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                <TextBlock Text="Y (row 1..64):" VerticalAlignment="Center" Margin="0,0,4,0"/>
                                 <TextBox Width="60" Text="{Binding Teleport.TargetY, UpdateSourceTrigger=PropertyChanged}"/>
                             </StackPanel>
                             <Button Content="Teleport" Command="{Binding Teleport.TeleportCommand}" Margin="0,8,0,0"
-                                    ToolTip="Write the target column and row to the pinned globals."/>
+                                    ToolTip="Re-read and check the globals and the grid, then move the player marker (cptr) to the target and write char_col/char_row. Refuses walls, closed doors, rubble, creatures and the town."/>
+                            <TextBlock Text="{Binding Teleport.CaveStatus}" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="#777"/>
                             <TextBlock Text="{Binding Teleport.Status}" TextWrapping="Wrap" Margin="0,12,0,0" Foreground="#555"/>
                         </StackPanel>
                     </Grid>

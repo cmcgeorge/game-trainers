@@ -24,6 +24,7 @@ namespace MoriaTrainer.ViewModels;
 ///
 /// <para>
 /// The cave array is regenerated on every level change; Reset and Locate Cave again after a staircase.
+/// The Teleport tab shares the located grid (<see cref="CaveBase"/>) and re-validates it before every write.
 /// </para>
 /// </summary>
 public sealed class DungeonMapViewModel : ObservableObject, IDisposable
@@ -41,9 +42,16 @@ public sealed class DungeonMapViewModel : ObservableObject, IDisposable
     public bool IsSearching { get => _isSearching; private set { if (SetField(ref _isSearching, value)) RaiseCommands(); } }
 
     private bool _isLocated;
-    public bool IsLocated { get => _isLocated; private set { if (SetField(ref _isLocated, value)) RaiseCommands(); } }
+    public bool IsLocated
+    {
+        get => _isLocated;
+        private set { if (SetField(ref _isLocated, value)) { OnPropertyChanged(nameof(CaveBase)); RaiseCommands(); } }
+    }
 
     private nuint? _caveBase;
+
+    /// <summary>The located <c>cave[0][0]</c>, or null. Shared with the Teleport tab.</summary>
+    public nuint? CaveBase => _isLocated ? _caveBase : null;
 
     private string _status =
         "Attach on the Character tab, then click Locate Cave to find the dungeon grid in memory.";

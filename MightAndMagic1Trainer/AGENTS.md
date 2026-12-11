@@ -97,7 +97,12 @@ src/MightAndMagic1Trainer/
                Cluebook.cs     the model: sources, one chapter per place, and the notes
                HtmlCluebookWriter.cs  the section structure, over an HtmlPage
                TextCluebookWriter.cs  the same sections, over a TextDocument
-  Game/Spellbook.cs  MM1 spell tables (level/number/SP/gem/description) + class→school map
+  Game/Spellbook.cs  MM1 spell tables (level/number/SP/gem/description) + class→school map.
+                     Costs are MM.EXE's: SP = the spell's level, or the caster's level (record
+                     byte 0x24) for the four spells whose cost-table byte has bit 7 set; gems =
+                     the low 7 bits of that table (DS:0xC63A, 47 Cleric + 47 Sorcerer bytes in
+                     menu order). The manual agrees; a community list's higher SP figures do not.
+                     FormatCheck pins all 94 (and reads the table from Mm.exe when one is found)
   Game/ItemBook.cs   curated item reference list + the game's 255-entry id→name table
                      (extracted from MM.EXE; slot bytes are 1-based indices into it)
   Game/ItemEffectBook.cs  per-item equip effect (resistance/attribute/AC/curse) + class&alignment

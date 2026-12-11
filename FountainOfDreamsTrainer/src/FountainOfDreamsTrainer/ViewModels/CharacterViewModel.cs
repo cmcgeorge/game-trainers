@@ -7,15 +7,30 @@ namespace FountainOfDreamsTrainer.ViewModels;
 /// <summary>
 /// Editable view over a single located Fountain of Dreams character record. Every setter mutates
 /// the backing <see cref="Record"/> buffer and, when attached, writes just the changed field back
-/// to the game's live memory (read-validate-write) so edits take effect immediately.
+/// to the game's live memory (read-validate-write) so edits take effect immediately. The host
+/// re-validates the location and the slot's occupant before every write.
+///
+/// <para>There is no money editor here: the game's money is one party-wide pool
+/// (<see cref="PartyLayout.PartyMoneyOffset"/>, edited on <see cref="MainViewModel"/>). The record's
+/// +0x14 is only the purse an NPC brought when it joined, which the game never reads again.</para>
 /// </summary>
 public sealed class CharacterViewModel : ObservableObject
 {
     private readonly ICharacterHost _host;
 
-    public nuint Address { get; }
-    public int Slot { get; }
+    public LocatedCharacter Located { get; }
+    public nuint Address => Located.Address;
+    public int Slot => Located.Slot;
     public CharacterRecord Record { get; }
+
+    /// <summary>Place in the marching order (0 = leader), or -1 when the game's order bytes do not list it.</summary>
+    public int Position => Located.Position;
+
+    /// <summary>The person id the slot held when located (record +0x49).</summary>
+    public int PersonId => Located.PersonId;
+
+    /// <summary>True for a recruited NPC (person id below 0xFA), false for a character made at creation.</summary>
+    public bool IsNpc => Located.PersonId < CharacterFormat.FirstCreatedPersonId;
 
     public ObservableCollection<NamedValueViewModel> Attributes { get; } = new();
     public ObservableCollection<ItemRowViewModel> Items { get; } = new();
@@ -27,8 +42,7 @@ public sealed class CharacterViewModel : ObservableObject
     public CharacterViewModel(ICharacterHost host, LocatedCharacter located)
     {
         _host = host;
-        Address = located.Address;
-        Slot = located.Slot;
+        Located = located;
         Record = located.Record;
 
         for (int i = 0; i < CharacterFormat.AttributeCount; i++)
@@ -86,11 +100,18 @@ public sealed class CharacterViewModel : ObservableObject
     public string Title =>
         $"{Record.Name}  —  Rank {Record.Rank} {Record.ProfessionName}";
 
+    /// <summary>Where the character sits: roster slot, marching-order place, and whether it is an NPC.</summary>
+    public string RoleLabel =>
+        (IsNpc ? $"Recruited NPC (person #{PersonId})" : "Created character") +
+        $"  ·  roster slot {Slot + 1} of {CharacterFormat.RosterSlots}" +
+        (Position >= 0 ? $"  ·  marching position {Position + 1}" : "");
+
     public string Summary =>
         $"CON {Record.Con}/{Record.MaxCon} ({Record.ConditionName})   XP {Record.Experience}/{Record.NextLevelXp}" +
-        $"   ${Record.Cash}   AC {Record.ArmorClass}   Items {Record.ItemCount}";
+        $"   AC {Record.ArmorClass}   Items {Record.ItemCount}";
 
-    public string ListLabel => $"{Record.Name}  (Rank {Record.Rank})";
+    public string ListLabel =>
+        $"{(Position >= 0 ? $"{Position + 1}. " : "")}{Record.Name}  (Rank {Record.Rank}){(IsNpc ? "  NPC" : "")}";
 
     /// <summary>Rank — the game's level — at +0x4E.</summary>
     public int Rank
@@ -105,11 +126,11 @@ public sealed class CharacterViewModel : ObservableObject
         set { Record.Experience = value; Poke(CharacterFormat.OffExperience, 4); OnPropertyChanged(); RaiseDerived(); }
     }
 
-    public long Cash
-    {
-        get => Record.Cash;
-        set { Record.Cash = value; Poke(CharacterFormat.OffCash, 4); OnPropertyChanged(); RaiseDerived(); }
-    }
+    /// <summary>
+    /// The purse an NPC brought when it joined (record +0x14). Read-only: the game added it to the
+    /// party money at that moment and never reads it again.
+    /// </summary>
+    public long Purse => Record.Purse;
 
     /// <summary>
     /// Armour class as the game computes it from the worn armour (not stored, so not editable).
@@ -151,24 +172,18 @@ public sealed class CharacterViewModel : ObservableObject
         foreach (var a in Attributes) a.Refresh();
     }
 
-    public void MaxMoney()
-    {
-        Record.Cash = CharacterFormat.MaxCash; Poke(CharacterFormat.OffCash, 4);
-        OnPropertyChanged(nameof(Cash)); RaiseDerived();
-    }
-
     /// <summary>
-    /// Max attributes, raise MaxCON to at least <see cref="CharacterFormat.MaxCon"/> (never lowers
-    /// it) with CON full, and max money. Deliberately leaves experience alone: the game spends
-    /// any excess over the threshold in a loop of rank-ups, each granting attribute points that
-    /// must be placed before play continues, and attributes stop at 35.
+    /// Max attributes and raise MaxCON to at least <see cref="CharacterFormat.MaxCon"/> (never lowers
+    /// it) with CON full. Money is party-wide, so it is maxed by the party action, not here.
+    /// Deliberately leaves experience alone: the game spends any excess over the threshold in a
+    /// loop of rank-ups, each granting attribute points that must be placed before play continues,
+    /// and attributes stop at 35.
     /// </summary>
     public void MaxEverything()
     {
         MaxAttributes();
         Record.MaxCon = Math.Max(Record.MaxCon, CharacterFormat.MaxCon); Poke(CharacterFormat.OffMaxCon, 2);
         Record.Con = Record.MaxCon; Poke(CharacterFormat.OffCon, 2);
-        MaxMoney();
         RefreshEditors();
         RaiseDerived();
     }
@@ -208,7 +223,7 @@ public sealed class CharacterViewModel : ObservableObject
     // --- write plumbing ------------------------------------------------------
     private void Poke(int offset, int length)
     {
-        if (_host.IsAttached) _host.WriteBytes(Address, Record.Bytes, offset, length);
+        if (_host.IsAttached) _host.WriteBytes(Located, Record.Bytes, offset, length);
     }
 
     private void RaiseDerived()
@@ -216,6 +231,8 @@ public sealed class CharacterViewModel : ObservableObject
         OnPropertyChanged(nameof(Title));
         OnPropertyChanged(nameof(Summary));
         OnPropertyChanged(nameof(ListLabel));
+        OnPropertyChanged(nameof(RoleLabel));
+        OnPropertyChanged(nameof(Purse));
     }
 
     private void RefreshEditors()
@@ -224,7 +241,7 @@ public sealed class CharacterViewModel : ObservableObject
         foreach (var it in Items) it.Refresh();
         OnPropertyChanged(nameof(Name));
         OnPropertyChanged(nameof(Rank)); OnPropertyChanged(nameof(Experience));
-        OnPropertyChanged(nameof(Cash)); OnPropertyChanged(nameof(ArmorClass));
+        OnPropertyChanged(nameof(Purse)); OnPropertyChanged(nameof(ArmorClass));
         OnPropertyChanged(nameof(Con)); OnPropertyChanged(nameof(MaxCon));
         OnPropertyChanged(nameof(NextLevelXp));
         OnPropertyChanged(nameof(ItemCount));

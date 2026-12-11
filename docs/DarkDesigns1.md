@@ -6,16 +6,16 @@
 
 ## Contents
 
-- [1. The game at a glance](#1-the-game-at-a-glance)
-- [2. Getting started](#2-getting-started)
-- [3. Controls](#3-controls)
-- [4. How the game works](#4-how-the-game-works)
-- [5. Walkthrough](#5-walkthrough)
-- [6. Maps](#6-maps)
-- [7. Reference](#7-reference)
-- [8. Tips & strategy](#8-tips--strategy)
-- [9. Cheats & exploits (no trainer needed)](#9-cheats--exploits-no-trainer-needed)
-- [10. Sources](#10-sources)
+1. [The game at a glance](#1-the-game-at-a-glance)
+2. [Getting started](#2-getting-started)
+3. [Controls](#3-controls)
+4. [How the game works](#4-how-the-game-works)
+5. [Walkthrough](#5-walkthrough)
+6. [Maps](#6-maps)
+7. [Reference](#7-reference)
+8. [Tips & strategy](#8-tips--strategy)
+9. [Cheats & exploits (no trainer needed)](#9-cheats--exploits-no-trainer-needed)
+10. [Sources](#10-sources)
 
 A note on where the numbers come from: the game's own text file (`DARKDES.TXT`) explains the
 controls and the spells in words, but gives almost no numbers. Most formulas, tables and odds in this
@@ -1307,13 +1307,18 @@ Staff Room and any key use. If the whole party falls, the game quits to DOS and 
 last Q.
 
 **Back up all six files** **[Verified — repository file-format analysis]**
-A complete save is `DDCHARS.DAT` plus `DDMAP1.DAT`–`DDMAP5.DAT`; copy all six to a spare folder in
-DOS or Windows. Restoring only some of them mixes two points in time — which can be used on purpose:
+A complete save consists of `DDCHARS.DAT` (exactly 1,224 bytes = 144-byte header + 15 × 72-byte character
+records holding attributes, vitals, gold, status at `+0x3D`, 4 readied items, and 10 carried pack items)
+plus `DDMAP1.DAT`–`DDMAP5.DAT` (each exactly 12,648 bytes, read verbatim into memory: 32×32×4 wall grid at
+`0x0000`, 32×32 event code array at `0x1000` with bit 7 = mapped, text index tables, and 127 forty-byte
+description lines). Copy all six files to a backup folder in DOS or Windows. Restoring only some of them
+mixes two points in time — which can be used on purpose:
 
 **Respawning guardians, chests and keys** **[Verified — follows from the repository's file-format
 analysis; not play-tested]**
-Each level's file records which guardian groups are beaten, which chests are open and whether Key 3 /
-the Staff were taken; the character file records what your characters carry. Copy the five
+Each level's map records which guardian groups are beaten, which chests are open and whether Key 3 /
+the Staff were taken (the game marks looted chests and items by retiring event codes to `0xF7` and `0xF8`
+in the 32×32 contents array); the character file records what your characters carry. Copy the five
 `DDMAP` files before a raid, take the loot, press **Q**, quit, and copy the old `DDMAP` files back:
 your characters keep everything, and the guardians, chests and items are back. That is the only way
 to get a second Key 3, a second Electroblade, more Cureall Potions or another round of chest gold

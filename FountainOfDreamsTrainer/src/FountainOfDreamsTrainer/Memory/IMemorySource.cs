@@ -1,8 +1,9 @@
 namespace FountainOfDreamsTrainer.Memory;
 
 /// <summary>
-/// The read-only slice of a target process that <see cref="PartyLocator"/> needs.
-/// This exists so the locator can be driven from a fixture in the verification harness.
+/// The read-only slice of a target process that <see cref="GameLocator"/> and its structural
+/// fallback <see cref="PartyLocator"/> need. This exists so both can be driven from a synthetic
+/// guest in the verification harness (a data group, decoys, an anchor split across a chunk seam).
 /// </summary>
 public interface IMemorySource
 {
