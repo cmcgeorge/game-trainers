@@ -51,22 +51,26 @@
         <!-- Freeze & Quick-Action Bar -->
         <Border DockPanel.Dock="Top" Background="#F6F6F6" Padding="6"
                 Visibility="{Binding HasGods, Converter={StaticResource BoolToVis}}">
-            <StackPanel Orientation="Horizontal" DataContext="{Binding Gods}">
+            <WrapPanel Orientation="Horizontal" DataContext="{Binding Gods}">
                 <CheckBox Content="Freeze Health (24)" IsChecked="{Binding FreezeHealth}" VerticalAlignment="Center" Margin="4,0"
                           ToolTip="Pins Health (0x0174) at 24/24 and AliveFlag (0x017C) at 1."/>
                 <CheckBox Content="Freeze Lives" IsChecked="{Binding FreezeLives}" VerticalAlignment="Center" Margin="4,0"
                           ToolTip="Pins remaining Lives (0x0206) on every poll tick."/>
                 <CheckBox Content="Freeze Shield" IsChecked="{Binding FreezeShield}" VerticalAlignment="Center" Margin="4,0"
                           ToolTip="Keeps the Shield Invulnerability Timer (0x014A) active continuously."/>
+                <CheckBox Content="Freeze Super Jump" IsChecked="{Binding FreezeSuperJump}" VerticalAlignment="Center" Margin="4,0"
+                          ToolTip="Pins Giant Jump Timer (0x0156) active (2× ascent) and zeroes Fall Damage Counter (0x0158)."/>
                 <CheckBox Content="Freeze Gold" IsChecked="{Binding FreezeGold}" VerticalAlignment="Center" Margin="4,0"
                           ToolTip="Pins Gold (0x0176..0x0179) so Trader purchases never reduce wealth."/>
                 <Separator Style="{x:Null}" Width="12"/>
                 <Button Content="Full Heal &amp; Shield" Command="{Binding FullHealCommand}"/>
+                <Button Content="Super Jump (2×)" Command="{Binding SuperJumpCommand}"
+                        ToolTip="Activates 2× Giant Jump (0x0156), zeroes Fall Damage (0x0158), and pins Freeze Super Jump."/>
                 <Button Content="Max Gold (500K)" Command="{Binding MaxGoldCommand}"/>
                 <Button Content="Best Weapons" Command="{Binding EquipBestWeaponsCommand}"/>
                 <Button Content="Give 4 Keys" Command="{Binding GiveKeysCommand}"/>
                 <Button Content="Max Everything" Command="{Binding MaxEverythingCommand}"/>
-            </StackPanel>
+            </WrapPanel>
         </Border>
 
         <!-- Status Bar -->
@@ -276,6 +280,50 @@
                                                    SelectedValuePath="Id"
                                                    SelectedValue="{Binding InventorySlot3}"/>
                                     </Grid>
+
+                                    <TextBlock Text="Super Jump &amp; Jump Strength (DGROUP:0x0156, 0x0158, 0xD908)" Style="{StaticResource SectionHeader}"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="260"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition/><RowDefinition/><RowDefinition/>
+                                            <RowDefinition/><RowDefinition/>
+                                        </Grid.RowDefinitions>
+
+                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Giant Jump timer (0x0156)" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox   Grid.Row="0" Grid.Column="1" Text="{Binding GiantJumpTimer}"
+                                                   ToolTip="0 is normal jump; > 0 subtracts upward velocity twice per tick (2× Giant Jump). Magic Potion #47 sets 340 ticks."/>
+
+                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Fall distance ticks (0x0158)" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox   Grid.Row="1" Grid.Column="1" Text="{Binding FallTicks}"
+                                                   ToolTip="Incremented while falling; landing above 20 ticks deals (FallTicks - 20) / 2 damage. Zeroed by Freeze Super Jump."/>
+
+                                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Jump strength preset (0xD908)" Style="{StaticResource FieldLabel}"/>
+                                        <ComboBox  Grid.Row="2" Grid.Column="1" Margin="2"
+                                                   ItemsSource="{Binding JumpStrengthOptions}"
+                                                   DisplayMemberPath="DisplayLabel"
+                                                   SelectedValuePath="Percent"
+                                                   SelectedValue="{Binding JumpStrengthPercent}"
+                                                   ToolTip="Scales the 9 positive upward velocity words in DGROUP:0xD908..0xD935 while keeping descent smooth."/>
+
+                                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Custom jump curve % (50–400)" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox   Grid.Row="3" Grid.Column="1" Text="{Binding JumpStrengthPercent}"
+                                                   ToolTip="100% = stock 32 px (2 tiles); 150% = 48 px (3 tiles); 200% = 64 px (4 tiles); doubled again when Giant Jump (0x0156) is active."/>
+
+                                        <TextBlock Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2"
+                                                   Text="{Binding JumpStrengthSummary}"
+                                                   Foreground="#555" Margin="4,4,4,2" TextWrapping="Wrap"/>
+                                    </Grid>
+                                    <StackPanel Orientation="Horizontal" Margin="2,2,0,0">
+                                        <Button Content="Activate Unlimited Super Jump" Command="{Binding SuperJumpCommand}"
+                                                ToolTip="Sets Giant Jump (0x0156 = 3000), zeroes Fall Ticks (0x0158 = 0), and checks Freeze Super Jump."/>
+                                        <Button Content="Write Jump Curve" Command="{Binding ApplyJumpStrengthCommand}"
+                                                ToolTip="Re-writes the 23-word jump velocity table at DGROUP:0xD908."/>
+                                        <Button Content="Reset 1.0× Curve" Command="{Binding ResetJumpStrengthCommand}"
+                                                ToolTip="Restores the stock GAME.EXE jump velocity table at DGROUP:0xD908."/>
+                                    </StackPanel>
                                 </StackPanel>
                             </Grid>
                         </StackPanel>

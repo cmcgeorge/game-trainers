@@ -26,6 +26,10 @@ Target: **Gods** (The Bitmap Brothers / Renegade Software, 1991; DOS port by Ste
    - All `C*` files are compressed with a custom LZ77 block stream (`0000:26B3`). Unpacked `WEAPONS.001` (11 × 80 bytes at `DGROUP:0xE29C`) is Atari ST big-endian on disk: `GAME.EXE` (`0000:2D92..2DA7`) byte-swaps the first 16 words (`+0x00..+0x1F`) to little-endian on load while leaving the shop price at `+0x4A` big-endian.
 5. **DOS Passwords are NOT fixed per level**:
    - Unlike the Amiga/Atari ST releases (`SORCERY`, `aligned`, etc.), the DOS port generates a random 8-letter password (`A..P`) at `0000:1577..15A2` and saves it to `\PCGODS.DAT` (`DGROUP:0xE9D2`). Level skipping is therefore done by writing `DGROUP:0x0042` (Level `1..4`) and `DGROUP:0x034F` (World `0..2`), not by listing static passwords.
+6. **Super Jump, Jump Velocity Curve & Fall-Damage Prevention (`DGROUP:0x0156`, `0x0158`, `0x034A`, `0xD908`)**:
+   - **Giant Jump Timer (`DGROUP:0x0156`, `uint16` LE)**: Set to `0x0154` (340 ticks) when drinking Magic Potion #47 (`['magic potion', 'giant jump']`) at `0000:59AF`, decremented once per tick at `0000:01E4..01ED`, and checked in all four jump handlers (`0000:4678`, `0000:4877`, `0000:4983`, `0000:4AA0`). When `DGROUP:0x0156 != 0`, the engine subtracts the jump velocity step from `PlayerY` (`DGROUP:0x015E`) **twice** per tick, doubling jump height from 32 px (2 tiles) to 64 px (4 tiles).
+   - **Fall Distance Counter (`DGROUP:0x0158`, `int16` LE)**: Incremented every falling tick (`0000:42D3`, `0000:4366`, `0000:43D5`) and checked upon landing at `0000:4333`: if `[0x0158] > 20` (`0x0014`), the game subtracts `([0x0158] - 20) >> 1` from `Health` (`0x0174`). Always zero `0x0158` when pinning or activating Super Jump so high landings never deal fall damage.
+   - **Jump Velocity Curve Table (`DGROUP:0xD908..0xD935`, 23 × `int16` LE = 46 bytes)**: Indexed by `DGROUP:0x034A` (`0x00..0x2C`, stepping by `+2` each tick). Stock words are `[0, 0, 0, 0, 6, 6, 5, 4, 4, 3, 2, 1, 1, 0, -1, -1, -2, -3, -4, -4, -5, -6, -6]`. `GodsFormat.BuildJumpVelocityCurveBytes` scales only the 9 positive ascent words (`indices 4..12`) via cumulative rounding (`50%..500%`) while keeping the negative descent words (`indices 14..22`) at stock values so ceiling collision (`0000:4548`) and floor landing remain smooth.
 
 ## Build & Verification
 
@@ -33,3 +37,4 @@ Target: **Gods** (The Bitmap Brothers / Renegade Software, 1991; DOS port by Ste
 dotnet build GodsTrainer.sln -c Release
 dotnet run --project test/FormatCheck/FormatCheck.csproj -c Release
 ```
+(`FormatCheck` runs 295 checks.)

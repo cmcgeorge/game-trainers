@@ -6,12 +6,27 @@ public sealed record ControlInfo(string Key, string Action);
 /// <summary>A level/world overview entry for the Reference tab.</summary>
 public sealed record LevelInfo(int LevelNumber, string Title, string Worlds, string Boss, string Summary);
 
+/// <summary>A selectable jump strength preset for the <c>DGROUP:0xD908</c> upward velocity curve.</summary>
+public sealed record JumpStrengthPreset(int Percent, string DisplayLabel, string Description);
+
 /// <summary>
 /// Static facts, process hints, controls, and level structure for <c>Gods</c>
 /// (Renegade Software / The Bitmap Brothers, 1991, MS-DOS).
 /// </summary>
 public static class GameFacts
 {
+    /// <summary>Selectable jump velocity curve presets (<c>50%..400%</c> upward ascent).</summary>
+    public static readonly IReadOnlyList<JumpStrengthPreset> JumpStrengthPresets = new JumpStrengthPreset[]
+    {
+        new( 75, "0.75× Low Gravity (24 px / 1.5 tiles, 48 px Giant)",  "Gentle hop for tight low-ceiling corridors."),
+        new(100, "1.0× Normal Jump (32 px / 2 tiles, 64 px Giant)",     "Stock GAME.EXE upward velocity curve at DGROUP:0xD908."),
+        new(125, "1.25× Boosted Jump (40 px / 2.5 tiles, 80 px Giant)", "Clears high ledges and spike pits without a potion."),
+        new(150, "1.5× High Jump (48 px / 3 tiles, 96 px Giant)",       "Reaches upper catwalks and secret alcoves directly."),
+        new(200, "2.0× Super Jump (64 px / 4 tiles, 128 px Giant)",     "Full Giant-Jump height natively; 8 tiles with Giant Jump active."),
+        new(250, "2.5× Heroic Jump (80 px / 5 tiles, 160 px Giant)",    "Vaults across multi-tier shaft rooms in a single bound."),
+        new(300, "3.0× Olympus Bound (96 px / 6 tiles, 192 px Giant)",  "Extreme vertical leap (pair with Freeze Super Jump / No Fall Damage)."),
+        new(400, "4.0× Titan Leap (128 px / 8 tiles, 256 px Giant)",    "Maximum 16-tile vertical ascent when combined with Giant Jump."),
+    };
     /// <summary>Game title.</summary>
     public const string Title = "Gods: Into the Wonderful";
 

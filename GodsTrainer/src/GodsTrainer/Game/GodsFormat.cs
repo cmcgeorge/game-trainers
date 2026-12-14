@@ -79,6 +79,23 @@ public static class GodsFormat
     public const int OffFlashTimer = 0x0154;
 
     /// <summary>
+    /// Giant Jump active timer (<c>uint16</c> LE at <c>DGROUP:0x0156</c>; <c>0</c> = normal jump,
+    /// <c>&gt; 0</c> = active Giant Jump buff, set to <c>0x0154</c> = 340 ticks by Magic Potion #47 at
+    /// <c>0000:59AF</c>, decremented once per tick at <c>0000:01E4..01ED</c>, and tested at <c>0000:4678</c>,
+    /// <c>0000:4877</c>, <c>0000:4983</c>, and <c>0000:4AA0</c> where non-zero subtracts the upward
+    /// velocity delta from <c>PlayerY</c> a second time per tick). [Static]
+    /// </summary>
+    public const int OffGiantJumpTimer = 0x0156;
+
+    /// <summary>
+    /// Fall distance tick counter (<c>int16</c> LE at <c>DGROUP:0x0158</c>; incremented on each falling tick
+    /// at <c>0000:42D3</c>, <c>0000:4366</c>, and <c>0000:43D5</c>, and checked on landing at <c>0000:4333</c>
+    /// where any value above <c>20</c> (<c>0x0014</c>) deals <c>(FallTicks - 20) &gt;&gt; 1</c> fall damage
+    /// to <see cref="OffHealth"/>). [Static]
+    /// </summary>
+    public const int OffFallTicks = 0x0158;
+
+    /// <summary>
     /// Player X coordinate in pixels (<c>int16</c> LE; tile column = <c>X &gt;&gt; 5</c>, <c>0000:0810</c>). [Static]
     /// </summary>
     public const int OffPlayerX = 0x015C;
@@ -141,6 +158,13 @@ public static class GodsFormat
     public const int OffLives = 0x0206;
 
     /// <summary>
+    /// Jump arc phase byte offset (<c>byte</c> at <c>DGROUP:0x034A</c>, <c>0x00..0x2C</c>, incremented by <c>2</c>
+    /// each jump tick to index <see cref="OffJumpVelocityTable"/> at <c>0000:466C</c>, <c>0000:486B</c>,
+    /// <c>0000:4977</c>, and <c>0000:4A94</c>). [Static]
+    /// </summary>
+    public const int OffJumpPhase = 0x034A;
+
+    /// <summary>
     /// Current world / section sub-index within the level (<c>byte</c>, <c>0..2</c>, <c>0000:2AC4</c>). [Static]
     /// </summary>
     public const int OffWorldSubIndex = 0x034F;
@@ -149,6 +173,13 @@ public static class GodsFormat
     /// Currently highlighted inventory slot cursor (<c>byte</c>, <c>0..3</c>, <c>0000:0D9E</c>). [Static]
     /// </summary>
     public const int OffSelectedSlot = 0x0358;
+
+    /// <summary>
+    /// Player animation / physics state machine (<c>byte</c> at <c>DGROUP:0x0369</c>; <c>0x00..0x01</c> = standing/walking,
+    /// <c>0x08..0x09</c> = jumping, <c>0x0A..0x0C</c> = falling, <c>0x0D..0x0E</c> = climbing/crouching,
+    /// <c>0x10..0x11</c> = landing). [Static]
+    /// </summary>
+    public const int OffPlayerState = 0x0369;
 
     /// <summary>
     /// Player Score (4 bytes packed little-endian BCD at <c>0x03A7..0x03AA</c>, 8 decimal digits
@@ -164,7 +195,81 @@ public static class GodsFormat
     /// <summary>Length of the primary player state window (<c>0x03AA + 4 - 0x000A = 0x03A4</c> = 932 bytes).</summary>
     public const int WindowLength = OffScoreBcd + 4 - WindowStart;
 
-    // --- Equipped weapon slots & runtime weapon table ------------------------
+    // --- Jump velocity curve table & equipped weapon slots -------------------
+
+    /// <summary>
+    /// Base of the 23-word signed jump velocity curve table in <c>DGROUP</c> (<c>0xD908..0xD935</c>,
+    /// 23 × <c>int16</c> LE = 46 bytes; indexed by <see cref="OffJumpPhase"/> at <c>0000:4669</c>,
+    /// <c>0000:4868</c>, <c>0000:4974</c>, and <c>0000:4A91</c>). Indices <c>0..3</c> are take-off windup
+    /// (<c>0</c>), indices <c>4..13</c> are the 9 upward ascent ticks (<c>6, 6, 5, 4, 4, 3, 2, 1, 1, 0</c>,
+    /// summing to 32 pixels = 2 tiles normal or 64 pixels = 4 tiles with Giant Jump), and indices <c>14..22</c>
+    /// are the 9 descent ticks (<c>-1, -1, -2, -3, -4, -4, -5, -6, -6</c>). [Static]
+    /// </summary>
+    public const int OffJumpVelocityTable = 0xD908;
+
+    /// <summary>Number of 16-bit signed words in <see cref="OffJumpVelocityTable"/> (<c>23</c>).</summary>
+    public const int JumpVelocityWordCount = 23;
+
+    /// <summary>Byte length of <see cref="OffJumpVelocityTable"/> (<c>23 × 2 = 46</c> bytes).</summary>
+    public const int JumpVelocityTableByteLength = JumpVelocityWordCount * 2;
+
+    /// <summary>Default 23 signed 16-bit words at <c>DGROUP:0xD908</c> in unpacked <c>GAME.EXE</c>. [Static]</summary>
+    public static readonly IReadOnlyList<short> DefaultJumpVelocityWords = new short[]
+    {
+        0, 0, 0, 0,
+        6, 6, 5, 4, 4, 3, 2, 1, 1, 0,
+        -1, -1, -2, -3, -4, -4, -5, -6, -6,
+    };
+
+    /// <summary>
+    /// Builds the 46-byte (<see cref="JumpVelocityTableByteLength"/>) jump velocity curve table for
+    /// <c>DGROUP:0xD908</c>, scaling the positive upward ascent steps (<c>indices 4..12</c>) by
+    /// <paramref name="ascentPercent"/> (<c>100</c> = stock 32 px ascent; <c>150</c> = 1.5× / 48 px;
+    /// <c>200</c> = 2× / 64 px; <c>300</c> = 3× / 96 px) using cumulative rounding so the total pixel
+    /// ascent equals <c>(32 * ascentPercent + 50) / 100</c>, while keeping the descent steps
+    /// (<c>indices 14..22</c>) at stock values so landing collision checks remain smooth.
+    /// </summary>
+    public static byte[] BuildJumpVelocityCurveBytes(int ascentPercent = 100)
+    {
+        int clampedPct = Math.Clamp(ascentPercent, MinJumpStrengthPercent, MaxJumpStrengthPercent);
+        var bytes = new byte[JumpVelocityTableByteLength];
+        int cumBase = 0;
+        int prevScaledCum = 0;
+        for (int i = 0; i < JumpVelocityWordCount; i++)
+        {
+            short baseVal = DefaultJumpVelocityWords[i];
+            short scaled;
+            if (baseVal > 0)
+            {
+                cumBase += baseVal;
+                int nextScaledCum = (cumBase * clampedPct + 50) / 100;
+                scaled = (short)Math.Clamp(nextScaledCum - prevScaledCum, 1, 24);
+                prevScaledCum += scaled;
+            }
+            else
+            {
+                scaled = baseVal;
+            }
+            WriteI16(bytes, i * 2, scaled);
+        }
+        return bytes;
+    }
+
+    /// <summary>
+    /// Computes the total upward vertical ascent in pixels for a given <paramref name="ascentPercent"/>
+    /// and whether the 2× <see cref="OffGiantJumpTimer"/> buff is active.
+    /// </summary>
+    public static int ComputeJumpAscentPixels(int ascentPercent, bool giantJumpActive)
+    {
+        byte[] curve = BuildJumpVelocityCurveBytes(ascentPercent);
+        int sum = 0;
+        for (int i = 0; i < JumpVelocityWordCount; i++)
+        {
+            short v = ReadI16(curve, i * 2);
+            if (v > 0) sum += v;
+        }
+        return giantJumpActive ? sum * 2 : sum;
+    }
 
     /// <summary>
     /// Base of the 3 equipped weapon slot records in <c>DGROUP</c> (<c>0xDCF6</c>, stride <c>0x92</c> = 146 bytes:
@@ -211,6 +316,24 @@ public static class GodsFormat
 
     /// <summary>Generous post-hit flash invulnerability timer.</summary>
     public const int DefaultFlashTicks = 500;
+
+    /// <summary>Stock Giant Jump potion timer (<c>0x0154</c> = 340 ticks at <c>0000:59AF</c>).</summary>
+    public const int StockGiantJumpTicks = 0x0154;
+
+    /// <summary>Generous Giant Jump timer for trainer freezes (~60 seconds at 50 Hz).</summary>
+    public const int DefaultGiantJumpTicks = 3000;
+
+    /// <summary>Fall distance threshold above which landing deals damage (<c>0x0014</c> = 20 ticks at <c>0000:4333</c>).</summary>
+    public const int FallDamageThresholdTicks = 20;
+
+    /// <summary>Minimum jump velocity curve scale percentage (<c>50%</c> = 0.5× ascent).</summary>
+    public const int MinJumpStrengthPercent = 50;
+
+    /// <summary>Default stock jump velocity curve scale percentage (<c>100%</c> = 1.0× ascent).</summary>
+    public const int DefaultJumpStrengthPercent = 100;
+
+    /// <summary>Maximum jump velocity curve scale percentage (<c>400%</c> = 4.0× ascent).</summary>
+    public const int MaxJumpStrengthPercent = 400;
 
     /// <summary>Maximum 8-digit BCD score (<c>99,999,999</c>).</summary>
     public const int MaxScore = 99_999_999;

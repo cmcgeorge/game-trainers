@@ -37,6 +37,9 @@ public sealed class GodsViewModel : ObservableObject
     /// <summary>Object options (<c>-1..130</c>) for the four carried inventory combo boxes.</summary>
     public IReadOnlyList<ObjectInfo> ObjectOptions => ObjectBook.SlotOptions;
 
+    /// <summary>Selectable jump velocity curve presets (<c>75%..400%</c>) for <c>DGROUP:0xD908</c>.</summary>
+    public IReadOnlyList<JumpStrengthPreset> JumpStrengthOptions => GameFacts.JumpStrengthPresets;
+
     /// <summary>Builds a view-model over a successful <see cref="LocateResult"/>.</summary>
     public GodsViewModel(IGodsHost host, LocateResult located)
     {
@@ -60,6 +63,18 @@ public sealed class GodsViewModel : ObservableObject
 
         FullHealCommand = new RelayCommand(() => Bulk(_state.FullHealAndShield, Pins.Health | Pins.Shield | Pins.Lives,
             "Health restored to 24/24, shield invulnerability granted, and lives topped up."));
+        SuperJumpCommand = new RelayCommand(() =>
+        {
+            Bulk(_state.ActivateSuperJump, Pins.SuperJump,
+                $"Activated 2× Giant Jump ({GodsFormat.DefaultGiantJumpTicks} ticks at 0x0156), cleared fall damage (0x0158), and pinned Super Jump.");
+            FreezeSuperJump = true;
+        });
+        ApplyJumpStrengthCommand = new RelayCommand(() => ApplyJumpStrengthCurve(report: true));
+        ResetJumpStrengthCommand = new RelayCommand(() =>
+        {
+            JumpStrengthPercent = GodsFormat.DefaultJumpStrengthPercent;
+            _host.ReportStatus("Restored stock 1.0× jump velocity curve at DGROUP:0xD908 (32 px normal / 64 px Giant Jump).");
+        });
         MaxGoldCommand = new RelayCommand(() => Bulk(_state.MaxWealth, Pins.Gold,
             $"Gold set to {GodsFormat.MaxGold:N0} (engine maximum)."));
         EquipBestWeaponsCommand = new RelayCommand(() =>
@@ -69,7 +84,7 @@ public sealed class GodsViewModel : ObservableObject
             _host.ReportStatus("Equipped Lightning Bolt (Slot 1), Hunter (Slot 2), and Magic Axe (Slot 3).");
         });
         MaxEverythingCommand = new RelayCommand(() => Bulk(_state.MaxEverything, Pins.All,
-            "Health 24/24, Shield, 99 Lives, 500,000 Gold, and Lightning Bolt + Hunter + Magic Axe equipped."));
+            "Health 24/24, Shield, Giant Jump, 99 Lives, 500,000 Gold, and Lightning Bolt + Hunter + Magic Axe equipped."));
         SetCheckpointHereCommand = new RelayCommand(() =>
         {
             SyncFromLive(GodsFormat.OffPlayerX, 4);
@@ -102,6 +117,15 @@ public sealed class GodsViewModel : ObservableObject
 
     /// <summary>Restores health to 24/24, grants shield invulnerability, and tops up lives.</summary>
     public ICommand FullHealCommand { get; }
+
+    /// <summary>Activates the 2× Giant Jump buff, clears fall damage, and enables <see cref="FreezeSuperJump"/>.</summary>
+    public ICommand SuperJumpCommand { get; }
+
+    /// <summary>Writes the scaled 23-word jump velocity curve to <c>DGROUP:0xD908</c>.</summary>
+    public ICommand ApplyJumpStrengthCommand { get; }
+
+    /// <summary>Restores the stock 1.0× jump velocity curve (<c>100%</c>) at <c>DGROUP:0xD908</c>.</summary>
+    public ICommand ResetJumpStrengthCommand { get; }
 
     /// <summary>Sets Gold to 500,000.</summary>
     public ICommand MaxGoldCommand { get; }
@@ -156,6 +180,74 @@ public sealed class GodsViewModel : ObservableObject
         get => _state.FlashTimer;
         set => Edit(GodsFormat.OffFlashTimer, 2, value, 0, ushort.MaxValue,
                     () => _state.FlashTimer, v => _state.FlashTimer = v, null);
+    }
+
+    /// <summary>Giant Jump active timer (<c>DGROUP:0x0156</c>, <c>0..65535</c>; <c>&gt; 0</c> = 2× jump ascent).</summary>
+    public int GiantJumpTimer
+    {
+        get => _state.GiantJumpTimer;
+        set => Edit(GodsFormat.OffGiantJumpTimer, 2, value, 0, ushort.MaxValue,
+                    () => _state.GiantJumpTimer, v => _state.GiantJumpTimer = v, () => PinSuperJump(explicitly: true));
+    }
+
+    /// <summary>Fall distance tick counter (<c>DGROUP:0x0158</c>, <c>0..32767</c>; <c>&gt; 20</c> deals fall damage on landing).</summary>
+    public int FallTicks
+    {
+        get => _state.FallTicks;
+        set => Edit(GodsFormat.OffFallTicks, 2, value, 0, short.MaxValue,
+                    () => _state.FallTicks, v => _state.FallTicks = v, null);
+    }
+
+    private int _jumpStrengthPercent = GodsFormat.DefaultJumpStrengthPercent;
+
+    /// <summary>
+    /// Upward jump velocity curve percentage (<c>50%..400%</c>, default <c>100%</c>) written to
+    /// the 23-word table at <c>DGROUP:0xD908..0xD935</c>.
+    /// </summary>
+    public int JumpStrengthPercent
+    {
+        get => _jumpStrengthPercent;
+        set
+        {
+            int clamped = Math.Clamp(value, GodsFormat.MinJumpStrengthPercent, GodsFormat.MaxJumpStrengthPercent);
+            if (_jumpStrengthPercent == clamped)
+            {
+                if (value != clamped) OnPropertyChanged();
+                return;
+            }
+            _jumpStrengthPercent = clamped;
+            ApplyJumpStrengthCurve(report: true);
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(JumpStrengthSummary));
+            OnPropertyChanged(nameof(LiveStatusLine));
+        }
+    }
+
+    /// <summary>Human-readable summary of the active jump ascent in pixels and tiles.</summary>
+    public string JumpStrengthSummary
+    {
+        get
+        {
+            int normalPx = GodsFormat.ComputeJumpAscentPixels(_jumpStrengthPercent, giantJumpActive: false);
+            int giantPx = GodsFormat.ComputeJumpAscentPixels(_jumpStrengthPercent, giantJumpActive: true);
+            return $"{_jumpStrengthPercent}% curve ({normalPx} px / {normalPx / 16.0:0.##} tiles normal; {giantPx} px / {giantPx / 16.0:0.##} tiles with Giant Jump)";
+        }
+    }
+
+    private void ApplyJumpStrengthCurve(bool report)
+    {
+        byte[] curve = GodsFormat.BuildJumpVelocityCurveBytes(_jumpStrengthPercent);
+        if (_host.WriteBytes(GodsFormat.OffJumpVelocityTable, curve))
+        {
+            _writeFailed = false;
+            if (report)
+                _host.ReportStatus($"Wrote {_jumpStrengthPercent}% jump velocity curve to DGROUP:0x{GodsFormat.OffJumpVelocityTable:X4} — {JumpStrengthSummary}.");
+            return;
+        }
+
+        if (_writeFailed) return;
+        _writeFailed = true;
+        _host.ReportStatus($"Write to DGROUP:0x{GodsFormat.OffJumpVelocityTable:X4} failed — is the game still running?");
     }
 
     /// <summary>Gold / treasure wealth (<c>DGROUP:0x0176..0x0179</c>, <c>0..500,000</c>).</summary>
@@ -326,11 +418,13 @@ public sealed class GodsViewModel : ObservableObject
     private bool _freezeHealth;
     private bool _freezeLives;
     private bool _freezeShield;
+    private bool _freezeSuperJump;
     private bool _freezeGold;
 
     private int _pinnedHealth = GodsFormat.MaxHealth;
     private int _pinnedLives = 9;
     private int _pinnedShield = GodsFormat.DefaultShieldTicks;
+    private int _pinnedSuperJump = GodsFormat.DefaultGiantJumpTicks;
     private int _pinnedGold = GodsFormat.MaxGold;
 
     /// <summary>Pins Health at 24/24 and AliveFlag at 1 on every poll tick.</summary>
@@ -352,6 +446,34 @@ public sealed class GodsViewModel : ObservableObject
     {
         get => _freezeShield;
         set { if (SetField(ref _freezeShield, value) && value) PinShield(); }
+    }
+
+    /// <summary>
+    /// Pins the Giant Jump timer (<c>DGROUP:0x0156</c>) active continuously and zeroes the fall-damage
+    /// counter (<c>DGROUP:0x0158</c>) on every poll tick so super jumps never expire or deal landing damage.
+    /// </summary>
+    public bool FreezeSuperJump
+    {
+        get => _freezeSuperJump;
+        set
+        {
+            if (SetField(ref _freezeSuperJump, value) && value)
+            {
+                PinSuperJump();
+                Restore(GodsFormat.OffGiantJumpTimer, 2, () =>
+                {
+                    _state.GiantJumpTimer = _pinnedSuperJump;
+                    _live.GiantJumpTimer = _pinnedSuperJump;
+                    OnPropertyChanged(nameof(GiantJumpTimer));
+                });
+                Restore(GodsFormat.OffFallTicks, 2, () =>
+                {
+                    _state.FallTicks = 0;
+                    _live.FallTicks = 0;
+                    OnPropertyChanged(nameof(FallTicks));
+                });
+            }
+        }
     }
 
     /// <summary>Pins Gold / Wealth on every poll tick (free shopping at the Trader).</summary>
@@ -379,6 +501,12 @@ public sealed class GodsViewModel : ObservableObject
         _pinnedShield = current > 0 ? current : GodsFormat.DefaultShieldTicks;
     }
 
+    private void PinSuperJump(bool explicitly = false)
+    {
+        int current = _state.GiantJumpTimer;
+        _pinnedSuperJump = current > 500 ? current : GodsFormat.DefaultGiantJumpTicks;
+    }
+
     private void PinGold(bool explicitly = false)
     {
         int current = _state.Gold;
@@ -401,6 +529,7 @@ public sealed class GodsViewModel : ObservableObject
     /// <summary>One-line summary of player vitals, gold, and score.</summary>
     public string LiveStatusLine =>
         $"Health {_live.Health}/{GodsFormat.MaxHealth}   Lives {_live.Lives}   Shield {(_live.ShieldTimer < 0 ? "Off" : _live.ShieldTimer.ToString())}   " +
+        $"Giant Jump {(_live.GiantJumpTimer <= 0 ? "Off" : _live.GiantJumpTimer.ToString())}   Jump Curve {_jumpStrengthPercent}%   " +
         $"Gold {_live.Gold:N0}   Score {_live.Score:N0}   Firepower {_live.Firepower}";
 
     /// <summary>One-line summary of equipped weapons and carried items.</summary>
@@ -434,7 +563,8 @@ public sealed class GodsViewModel : ObservableObject
         Lives = 2,
         Shield = 4,
         Gold = 8,
-        All = Health | Lives | Shield | Gold,
+        SuperJump = 16,
+        All = Health | Lives | Shield | Gold | SuperJump,
     }
 
     private void Flush(int dgroupOffset, byte[] bytes)
@@ -481,6 +611,7 @@ public sealed class GodsViewModel : ObservableObject
         if ((pins & Pins.Lives) != 0) PinLives(explicitly: true);
         if ((pins & Pins.Shield) != 0) PinShield(explicitly: true);
         if ((pins & Pins.Gold) != 0) PinGold(explicitly: true);
+        if ((pins & Pins.SuperJump) != 0) PinSuperJump(explicitly: true);
         RefreshAll();
         _host.ReportStatus(message);
     }
@@ -530,6 +661,25 @@ public sealed class GodsViewModel : ObservableObject
                 OnPropertyChanged(nameof(ShieldTimer));
             });
 
+        if (_freezeSuperJump)
+        {
+            if (_live.GiantJumpTimer < 500)
+                Restore(GodsFormat.OffGiantJumpTimer, 2, () =>
+                {
+                    _state.GiantJumpTimer = _pinnedSuperJump;
+                    _live.GiantJumpTimer = _pinnedSuperJump;
+                    OnPropertyChanged(nameof(GiantJumpTimer));
+                });
+
+            if (_live.FallTicks != 0)
+                Restore(GodsFormat.OffFallTicks, 2, () =>
+                {
+                    _state.FallTicks = 0;
+                    _live.FallTicks = 0;
+                    OnPropertyChanged(nameof(FallTicks));
+                });
+        }
+
         if (_freezeGold && _live.Gold != _pinnedGold)
             Restore(GodsFormat.OffGold, 4, () =>
             {
@@ -551,6 +701,10 @@ public sealed class GodsViewModel : ObservableObject
         OnPropertyChanged(nameof(Lives));
         OnPropertyChanged(nameof(ShieldTimer));
         OnPropertyChanged(nameof(FlashTimer));
+        OnPropertyChanged(nameof(GiantJumpTimer));
+        OnPropertyChanged(nameof(FallTicks));
+        OnPropertyChanged(nameof(JumpStrengthPercent));
+        OnPropertyChanged(nameof(JumpStrengthSummary));
         OnPropertyChanged(nameof(Gold));
         OnPropertyChanged(nameof(Score));
         OnPropertyChanged(nameof(Firepower));

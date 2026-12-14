@@ -105,6 +105,8 @@ At `0000:2DA8..2DD8`, `GAME.EXE` decompresses `COBJECTS.001` and copies 131 reco
 | `0x0150` | `int16` LE | Respawn X | Death-restart X (`0000:083B`) |
 | `0x0152` | `int16` LE | Respawn Y | Death-restart Y (`0000:0843`) |
 | `0x0154` | `uint16` LE | Flash Timer | Post-damage invulnerability countdown (`0000:0190`, `0000:081C`, `0000:0A1A`) |
+| `0x0156` | `uint16` LE | Giant Jump Timer | Set to `0x0154` (340 ticks) by Magic Potion #47 (`['magic potion', 'giant jump']`) at `0000:59AF`; decremented at `0000:01E4`; when non-zero, jump handlers (`0000:4678`, `0000:4877`, `0000:4983`, `0000:4AA0`) subtract the velocity step from `PlayerY` **twice** per tick |
+| `0x0158` | `int16` LE | Fall-Damage Counter | Incremented every falling tick (`0000:42D3`, `0000:4366`, `0000:43D5`); on landing (`0000:4333`), if `> 20` (`0x14`), subtracts `([0x0158] - 20) >> 1` from `Health` |
 | `0x015C` | `int16` LE | Player X | Hercules X coordinate in pixels (`0000:087F`) |
 | `0x015E` | `int16` LE | Player Y | Hercules Y coordinate in pixels (`0000:0883`) |
 | `0x0160..0x0166` | 4 × `int16` LE | Inventory Slots 0..3 | `-1` (`0xFFFF`) = empty, `0..130` = object ID (`0000:07F8..0802`, `0000:0DA7`) |
@@ -115,9 +117,12 @@ At `0000:2DA8..2DD8`, `GAME.EXE` decompresses `COBJECTS.001` and copies 131 reco
 | `0x017C` | `int16` LE | Alive Flag | `1` = alive, `0`/`-1` = dead/dying (`0000:082E`, `0000:0914`) |
 | `0x019C` | `uint16` LE | Total Firepower | Sum of equipped weapon power (`0000:8AC1`) |
 | `0x0206` | `int16` LE | Lives | Init `3` at `0000:07F2`; decremented on death at `0000:091E`; HUD cap `99` at `0000:0B1E` |
+| `0x034A` | `uint16` LE | Jump Phase Index | `0x00..0x2C`, stepping by `+2` each tick into the 23-word jump velocity table at `DGROUP:0xD908` (`0000:4662`) |
 | `0x034F` | `byte` | World Sub-Index | `0..2` (World 1..3 within the level, `0000:2AC4`) |
 | `0x0358` | `byte` | Selected Slot | Highlighted inventory slot `0..3` (`0000:0D9E`) |
+| `0x0369` | `byte` | Player Physics State | `0` = Ground, `1` = Vertical Jump, `2` = Forward Jump, `3` = Climb, `4` = Fall (`0000:3FC5`) |
 | `0x03A7..0x03AA` | 4-byte BCD | Score | 8-digit packed little-endian BCD (`0..99,999,999`, `daa` adder at `0000:0CAB..0CDF`) |
+| `0xD908..0xD935` | 23 × `int16` LE | Jump Velocity Curve | `[0, 0, 0, 0, 6, 6, 5, 4, 4, 3, 2, 1, 1, 0, -1, -1, -2, -3, -4, -4, -5, -6, -6]` (sum of ascent words `4..12` = 32 px; scaled by trainer for `50%..500%` jump strength) |
 | `0xDCF6` | `int16` LE | Weapon Slot 0 | `+0x00` of 146-byte (`0x92`) slot 0 struct (`-1` = empty, `0..10` = weapon ID, `0000:89DC`) |
 | `0xDD88` | `int16` LE | Weapon Slot 1 | `+0x00` of 146-byte (`0x92`) slot 1 struct (`0000:89DC`) |
 | `0xDE1A` | `int16` LE | Weapon Slot 2 | `+0x00` of 146-byte (`0x92`) slot 2 struct (`0000:89DC`) |

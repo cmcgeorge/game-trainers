@@ -105,6 +105,40 @@ public sealed class GodsState
         set => SetU16(GodsFormat.OffFlashTimer, value, 0, ushort.MaxValue);
     }
 
+    /// <summary>
+    /// Giant Jump active timer (<c>DGROUP:0x0156</c>, <c>0</c> = normal jump, <c>&gt; 0</c> = active 2× Giant Jump buff;
+    /// Magic Potion #47 sets <c>0x0154</c> = 340 ticks at <c>0000:59AF</c>).
+    /// </summary>
+    public int GiantJumpTimer
+    {
+        get => GetU16(GodsFormat.OffGiantJumpTimer);
+        set => SetU16(GodsFormat.OffGiantJumpTimer, value, 0, ushort.MaxValue);
+    }
+
+    /// <summary>
+    /// Fall distance tick counter (<c>DGROUP:0x0158</c>, <c>int16</c> LE; landing with <c>&gt; 20</c> ticks deals
+    /// <c>(FallTicks - 20) &gt;&gt; 1</c> fall damage at <c>0000:4333</c>).
+    /// </summary>
+    public int FallTicks
+    {
+        get => GetI16(GodsFormat.OffFallTicks);
+        set => SetI16(GodsFormat.OffFallTicks, value, 0, short.MaxValue);
+    }
+
+    /// <summary>Jump arc phase byte offset (<c>DGROUP:0x034A</c>, <c>0..46</c>, even byte offset into <c>DGROUP:0xD908</c>).</summary>
+    public int JumpPhase
+    {
+        get => GetU8(GodsFormat.OffJumpPhase);
+        set => SetU8(GodsFormat.OffJumpPhase, value, 0, 0x2E);
+    }
+
+    /// <summary>Player animation / physics state (<c>DGROUP:0x0369</c>, <c>0x08..0x09</c> = jumping, <c>0x0A..0x0C</c> = falling).</summary>
+    public int PlayerState
+    {
+        get => GetU8(GodsFormat.OffPlayerState);
+        set => SetU8(GodsFormat.OffPlayerState, value, 0, byte.MaxValue);
+    }
+
     /// <summary>Player alive flag (<c>DGROUP:0x017C</c>, <c>1</c> = alive, <c>0</c>/<c>-1</c> = dead).</summary>
     public int AliveFlag
     {
@@ -275,7 +309,15 @@ public sealed class GodsState
         AliveFlag = 1;
         ShieldTimer = GodsFormat.DefaultShieldTicks;
         FlashTimer = GodsFormat.DefaultFlashTicks;
+        FallTicks = 0;
         if (Lives < 9) Lives = 9;
+    }
+
+    /// <summary>Activates the 2× Giant Jump buff (<c>DGROUP:0x0156 = 3000</c>) and resets the fall-damage counter (<c>DGROUP:0x0158 = 0</c>).</summary>
+    public void ActivateSuperJump()
+    {
+        GiantJumpTimer = GodsFormat.DefaultGiantJumpTicks;
+        FallTicks = 0;
     }
 
     /// <summary>Sets Gold to the engine maximum (500,000).</summary>
@@ -293,10 +335,11 @@ public sealed class GodsState
         Firepower = 900;
     }
 
-    /// <summary>Maximizes health, shield, 99 lives, 500,000 gold, and equips the best 3-weapon loadout.</summary>
+    /// <summary>Maximizes health, shield, Giant Jump, 99 lives, 500,000 gold, and equips the best 3-weapon loadout.</summary>
     public void MaxEverything()
     {
         FullHealAndShield();
+        ActivateSuperJump();
         Lives = GodsFormat.MaxLives;
         MaxWealth();
         EquipBestWeapons();

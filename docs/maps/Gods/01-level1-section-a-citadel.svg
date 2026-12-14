@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 962" width="980" height="962">
-<rect width="980" height="962" fill="#11131a"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 977" width="980" height="977">
+<rect width="980" height="977" fill="#11131a"/>
 <text x="490" y="28" fill="#f5e0dc" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="bold" text-anchor="middle">Gods — Level 1 Section A: The Citadel, Ramparts, Armoury, Treasure Room &amp; Crypt (Cols 0..42, Rows 6..63)</text>
-<text x="490" y="48" fill="#a6adc8" font-family="Segoe UI, Arial, sans-serif" font-size="12" text-anchor="middle">Decoded from CLEV1A.MAP (Planes A &amp; B + Section 2/4 Rules) and CALFILS.0A1 (Levers, Doors &amp; Trigger Zones)</text>
+<text x="490" y="48" fill="#a6adc8" font-family="Segoe UI, Arial, sans-serif" font-size="12" text-anchor="middle">Decoded from CLEV1A.MAP &amp; CALFILS.0A1 (Active Plane B Trigger Rules, Exact Portal Coordinates, 2x3 Secret Walls &amp; Teleport Stone #54)</text>
 <text x="70.0" y="67" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="middle">0</text>
 <line x1="60" y1="75" x2="60" y2="887" stroke="#1e1e2e" stroke-width="0.5"/>
 <text x="110.0" y="67" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="middle">2</text>
@@ -48,28 +48,34 @@
 <line x1="900" y1="75" x2="900" y2="887" stroke="#1e1e2e" stroke-width="0.5"/>
 <text x="52" y="85.0" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="end">6</text>
 <line x1="60" y1="75" x2="920" y2="75" stroke="#1e1e2e" stroke-width="0.5"/>
-<text x="52" y="155.0" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="end">11</text>
-<line x1="60" y1="145" x2="920" y2="145" stroke="#1e1e2e" stroke-width="0.5"/>
-<text x="52" y="225.0" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="end">16</text>
-<line x1="60" y1="215" x2="920" y2="215" stroke="#1e1e2e" stroke-width="0.5"/>
-<text x="52" y="295.0" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="end">21</text>
-<line x1="60" y1="285" x2="920" y2="285" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="52" y="141.0" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="end">10</text>
+<line x1="60" y1="131" x2="920" y2="131" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="52" y="197.0" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="end">14</text>
+<line x1="60" y1="187" x2="920" y2="187" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="52" y="253.0" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="end">18</text>
+<line x1="60" y1="243" x2="920" y2="243" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="52" y="309.0" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="end">22</text>
+<line x1="60" y1="299" x2="920" y2="299" stroke="#1e1e2e" stroke-width="0.5"/>
 <text x="52" y="365.0" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="end">26</text>
 <line x1="60" y1="355" x2="920" y2="355" stroke="#1e1e2e" stroke-width="0.5"/>
-<text x="52" y="435.0" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="end">31</text>
-<line x1="60" y1="425" x2="920" y2="425" stroke="#1e1e2e" stroke-width="0.5"/>
-<text x="52" y="505.0" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="end">36</text>
-<line x1="60" y1="495" x2="920" y2="495" stroke="#1e1e2e" stroke-width="0.5"/>
-<text x="52" y="575.0" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="end">41</text>
-<line x1="60" y1="565" x2="920" y2="565" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="52" y="421.0" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="end">30</text>
+<line x1="60" y1="411" x2="920" y2="411" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="52" y="477.0" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="end">34</text>
+<line x1="60" y1="467" x2="920" y2="467" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="52" y="533.0" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="end">38</text>
+<line x1="60" y1="523" x2="920" y2="523" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="52" y="589.0" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="end">42</text>
+<line x1="60" y1="579" x2="920" y2="579" stroke="#1e1e2e" stroke-width="0.5"/>
 <text x="52" y="645.0" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="end">46</text>
 <line x1="60" y1="635" x2="920" y2="635" stroke="#1e1e2e" stroke-width="0.5"/>
-<text x="52" y="715.0" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="end">51</text>
-<line x1="60" y1="705" x2="920" y2="705" stroke="#1e1e2e" stroke-width="0.5"/>
-<text x="52" y="785.0" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="end">56</text>
-<line x1="60" y1="775" x2="920" y2="775" stroke="#1e1e2e" stroke-width="0.5"/>
-<text x="52" y="855.0" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="end">61</text>
-<line x1="60" y1="845" x2="920" y2="845" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="52" y="701.0" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="end">50</text>
+<line x1="60" y1="691" x2="920" y2="691" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="52" y="757.0" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="end">54</text>
+<line x1="60" y1="747" x2="920" y2="747" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="52" y="813.0" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="end">58</text>
+<line x1="60" y1="803" x2="920" y2="803" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="52" y="869.0" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="end">62</text>
+<line x1="60" y1="859" x2="920" y2="859" stroke="#1e1e2e" stroke-width="0.5"/>
 <rect x="60" y="75" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
 <rect x="160" y="75" width="20" height="14" fill="#181825"/>
 <rect x="180" y="75" width="20" height="14" fill="#181825"/>
@@ -2087,20 +2093,19 @@
 <rect x="640" y="873" width="20" height="14" fill="#181825"/>
 <rect x="660" y="873" width="20" height="14" fill="#181825"/>
 <rect x="680" y="873" width="20" height="14" fill="#181825"/>
-<circle cx="170.0" cy="264.0" r="7" fill="#a6e3a1" stroke="#11111b" stroke-width="1.5"><title>Hercules Start Spawn at Tile (5, 19) [px: 160, 304]</title></circle>
-<text x="170.0" y="267.0" fill="#11111b" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="bold" text-anchor="middle">S</text>
-<rect x="180" y="439" width="20" height="14" fill="#89dceb" fill-opacity="0.8" stroke="#11111b" stroke-width="1"><title>Rule #12: Secret Wall Passage at Tile (6, 32) [px: 192, 512]</title></rect>
-<rect x="220" y="355" width="20" height="14" fill="#89dceb" fill-opacity="0.8" stroke="#11111b" stroke-width="1"><title>Rule #13: Secret Wall Passage at Tile (8, 26) [px: 256, 416]</title></rect>
-<rect x="780" y="719" width="20" height="14" fill="#89dceb" fill-opacity="0.8" stroke="#11111b" stroke-width="1"><title>Rule #25: Secret Wall Passage at Tile (36, 52) [px: 1152, 832]</title></rect>
-<rect x="780" y="719" width="20" height="14" fill="#89dceb" fill-opacity="0.8" stroke="#11111b" stroke-width="1"><title>Rule #32: Secret Wall Passage at Tile (36, 52) [px: 1152, 832]</title></rect>
-<rect x="220" y="355" width="20" height="14" fill="#89dceb" fill-opacity="0.8" stroke="#11111b" stroke-width="1"><title>Rule #35: Secret Wall Passage at Tile (8, 26) [px: 256, 416]</title></rect>
-<rect x="740" y="761" width="20" height="14" fill="#f38ba8" fill-opacity="0.85" stroke="#11111b" stroke-width="1"><title>Rule #17: Open Trapdoor at Tile (34, 55) [px: 1088, 880]</title></rect>
-<rect x="540" y="341" width="20" height="14" fill="#f38ba8" fill-opacity="0.85" stroke="#11111b" stroke-width="1"><title>Rule #31: Open Trapdoor at Tile (24, 25) [px: 768, 400]</title></rect>
+<rect x="180" y="439" width="40" height="42" fill="#89dceb" fill-opacity="0.45" stroke="#89dceb" stroke-width="1.2" stroke-dasharray="3,2"><title>Rule #12: 2x3 Secret Wall Passage at Cols 6..7, Rows 32..34</title></rect>
+<rect x="220" y="355" width="40" height="42" fill="#89dceb" fill-opacity="0.45" stroke="#89dceb" stroke-width="1.2" stroke-dasharray="3,2"><title>Rule #13: 2x3 Secret Wall Passage at Cols 8..9, Rows 26..28</title></rect>
+<rect x="780" y="719" width="40" height="42" fill="#89dceb" fill-opacity="0.45" stroke="#89dceb" stroke-width="1.2" stroke-dasharray="3,2"><title>Rule #25: 2x3 Secret Wall Passage at Cols 36..37, Rows 52..54</title></rect>
 <rect x="720" y="761" width="20" height="14" fill="#f38ba8" fill-opacity="0.85" stroke="#11111b" stroke-width="1"><title>Rule #34: Open Trapdoor at Tile (33, 55) [px: 1056, 880]</title></rect>
 <rect x="240" y="831" width="20" height="14" fill="#f38ba8" fill-opacity="0.85" stroke="#11111b" stroke-width="1"><title>Rule #47: Open Trapdoor at Tile (9, 60) [px: 288, 960]</title></rect>
+<rect x="145.5" y="540.5" width="9" height="7" fill="#fab387" stroke="#11111b" stroke-width="0.9"><title>Locked Chest (#50 spike) at Tile (4, 39) [px: 137, 624]</title></rect>
+<rect x="145.5" y="540.5" width="9" height="7" fill="#fab387" stroke="#11111b" stroke-width="0.9"><title>Locked Chest (#50 spike) at Tile (4, 39) [px: 158, 624]</title></rect>
+<rect x="345.5" y="834.5" width="9" height="7" fill="#fab387" stroke="#11111b" stroke-width="0.9"><title>Locked Chest (#50 spike) at Tile (14, 60) [px: 462, 960]</title></rect>
+<rect x="325.5" y="834.5" width="9" height="7" fill="#fab387" stroke="#11111b" stroke-width="0.9"><title>Locked Chest (#50 spike) at Tile (13, 60) [px: 443, 960]</title></rect>
 <circle cx="90.0" cy="614.0" r="4.5" fill="#f9e2af" stroke="#11111b" stroke-width="0.8"><title>Object #128 armoury key at Tile (1, 44) [px: 51, 704]</title></circle>
 <circle cx="230.0" cy="432.0" r="4.5" fill="#f5c2e7" stroke="#11111b" stroke-width="0.8"><title>Object #10 diamond at Tile (8, 31) [px: 261, 509]</title></circle>
 <circle cx="110.0" cy="278.0" r="4.5" fill="#f9e2af" stroke="#11111b" stroke-width="0.8"><title>Object #127 teleport key at Tile (2, 20) [px: 75, 323]</title></circle>
+<rect x="105.5" y="624.5" width="9" height="7" fill="#fab387" stroke="#11111b" stroke-width="0.9"><title>Locked Chest (#50 spike) at Tile (2, 45) [px: 83, 720]</title></rect>
 <circle cx="170.0" cy="208.0" r="4.5" fill="#94e2d5" stroke="#11111b" stroke-width="0.8"><title>Object #2 power potion (increases weapon power) at Tile (5, 15) [px: 180, 247]</title></circle>
 <circle cx="510.0" cy="586.0" r="4.5" fill="#f9e2af" stroke="#11111b" stroke-width="0.8"><title>Object #76 ceramic pot at Tile (22, 42) [px: 714, 677]</title></circle>
 <circle cx="470.0" cy="236.0" r="4.5" fill="#94e2d5" stroke="#11111b" stroke-width="0.8"><title>Object #36 starburst (destruction) at Tile (20, 17) [px: 641, 282]</title></circle>
@@ -2115,25 +2120,21 @@
 <circle cx="250.0" cy="250.0" r="4.5" fill="#94e2d5" stroke="#11111b" stroke-width="0.8"><title>Object #51 weapon arc (standard) at Tile (9, 18) [px: 297, 292]</title></circle>
 <circle cx="250.0" cy="446.0" r="4.5" fill="#f9e2af" stroke="#11111b" stroke-width="0.8"><title>Object #18 door key at Tile (9, 32) [px: 290, 515]</title></circle>
 <circle cx="230.0" cy="446.0" r="4.5" fill="#f9e2af" stroke="#11111b" stroke-width="0.8"><title>Object #91 gold cross at Tile (8, 32) [px: 274, 519]</title></circle>
-<circle cx="90.0" cy="740.0" r="4.5" fill="#94e2d5" stroke="#11111b" stroke-width="0.8"><title>Object #54 teleport stone at Tile (1, 53) [px: 41, 850]</title></circle>
+<polygon points="90.0,734.0 96.0,740.0 90.0,746.0 84.0,740.0" fill="#74c7ec" stroke="#11111b" stroke-width="1"><title>Teleport Stone (#54) at Tile (1, 53) [px: 41, 850] -&gt; Warps to Tile (3, 38) [px: 97, 608]</title></polygon>
 <circle cx="190.0" cy="782.0" r="4.5" fill="#94e2d5" stroke="#11111b" stroke-width="0.8"><title>Object #69 tablet (reveals clues) at Tile (6, 56) [px: 215, 910]</title></circle>
-<polygon points="90.0,748.0 96.0,754.0 90.0,760.0 84.0,754.0" fill="#f9e2af" stroke="#ff0055" stroke-width="1"><title>Rule #0 Spawn: water chrystal  at Tile (1, 54) [px: 58, 866]</title></polygon>
-<polygon points="310.0,510.0 316.0,516.0 310.0,522.0 304.0,516.0" fill="#f9e2af" stroke="#ff0055" stroke-width="1"><title>Rule #3 Spawn: treasure chest (iron)  at Tile (12, 37) [px: 393, 597]</title></polygon>
-<polygon points="290.0,510.0 296.0,516.0 290.0,522.0 284.0,516.0" fill="#f9e2af" stroke="#ff0055" stroke-width="1"><title>Rule #4 Spawn: chest key  at Tile (11, 37) [px: 368, 594]</title></polygon>
-<polygon points="110.0,734.0 116.0,740.0 110.0,746.0 104.0,740.0" fill="#f9e2af" stroke="#ff0055" stroke-width="1"><title>Rule #5 Spawn: power potion (increases weapon power)  at Tile (2, 53) [px: 81, 862]</title></polygon>
-<polygon points="250.0,594.0 256.0,600.0 250.0,606.0 244.0,600.0" fill="#f9e2af" stroke="#ff0055" stroke-width="1"><title>Rule #6 Spawn: bag of gold [speed bonus] at Tile (9, 43) [px: 297, 688]</title></polygon>
-<polygon points="130.0,202.0 136.0,208.0 130.0,214.0 124.0,208.0" fill="#f9e2af" stroke="#ff0055" stroke-width="1"><title>Rule #14 Spawn: bag of gold [speed bonus] at Tile (3, 15) [px: 121, 246]</title></polygon>
-<polygon points="330.0,188.0 336.0,194.0 330.0,200.0 324.0,194.0" fill="#f9e2af" stroke="#ff0055" stroke-width="1"><title>Rule #40 Spawn: teleport key  at Tile (13, 14) [px: 435, 233]</title></polygon>
-<polygon points="590.0,216.0 596.0,222.0 590.0,228.0 584.0,222.0" fill="#f9e2af" stroke="#ff0055" stroke-width="1"><title>Rule #67 Spawn: extra life  at Tile (26, 16) [px: 845, 258]</title></polygon>
-<polygon points="610.0,216.0 616.0,222.0 610.0,228.0 604.0,222.0" fill="#f9e2af" stroke="#ff0055" stroke-width="1"><title>Rule #68 Spawn: extra life  at Tile (27, 16) [px: 872, 265]</title></polygon>
-<polygon points="630.0,230.0 636.0,236.0 630.0,242.0 624.0,236.0" fill="#f9e2af" stroke="#ff0055" stroke-width="1"><title>Rule #70 Spawn: extra life  at Tile (28, 17) [px: 914, 280]</title></polygon>
-<polygon points="230.0,524.0 236.0,530.0 230.0,536.0 224.0,530.0" fill="#f9e2af" stroke="#ff0055" stroke-width="1"><title>Rule #74 Spawn: extra life [help bonus] at Tile (8, 38) [px: 256, 608]</title></polygon>
-<polygon points="510.0,286.0 516.0,292.0 510.0,298.0 504.0,292.0" fill="#f9e2af" stroke="#ff0055" stroke-width="1"><title>Rule #77 Spawn: potion (attracts monsters)  at Tile (22, 21) [px: 713, 342]</title></polygon>
-<polygon points="250.0,230.0 256.0,236.0 250.0,242.0 244.0,236.0" fill="#f9e2af" stroke="#ff0055" stroke-width="1"><title>Rule #87 Spawn: extra life [help bonus] at Tile (9, 17) [px: 298, 284]</title></polygon>
-<polygon points="290.0,286.0 296.0,292.0 290.0,298.0 284.0,292.0" fill="#f9e2af" stroke="#ff0055" stroke-width="1"><title>Rule #88 Spawn: health (restores energy) [help bonus] at Tile (11, 21) [px: 377, 344]</title></polygon>
-<polygon points="430.0,188.0 436.0,194.0 430.0,200.0 424.0,194.0" fill="#f9e2af" stroke="#ff0055" stroke-width="1"><title>Rule #94 Spawn: health (restores energy)  at Tile (18, 14) [px: 583, 227]</title></polygon>
-<polygon points="530.0,244.0 536.0,250.0 530.0,256.0 524.0,250.0" fill="#f9e2af" stroke="#ff0055" stroke-width="1"><title>Rule #95 Spawn: diamond [lives bonus] at Tile (23, 18) [px: 745, 300]</title></polygon>
-<polygon points="90.0,328.0 96.0,334.0 90.0,340.0 84.0,334.0" fill="#f9e2af" stroke="#ff0055" stroke-width="1"><title>Rule #98 Spawn: water chrystal  at Tile (1, 24) [px: 45, 391]</title></polygon>
+<polygon points="90.0,748.5 95.5,754.0 90.0,759.5 84.5,754.0" fill="#f9e2af" stroke="#11111b" stroke-width="0.9"><title>Rule #0 Spawn: #6 water chrystal  at Tile (1, 54) [px: 58, 866]</title></polygon>
+<polygon points="310.0,510.5 315.5,516.0 310.0,521.5 304.5,516.0" fill="#f9e2af" stroke="#11111b" stroke-width="0.9"><title>Rule #3 Spawn: #16 treasure chest (iron)  at Tile (12, 37) [px: 393, 597]</title></polygon>
+<polygon points="290.0,510.5 295.5,516.0 290.0,521.5 284.5,516.0" fill="#f38ba8" stroke="#11111b" stroke-width="0.9"><title>Rule #4 Spawn: #23 chest key  at Tile (11, 37) [px: 368, 594]</title></polygon>
+<polygon points="110.0,734.5 115.5,740.0 110.0,745.5 104.5,740.0" fill="#f9e2af" stroke="#11111b" stroke-width="0.9"><title>Rule #5 Spawn: #3 power potion (increases weapon power)  at Tile (2, 53) [px: 81, 862]</title></polygon>
+<polygon points="250.0,594.5 255.5,600.0 250.0,605.5 244.5,600.0" fill="#f9e2af" stroke="#11111b" stroke-width="0.9"><title>Rule #6 Spawn: #5 bag of gold [speed bonus] at Tile (9, 43) [px: 297, 688]</title></polygon>
+<polygon points="130.0,202.5 135.5,208.0 130.0,213.5 124.5,208.0" fill="#f9e2af" stroke="#11111b" stroke-width="0.9"><title>Rule #14 Spawn: #5 bag of gold [speed bonus] at Tile (3, 15) [px: 121, 246]</title></polygon>
+<polygon points="590.0,216.5 595.5,222.0 590.0,227.5 584.5,222.0" fill="#f9e2af" stroke="#11111b" stroke-width="0.9"><title>Rule #67 Spawn: #42 extra life  at Tile (26, 16) [px: 845, 258]</title></polygon>
+<polygon points="610.0,216.5 615.5,222.0 610.0,227.5 604.5,222.0" fill="#f9e2af" stroke="#11111b" stroke-width="0.9"><title>Rule #68 Spawn: #42 extra life  at Tile (27, 16) [px: 872, 265]</title></polygon>
+<polygon points="630.0,230.5 635.5,236.0 630.0,241.5 624.5,236.0" fill="#f9e2af" stroke="#11111b" stroke-width="0.9"><title>Rule #70 Spawn: #42 extra life  at Tile (28, 17) [px: 914, 280]</title></polygon>
+<polygon points="230.0,524.5 235.5,530.0 230.0,535.5 224.5,530.0" fill="#f9e2af" stroke="#11111b" stroke-width="0.9"><title>Rule #74 Spawn: #42 extra life [help bonus] at Tile (8, 38) [px: 256, 608]</title></polygon>
+<polygon points="250.0,230.5 255.5,236.0 250.0,241.5 244.5,236.0" fill="#f9e2af" stroke="#11111b" stroke-width="0.9"><title>Rule #87 Spawn: #42 extra life [help bonus] at Tile (9, 17) [px: 298, 284]</title></polygon>
+<polygon points="430.0,188.5 435.5,194.0 430.0,199.5 424.5,194.0" fill="#f9e2af" stroke="#11111b" stroke-width="0.9"><title>Rule #94 Spawn: #0 health (restores energy)  at Tile (18, 14) [px: 583, 227]</title></polygon>
+<polygon points="90.0,328.5 95.5,334.0 90.0,339.5 84.5,334.0" fill="#f9e2af" stroke="#11111b" stroke-width="0.9"><title>Rule #98 Spawn: #6 water chrystal  at Tile (1, 24) [px: 45, 391]</title></polygon>
 <rect x="325.0" y="511.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever #0 at Tile (13, 37) [px: 427, 600]</title></rect>
 <text x="330.0" y="519.0" fill="#11111b" font-family="Consolas, monospace" font-size="7.5" font-weight="bold" text-anchor="middle">L0</text>
 <rect x="165.0" y="511.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever #1 at Tile (5, 37) [px: 184, 600]</title></rect>
@@ -2164,32 +2165,48 @@
 <text x="210.0" y="211.0" fill="#11111b" font-family="Consolas, monospace" font-size="7.5" font-weight="bold" text-anchor="middle">L61</text>
 <rect x="485.0" y="315.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever #63 at Tile (21, 23) [px: 695, 368]</title></rect>
 <text x="490.0" y="323.0" fill="#11111b" font-family="Consolas, monospace" font-size="7.5" font-weight="bold" text-anchor="middle">L63</text>
-<circle cx="350.0" cy="712.0" r="6.5" fill="#cba6f7" stroke="#ffffff" stroke-width="1.2"><title>Rule #15: Teleport Portal at (14, 51) -&gt; Teleports to Tile (120, 58)</title></circle>
-<text x="350.0" y="704.0" fill="#cba6f7" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">T-&gt;(120,58)</text>
-<circle cx="390.0" cy="236.0" r="6.5" fill="#cba6f7" stroke="#ffffff" stroke-width="1.2"><title>Rule #19: Teleport Portal at (16, 17) -&gt; Teleports to Tile (111, 58)</title></circle>
-<text x="390.0" y="228.0" fill="#cba6f7" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">T-&gt;(111,58)</text>
-<circle cx="590.0" cy="306.0" r="6.5" fill="#cba6f7" stroke="#ffffff" stroke-width="1.2"><title>Rule #23: Teleport Portal at (26, 22) -&gt; Teleports to Tile (89, 58)</title></circle>
-<text x="590.0" y="298.0" fill="#cba6f7" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">T-&gt;(89,58)</text>
-<circle cx="810.0" cy="250.0" r="6.5" fill="#cba6f7" stroke="#ffffff" stroke-width="1.2"><title>Rule #61: Teleport Portal at (37, 18) -&gt; Teleports to Tile (99, 6)</title></circle>
-<text x="810.0" y="242.0" fill="#cba6f7" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">T-&gt;(99,6)</text>
-<circle cx="670.0" cy="824.0" r="6.5" fill="#cba6f7" stroke="#ffffff" stroke-width="1.2"><title>Rule #75: Teleport Portal at (30, 59) -&gt; Teleports to Tile (120, 58)</title></circle>
-<text x="670.0" y="816.0" fill="#cba6f7" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">T-&gt;(120,58)</text>
-<rect x="60" y="915" width="10" height="10" fill="#45475a" stroke="#11111b" stroke-width="0.6"/>
-<text x="74" y="924" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Solid Stone / Wall (Plane B=1)</text>
-<rect x="266" y="915" width="10" height="10" fill="#fab387" stroke="#11111b" stroke-width="0.6"/>
-<text x="280" y="924" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Climbable Ladder (Plane B=2)</text>
-<rect x="460" y="915" width="10" height="10" fill="#313244" stroke="#11111b" stroke-width="0.6"/>
-<text x="474" y="924" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Trigger Zone (Plane B>=3)</text>
-<rect x="636" y="915" width="10" height="10" fill="#a6e3a1" stroke="#11111b" stroke-width="0.6"/>
-<text x="650" y="924" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Player Spawn (5,19)</text>
-<rect x="776" y="915" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="0.6"/>
-<text x="790" y="924" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Wall Lever (L0..L63)</text>
-<rect x="60" y="933" width="10" height="10" fill="#cba6f7" stroke="#11111b" stroke-width="0.6"/>
-<text x="74" y="942" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Teleport Portal -> (DestCol,Row)</text>
-<rect x="278" y="933" width="10" height="10" fill="#f38ba8" stroke="#11111b" stroke-width="0.6"/>
-<text x="292" y="942" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Trapdoor (Open/Close)</text>
-<rect x="430" y="933" width="10" height="10" fill="#89dceb" stroke="#11111b" stroke-width="0.6"/>
-<text x="444" y="942" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Secret Wall Passage</text>
-<rect x="570" y="933" width="10" height="10" fill="#f9e2af" stroke="#11111b" stroke-width="0.6"/>
-<text x="584" y="942" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Key / Quest Relic / Bonus Spawn</text>
+<circle cx="330.0" cy="712.0" r="6.5" fill="#cba6f7" stroke="#ffffff" stroke-width="1.2"><title>Rule #15: Teleport Portal at Tile (13, 51) -&gt; Teleports to Tile (120, 58)</title></circle>
+<text x="330.0" y="703.0" fill="#cba6f7" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">T-&gt;(120,58)</text>
+<circle cx="570.0" cy="306.0" r="6.5" fill="#cba6f7" stroke="#ffffff" stroke-width="1.2"><title>Rule #23: Teleport Portal at Tile (25, 22) -&gt; Teleports to Tile (89, 58)</title></circle>
+<text x="570.0" y="297.0" fill="#cba6f7" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">T-&gt;(89,58)</text>
+<circle cx="790.0" cy="250.0" r="6.5" fill="#cba6f7" stroke="#ffffff" stroke-width="1.2"><title>Rule #61: Teleport Portal at Tile (36, 18) -&gt; Teleports to Tile (99, 6)</title></circle>
+<text x="790.0" y="241.0" fill="#cba6f7" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">T-&gt;(99,6)</text>
+<circle cx="170.0" cy="264.0" r="7" fill="#a6e3a1" stroke="#11111b" stroke-width="1.5"><title>Hercules Start Spawn at Tile (5, 19) [px: 160, 304]</title></circle>
+<text x="170.0" y="267.0" fill="#11111b" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="bold" text-anchor="middle">S</text>
+<text x="170.0" y="254.0" fill="#a6e3a1" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">START (5,19)</text>
+<text x="510.0" y="142.0" fill="#f9e2af" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Shopkeeper (L3)</text>
+<text x="490.0" y="115.0" fill="#f9e2af" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">World Key #31 (L0)</text>
+<text x="666.0" y="300.0" fill="#f9e2af" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Trapdoor Key #32</text>
+<text x="276.0" y="298.0" fill="#f9e2af" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Shortcut Key #59</text>
+<text x="590.0" y="353.0" fill="#f9e2af" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Door Key #30 (L10)</text>
+<text x="282.0" y="344.0" fill="#89dceb" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">2x3 Wall (L1)</text>
+<text x="244.0" y="450.0" fill="#89dceb" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">2x3 Wall (L20)</text>
+<text x="122.0" y="246.0" fill="#74c7ec" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Stone->(3,38)</text>
+<text x="138.0" y="498.0" fill="#f38ba8" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Pot #17 (1)</text>
+<text x="510.0" y="367.0" fill="#f38ba8" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Pot #20 (2)</text>
+<text x="760.0" y="636.0" fill="#f38ba8" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Pot #23 (3)</text>
+<text x="370.0" y="604.0" fill="#f9e2af" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">TREASURE ROOM</text>
+<text x="158.0" y="704.0" fill="#f9e2af" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Chest Key #33 (R6<=50s)</text>
+<text x="774.0" y="704.0" fill="#f9e2af" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Teleport Key #34</text>
+<text x="670.0" y="800.0" fill="#a6e3a1" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">EXIT PORTAL (3 Pots)</text>
+<rect x="60" y="913" width="10" height="10" fill="#45475a" stroke="#11111b" stroke-width="0.6"/>
+<text x="74" y="922" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Solid Wall (Plane B=1)</text>
+<rect x="213.6" y="913" width="10" height="10" fill="#fab387" stroke="#11111b" stroke-width="0.6"/>
+<text x="227.6" y="922" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Climbable Ladder (Plane B=2)</text>
+<rect x="402.0" y="913" width="10" height="10" fill="#313244" stroke="#11111b" stroke-width="0.6"/>
+<text x="416.0" y="922" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Trigger Zone (Plane B>=3)</text>
+<rect x="573.0" y="913" width="10" height="10" fill="#a6e3a1" stroke="#11111b" stroke-width="0.6"/>
+<text x="587.0" y="922" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Start (5,19) / Exit Portal (30,58)</text>
+<rect x="796.2" y="913" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="0.6"/>
+<text x="810.2" y="922" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Wall Lever (L0..L44)</text>
+<rect x="60" y="931" width="10" height="10" fill="#cba6f7" stroke="#11111b" stroke-width="0.6"/>
+<text x="74" y="940" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Teleport Portal T->(Col,Row)</text>
+<rect x="248.4" y="931" width="10" height="10" fill="#74c7ec" stroke="#11111b" stroke-width="0.6"/>
+<text x="262.4" y="940" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Teleport Stone (#54) Warp</text>
+<rect x="419.4" y="931" width="10" height="10" fill="#f38ba8" stroke="#11111b" stroke-width="0.6"/>
+<text x="433.4" y="940" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Trapdoor / World Key Pot (#17/#20/#23)</text>
+<rect x="665.8" y="931" width="10" height="10" fill="#89dceb" stroke="#11111b" stroke-width="0.6"/>
+<text x="679.8" y="940" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Secret 2x3 Wall Passage</text>
+<rect x="60" y="949" width="10" height="10" fill="#f9e2af" stroke="#11111b" stroke-width="0.6"/>
+<text x="74" y="958" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Key / Bonus / Locked Chest</text>
 </svg>

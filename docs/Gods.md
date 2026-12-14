@@ -89,147 +89,151 @@ Select **Password** on the main menu and enter any of the three world passwords 
   - `0` = **Normal Arc** (`#42`) — balanced spread.
   - `1` = **Focused / Intense Arc** (`#43`) — narrow forward beam for maximum single-target DPS against bosses.
   - `2` = **Wide Arc** (`#44`) — wide diagonal spread that hits ceiling and floor crawlers.
-- **Familiar (`#39` in `OBJECTS.001`, active flag `DGROUP:0x14CE`)**: Robotic companion bird (`30,000` gold in the Trader shop or found in World 1 Section B at `(117, 60)`). Upgradeable with **Fire Wing** (`#40`, `22,500`) and **Power Claws** (`#41`, `7,500`).
+- **Familiar (`#39` in `OBJECTS.001`, active flag `DGROUP:0x14CE`)**: Robotic companion bird (`30,000` gold in the Trader shop or earned via the 180-second Speed Bonus `Rule 14` at `(12, 35)`). Upgradeable with **Fire Wing** (`#40`, `22,500`) and **Power Claws** (`#41`, `7,500`).
+- **Jump Physics & Giant Jump (`DGROUP:0x0156`, `0x0158`, `0x034A`, `0xD908`)**:
+  - **Normal Jump Curve (`DGROUP:0xD908..0xD935`)**: 23 signed 16-bit velocity steps (`[0, 0, 0, 0, 6, 6, 5, 4, 4, 3, 2, 1, 1, 0, -1, -1, -2, -3, -4, -4, -5, -6, -6]`), indexed by `DGROUP:0x034A` (`0x00..0x2C`), giving a 32-pixel (2-tile) vertical leap.
+  - **Giant Jump Timer (`DGROUP:0x0156`)**: Drinking **Magic Potion — Giant Jump (`#47`)** sets `DGROUP:0x0156 = 0x0154` (340 ticks at `0000:59AF`). While non-zero, all four jump handlers (`0000:4678`, `0000:4877`, `0000:4983`, `0000:4AA0`) subtract the upward velocity step from `PlayerY` (`DGROUP:0x015E`) **twice** per tick, doubling jump height to 64 pixels (4 tiles).
+  - **Fall-Damage Counter (`DGROUP:0x0158`)**: Incremented every falling tick (`0000:42D3`) and checked on landing (`0000:4333`): if `[0x0158] > 20`, Hercules loses `([0x0158] - 20) >> 1` health points.
 
 ---
 
 ## 5. Level walkthrough & puzzle solutions
 
-Every lever, door, secret passage, teleport portal, and adaptive bonus in **Level 1 — The City** (`LEV1A.MAP` + `DGROUP:0x7CCA..0x8BF4`) is governed by the rule evaluator at `0000:0B9D`. Below is the complete, code-verified walkthrough of both sections.
+Every lever, door, secret passage, teleport portal, trapdoor, and adaptive bonus in **Level 1 — The City** (`CLEV1A.MAP` + `CALFILS.0A1`) is driven by the Plane B trigger-zone dispatcher (`0000:5721`, `zone_idx = plane_b_byte - 3`), the `SS:0x35B0` condition table (17 conditions), and the `SS:0x3592` action table (15 actions). Note that both **Section A (The Citadel)** and **Section B (The Lower Catacombs)** reside inside the same `128 × 64` map grid (`CLEV1A.MAP`), connected by bidirectional teleport portals before the 3-pot World Exit Altar at `(30, 58)` loads `CLEV1B.MAP`.
 
 ### 5.1 Section A — The Citadel, Ramparts, Armoury, Treasure Room & Crypt (`Cols 0..42, Rows 6..63`)
 
-1. **Starting Ramparts (`Spawn at Col 5, Row 19`)**:
-   - Climb up the left ladder at `Col 2, Rows 10..18` and pull **Lever `L0`** at `(1, 16)`: this spawns a **Door Key (`#18`)** at `(6, 17)` and opens the upper shaft.
-   - **Speed Bonus #1 (`Rule 5`, `"speed bonus"`)**: If you reach **Zone 8** (`Col 19, Row 8`) before the level timer (`DGROUP:0x1552`) exceeds **90 seconds** (`<= 90`), a secret ceiling alcove opens at `(18, 6)` and spawns high-value gems (`#62`, `#64`) plus a **World Key (`#21`)** at `(23, 6)`.
-   - **Help Bonus #1 (`Rule 7`, `"help bonus"`)**: If you arrive at **Zone 8** (`Col 19, Row 8`) with **low health (`< 12`)**, an emergency **Apple (`#13`)** and **Bread (`#11`)** spawn at `(17, 13)`.
-2. **Upper Citadel & First Door (`Cols 20..36, Rows 7..21`)**:
-   - Pull **Lever `L1`** at `(22, 16)` while carrying the **Door Key (`#18`)** inside **Zone 5** (`Cols 21..22, Row 16`): `Rule 0` opens the Citadel gate (`MapMod #10` at `(24, 15)`) and releases the upper passages.
-   - Pull **Lever `L2`** at `(22, 11)` to spawn monster wave `12` and unlock the bridge chests; pull **Lever `L55`** at `(35, 11)` to open the right-hand shaft (`MapMod #1` at `(36, 9)`).
-   - **Four-Lever Secret Cache (`Rule 2`)**: Pulling **Levers `L0`, `L1`, `L2`, and `L3`** (`(35, 19)`) spawns a secret **Weapon (`#32`)** and **Treasure (`#70`)** at `(33, 21)`.
-3. **Armoury & Three-Pot Puzzle (`Cols 1..38, Rows 23..35`)**:
-   - Carry the **Armoury Key (`#128`)** from `(32, 17)` down to **Zone 11** (`Cols 13..14, Row 27`): `Rule 9` (`"armoury opened"`) opens the Armoury door (`MapMod #24` at `(15, 25)`), stocked with Spears (`#32`), Weapon Arcs (`#43`, `#44`), Bread, and Apples.
-   - Pull **Lever `L4`** at `(1, 27)` (`Rule 10`) to spawn the **Three Ceramic Pots (`#74` at `(23, 22)`, `#75` at `(35, 31)`, and `#76` at `(2, 23)`)**.
-   - **3-Lives Pot #76 Bonus (`Rule 14`)**: If you carry **Ceramic Pot `#76`** (`30,000` pts) into **Zone 17** (`Cols 17..18, Row 35`) while you still have **at least 3 lives (`SS:0x1B08 >= 3`)**, the engine opens a secret room (`MapMod #31` at `(24, 34)`) and spawns a **Water Crystal (`#72`)** and **Gold Bag (`#53`)** at `(23, 35)`.
-   - Deliver all three pots (`#74`, `#75`, `#76`) into **Zone 17** (`Cols 17..18, Row 35`) to satisfy `Rule 12` (`"bonus unlocked"`), spawning the **Treasure Room Key (`#19`)** at `(15, 35)`.
-4. **Treasure Room & Crypt (`Cols 1..39, Rows 35..62`)**:
-   - Carry the **Treasure Room Key (`#19`)** to **Zone 13** (`Cols 4..5, Row 35`) to open the **Treasure Room** (`MapMod #28` at `(1, 33)`), containing the **Crypt Key (`#20`)** at `(1, 35)` plus gems and gold bags.
-   - **Secret Crypt Key Alcoves (`Rules 17, 18, 19`)**: Before using the **Crypt Key (`#20`)** on the Crypt door, carry it through **Zone 19** (`Col 19, Row 43`), **Zone 20** (`Col 15, Row 47`), and **Zone 21** (`Col 19, Row 51`) — each zone opens a hidden wall compartment (`MapMods #35, #36, #37`) with bonus gems and health!
-   - Carry the **Crypt Key (`#20`)** to **Zone 22** (`Cols 6..7, Row 47`) and pull **Lever `L6`** at `(6, 47)` (`Rule 20`, `"door opened"`) to unlock the lower Crypt (`MapMod #38` at `(2, 54)`).
-   - Pull **Levers `L7`** (`(12, 56)`), **`L8`** (`(36, 56)`), and **`L9`** (`(30, 56)`) to open the lower floor (`MapMods #42, #43`), then step into the **Section A Exit Portal (`Portal #0`)** at **`(30, 62)`**, which teleports Hercules to **Section B** at **`(70, 59)`**.
+1. **Starting Ramparts & Upper Citadel (`Spawn at Col 5, Row 19`)**:
+   - From the start at **`(5, 19)`**, pick up the **Chest Key (`#55`)** at `(2, 20)`.
+   - Climb to the upper citadel (`Cols 17..28, Rows 9..22`) and pull **Lever `L3`** at `(22, 11)` (`Rule 24`, `"shopkeeper"`): this summons the **Trader (`Shopkeeper`)** at `(22, 11)`!
+   - Pull **Lever `L0`** at `(21, 9)` (`Rule 2`) to spawn the **World Key (`#31`)** at `(21, 9)`.
+   - Pull **Lever `L4`** at `(17, 16)` (`Rule 21`) to open **Portal `P21`** at **`(15, 17)` -> `(111, 58)`** (leading to the eastern Section B catacomb chamber, where **World Key Pot #1 (`#17`)** sits at `(2, 36)` / `(122, 57)` and **Portal `P22` `(112, 58)`** returns you to `(15, 17)`).
+2. **Upper Guard House, Trapdoor & Shortcut Portal (`Cols 12..36, Rows 18..29`)**:
+   - Pick up the **Shortcut Key (`#59`, `"short cut"`)** at `(12, 22)` and the **Trapdoor Key (`#32`)** at `(28, 22)` (spawned by **Lever `L2`** at `(27, 21)`, `Rule 4`).
+   - Carry **Trapdoor Key `#32`** to `(31, 21)` (`Rule 5`) to open the **Trapdoor (`T5`)** at **`(32, 22)`** and drop into the vertical ladder shaft (`Col 33, Rows 22..40`).
+   - Carry **Shortcut Key `#59`** to `(25, 22)` (`Rule 61`) to activate **Portal `P61`** at **`(25, 22)` -> `(89, 58)`** (warping straight into Section B's central hub, with **Portal `P76` `(72, 58)`** returning to `(25, 22)`).
+   - Pull **Lever `L10`** at `(26, 26)` (`Rule 63`) to spawn the **Door Key (`#30`)** at `(26, 26)` and **World Key Pot #2 (`#20`)** at `(22, 27)`.
+3. **Western Shaft, 2×3 Secret Walls & Teleport Stone #54 (`Cols 1..16, Rows 18..45`)**:
+   - Pull **Lever `L1`** at `(7, 25)` (`Rule 1`) to carve a **2-wide × 3-tall secret passage (`W1`)** through the solid stone wall at **`Cols 9..10, Rows 25..27`** (`0000:3971`), linking the left shaft to the central ladder at `Col 11`.
+   - Pull **Lever `L20`** at `(5, 31)` (`Rule 17`) to carve a second **2×3 secret wall (`W17`)** at **`Cols 7..8, Rows 32..34`**, exposing the hidden **Chest Keys (`#58`)** at `(8, 32)` and `(9, 32)`.
+   - **Teleport Stone (`#54`) Secret Room (`(1, 18)` -> `(3, 38)`)**: Carry the **Teleport Stone (`#54`)** from `(2, 52)` up the left shaft to **`Tile (1, 18)`** (`X = 41`). Entry 0 of the `DGROUP:0xA762` (`ALFILS.0A1 + 0x1770`) warp table teleports Hercules straight into the sealed chamber at **`Tile (3, 38)`**, where **World Key Pot #1 (`#17`)** rests at `(2, 36)` along with **Levers `L18` `(5, 37)` and `L19` `(6, 37)`** (`Rule 18`, opening the floor trapdoor at `(8, 42)`).
+   - **Speed Bonus (`Rule 14`, `Clock < 180s`)**: Reaching `(12, 35)` with the level clock under **180 seconds** (`arg = 36 × 5s`) and pulling **Lever `L21` `(12, 36)`** spawns a bonus **Familiar (`#39`)** and **Fire Ball (`#34`)** at `(12, 35)`.
+   - **Special Bonus (`Rule 79`, `Clock < 300s`)**: Reaching `(25, 41)` with the level clock under **300 seconds** (`arg = 60 × 5s`) and pulling **Lever `L8` `(25, 41)`** triggers `"special bonus"`, spawning a **Gold Bag (`#53`)**, **Spear (`#32`)**, and **Starburst (`#5`)** at `(23, 39)`.
+4. **Treasure Room, Lower Citadel & Portal to Section B (`Cols 1..38, Rows 42..61`)**:
+   - Carry **Door Key `#30`** to **Door `D1` `(22, 43)`** (`Rule 59`) to unlock the lower citadel, or unlock the **Treasure Room** (`"entering treasure room"`, `Rule 58`) at `(15, 44)`.
+   - **50-Second Speed Bonus (`Rule 6`, `Clock < 50s`)**: Reaching the lower-left room `(2, 51)` before **50 seconds** (`arg = 10 × 5s`) spawns the **Chest Key (`#33`)** at `(2, 51)`, unlocking the treasure cache (`Rule 9`) at `(1, 45)`.
+   - Carry **World Key `#31`** to **Door `D0` `(14, 52)`** (`Rule 60`) and pull **Lever `L5` `(13, 50)`** (`Rule 15`): this spawns **Portal `P15`** at **`(13, 51)`**, which teleports Hercules to **Section B (The Catacombs)** at **`(120, 58)`**!
 
 ---
 
-### 5.2 Section B — The Catacombs, Teleport Room, Trap Room & Thief's Lair (`Cols 68..127, Rows 34..63`)
+### 5.2 Section B — Lower Catacombs, Teleport Room, Trap Room & Thief's Lair (`Cols 68..127, Rows 34..63`)
 
-1. **Teleport Maze & Lever `L10` (`Cols 68..83, Rows 40..62`)**:
-   - You arrive from Section A at **`(70, 59)`**. Pull **Lever `L10`** at `(75, 60)` (`Rule 25`) to activate **Portal #1** at `(71, 61)` -> **`(81, 41)`**.
-   - Pull **Lever `L59`** at `(79, 43)` (`Rule 28`) to activate **Portal #2** at `(77, 45)` -> **`(70, 50)`**, then pull **Lever `L12`** at `(69, 48)` (`Rule 29`) to activate **Portal #3** at `(77, 50)` -> **`(81, 60)`**.
-   - **Speed Bonus #2 (`Rule 33`, `"speed bonus"`)**: Reaching **Zone 26** (`Cols 81..82, Row 61`) before the timer exceeds **60 seconds** opens a secret floor cache (`MapMod #55` at `(80, 62)`) containing an **Extra Life (`#46`)** and **Starburst (`#5`)**.
-2. **The Four Secret Wall Levers (`Levers L13, L14, L15, L16`)**:
-   - In the central shaft (`Cols 84..96`), pull:
-     - **Lever `L13`** at `(89, 55)` (`Rule 30`): Carves a 2×2 tunnel through the solid stone wall at `(84, 54)` (`MapMod #51`) and activates **Portal #4** at `(82, 55)` -> `(70, 59)`.
-     - **Lever `L14`** at `(89, 50)` (`Rule 31`): Carves a 2×2 tunnel at `(84, 49)` (`MapMod #52`) and spawns a **Door Key (`#89`)** at `(87, 50)`.
-     - **Lever `L15`** at `(89, 45)` (`Rule 32`): Carves a 2×2 tunnel at `(84, 44)` (`MapMod #53`) and activates **Portal #10** at `(82, 45)` -> **`(92, 37)`**.
-   - Carry **Door Key `#89`** into **Zone 29** (`Cols 92..93, Row 58`) to open the Trap Room gate (`MapMod #58` at `(94, 56)`), then pull **Lever `L16`** at `(95, 58)` (`Rule 35`) to carve a secret passage at `(90, 53)` (`MapMod #60`) and spawn **Treasure Key `#90`** at `(92, 55)`.
-3. **The Treasure Room, Thief's Lair & Familiar (`Cols 95..126, Rows 34..62`)**:
-   - Carry **Treasure Key `#90`** to **Zone 31** (`Cols 96..97, Row 42`) to open the upper Treasure Room (`MapMod #62` at `(98, 40)`), where the **Teleport Key (`#91`)** rests at `(100, 39)` and **Door Key `#95`** rests at `(110, 36)`.
-   - Carry **Teleport Key `#91`** into **Zone 27** (`Cols 78..79, Row 55`) to activate **Portal #5** at `(77, 55)` -> **`(98, 52)`**, and pull **Lever `L17`** at `(100, 46)` (`Rule 37`) to activate **Portal #6** at `(98, 47)` -> **`(114, 37)`**.
-   - **Thief Deposit Puzzle (`Rules 42–44`)**: Drop treasures in **Zone 37** (`Cols 103..105, Row 55`) to draw out the Thief (`Wave 43`); pull **Lever `L20`** at `(116, 51)` (`Rule 46`) to spawn the **Gold Cross (`#106`)** at `(115, 53)`, and carry `#106` into **Zone 42** (`Cols 117..118, Row 47`) to summon the **Shopkeeper** (`Rule 58`)!
-   - Pick up the **Familiar (`#39`)** at **`(117, 60)`**, pull **Levers `L21`–`L23`** in the lower catacombs (`(119, 60)`, `(125, 60)`, `(119, 55)`), and step into the **World Exit** at **`(123, 35)`** once all three World Keys (`#21`, `#85`, `#110`) are placed in **Zone 39** (`Cols 120..121, Row 37`).
+1. **Eastern Catacomb Arrival Chambers (`Cols 110..126, Rows 50..62`)**:
+   - **Portal `P15` `(13, 51)`** lands you at **`(120, 58)`** in the rightmost chamber (`Cols 118..126`). Pick up the **World Key (`#31`)** at `(123, 57)` and **Door Key (`#30`)** at `(123, 59)`, and pull **Lever `L6` `(121, 58)`** (`Rule 16`) to open the return **Portal `P16`** at **`(121, 58)` -> `(13, 51)`**.
+   - **Portal `P21` `(15, 17)`** lands you at **`(111, 58)`** (`Cols 110..115`). Pull **Lever `L7` `(114, 58)`** (`Rule 22`) to open the return **Portal `P22`** at **`(112, 58)` -> `(15, 17)`**.
+2. **Central Hub, Trap Room & Teleport Room (`Cols 85..105, Rows 50..62`)**:
+   - **Portal `P61` `(25, 22)`** lands you at **`(89, 58)`** (`"entering teleport room"`, `Rule 45`).
+   - Here the four **Teleport Stone (`#54`)** warp pads (`ALFILS.0A1 + 0x1770` Entries 1–4) connect all four sealed lower rooms whenever you carry or drop **Teleport Stone `#54`**:
+     - **Entry 1 (`X = 2825`, `Tile (88, 54)`)** -> Warps to **`Tile (77, 59)`** (**Thief's Lair**, `"entering thiefs lair"`, `Rule 54`).
+     - **Entry 2 (`X = 2439`, `Tile (76, 53)`)** -> Warps back from the Thief's Lair to **`Tile (87, 59)`** (Central Hub).
+     - **Entry 3 (`X = 2952`, `Tile (92, 54)`)** -> Warps to **`Tile (98, 59)`** (**Trap Room**, `"entering trap room"`, `Rule 52`).
+     - **Entry 4 (`X = 3305`, `Tile (103, 55)`)** -> Warps back from the Trap Room to **`Tile (91, 59)`** (Central Hub).
+   - In the **Trap Room (`Cols 97..105, Rows 50..61`)**, pull **Levers `L11` `(98, 58)`**, **`L12` `(100, 58)`**, and **`L13` `(103, 58)`** (`Rules 64–72`) to open the three ceiling doors (`D4` `(98, 55)`, `D5` `(100, 55)`, `D6` `(102, 55)`) and release the treasure drop (`Fire Chrystals #60`, `Water Chrystals #59`, `Gold Bags #53`, and `Chest Key #58` at `(99, 49)`).
+   - In the **Thief's Lair (`Cols 73..80, Rows 50..62`)**, pick up **Chest Key `#58`** at `(78, 54)` and pull **Lever `L15` `(75, 58)`** (`Rule 80`) to open **Door `D7` `(76, 55)`** and spawn the **Extra Energy (`#3`)** and **Treasure Key (`#33`)** at `(76, 51)`.
+3. **Returning to Section A & Completing the 3-Pot World Exit Altar (`(30, 58)`)**:
+   - Step into **Portal `P76`** at **`(72, 58)`** (activated by **Lever `L14` `(87, 58)`** and **Lever `L16` `(91, 58)`**, `Rule 76`) to warp back to Section A at **`(25, 22)`**.
+   - Carry **Teleport Key `#34`** (from `(37, 51)`) into `(36, 46)` (`Rule 23`) to spawn **World Key Pot #3 (`#23`)** at `(36, 46)` and open **Portal `P23`** at **`(36, 18)` -> `(37, 45)`**.
+   - Deliver all three **World Key Pots (`#17`, `#20`, `#23`)** to the **World Exit Altar (`Cols 30..34, Rows 57..58`)** at the bottom of Section A (`0000:870A` checks `DGROUP:0xDCF6 == 8`, `0xDD88 == 8`, and `0xDE1A == 8`; `0000:5BB6` then triggers the `"LEVEL ONE"` completion bonus screen and loads `CLEV1B.MAP`).
 
 ---
 
 ## 6. Maps
 
-**Provenance.** Both maps below were generated directly from the LZ77-decompressed `LEV1A.MAP` (21,868 bytes: 44-byte header + Plane A visual tiles at `0x002C..0x202B` + Plane B collision/trigger grid at `0x202C..0x402B`) and the unpacked `GAME.EXE` `DGROUP` tables (`0x7CCA` item instances, `0x7CE6` levers, `0x7EE6` teleport portals, `0x7F3C` map-tile modifications, and `0x7FCA` puzzle rules).
+**Provenance.** Both SVG maps and the ASCII schematics below were generated directly from the LZ77-decompressed `CLEV1A.MAP` (21,868 bytes: Plane A tiles at `0x002C..0x202B`, Plane B collision/trigger-zone bytes at `0x202C..0x402B`, Section 2 object placements at `0x402C..0x44DB`, Section 3 strings at `0x44DC..0x4C0B`, and Section 4 24-byte rules at `0x4C0C..0x556B`) and `CALFILS.0A1` (`+0x0324` trigger zones, `+0x15F0` levers, `+0x1770` Teleport Stone `#54` warps, and `+0x1824` doors).
 
 ### 6.1 Level 1 Section A — The Citadel, Armoury, Treasure Room & Crypt (SVG)
 
 ![Gods — Level 1 Section A Map](maps/Gods/01-level1-section-a-citadel.svg)
 
-### 6.2 Level 1 Section B — The Catacombs, Teleport Maze, Trap Room & Thief's Lair (SVG)
+### 6.2 Level 1 Section B — Lower Catacombs, Teleport Room, Trap Room & Thief's Lair (SVG)
 
 ![Gods — Level 1 Section B Map](maps/Gods/02-level1-section-b-catacombs.svg)
 
-### 6.3 ASCII Map — Section A (`Cols 0..42, Rows 6..63`)
+### 6.3 ASCII Map — Section A (`Cols 0..42, Rows 6..63`, 2 rows per line)
 
-Legend: `#` = Solid Stone (`Plane B = 1`), `H` = Ladder (`Plane B = 2`), `.` = Passable Air, `S` = Player Spawn `(5, 19)`, `L` = Lever, `K` = Key, `P` = Ceramic Pot, `T` = Teleport Portal `(30, 62)` -> `(70, 59)`, `M` = Secret Wall / Door opened by Lever or Key.
+Legend: `#` = Solid Stone (`Plane B = 1`), `H` = Ladder (`Plane B = 2`), `.` = Passable Air, `S` = Player Spawn `(5, 19)`, `L` = Lever (`L0..L22`), `K` = Key, `P` = World Key Pot (`#17, #20, #23`), `W` = Teleport Stone `#54` Warp Pad, `T` = Teleport Portal, `M` = Door / Trapdoor / 2×3 Secret Wall Passage, `E` = World Exit Altar `(30, 58)`.
 
 ```text
 Row\Col 00123456789012345678901234567890123456789012
-006     ##################M.....K.##################
-008     #................M........#.........M......#
-010     #.H..............##########.H...H...M..H...#
-012     #.H..............#....L.H.#.H...H###...H...#
-014     #.H..............#..#####.#.H...H..#...H...#
-016     #LHK....H........#...L..H.#.H...H..#K..H...#
-018     ###.H.S.H........########.#.H...H..###.H...#
-020     #...H...H........#........#.H...H....L.H...#
-022     #...H...H..#######.....P..#.H...H..#####...#
-024     #.P.H...H..#..M...........#.H...H..........#
-026     #####...H..#..M...........#.H...H..........#
-028     #.L.....H..####...........#.H...H..........#
-030     #########.................#.H...H..P.......#
-032     #M........................#.H...H#####.H...#
-034     #M...####........#......M.#.H..........H...#
-036     #K......#......K.#......M.#.H..........H...#
-038     ######..##########........#.H..........H...#
-040     #....H....................#.H..........H...#
-042     #....H.............M......#.H..........H...#
-044     #....H.............M......#.H..........H...#
-046     #....H.........M..........#.H..........H...#
-048     #....HL........M..........#.H..........H...#
-050     #....H.............M......#.H..........H...#
-052     #....H.............M......#.H..........H...#
-054     #.M..H....................#.H..........H...#
-056     #.M..H......L.............#.H.L.....L..H...#
-058     #....H....................#.H..........H...#
-060     #....H....................#.H..........H...#
-062     #.........................#...T............#
-063     ############################################
+006     #..........................................
+008     #..........................................
+010     #............................#.............
+012     #............................#.............
+014     #......L.....................#.............
+016     #................L...........#.............
+018     #....S##.....................#......T......
+020     #.K......#.H.######.###....L.#######.......
+022     ###########H.........L...T.......H.#.......
+024     #######L###H#####################H##.......
+026     #L.H....MM.H#################...#H#........
+028     #..H####MM#H##########..........#H#........
+030     #H.H#L##############............#H#........
+032     #H....MMKK.#########............#H#........
+034     #H.###MM...#########.############H#........
+036     #H...LL####P#L...###.#...........H#........
+038     #H.............H.###.#...........H#........
+040     #H#############H.###.###..LL.####H#........
+042     ###############H..##.#K......#.............
+044     #K....L........H.###.#########.............
+046     ####.........##H.###.#.......#.............
+048     #.....#####......###.#.......#.............
+050     #####........T.LH###.#.......#.............
+052     #W....#######...H###.#.......#......MM.....
+054     #....#.H.....###H###.#.......#..#M##MM.....
+056     ######.H####.###H###..#######..............
+058     #......H####.L..H###..........E............
+060     #......H.M##....H###.......................
+062     ####################.......................
 ```
 
-### 6.4 ASCII Map — Section B (`Cols 68..127, Rows 34..63`)
+### 6.4 ASCII Map — Section B (`Cols 68..127, Rows 48..63`, 1 row per line)
 
 ```text
 Row\Col 68        78        88        98       108       118     127
-034     ############################################################
-036     ######################........#...........K.........K..E.###
-038     ######################..T.....#...........#..T...........###
-040     ############...#......#########M.K........#..............###
-042     ############.T.#..............#M..........#.......K......###
-044     ############..L#.M....L.......#...........#..............###
-046     ############.T.#.M....L..T....#..L........#..............###
-048     #L..........####..............#.T.........#......K.......###
-050     #.T......T..####.M....L.......#...........#..............###
-052     ############...#.M....L..T....#.T.........#.....L........###
-054     ############...#.M....L..M....#..K........#....K.........###
-056     ############.T.#.........M.M..#...........#...L..L.......###
-058     ############...#.........M.L..#...........#..............###
-060     #..T...L.....T.#..............#...........#......F.L....L###
-062     #...T..........#....M.........#...........#..............###
-063     ############################################################
+048     ............................................................
+049     .....................................##.....................
+050     .....######.................###########.......#.............
+051     .....#########........##....#.......###.......#.............
+052     .....#.......#....########..#.......###.......#.............
+053     .....#..W....#....#......#..#.......###.......#...########..
+054     .....#....K..#....#.W...W#..#......M###.......#...#.......#.
+055     .....#..M.####....#......#..#..M#M#W###.......#...#.......#.
+056     .....#....####....##M...M#.##.#.....#.#.......#...#.......#.
+057     .....#.......#....#......#.##......M###.......#...#....PK.#.
+058     .....#..L....#....#.LT.KL#.##.L.L..L#.#....T.L#...#.T.L....#
+059     .....#.......#....#......#.##.......#.#.......##..#.....K..#
+060     .....#.......#....#......#..#.......#.#.......##..#.......#.
+061     .....#.......#....#..##..#..#.......#.#....##.##..#.##....#.
+062     .....########.....########..#########.#####..##....#..#####.
+063     .....#...................#...####.....#.....................
 ```
 
-### 6.5 Complete Teleport Portal Coordinate Table (`DGROUP:0x7EE6..0x7F3B`)
+### 6.5 Complete Teleport Portal & Teleport Stone `#54` Coordinate Table
 
-| Portal # | Portal Tile `(Col, Row)` | Destination Tile `(Col, Row)` | Activated By |
-|---:|---|---|---|
-| **Portal #0** | `(30, 62)` (Section A Crypt) | **`(70, 59)`** (Section B Start) | Pulling Levers `L7`, `L8`, `L9` (`Rule 24`) |
-| **Portal #1** | `(71, 61)` | **`(81, 41)`** | Pulling Lever `L10` at `(75, 60)` (`Rule 25`) |
-| **Portal #2** | `(77, 45)` | **`(70, 50)`** | Pulling Lever `L59` at `(79, 43)` (`Rule 28`) |
-| **Portal #3** | `(77, 50)` | **`(81, 60)`** | Pulling Lever `L12` at `(69, 48)` (`Rule 29`) |
-| **Portal #4** | `(82, 55)` | **`(70, 59)`** | Pulling Lever `L13` at `(89, 55)` (`Rule 30`) |
-| **Portal #5** | `(77, 55)` | **`(98, 52)`** | Carrying Teleport Key `#91` into Zone 27 (`Rule 36`) |
-| **Portal #6** | `(98, 47)` | **`(114, 37)`** | Pulling Lever `L17` at `(100, 46)` (`Rule 37`) |
-| **Portal #7** | `(100, 59)` | **`(99, 36)`** | Carrying Key `#95` into Zone 32 (`Rule 39`) |
-| **Portal #8** | `(100, 39)` | **`(89, 58)`** | Pulling Lever `L18` at `(106, 51)` (`Rule 40`) |
-| **Portal #9** | `(92, 52)` | **`(104, 49)`** | Pulling Lever `L19` at `(108, 44)` (`Rule 41`) |
-| **Portal #10** | `(82, 45)` | **`(92, 37)`** | Pulling Lever `L15` at `(89, 45)` (`Rule 32`) |
-| **Portal #11** | `(95, 37)` | **`(81, 45)`** | Pulling Lever `L60` at `(94, 36)` (`Rule 27`) |
-| **Portal #12** | `(106, 40)` | **`(106, 54)`** | Pulling Lever `L22` at `(125, 60)` (`Rule 51`) |
-| **Portal #13** | `(112, 54)` | **`(114, 46)`** | Pulling Lever `L23` at `(119, 55)` (`Rule 52`) |
+| Portal / Warp ID | Source Tile `(Col, Row)` | Destination Tile `(Col, Row)` | Activated By / Condition |
+|---|---|---|---|
+| **Portal `P15`** (`Rule 15`) | **`(13, 51)`** (Section A Lower Door) | **`(120, 58)`** (Section B East Chamber) | Carry World Key `#31` at `(14, 52)` + Pull Lever `L5` `(13, 50)` |
+| **Portal `P16`** (`Rule 16`) | **`(121, 58)`** (Section B East Chamber) | **`(13, 51)`** (Section A Lower Door) | Pull Lever `L6` at `(121, 58)` |
+| **Portal `P21`** (`Rule 21`) | **`(15, 17)`** (Section A Upper Citadel) | **`(111, 58)`** (Section B Mid-East Chamber) | Pull Lever `L4` at `(17, 16)` |
+| **Portal `P22`** (`Rule 22`) | **`(112, 58)`** (Section B Mid-East Chamber) | **`(15, 17)`** (Section A Upper Citadel) | Pull Lever `L7` at `(114, 58)` |
+| **Portal `P23`** (`Rule 23`) | **`(36, 18)`** (Section A Right Ledge) | **`(37, 45)`** (Section A Pot #3 Room) | Carry Teleport Key `#34` into `(36, 46)` |
+| **Portal `P61`** (`Rule 61`) | **`(25, 22)`** (Section A Guard House) | **`(89, 58)`** (Section B Teleport Room) | Carry Shortcut Key `#59` (`"short cut"`) at `(25, 22)` |
+| **Portal `P76`** (`Rule 76`) | **`(72, 58)`** (Section B Thief's Lair) | **`(25, 22)`** (Section A Guard House) | Pull Levers `L14` `(87, 58)` & `L16` `(91, 58)` |
+| **Stone `#54` Warp #0** | **`(1, 18)`** (`X = 41`, Left Shaft) | **`(3, 38)`** (Sealed Pot #1 Chamber) | Carry/use Teleport Stone `#54` at `(1, 18)` (`ALFILS.0A1 + 0x1770`) |
+| **Stone `#54` Warp #1** | **`(88, 54)`** (`X = 2825`, Teleport Room) | **`(77, 59)`** (Thief's Lair) | Carry/use Teleport Stone `#54` at `(88, 54)` |
+| **Stone `#54` Warp #2** | **`(76, 53)`** (`X = 2439`, Thief's Lair) | **`(87, 59)`** (Teleport Room) | Carry/use Teleport Stone `#54` at `(76, 53)` |
+| **Stone `#54` Warp #3** | **`(92, 54)`** (`X = 2952`, Teleport Room) | **`(98, 59)`** (Trap Room) | Carry/use Teleport Stone `#54` at `(92, 54)` |
+| **Stone `#54` Warp #4** | **`(103, 55)`** (`X = 3305`, Trap Room) | **`(91, 59)`** (Teleport Room) | Carry/use Teleport Stone `#54` at `(103, 55)` |
 
 ---
 
@@ -286,8 +290,8 @@ Every object in `OBJECTS.001` (`6,288` bytes = `131 × 48` bytes, indexed by `in
 
 ## 8. Tips & strategy
 
-1. **Carry the Crypt Key (`#20`) down the right-hand shaft (`Cols 15..19, Rows 43..51`) before unlocking the Crypt door.** Zones `19`, `20`, and `21` check if `#20` is in your inventory and open three secret treasure alcoves (`MapMods #35, #36, #37`) along the shaft.
-2. **Keep 3 Lives when carrying Ceramic Pot `#76` (`(2, 23)`) into Zone 17 (`(17, 35)`).** Not only is Pot `#76` worth `30,000` points by itself in `OBJECTS.001`, but `Rule 14` checks `SS:0x1B08 >= 3` and opens a bonus vault (`MapMod #31`) with a Water Crystal and Gold Bag.
+1. **Use the Teleport Stone (`#54`) at `(1, 18)` before descending to Section B.** Carrying the Teleport Stone (`#54`) from `(2, 52)` up to the top-left shaft at `(1, 18)` (`X = 41`) triggers Entry 0 of the `ALFILS.0A1 + 0x1770` warp table (`0000:5929`), teleporting Hercules into the sealed chamber at `(3, 38)` where **World Key Pot #1 (`#17`)** is hidden.
+2. **Hit the 50s, 180s, and 300s clock milestones.** Reaching `(2, 51)` under **50 seconds** (`Rule 6`) awards Chest Key `#33`; pulling Lever `L21` `(12, 36)` under **180 seconds** (`Rule 14`) awards a free **Familiar (`#39`)** and **Fire Ball (`#34`)**; and pulling Lever `L8` `(25, 41)` under **300 seconds** (`Rule 79`) triggers `"special bonus"` (`Starburst #5`, `Spear #32`, `Gold Bag #53`).
 3. **Combine Lightning Bolt (`#38`), Fireball (`#34`), and Hunter (`#37`) with the Intense Weapon Arc (`#43`).** Because `GAME.EXE` lets you fire up to three distinct weapons simultaneously, focusing their spread with `DGROUP:0x14A2 = 1` melts level Guardians in seconds.
 
 ---
@@ -303,15 +307,15 @@ Every object in `OBJECTS.001` (`6,288` bytes = `131 × 48` bytes, indexed by `in
 
 | Item | Details | Tag |
 |---|---|---|
-| **Speed Bonus #1 (`Rule 5` at `(19, 8)`)** | Reach **Zone 8** (`Col 19, Row 8` at the top of the Citadel) with the level timer `DGROUP:0x1552 <= 90` seconds to open the ceiling vault at `(18, 6)` containing high-value gems and the first **World Key (`#21`)** | [Verified — `DGROUP:0x7FCA` Rule 5] |
-| **Speed Bonus #2 (`Rule 33` at `(81, 61)`)** | Reach **Zone 26** (`Cols 81..82, Row 61` in Section B) with the section timer `<= 60` seconds to open the floor cache (`MapMod #55` at `(80, 62)`) containing an **Extra Life (`#46`)** and **Starburst Invulnerability (`#5`)** | [Verified — `DGROUP:0x7FCA` Rule 33] |
-| **Low-Health Help Bonuses (`Rules 7, 15, 34, 49`)** | Entering **Zone 8** (`(19, 8)`), **Zone 18** (`(28, 35)`), **Zone 28** (`(88, 59)`), or **Zone 41** (`(114, 59)`) with health `< 12` (less than 1.5 hearts) automatically spawns emergency Apples, Bread, or Health Potions (`"help bonus"`) | [Verified — `DGROUP:0x7FCA` Rules 7, 15, 34, 49] |
-| **1-Life Extra Life Rescue (`Rule 16` at `(28, 35)`)** | Entering **Zone 18** (`Cols 28..29, Row 35`) when down to **1 Life (`SS:0x1B08 == 1`)** triggers `Rule 16` (`"help bonus"`), spawning a free **Extra Life (`#46`)** and **Health Potion (`#0`)** at `(30, 35)` | [Verified — `DGROUP:0x7FCA` Rule 16] |
-| **3-Lives Ceramic Pot #76 Vault (`Rule 14` at `(17, 35)`)** | Carrying **Ceramic Pot `#76`** (`(2, 23)`, worth `30,000` pts on its own!) into **Zone 17** (`Cols 17..18, Row 35`) while holding **3 or more Lives (`SS:0x1B08 >= 3`)** opens the secret vault at `(24, 34)` (`MapMod #31`) | [Verified — `DGROUP:0x7FCA` Rule 14 + `OBJECTS.001`] |
-| **Crypt Key Triple Secret Alcoves (`Rules 17–19`)** | Carrying the **Crypt Key (`#20`)** through `(19, 43)`, `(15, 47)`, and `(19, 51)` before unlocking the Crypt door opens three hidden wall caches (`MapMods #35, #36, #37`) | [Verified — `DGROUP:0x7FCA` Rules 17–19] |
-| **Gold Cross Secret Shopkeeper (`Rule 58`)** | Pulling Lever `L20` at `(116, 51)` spawns the **Gold Cross (`#106`)** at `(115, 53)`. Carrying `#106` into **Zone 42** (`Cols 117..118, Row 47`) summons an extra mid-level **Shopkeeper** | [Verified — `DGROUP:0x7FCA` Rules 46 & 58] |
+| **50-Second Chest Key #33 (`Rule 6` at `(2, 51)`)** | Reach `(2, 51)` with the level clock under **50 seconds** (`Cond 10`, `arg = 10 × 5s` at `0000:323C`) to spawn **Chest Key `#33`**, which unlocks the secret treasure cache (`Rule 9`) at `(1, 45)` | [Verified — `CLEV1A.MAP` Section 4 Rule 6] |
+| **180-Second Free Familiar & Fireball (`Rule 14` at `(12, 35)`)** | Reach `(12, 35)` under **180 seconds** (`arg = 36 × 5s`) and pull **Lever `L21` `(12, 36)`** to spawn a free **Familiar (`#39`)** and **Fire Ball (`#34`)** | [Verified — `CLEV1A.MAP` Section 4 Rule 14] |
+| **300-Second Special Bonus (`Rule 79` at `(23, 39)`)** | Pull **Lever `L8` `(25, 41)`** under **300 seconds** (`arg = 60 × 5s`) to trigger `"special bonus"`, spawning a **Starburst (`#5`)**, **Spear (`#32`)**, and **Gold Bag (`#53`)** at `(23, 39)` | [Verified — `CLEV1A.MAP` Section 4 Rule 79] |
+| **Low-Health Help Bonuses (`Rules 12, 13, 86, 89`)** | Entering trigger zones at `(21, 35)`, `(12, 50)`, `(119, 57)`, or `(87, 57)` with low health (`Cond 13` / `Cond 14`) spawns emergency Apples (`#13`), Bread (`#11`), Steak (`#14`), or Health Potions (`#0`) (`"help bonus"`) | [Verified — `CLEV1A.MAP` Section 4 Rules 12, 13, 86, 89] |
+| **3-Lives Extra Bonus (`Rule 62` at `(26, 26)`)** | Pulling **Lever `L10` `(26, 26)`** while holding **3 or more Lives (`Cond 7`, `SS:0x1B08 >= 3`)** spawns a bonus **Water Chrystal (`#72`)** and **Gold Bag (`#53`)** alongside Door Key `#30` | [Verified — `CLEV1A.MAP` Section 4 Rule 62] |
+| **Teleport Stone `#54` Secret Chamber (`(1, 18)` -> `(3, 38)`)** | Carrying **Teleport Stone `#54`** from `(2, 52)` to `(1, 18)` (`X = 41`) invokes Entry 0 of `ALFILS.0A1 + 0x1770` (`0000:5929`), warping Hercules into the sealed room at `(3, 38)` holding **World Key Pot #1 (`#17`)** | [Verified — `CALFILS.0A1 + 0x1770` & `0000:5929`] |
+| **Upper Citadel Trader (`Rule 24` at `(22, 11)`)** | Pulling **Lever `L3` `(22, 11)`** triggers `Action 11` (`"shopkeeper"`), summoning an extra **Trader** right inside the upper citadel | [Verified — `CLEV1A.MAP` Section 4 Rule 24] |
 
-For live memory editing (infinite health, infinite lives, permanent starburst invulnerability, 999,999 wealth, weapon arc switching, 3-slot inventory editing, and instant key/relic delivery), use the [Gods trainer](../GodsTrainer/README.md).
+For live memory editing (infinite health, infinite lives, permanent starburst invulnerability, unlimited super jump with adjustable 50%–500% jump strength and zero fall damage, 999,999 wealth, weapon arc switching, 3-slot inventory editing, and instant key/relic delivery), use the [Gods trainer](../GodsTrainer/README.md).
 
 ---
 

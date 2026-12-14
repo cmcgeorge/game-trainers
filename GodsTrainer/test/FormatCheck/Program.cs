@@ -106,6 +106,8 @@ public static class Program
         Eq(GodsFormat.OffRespawnX, 0x0150, "respawn X offset");
         Eq(GodsFormat.OffRespawnY, 0x0152, "respawn Y offset");
         Eq(GodsFormat.OffFlashTimer, 0x0154, "flash timer offset");
+        Eq(GodsFormat.OffGiantJumpTimer, 0x0156, "giant jump timer offset");
+        Eq(GodsFormat.OffFallTicks, 0x0158, "fall ticks offset");
         Eq(GodsFormat.OffPlayerX, 0x015C, "player X offset");
         Eq(GodsFormat.OffPlayerY, 0x015E, "player Y offset");
         Eq(GodsFormat.OffInventorySlots, 0x0160, "inventory slots offset");
@@ -116,12 +118,24 @@ public static class Program
         Eq(GodsFormat.OffAliveFlag, 0x017C, "alive flag offset");
         Eq(GodsFormat.OffFirepower, 0x019C, "firepower offset");
         Eq(GodsFormat.OffLives, 0x0206, "lives offset");
+        Eq(GodsFormat.OffJumpPhase, 0x034A, "jump arc phase offset");
         Eq(GodsFormat.OffWorldSubIndex, 0x034F, "world sub-index offset");
         Eq(GodsFormat.OffSelectedSlot, 0x0358, "selected slot offset");
+        Eq(GodsFormat.OffPlayerState, 0x0369, "player state offset");
         Eq(GodsFormat.OffScoreBcd, 0x03A7, "8-digit BCD score offset");
 
         Eq(GodsFormat.WindowStart, 0x000A, "window start");
         Eq(GodsFormat.WindowLength, 0x03A1, "window length (929 bytes)");
+
+        Eq(GodsFormat.OffJumpVelocityTable, 0xD908, "jump velocity table offset");
+        Eq(GodsFormat.JumpVelocityWordCount, 23, "jump velocity table has 23 words");
+        Eq(GodsFormat.JumpVelocityTableByteLength, 46, "jump velocity table is 46 bytes");
+        Eq(GodsFormat.DefaultJumpVelocityWords.Count, 23, "23 default jump velocity words");
+        Eq(GodsFormat.ComputeJumpAscentPixels(100, giantJumpActive: false), 32, "100% jump ascent is 32 px (2 tiles)");
+        Eq(GodsFormat.ComputeJumpAscentPixels(100, giantJumpActive: true), 64, "100% Giant Jump ascent is 64 px (4 tiles)");
+        Eq(GodsFormat.ComputeJumpAscentPixels(150, giantJumpActive: false), 48, "150% jump ascent is 48 px (3 tiles)");
+        Eq(GodsFormat.ComputeJumpAscentPixels(200, giantJumpActive: false), 64, "200% jump ascent is 64 px (4 tiles)");
+        Eq(GodsFormat.ComputeJumpAscentPixels(200, giantJumpActive: true), 128, "200% Giant Jump ascent is 128 px (8 tiles)");
 
         Eq(GodsFormat.OffWeaponSlot0, 0xDCF6, "weapon slot 0 offset");
         Eq(GodsFormat.OffWeaponSlot1, 0xDD88, "weapon slot 1 offset");
@@ -210,13 +224,29 @@ public static class Program
         Eq(state.WeaponSlot2, (short)9, "weapon slot 2 set to Magic Axe (9)");
         Eq(flushed[^1], (GodsFormat.OffWeaponSlot2, 2), "weapon slot 2 flushes 2 bytes at 0xDE1A");
 
+        state.GiantJumpTimer = 340;
+        Eq(state.GiantJumpTimer, 340, "GiantJumpTimer set to 340");
+        Eq(flushed[^1], (GodsFormat.OffGiantJumpTimer, 2), "GiantJumpTimer flushes 2 bytes at 0x0156");
+
+        state.FallTicks = 30;
+        Eq(state.FallTicks, 30, "FallTicks set to 30");
+        Eq(flushed[^1], (GodsFormat.OffFallTicks, 2), "FallTicks flushes 2 bytes at 0x0158");
+
+        state.ActivateSuperJump();
+        Eq(state.GiantJumpTimer, GodsFormat.DefaultGiantJumpTicks, "ActivateSuperJump sets GiantJumpTimer to 3000");
+        Eq(state.FallTicks, 0, "ActivateSuperJump resets FallTicks to 0");
+
         // Bulk actions
         state.Health = 4;
         state.Lives = 1;
+        state.GiantJumpTimer = 0;
+        state.FallTicks = 25;
         state.MaxEverything();
         Eq(state.Health, 24, "MaxEverything sets health 24");
         Eq(state.Lives, 99, "MaxEverything sets lives 99");
         Eq(state.Gold, 500_000, "MaxEverything sets gold 500,000");
+        Eq(state.GiantJumpTimer, GodsFormat.DefaultGiantJumpTicks, "MaxEverything activates Giant Jump");
+        Eq(state.FallTicks, 0, "MaxEverything zeroes FallTicks");
         Eq(state.WeaponSlot0, (short)4, "MaxEverything equips Lightning Bolt");
         Eq(state.WeaponSlot1, (short)8, "MaxEverything equips Hunter");
         Eq(state.WeaponSlot2, (short)9, "MaxEverything equips Magic Axe");
@@ -345,6 +375,30 @@ public static class Program
         vm.GiveKeysCommand.Execute(null);
         Eq(vm.InventorySlot0, (short)0x12, "GiveKeys sets slot 0 to 0x12 (Door Key)");
         Eq(vm.InventorySlot3, (short)0x80, "GiveKeys sets slot 3 to 0x80 (Armoury Key)");
+
+        // SuperJump command & FreezeSuperJump
+        vm.SuperJumpCommand.Execute(null);
+        Eq(vm.GiantJumpTimer, GodsFormat.DefaultGiantJumpTicks, "SuperJumpCommand sets GiantJumpTimer to 3000");
+        Eq(vm.FallTicks, 0, "SuperJumpCommand resets FallTicks to 0");
+        Check(vm.FreezeSuperJump, "SuperJumpCommand enables FreezeSuperJump");
+
+        GodsFormat.WriteU16(vm.LiveBuffer, GodsFormat.OffGiantJumpTimer - GodsFormat.WindowStart, 10);
+        GodsFormat.WriteI16(vm.LiveBuffer, GodsFormat.OffFallTicks - GodsFormat.WindowStart, 45);
+        vm.OnPolled();
+        Eq(vm.GiantJumpTimer, GodsFormat.DefaultGiantJumpTicks, "FreezeSuperJump restores GiantJumpTimer after poll");
+        Eq(vm.FallTicks, 0, "FreezeSuperJump zeroes FallTicks after poll");
+
+        // JumpStrengthPercent curve scaling writes 46 bytes to DGROUP:0xD908
+        vm.JumpStrengthPercent = 200;
+        Eq(vm.JumpStrengthPercent, 200, "VM JumpStrengthPercent updated to 200%");
+        Eq(host.LastOffset, GodsFormat.OffJumpVelocityTable, "host received OffJumpVelocityTable write at 0xD908");
+        Eq(host.LastBytes.Length, GodsFormat.JumpVelocityTableByteLength, "jump curve write is 46 bytes");
+        Eq(GodsFormat.ReadI16(host.LastBytes, 4 * 2), (short)12, "200% curve scales word[4] from 6 to 12");
+        Eq(GodsFormat.ReadI16(host.LastBytes, 22 * 2), (short)-6, "200% curve keeps descent word[22] at -6");
+
+        vm.ResetJumpStrengthCommand.Execute(null);
+        Eq(vm.JumpStrengthPercent, 100, "ResetJumpStrengthCommand restores 100% curve");
+        Eq(GodsFormat.ReadI16(host.LastBytes, 4 * 2), (short)6, "100% curve restores word[4] to 6");
     }
 
     private static void ShippedBinaryAndAssetVerification()
@@ -366,6 +420,11 @@ public static class Program
             Check(image.AsSpan(dgroupBase + GodsFormat.PrimaryAnchor.DgroupOffset,
                   GodsFormat.PrimaryAnchor.Bytes.Length).SequenceEqual(GodsFormat.PrimaryAnchor.Bytes),
                   "primary anchor matches unpacked GAME.EXE at DGROUP:0xEB63");
+
+            byte[] stockCurve = GodsFormat.BuildJumpVelocityCurveBytes(100);
+            Check(image.AsSpan(dgroupBase + GodsFormat.OffJumpVelocityTable,
+                  GodsFormat.JumpVelocityTableByteLength).SequenceEqual(stockCurve),
+                  "stock 23-word jump velocity table matches unpacked GAME.EXE at DGROUP:0xD908");
 
             foreach (var v in GodsFormat.Validators)
             {
