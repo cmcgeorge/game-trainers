@@ -1,0 +1,324 @@
+<Window x:Class="MagicPocketsTrainer.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Magic Pockets — Trainer" Height="780" Width="1060"
+        Icon="Assets/app.ico"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+        <Style TargetType="TextBox">
+            <Setter Property="Margin" Value="2"/>
+            <Setter Property="Padding" Value="2,1"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Margin" Value="2"/>
+            <Setter Property="Padding" Value="8,3"/>
+        </Style>
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="4,0,4,0"/>
+            <Setter Property="MinWidth" Value="185"/>
+        </Style>
+        <Style x:Key="SectionHeader" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Margin" Value="2,10,2,4"/>
+        </Style>
+        <Style x:Key="Mono" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Consolas, Courier New, monospace"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+    </Window.Resources>
+
+    <DockPanel>
+        <!-- Process Toolbar -->
+        <Border DockPanel.Dock="Top" Background="#EEE" Padding="6">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="Process:" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                <ComboBox Width="280" ItemsSource="{Binding Processes}" DisplayMemberPath="Display"
+                          SelectedItem="{Binding SelectedProcess}"/>
+                <Button Content="Refresh" Command="{Binding RefreshProcessesCommand}"/>
+                <Button Content="Attach" Command="{Binding AttachCommand}"/>
+                <Button Content="Detach" Command="{Binding DetachCommand}"/>
+                <Button Content="Locate game" Command="{Binding LocateCommand}"
+                        ToolTip="Finds Magic Pockets' unpacked DGROUP segment automatically."/>
+                <TextBlock Text="scanning…" VerticalAlignment="Center" Margin="8,0,0,0" Foreground="#666"
+                           Visibility="{Binding IsScanning, Converter={StaticResource BoolToVis}}"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Freeze & Quick-Action Bar -->
+        <Border DockPanel.Dock="Top" Background="#F6F6F6" Padding="6"
+                Visibility="{Binding HasPockets, Converter={StaticResource BoolToVis}}">
+            <StackPanel Orientation="Horizontal" DataContext="{Binding Pockets}">
+                <CheckBox Content="Freeze lives" IsChecked="{Binding FreezeLives}" VerticalAlignment="Center" Margin="4,0"
+                          ToolTip="Pins remaining lives (DGROUP:0x8C0A) on every poll tick."/>
+                <CheckBox Content="Freeze health / invuln" IsChecked="{Binding FreezeHealth}" VerticalAlignment="Center" Margin="4,0"
+                          ToolTip="Clears damage taken (0x8BB3) and keeps spawn invulnerability (0x8BA1) active."/>
+                <CheckBox Content="Freeze whirlwind charge" IsChecked="{Binding FreezeWeaponCharge}" VerticalAlignment="Center" Margin="4,0"
+                          ToolTip="Pins weapon charge (0x8B91) at 31 so every tap fires a full whirlwind."/>
+                <CheckBox Content="Freeze pocket charges" IsChecked="{Binding FreezePockets}" VerticalAlignment="Center" Margin="4,0"
+                          ToolTip="Pins Smart Bomb (0x8C02) and Teleport (0x8C09) charges."/>
+                <CheckBox Content="Freeze stage timer" IsChecked="{Binding FreezeTimer}" VerticalAlignment="Center" Margin="4,0"
+                          ToolTip="Holds stage minutes and seconds (0x8BAD..0x8BAE)."/>
+                <Separator Style="{x:Null}" Width="12"/>
+                <Button Content="Heal + 9 Lives" Command="{Binding HealAndLivesCommand}"/>
+                <Button Content="Max Whirlwind" Command="{Binding MaxWeaponCommand}"/>
+                <Button Content="Fill Pockets" Command="{Binding FillPocketsCommand}"/>
+                <Button Content="Max Everything" Command="{Binding MaxEverythingCommand}"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Status Bar -->
+        <Border DockPanel.Dock="Bottom" Background="#EEE" Padding="6">
+            <TextBlock Text="{Binding Status}" TextWrapping="Wrap"/>
+        </Border>
+
+        <TabControl Margin="6">
+            <!-- ============================== PLAYER & POCKETS ============================== -->
+            <TabItem Header="Player &amp; Pockets">
+                <Grid>
+                    <TextBlock Margin="12" TextWrapping="Wrap" Foreground="#555">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Visible"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasPockets}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                        Not attached to a running game yet.<LineBreak/><LineBreak/>
+                        1. Start <Run FontFamily="Consolas">POCKETS.EXE</Run> in DOSBox or DOSBox-X.<LineBreak/>
+                        2. Pick the DOSBox process in the toolbar above and click <Run FontWeight="Bold">Attach</Run>.<LineBreak/><LineBreak/>
+                        <Run FontWeight="Bold">How auto-locate works:</Run> <Run FontFamily="Consolas">POCKETS.EXE</Run> unpacks its RNC Method 1 image in memory and sets <Run FontFamily="Consolas">DS = load_seg + 0x5DCD</Run>. The trainer sweeps DOSBox memory for the asset filename table at <Run FontFamily="Consolas">DGROUP:0x8CAC</Run>, verifies four corroborating literals across <Run FontFamily="Consolas">DGROUP</Run>, and binds directly to the 153-byte live state block at <Run FontFamily="Consolas">DGROUP:0x8B75..0x8C0D</Run>.
+                    </TextBlock>
+
+                    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                  Visibility="{Binding HasPockets, Converter={StaticResource BoolToVis}}">
+                        <StackPanel Margin="8" DataContext="{Binding Pockets}">
+                            <TextBlock Text="{Binding LocateMethod}" Foreground="#666" TextWrapping="Wrap" Margin="0,0,0,4"/>
+
+                            <!-- Live Mirror -->
+                            <Border Background="#F2F6FA" BorderBrush="#CBD8E4" BorderThickness="1" Padding="8" Margin="0,4,0,8">
+                                <StackPanel>
+                                    <TextBlock Text="Live — what the game currently holds" FontWeight="Bold" Margin="0,0,0,4"/>
+                                    <TextBlock Text="{Binding LiveStatusLine}" Style="{StaticResource Mono}" TextWrapping="Wrap"/>
+                                    <TextBlock Text="{Binding LiveEquipmentLine}" Style="{StaticResource Mono}" TextWrapping="Wrap"/>
+                                    <TextBlock Text="{Binding LiveStageLine}" Style="{StaticResource Mono}" TextWrapping="Wrap"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                        <Button Content="Reload editor from game" Command="{Binding ReloadCommand}"/>
+                                        <Button Content="Set Score 60,000" Command="{Binding MaxScoreCommand}"/>
+                                        <TextBlock VerticalAlignment="Center" Foreground="#666" Margin="8,0,0,0"
+                                                   Text="Editable boxes write immediately on change; click Reload to pull the latest live counters into the boxes."
+                                                   TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Left Column: Condition, Score, Collectibles -->
+                                <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                                    <TextBlock Text="Lives &amp; Condition" Style="{StaticResource SectionHeader}"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="150"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition/><RowDefinition/><RowDefinition/>
+                                        </Grid.RowDefinitions>
+
+                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Lives (0x8C0A)" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox   Grid.Row="0" Grid.Column="1" Text="{Binding Lives}"/>
+
+                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Damage taken (0x8BB3, 0=none)" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox   Grid.Row="1" Grid.Column="1" Text="{Binding DamageTaken}"/>
+
+                                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Invulnerability ticks (0x8BA1)" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox   Grid.Row="2" Grid.Column="1" Text="{Binding PlayerStatus}"
+                                                   ToolTip="102 (0x66) grants spawn/teleport invulnerability; 0 is vulnerable."/>
+                                    </Grid>
+
+                                    <TextBlock Text="Score &amp; Collectibles" Style="{StaticResource SectionHeader}"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="150"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition/><RowDefinition/><RowDefinition/>
+                                            <RowDefinition/><RowDefinition/>
+                                        </Grid.RowDefinitions>
+
+                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Score (0x8B75, u16)" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox   Grid.Row="0" Grid.Column="1" Text="{Binding Score}"/>
+
+                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="High score (0x8B79, u16)" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox   Grid.Row="1" Grid.Column="1" Text="{Binding HighScore}"/>
+
+                                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Gold stars (0x8BFE, 0–6)" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox   Grid.Row="2" Grid.Column="1" Text="{Binding StarsCollected}"/>
+
+                                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Golden chalices (0x8C0D)" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox   Grid.Row="3" Grid.Column="1" Text="{Binding Chalices}"/>
+
+                                        <TextBlock Grid.Row="4" Grid.Column="0" Text="Candy bonus charge (0x8BF0, 0–100)" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox   Grid.Row="4" Grid.Column="1" Text="{Binding CandyCharge}"/>
+                                    </Grid>
+                                </StackPanel>
+
+                                <!-- Right Column: Weapon Charge, Pocket Gadgets, Stage & Timer -->
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="Weapon &amp; Magic Pockets" Style="{StaticResource SectionHeader}"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="180"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition/><RowDefinition/><RowDefinition/>
+                                            <RowDefinition/><RowDefinition/><RowDefinition/>
+                                            <RowDefinition/><RowDefinition/>
+                                        </Grid.RowDefinitions>
+
+                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Weapon charge (0x8B91, 0–31)" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox   Grid.Row="0" Grid.Column="1" Text="{Binding WeaponCharge}"
+                                                   ToolTip="24–31 launches a full enemy-trapping whirlwind."/>
+
+                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Charge delay (0x8B90, 2=fastest)" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox   Grid.Row="1" Grid.Column="1" Text="{Binding ChargeDelay}"/>
+
+                                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Charge step (0x8B93, 3=fastest)" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox   Grid.Row="2" Grid.Column="1" Text="{Binding ChargeStep}"/>
+
+                                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Toy power-up tier (0x8BB1, 0–3)" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox   Grid.Row="3" Grid.Column="1" Text="{Binding PowerUpTier}"/>
+
+                                        <TextBlock Grid.Row="4" Grid.Column="0" Text="Pocket special item (0x8C03)" Style="{StaticResource FieldLabel}"/>
+                                        <ComboBox  Grid.Row="4" Grid.Column="1" Margin="2"
+                                                   ItemsSource="{Binding PocketItems}"
+                                                   DisplayMemberPath="Name"
+                                                   SelectedValuePath="Code"
+                                                   SelectedValue="{Binding PocketItem}"/>
+
+                                        <TextBlock Grid.Row="5" Grid.Column="0" Text="Smart Bomb charges (0x8C02)" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox   Grid.Row="5" Grid.Column="1" Text="{Binding SmartBombs}"/>
+
+                                        <TextBlock Grid.Row="6" Grid.Column="0" Text="Teleport charges (0x8C09)" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox   Grid.Row="6" Grid.Column="1" Text="{Binding TeleportCharges}"/>
+
+                                        <TextBlock Grid.Row="7" Grid.Column="0" Text="Suit / vehicle mode (0x8B98)" Style="{StaticResource FieldLabel}"/>
+                                        <ComboBox  Grid.Row="7" Grid.Column="1" Margin="2"
+                                                   ItemsSource="{Binding SuitModes}"
+                                                   DisplayMemberPath="Name"
+                                                   SelectedValuePath="Code"
+                                                   SelectedValue="{Binding SuitState}"/>
+                                    </Grid>
+
+                                    <TextBlock Text="World, Stage &amp; Countdown Timer" Style="{StaticResource SectionHeader}"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="180"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/>
+                                        </Grid.RowDefinitions>
+
+                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="World (0x8B89, 1–4)" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox   Grid.Row="0" Grid.Column="1" Text="{Binding World}"/>
+
+                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Stage / Section (0x8B8B, 1–9)" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox   Grid.Row="1" Grid.Column="1" Text="{Binding Stage}"/>
+
+                                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Timer minutes (0x8BAE, 0–59)" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox   Grid.Row="2" Grid.Column="1" Text="{Binding TimerMinutes}"/>
+
+                                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Timer seconds (0x8BAD, 0–59)" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox   Grid.Row="3" Grid.Column="1" Text="{Binding TimerSeconds}"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </TabItem>
+
+            <!-- ============================== REFERENCE ============================== -->
+            <TabItem Header="Reference" DataContext="{Binding Reference}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="8">
+                        <TextBlock Text="Worlds &amp; Signature Weapons" Style="{StaticResource SectionHeader}"/>
+                        <DataGrid ItemsSource="{Binding Worlds}" AutoGenerateColumns="False" IsReadOnly="True"
+                                  CanUserAddRows="False" Margin="0,0,0,8">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="World" Binding="{Binding WorldId}" Width="60"/>
+                                <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="140"/>
+                                <DataGridTextColumn Header="Weapon" Binding="{Binding Weapon}" Width="130"/>
+                                <DataGridTextColumn Header="Vehicle / Suit" Binding="{Binding Vehicle}" Width="130"/>
+                                <DataGridTextColumn Header="Charged Trap Effect" Binding="{Binding TrapEffect}" Width="*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <TextBlock Text="Pocket Special Items (DGROUP:0x8C03)" Style="{StaticResource SectionHeader}"/>
+                        <DataGrid ItemsSource="{Binding PocketItems}" AutoGenerateColumns="False" IsReadOnly="True"
+                                  CanUserAddRows="False" Margin="0,0,0,8">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Code" Binding="{Binding Code, StringFormat=0x{0:X2}}" Width="70"/>
+                                <DataGridTextColumn Header="Item" Binding="{Binding Name}" Width="150"/>
+                                <DataGridTextColumn Header="Effect" Binding="{Binding Effect}" Width="*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <TextBlock Text="Suit &amp; Vehicle Transformations (DGROUP:0x8B98)" Style="{StaticResource SectionHeader}"/>
+                        <DataGrid ItemsSource="{Binding SuitModes}" AutoGenerateColumns="False" IsReadOnly="True"
+                                  CanUserAddRows="False" Margin="0,0,0,8">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Code" Binding="{Binding Code, StringFormat=0x{0:X2}}" Width="70"/>
+                                <DataGridTextColumn Header="Mode" Binding="{Binding Name}" Width="180"/>
+                                <DataGridTextColumn Header="Description" Binding="{Binding Description}" Width="*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <TextBlock Text="Pickup Entity Codes (0000:56E0..5910)" Style="{StaticResource SectionHeader}"/>
+                        <DataGrid ItemsSource="{Binding Pickups}" AutoGenerateColumns="False" IsReadOnly="True"
+                                  CanUserAddRows="False" Margin="0,0,0,8">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Entity" Binding="{Binding EntityType, StringFormat=0x{0:X2}}" Width="70"/>
+                                <DataGridTextColumn Header="Pickup" Binding="{Binding Name}" Width="170"/>
+                                <DataGridTextColumn Header="Disassembled Effect" Binding="{Binding Effect}" Width="*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <TextBlock Text="Controls (POCKETS.EXE)" Style="{StaticResource SectionHeader}"/>
+                        <DataGrid ItemsSource="{Binding Controls}" AutoGenerateColumns="False" IsReadOnly="True"
+                                  CanUserAddRows="False" Margin="0,0,0,8">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Key / Input" Binding="{Binding Key}" Width="220"/>
+                                <DataGridTextColumn Header="Action" Binding="{Binding Action}" Width="*"/>
+                                <DataGridTextColumn Header="Verification" Binding="{Binding Source}" Width="150"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <TextBlock Text="Scoring &amp; Survival Notes" Style="{StaticResource SectionHeader}"/>
+                        <ItemsControl ItemsSource="{Binding Tips}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding StringFormat=• {0}}" TextWrapping="Wrap" Margin="2,2,2,4"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>

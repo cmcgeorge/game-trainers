@@ -1,0 +1,48 @@
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MagicPocketsTrainer", "src\MagicPocketsTrainer\MagicPocketsTrainer.csproj", "{B4E73C19-82A1-4D58-9E3A-1C5B7F8091D2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FormatCheck", "test\FormatCheck\FormatCheck.csproj", "{A3D61B28-71B0-4C47-8D29-0B4A6E7980C1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GameTrainers.Common", "..\GameTrainers.Common\GameTrainers.Common.csproj", "{FC613122-ED75-44F0-B76E-EBB3D6C8C131}"
+EndProject
+Global
+    GlobalSection(SolutionConfigurationPlatforms) = preSolution
+        Debug|Any CPU = Debug|Any CPU
+        Debug|x64 = Debug|x64
+        Release|Any CPU = Release|Any CPU
+        Release|x64 = Release|x64
+    EndGlobalSection
+    GlobalSection(ProjectConfigurationPlatforms) = postSolution
+        {B4E73C19-82A1-4D58-9E3A-1C5B7F8091D2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+        {B4E73C19-82A1-4D58-9E3A-1C5B7F8091D2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+        {B4E73C19-82A1-4D58-9E3A-1C5B7F8091D2}.Debug|x64.ActiveCfg = Debug|x64
+        {B4E73C19-82A1-4D58-9E3A-1C5B7F8091D2}.Debug|x64.Build.0 = Debug|x64
+        {B4E73C19-82A1-4D58-9E3A-1C5B7F8091D2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+        {B4E73C19-82A1-4D58-9E3A-1C5B7F8091D2}.Release|Any CPU.Build.0 = Release|Any CPU
+        {B4E73C19-82A1-4D58-9E3A-1C5B7F8091D2}.Release|x64.ActiveCfg = Release|x64
+        {B4E73C19-82A1-4D58-9E3A-1C5B7F8091D2}.Release|x64.Build.0 = Release|x64
+        {A3D61B28-71B0-4C47-8D29-0B4A6E7980C1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+        {A3D61B28-71B0-4C47-8D29-0B4A6E7980C1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+        {A3D61B28-71B0-4C47-8D29-0B4A6E7980C1}.Debug|x64.ActiveCfg = Debug|Any CPU
+        {A3D61B28-71B0-4C47-8D29-0B4A6E7980C1}.Debug|x64.Build.0 = Debug|Any CPU
+        {A3D61B28-71B0-4C47-8D29-0B4A6E7980C1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+        {A3D61B28-71B0-4C47-8D29-0B4A6E7980C1}.Release|Any CPU.Build.0 = Release|Any CPU
+        {A3D61B28-71B0-4C47-8D29-0B4A6E7980C1}.Release|x64.ActiveCfg = Release|Any CPU
+        {A3D61B28-71B0-4C47-8D29-0B4A6E7980C1}.Release|x64.Build.0 = Release|Any CPU
+        {FC613122-ED75-44F0-B76E-EBB3D6C8C131}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+        {FC613122-ED75-44F0-B76E-EBB3D6C8C131}.Debug|Any CPU.Build.0 = Debug|Any CPU
+        {FC613122-ED75-44F0-B76E-EBB3D6C8C131}.Debug|x64.ActiveCfg = Debug|x64
+        {FC613122-ED75-44F0-B76E-EBB3D6C8C131}.Debug|x64.Build.0 = Debug|x64
+        {FC613122-ED75-44F0-B76E-EBB3D6C8C131}.Release|Any CPU.ActiveCfg = Release|Any CPU
+        {FC613122-ED75-44F0-B76E-EBB3D6C8C131}.Release|Any CPU.Build.0 = Release|Any CPU
+        {FC613122-ED75-44F0-B76E-EBB3D6C8C131}.Release|x64.ActiveCfg = Release|x64
+        {FC613122-ED75-44F0-B76E-EBB3D6C8C131}.Release|x64.Build.0 = Release|x64
+    EndGlobalSection
+    GlobalSection(SolutionProperties) = preSolution
+        HideSolutionNode = FALSE
+    EndGlobalSection
+EndGlobal

@@ -1,6 +1,6 @@
 # Clue Books & Strategy Guides
 
-Player's guides for every game this repository has a trainer for: 48 games, one file each. Every guide
+Player's guides for every game this repository has a trainer for: 50 games, one file each. Every guide
 follows the same layout:
 
 1. The game at a glance · 2. Getting started · 3. Controls · 4. How the game works ·
@@ -55,6 +55,7 @@ real game, those maps were left out rather than reproduced.
 | [Dragon Wars](DragonWars.md) | 1989 | [None; Bard's Tale I/II character import](DragonWars.md#9-cheats--exploits-no-trainer-needed) | Coordinate tables |
 | [Eye of the Beholder](EyeOfTheBeholder1.md) | 1991 | [None known](EyeOfTheBeholder1.md#9-cheats--exploits-no-trainer-needed) | 12 levels (text) |
 | [Fountain of Dreams](FountainOfDreams.md) | 1990 | [None known](FountainOfDreams.md#9-cheats--exploits-no-trainer-needed) | Tables |
+| [Gods](Gods.md) | 1991 | [None on DOS (passwords in `\PCGODS.DAT` are randomly generated per level)](Gods.md#9-cheats--exploits-no-trainer-needed) | — |
 | [Hillsfar](Hillsfar.md) | 1989 | [None known](Hillsfar.md#9-cheats--exploits-no-trainer-needed) | Route table |
 | [Imperialism II](ImperialismII.md) | 1999 | [Developer hooks in the exe; no known way to enable](ImperialismII.md#9-cheats--exploits-no-trainer-needed) | — (random worlds) |
 | [Jumpman Lives!](JumpmanLives.md) | 1991 | [Tab ×4 trainer mode (21 lives); level-skip and save keys](JumpmanLives.md#9-cheats--exploits-no-trainer-needed) | — |
@@ -64,6 +65,7 @@ real game, those maps were left out rather than reproduced.
 | [Legend of Faerghail](LegendOfFaerghail.md) | 1990 | [Leftover debug keys with Scroll Lock + Insert on; `HOLLI` answers every riddle (both from code, not play-tested)](LegendOfFaerghail.md#9-cheats--exploits-no-trainer-needed) | Descriptions |
 | [Legend of Grimrock](LegendOfGrimrock1.md) | 2012 | [Developer console (`console = true` in `grimrock.cfg`)](LegendOfGrimrock1.md#9-cheats--exploits-no-trainer-needed) | Rune board; level notes |
 | [Lords of the Realm](LordsOfTheRealm.md) | 1994 | [None confirmed](LordsOfTheRealm.md#9-cheats--exploits-no-trainer-needed) | — |
+| [Magic Pockets](MagicPockets.md) | 1991 | [None on DOS (Amiga `SDD` cheat is absent from `POCKETS.EXE`)](MagicPockets.md#9-cheats--exploits-no-trainer-needed) | — |
 | [Might and Magic I](MightAndMagic1.md) | 1986 | [None](MightAndMagic1.md#9-cheats--exploits-no-trainer-needed) | 55 (every town, dungeon and outdoor area) |
 | [Mines of Titan](MinesOfTitan.md) | 1989 | [None known](MinesOfTitan.md#9-cheats--exploits-no-trainer-needed) | — (use the auto-map) |
 | [The Dungeons of Moria](Moria.md) | 1983 / 5.5.2 | [Wizard mode (Ctrl-W, `-w`); bars the character from the scoreboard](Moria.md#9-cheats--exploits-no-trainer-needed) | Town schematic (levels are random) |

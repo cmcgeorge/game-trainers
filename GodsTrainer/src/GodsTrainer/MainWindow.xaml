@@ -1,0 +1,351 @@
+<Window x:Class="GodsTrainer.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Gods: Into the Wonderful — Trainer" Height="820" Width="1080"
+        Icon="Assets/app.ico"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+        <Style TargetType="TextBox">
+            <Setter Property="Margin" Value="2"/>
+            <Setter Property="Padding" Value="2,1"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Margin" Value="2"/>
+            <Setter Property="Padding" Value="8,3"/>
+        </Style>
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="4,0,4,0"/>
+            <Setter Property="MinWidth" Value="190"/>
+        </Style>
+        <Style x:Key="SectionHeader" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Margin" Value="2,10,2,4"/>
+        </Style>
+        <Style x:Key="Mono" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Consolas, Courier New, monospace"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+    </Window.Resources>
+
+    <DockPanel>
+        <!-- Process Toolbar -->
+        <Border DockPanel.Dock="Top" Background="#EEE" Padding="6">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="Process:" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                <ComboBox Width="280" ItemsSource="{Binding Processes}" DisplayMemberPath="Display"
+                          SelectedItem="{Binding SelectedProcess}"/>
+                <Button Content="Refresh" Command="{Binding RefreshProcessesCommand}"/>
+                <Button Content="Attach" Command="{Binding AttachCommand}"/>
+                <Button Content="Detach" Command="{Binding DetachCommand}"/>
+                <Button Content="Locate game" Command="{Binding LocateCommand}"
+                        ToolTip="Finds Gods' unpacked DGROUP segment automatically."/>
+                <TextBlock Text="scanning…" VerticalAlignment="Center" Margin="8,0,0,0" Foreground="#666"
+                           Visibility="{Binding IsScanning, Converter={StaticResource BoolToVis}}"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Freeze & Quick-Action Bar -->
+        <Border DockPanel.Dock="Top" Background="#F6F6F6" Padding="6"
+                Visibility="{Binding HasGods, Converter={StaticResource BoolToVis}}">
+            <StackPanel Orientation="Horizontal" DataContext="{Binding Gods}">
+                <CheckBox Content="Freeze Health (24)" IsChecked="{Binding FreezeHealth}" VerticalAlignment="Center" Margin="4,0"
+                          ToolTip="Pins Health (0x0174) at 24/24 and AliveFlag (0x017C) at 1."/>
+                <CheckBox Content="Freeze Lives" IsChecked="{Binding FreezeLives}" VerticalAlignment="Center" Margin="4,0"
+                          ToolTip="Pins remaining Lives (0x0206) on every poll tick."/>
+                <CheckBox Content="Freeze Shield" IsChecked="{Binding FreezeShield}" VerticalAlignment="Center" Margin="4,0"
+                          ToolTip="Keeps the Shield Invulnerability Timer (0x014A) active continuously."/>
+                <CheckBox Content="Freeze Gold" IsChecked="{Binding FreezeGold}" VerticalAlignment="Center" Margin="4,0"
+                          ToolTip="Pins Gold (0x0176..0x0179) so Trader purchases never reduce wealth."/>
+                <Separator Style="{x:Null}" Width="12"/>
+                <Button Content="Full Heal &amp; Shield" Command="{Binding FullHealCommand}"/>
+                <Button Content="Max Gold (500K)" Command="{Binding MaxGoldCommand}"/>
+                <Button Content="Best Weapons" Command="{Binding EquipBestWeaponsCommand}"/>
+                <Button Content="Give 4 Keys" Command="{Binding GiveKeysCommand}"/>
+                <Button Content="Max Everything" Command="{Binding MaxEverythingCommand}"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Status Bar -->
+        <Border DockPanel.Dock="Bottom" Background="#EEE" Padding="6">
+            <TextBlock Text="{Binding Status}" TextWrapping="Wrap"/>
+        </Border>
+
+        <TabControl Margin="6">
+            <!-- ============================== LIVE TRAINER ============================== -->
+            <TabItem Header="Hercules &amp; Loadout">
+                <Grid>
+                    <TextBlock Margin="12" TextWrapping="Wrap" Foreground="#555">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Visible"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasGods}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                        Not attached to a running game yet.<LineBreak/><LineBreak/>
+                        1. Start <Run FontFamily="Consolas">GODS.EXE</Run> (which launches <Run FontFamily="Consolas">GAME.EXE</Run>) in DOSBox or DOSBox-X.<LineBreak/>
+                        2. Pick the DOSBox process in the toolbar above and click <Run FontWeight="Bold">Attach</Run>.<LineBreak/><LineBreak/>
+                        <Run FontWeight="Bold">How auto-locate works:</Run> <Run FontFamily="Consolas">GAME.EXE</Run> unpacks its EXEPACK image in memory and sets <Run FontFamily="Consolas">DS = load_seg + 0x0DF7</Run>. The trainer sweeps DOSBox memory for the main menu string table at <Run FontFamily="Consolas">DGROUP:0xEB64</Run>, verifies three corroborating literals across <Run FontFamily="Consolas">DGROUP</Run>, and binds directly to the live player state at <Run FontFamily="Consolas">DGROUP:0x000A..0x03AA</Run> and weapon slots at <Run FontFamily="Consolas">DGROUP:0xDCF6..0xDE1A</Run>.
+                    </TextBlock>
+
+                    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                  Visibility="{Binding HasGods, Converter={StaticResource BoolToVis}}">
+                        <StackPanel Margin="8" DataContext="{Binding Gods}">
+                            <TextBlock Text="{Binding LocateMethod}" Foreground="#666" TextWrapping="Wrap" Margin="0,0,0,4"/>
+
+                            <!-- Live Mirror -->
+                            <Border Background="#F2F6FA" BorderBrush="#CBD8E4" BorderThickness="1" Padding="8" Margin="0,4,0,8">
+                                <StackPanel>
+                                    <TextBlock Text="Live — what the game currently holds" FontWeight="Bold" Margin="0,0,0,4"/>
+                                    <TextBlock Text="{Binding LiveStatusLine}" Style="{StaticResource Mono}" TextWrapping="Wrap"/>
+                                    <TextBlock Text="{Binding LiveEquipmentLine}" Style="{StaticResource Mono}" TextWrapping="Wrap"/>
+                                    <TextBlock Text="{Binding LivePositionLine}" Style="{StaticResource Mono}" TextWrapping="Wrap"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                        <Button Content="Reload editor from game" Command="{Binding ReloadCommand}"/>
+                                        <Button Content="Save Checkpoint Here" Command="{Binding SetCheckpointHereCommand}"
+                                                ToolTip="Copies current Player X/Y into Respawn X/Y and Checkpoint X/Y."/>
+                                        <Button Content="Teleport to Respawn" Command="{Binding TeleportToRespawnCommand}"
+                                                ToolTip="Writes Respawn X/Y into Player X/Y."/>
+                                        <TextBlock VerticalAlignment="Center" Foreground="#666" Margin="8,0,0,0"
+                                                   Text="Editable boxes write immediately on change; click Reload to pull the latest live values."
+                                                   TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Left Column: Vitals, Wealth, Score & Position -->
+                                <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                                    <TextBlock Text="Vitals, Wealth &amp; BCD Score" Style="{StaticResource SectionHeader}"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="160"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition/><RowDefinition/><RowDefinition/>
+                                            <RowDefinition/><RowDefinition/><RowDefinition/>
+                                            <RowDefinition/>
+                                        </Grid.RowDefinitions>
+
+                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Health (0x0174, 0–24)" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox   Grid.Row="0" Grid.Column="1" Text="{Binding Health}"
+                                                   ToolTip="24 (0x18) is full health across all 3 heart bars."/>
+
+                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Lives (0x0206, 0–99)" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox   Grid.Row="1" Grid.Column="1" Text="{Binding Lives}"/>
+
+                                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Shield timer (0x014A, -1=off)" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox   Grid.Row="2" Grid.Column="1" Text="{Binding ShieldTimer}"
+                                                   ToolTip="-1 is inactive; positive values grant shield invulnerability."/>
+
+                                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Flash invuln timer (0x0154)" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox   Grid.Row="3" Grid.Column="1" Text="{Binding FlashTimer}"/>
+
+                                        <TextBlock Grid.Row="4" Grid.Column="0" Text="Gold / Wealth (0x0176, max 500K)" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox   Grid.Row="4" Grid.Column="1" Text="{Binding Gold}"
+                                                   ToolTip="32-bit integer capped at 500,000; spent in the Trader Shop."/>
+
+                                        <TextBlock Grid.Row="5" Grid.Column="0" Text="Score (0x03A7, 8-digit BCD)" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox   Grid.Row="5" Grid.Column="1" Text="{Binding Score}"
+                                                   ToolTip="4-byte packed BCD score (0..99,999,999) displayed at HUD row Y=5."/>
+
+                                        <TextBlock Grid.Row="6" Grid.Column="0" Text="Weapon firepower (0x019C)" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox   Grid.Row="6" Grid.Column="1" Text="{Binding Firepower}"/>
+                                    </Grid>
+
+                                    <TextBlock Text="Stage, Position &amp; Checkpoints (Pixels)" Style="{StaticResource SectionHeader}"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="160"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition/><RowDefinition/><RowDefinition/>
+                                            <RowDefinition/><RowDefinition/><RowDefinition/>
+                                            <RowDefinition/><RowDefinition/>
+                                        </Grid.RowDefinitions>
+
+                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Level number (0x0042, 1–4)" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox   Grid.Row="0" Grid.Column="1" Text="{Binding LevelNumber}"/>
+
+                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="World section (0x034F, 0–2)" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox   Grid.Row="1" Grid.Column="1" Text="{Binding WorldSubIndex}"/>
+
+                                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Player X (0x015C)" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox   Grid.Row="2" Grid.Column="1" Text="{Binding PlayerX}"/>
+
+                                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Player Y (0x015E)" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox   Grid.Row="3" Grid.Column="1" Text="{Binding PlayerY}"/>
+
+                                        <TextBlock Grid.Row="4" Grid.Column="0" Text="Respawn X (0x0150)" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox   Grid.Row="4" Grid.Column="1" Text="{Binding RespawnX}"/>
+
+                                        <TextBlock Grid.Row="5" Grid.Column="0" Text="Respawn Y (0x0152)" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox   Grid.Row="5" Grid.Column="1" Text="{Binding RespawnY}"/>
+
+                                        <TextBlock Grid.Row="6" Grid.Column="0" Text="Checkpoint X (0x013C)" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox   Grid.Row="6" Grid.Column="1" Text="{Binding CheckpointX}"/>
+
+                                        <TextBlock Grid.Row="7" Grid.Column="0" Text="Checkpoint Y (0x013E)" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox   Grid.Row="7" Grid.Column="1" Text="{Binding CheckpointY}"/>
+                                    </Grid>
+                                </StackPanel>
+
+                                <!-- Right Column: Equipped Weapons & Carried Inventory -->
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="Equipped Weapons (DGROUP:0xDCF6, 0xDD88, 0xDE1A)" Style="{StaticResource SectionHeader}"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="260"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition/><RowDefinition/><RowDefinition/>
+                                        </Grid.RowDefinitions>
+
+                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Weapon Slot 1 (0xDCF6)" Style="{StaticResource FieldLabel}"/>
+                                        <ComboBox  Grid.Row="0" Grid.Column="1" Margin="2"
+                                                   ItemsSource="{Binding WeaponOptions}"
+                                                   DisplayMemberPath="DisplayLabel"
+                                                   SelectedValuePath="Id"
+                                                   SelectedValue="{Binding WeaponSlot0}"/>
+
+                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Weapon Slot 2 (0xDD88)" Style="{StaticResource FieldLabel}"/>
+                                        <ComboBox  Grid.Row="1" Grid.Column="1" Margin="2"
+                                                   ItemsSource="{Binding WeaponOptions}"
+                                                   DisplayMemberPath="DisplayLabel"
+                                                   SelectedValuePath="Id"
+                                                   SelectedValue="{Binding WeaponSlot1}"/>
+
+                                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Weapon Slot 3 (0xDE1A)" Style="{StaticResource FieldLabel}"/>
+                                        <ComboBox  Grid.Row="2" Grid.Column="1" Margin="2"
+                                                   ItemsSource="{Binding WeaponOptions}"
+                                                   DisplayMemberPath="DisplayLabel"
+                                                   SelectedValuePath="Id"
+                                                   SelectedValue="{Binding WeaponSlot2}"/>
+                                    </Grid>
+
+                                    <TextBlock Text="Carried Pocket / Inventory Slots (DGROUP:0x0160..0x0166)" Style="{StaticResource SectionHeader}"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="260"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/>
+                                        </Grid.RowDefinitions>
+
+                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Carried Slot 1 (0x0160)" Style="{StaticResource FieldLabel}"/>
+                                        <ComboBox  Grid.Row="0" Grid.Column="1" Margin="2"
+                                                   ItemsSource="{Binding ObjectOptions}"
+                                                   DisplayMemberPath="DisplayLabel"
+                                                   SelectedValuePath="Id"
+                                                   SelectedValue="{Binding InventorySlot0}"/>
+
+                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Carried Slot 2 (0x0162)" Style="{StaticResource FieldLabel}"/>
+                                        <ComboBox  Grid.Row="1" Grid.Column="1" Margin="2"
+                                                   ItemsSource="{Binding ObjectOptions}"
+                                                   DisplayMemberPath="DisplayLabel"
+                                                   SelectedValuePath="Id"
+                                                   SelectedValue="{Binding InventorySlot1}"/>
+
+                                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Carried Slot 3 (0x0164)" Style="{StaticResource FieldLabel}"/>
+                                        <ComboBox  Grid.Row="2" Grid.Column="1" Margin="2"
+                                                   ItemsSource="{Binding ObjectOptions}"
+                                                   DisplayMemberPath="DisplayLabel"
+                                                   SelectedValuePath="Id"
+                                                   SelectedValue="{Binding InventorySlot2}"/>
+
+                                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Carried Slot 4 (0x0166)" Style="{StaticResource FieldLabel}"/>
+                                        <ComboBox  Grid.Row="3" Grid.Column="1" Margin="2"
+                                                   ItemsSource="{Binding ObjectOptions}"
+                                                   DisplayMemberPath="DisplayLabel"
+                                                   SelectedValuePath="Id"
+                                                   SelectedValue="{Binding InventorySlot3}"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </TabItem>
+
+            <!-- ============================== REFERENCE ============================== -->
+            <TabItem Header="Reference (Weapons, Objects &amp; Levels)" DataContext="{Binding Reference}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="8">
+                        <TextBlock Text="Weapons (WEAPONS.001 — DGROUP:0xE29C)" Style="{StaticResource SectionHeader}"/>
+                        <DataGrid ItemsSource="{Binding Weapons}" AutoGenerateColumns="False" IsReadOnly="True"
+                                  CanUserAddRows="False" Margin="0,0,0,8">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="45"/>
+                                <DataGridTextColumn Header="Weapon" Binding="{Binding Name}" Width="130"/>
+                                <DataGridTextColumn Header="Class / Subtitle" Binding="{Binding Subtitle}" Width="165"/>
+                                <DataGridTextColumn Header="Base Power" Binding="{Binding BasePower}" Width="85"/>
+                                <DataGridTextColumn Header="Beams" Binding="{Binding Beams}" Width="65"/>
+                                <DataGridTextColumn Header="Shop Price" Binding="{Binding Price, StringFormat=N0}" Width="90"/>
+                                <DataGridTextColumn Header="Notes" Binding="{Binding Notes}" Width="*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <TextBlock Text="Notable Objects, Potions, Treasures &amp; Keys (OBJECTS.001 — DGROUP:0x2A38)" Style="{StaticResource SectionHeader}"/>
+                        <DataGrid ItemsSource="{Binding Objects}" AutoGenerateColumns="False" IsReadOnly="True"
+                                  CanUserAddRows="False" MaxHeight="260" Margin="0,0,0,8">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="45"/>
+                                <DataGridTextColumn Header="Hex" Binding="{Binding Id, StringFormat=0x{0:X2}}" Width="55"/>
+                                <DataGridTextColumn Header="Item" Binding="{Binding Name}" Width="180"/>
+                                <DataGridTextColumn Header="Category" Binding="{Binding Category}" Width="110"/>
+                                <DataGridTextColumn Header="Value / Price" Binding="{Binding Price, StringFormat=N0}" Width="95"/>
+                                <DataGridTextColumn Header="Effect / Usage" Binding="{Binding Notes}" Width="*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <TextBlock Text="Levels &amp; Guardians" Style="{StaticResource SectionHeader}"/>
+                        <DataGrid ItemsSource="{Binding Levels}" AutoGenerateColumns="False" IsReadOnly="True"
+                                  CanUserAddRows="False" Margin="0,0,0,8">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="#" Binding="{Binding LevelNumber}" Width="35"/>
+                                <DataGridTextColumn Header="Level" Binding="{Binding Title}" Width="175"/>
+                                <DataGridTextColumn Header="Worlds" Binding="{Binding Worlds}" Width="190"/>
+                                <DataGridTextColumn Header="Guardian" Binding="{Binding Boss}" Width="165"/>
+                                <DataGridTextColumn Header="Summary" Binding="{Binding Summary}" Width="*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <TextBlock Text="Controls" Style="{StaticResource SectionHeader}"/>
+                        <DataGrid ItemsSource="{Binding Controls}" AutoGenerateColumns="False" IsReadOnly="True"
+                                  CanUserAddRows="False" Margin="0,0,0,8">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Input" Binding="{Binding Key}" Width="210"/>
+                                <DataGridTextColumn Header="Action" Binding="{Binding Action}" Width="*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <TextBlock Text="DOS Engine &amp; Reverse-Engineering Notes" Style="{StaticResource SectionHeader}"/>
+                        <ItemsControl ItemsSource="{Binding Notes}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="4,2"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>

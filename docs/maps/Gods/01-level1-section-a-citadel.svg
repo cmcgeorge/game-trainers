@@ -1,0 +1,2195 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 962" width="980" height="962">
+<rect width="980" height="962" fill="#11131a"/>
+<text x="490" y="28" fill="#f5e0dc" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="bold" text-anchor="middle">Gods — Level 1 Section A: The Citadel, Ramparts, Armoury, Treasure Room &amp; Crypt (Cols 0..42, Rows 6..63)</text>
+<text x="490" y="48" fill="#a6adc8" font-family="Segoe UI, Arial, sans-serif" font-size="12" text-anchor="middle">Decoded from CLEV1A.MAP (Planes A &amp; B + Section 2/4 Rules) and CALFILS.0A1 (Levers, Doors &amp; Trigger Zones)</text>
+<text x="70.0" y="67" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="middle">0</text>
+<line x1="60" y1="75" x2="60" y2="887" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="110.0" y="67" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="middle">2</text>
+<line x1="100" y1="75" x2="100" y2="887" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="150.0" y="67" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="middle">4</text>
+<line x1="140" y1="75" x2="140" y2="887" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="190.0" y="67" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="middle">6</text>
+<line x1="180" y1="75" x2="180" y2="887" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="230.0" y="67" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="middle">8</text>
+<line x1="220" y1="75" x2="220" y2="887" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="270.0" y="67" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="middle">10</text>
+<line x1="260" y1="75" x2="260" y2="887" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="310.0" y="67" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="middle">12</text>
+<line x1="300" y1="75" x2="300" y2="887" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="350.0" y="67" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="middle">14</text>
+<line x1="340" y1="75" x2="340" y2="887" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="390.0" y="67" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="middle">16</text>
+<line x1="380" y1="75" x2="380" y2="887" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="430.0" y="67" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="middle">18</text>
+<line x1="420" y1="75" x2="420" y2="887" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="470.0" y="67" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="middle">20</text>
+<line x1="460" y1="75" x2="460" y2="887" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="510.0" y="67" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="middle">22</text>
+<line x1="500" y1="75" x2="500" y2="887" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="550.0" y="67" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="middle">24</text>
+<line x1="540" y1="75" x2="540" y2="887" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="590.0" y="67" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="middle">26</text>
+<line x1="580" y1="75" x2="580" y2="887" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="630.0" y="67" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="middle">28</text>
+<line x1="620" y1="75" x2="620" y2="887" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="670.0" y="67" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="middle">30</text>
+<line x1="660" y1="75" x2="660" y2="887" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="710.0" y="67" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="middle">32</text>
+<line x1="700" y1="75" x2="700" y2="887" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="750.0" y="67" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="middle">34</text>
+<line x1="740" y1="75" x2="740" y2="887" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="790.0" y="67" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="middle">36</text>
+<line x1="780" y1="75" x2="780" y2="887" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="830.0" y="67" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="middle">38</text>
+<line x1="820" y1="75" x2="820" y2="887" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="870.0" y="67" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="middle">40</text>
+<line x1="860" y1="75" x2="860" y2="887" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="910.0" y="67" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="middle">42</text>
+<line x1="900" y1="75" x2="900" y2="887" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="52" y="85.0" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="end">6</text>
+<line x1="60" y1="75" x2="920" y2="75" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="52" y="155.0" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="end">11</text>
+<line x1="60" y1="145" x2="920" y2="145" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="52" y="225.0" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="end">16</text>
+<line x1="60" y1="215" x2="920" y2="215" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="52" y="295.0" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="end">21</text>
+<line x1="60" y1="285" x2="920" y2="285" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="52" y="365.0" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="end">26</text>
+<line x1="60" y1="355" x2="920" y2="355" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="52" y="435.0" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="end">31</text>
+<line x1="60" y1="425" x2="920" y2="425" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="52" y="505.0" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="end">36</text>
+<line x1="60" y1="495" x2="920" y2="495" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="52" y="575.0" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="end">41</text>
+<line x1="60" y1="565" x2="920" y2="565" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="52" y="645.0" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="end">46</text>
+<line x1="60" y1="635" x2="920" y2="635" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="52" y="715.0" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="end">51</text>
+<line x1="60" y1="705" x2="920" y2="705" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="52" y="785.0" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="end">56</text>
+<line x1="60" y1="775" x2="920" y2="775" stroke="#1e1e2e" stroke-width="0.5"/>
+<text x="52" y="855.0" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="end">61</text>
+<line x1="60" y1="845" x2="920" y2="845" stroke="#1e1e2e" stroke-width="0.5"/>
+<rect x="60" y="75" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="160" y="75" width="20" height="14" fill="#181825"/>
+<rect x="180" y="75" width="20" height="14" fill="#181825"/>
+<rect x="200" y="75" width="20" height="14" fill="#181825"/>
+<rect x="220" y="75" width="20" height="14" fill="#181825"/>
+<rect x="240" y="75" width="20" height="14" fill="#181825"/>
+<rect x="60" y="89" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="160" y="89" width="20" height="14" fill="#181825"/>
+<rect x="180" y="89" width="20" height="14" fill="#181825"/>
+<rect x="200" y="89" width="20" height="14" fill="#181825"/>
+<rect x="220" y="89" width="20" height="14" fill="#181825"/>
+<rect x="240" y="89" width="20" height="14" fill="#181825"/>
+<rect x="340" y="89" width="20" height="14" fill="#181825"/>
+<rect x="360" y="89" width="20" height="14" fill="#181825"/>
+<rect x="380" y="89" width="20" height="14" fill="#181825"/>
+<rect x="400" y="89" width="20" height="14" fill="#181825"/>
+<rect x="420" y="89" width="20" height="14" fill="#181825"/>
+<rect x="60" y="103" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="160" y="103" width="20" height="14" fill="#181825"/>
+<rect x="180" y="103" width="20" height="14" fill="#181825"/>
+<rect x="200" y="103" width="20" height="14" fill="#181825"/>
+<rect x="220" y="103" width="20" height="14" fill="#181825"/>
+<rect x="240" y="103" width="20" height="14" fill="#181825"/>
+<rect x="340" y="103" width="20" height="14" fill="#181825"/>
+<rect x="360" y="103" width="20" height="14" fill="#181825"/>
+<rect x="380" y="103" width="20" height="14" fill="#181825"/>
+<rect x="400" y="103" width="20" height="14" fill="#181825"/>
+<rect x="420" y="103" width="20" height="14" fill="#181825"/>
+<rect x="60" y="117" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="160" y="117" width="20" height="14" fill="#181825"/>
+<rect x="180" y="117" width="20" height="14" fill="#181825"/>
+<rect x="200" y="117" width="20" height="14" fill="#181825"/>
+<rect x="220" y="117" width="20" height="14" fill="#181825"/>
+<rect x="240" y="117" width="20" height="14" fill="#181825"/>
+<rect x="340" y="117" width="20" height="14" fill="#181825"/>
+<rect x="360" y="117" width="20" height="14" fill="#181825"/>
+<rect x="380" y="117" width="20" height="14" fill="#181825"/>
+<rect x="400" y="117" width="20" height="14" fill="#181825"/>
+<rect x="420" y="117" width="20" height="14" fill="#181825"/>
+<rect x="640" y="117" width="20" height="14" fill="#181825"/>
+<rect x="660" y="117" width="20" height="14" fill="#181825"/>
+<rect x="680" y="117" width="20" height="14" fill="#181825"/>
+<rect x="700" y="117" width="20" height="14" fill="#181825"/>
+<rect x="720" y="117" width="20" height="14" fill="#181825"/>
+<rect x="740" y="117" width="20" height="14" fill="#181825"/>
+<rect x="760" y="117" width="20" height="14" fill="#181825"/>
+<rect x="780" y="117" width="20" height="14" fill="#181825"/>
+<rect x="800" y="117" width="20" height="14" fill="#181825"/>
+<rect x="820" y="117" width="20" height="14" fill="#181825"/>
+<rect x="60" y="131" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="160" y="131" width="20" height="14" fill="#181825"/>
+<rect x="180" y="131" width="20" height="14" fill="#181825"/>
+<rect x="200" y="131" width="20" height="14" fill="#181825"/>
+<rect x="220" y="131" width="20" height="14" fill="#181825"/>
+<rect x="240" y="131" width="20" height="14" fill="#181825"/>
+<rect x="340" y="131" width="20" height="14" fill="#181825"/>
+<rect x="360" y="131" width="20" height="14" fill="#181825"/>
+<rect x="380" y="131" width="20" height="14" fill="#181825"/>
+<rect x="400" y="131" width="20" height="14" fill="#181825"/>
+<rect x="420" y="131" width="20" height="14" fill="#181825"/>
+<rect x="640" y="131" width="20" height="14" fill="#181825"/>
+<rect x="660" y="131" width="20" height="14" fill="#181825"/>
+<rect x="680" y="131" width="20" height="14" fill="#181825"/>
+<rect x="700" y="131" width="20" height="14" fill="#181825"/>
+<rect x="720" y="131" width="20" height="14" fill="#181825"/>
+<rect x="740" y="131" width="20" height="14" fill="#181825"/>
+<rect x="760" y="131" width="20" height="14" fill="#181825"/>
+<rect x="780" y="131" width="20" height="14" fill="#181825"/>
+<rect x="800" y="131" width="20" height="14" fill="#181825"/>
+<rect x="820" y="131" width="20" height="14" fill="#181825"/>
+<rect x="60" y="145" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="160" y="145" width="20" height="14" fill="#181825"/>
+<rect x="180" y="145" width="20" height="14" fill="#181825"/>
+<rect x="200" y="145" width="20" height="14" fill="#181825"/>
+<rect x="220" y="145" width="20" height="14" fill="#181825"/>
+<rect x="240" y="145" width="20" height="14" fill="#181825"/>
+<rect x="340" y="145" width="20" height="14" fill="#181825"/>
+<rect x="360" y="145" width="20" height="14" fill="#181825"/>
+<rect x="380" y="145" width="20" height="14" fill="#181825"/>
+<rect x="400" y="145" width="20" height="14" fill="#181825"/>
+<rect x="420" y="145" width="20" height="14" fill="#181825"/>
+<rect x="640" y="145" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="660" y="145" width="20" height="14" fill="#181825"/>
+<rect x="680" y="145" width="20" height="14" fill="#181825"/>
+<rect x="700" y="145" width="20" height="14" fill="#181825"/>
+<rect x="720" y="145" width="20" height="14" fill="#181825"/>
+<rect x="740" y="145" width="20" height="14" fill="#181825"/>
+<rect x="760" y="145" width="20" height="14" fill="#181825"/>
+<rect x="780" y="145" width="20" height="14" fill="#181825"/>
+<rect x="800" y="145" width="20" height="14" fill="#181825"/>
+<rect x="820" y="145" width="20" height="14" fill="#181825"/>
+<rect x="60" y="159" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="160" y="159" width="20" height="14" fill="#181825"/>
+<rect x="180" y="159" width="20" height="14" fill="#181825"/>
+<rect x="200" y="159" width="20" height="14" fill="#181825"/>
+<rect x="220" y="159" width="20" height="14" fill="#181825"/>
+<rect x="240" y="159" width="20" height="14" fill="#181825"/>
+<rect x="340" y="159" width="20" height="14" fill="#181825"/>
+<rect x="360" y="159" width="20" height="14" fill="#181825"/>
+<rect x="380" y="159" width="20" height="14" fill="#181825"/>
+<rect x="400" y="159" width="20" height="14" fill="#181825"/>
+<rect x="420" y="159" width="20" height="14" fill="#181825"/>
+<rect x="620" y="159" width="20" height="14" fill="#181825"/>
+<rect x="640" y="159" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="660" y="159" width="20" height="14" fill="#181825"/>
+<rect x="680" y="159" width="20" height="14" fill="#181825"/>
+<rect x="700" y="159" width="20" height="14" fill="#181825"/>
+<rect x="720" y="159" width="20" height="14" fill="#181825"/>
+<rect x="740" y="159" width="20" height="14" fill="#181825"/>
+<rect x="760" y="159" width="20" height="14" fill="#181825"/>
+<rect x="780" y="159" width="20" height="14" fill="#181825"/>
+<rect x="800" y="159" width="20" height="14" fill="#181825"/>
+<rect x="820" y="159" width="20" height="14" fill="#181825"/>
+<rect x="60" y="173" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="160" y="173" width="20" height="14" fill="#181825"/>
+<rect x="180" y="173" width="20" height="14" fill="#181825"/>
+<rect x="200" y="173" width="20" height="14" fill="#181825"/>
+<rect x="220" y="173" width="20" height="14" fill="#181825"/>
+<rect x="240" y="173" width="20" height="14" fill="#181825"/>
+<rect x="280" y="173" width="20" height="14" fill="#181825"/>
+<rect x="300" y="173" width="20" height="14" fill="#181825"/>
+<rect x="340" y="173" width="20" height="14" fill="#181825"/>
+<rect x="360" y="173" width="20" height="14" fill="#181825"/>
+<rect x="380" y="173" width="20" height="14" fill="#181825"/>
+<rect x="400" y="173" width="20" height="14" fill="#181825"/>
+<rect x="420" y="173" width="20" height="14" fill="#181825"/>
+<rect x="620" y="173" width="20" height="14" fill="#181825"/>
+<rect x="640" y="173" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="660" y="173" width="20" height="14" fill="#181825"/>
+<rect x="680" y="173" width="20" height="14" fill="#181825"/>
+<rect x="700" y="173" width="20" height="14" fill="#181825"/>
+<rect x="720" y="173" width="20" height="14" fill="#181825"/>
+<rect x="740" y="173" width="20" height="14" fill="#181825"/>
+<rect x="760" y="173" width="20" height="14" fill="#181825"/>
+<rect x="780" y="173" width="20" height="14" fill="#181825"/>
+<rect x="800" y="173" width="20" height="14" fill="#181825"/>
+<rect x="820" y="173" width="20" height="14" fill="#181825"/>
+<rect x="60" y="187" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="187" width="20" height="14" fill="#181825"/>
+<rect x="100" y="187" width="20" height="14" fill="#181825"/>
+<rect x="160" y="187" width="20" height="14" fill="#181825"/>
+<rect x="180" y="187" width="20" height="14" fill="#181825"/>
+<rect x="200" y="187" width="20" height="14" fill="#181825"/>
+<rect x="220" y="187" width="20" height="14" fill="#181825"/>
+<rect x="240" y="187" width="20" height="14" fill="#181825"/>
+<rect x="280" y="187" width="20" height="14" fill="#181825"/>
+<rect x="300" y="187" width="20" height="14" fill="#181825"/>
+<rect x="340" y="187" width="20" height="14" fill="#181825"/>
+<rect x="360" y="187" width="20" height="14" fill="#181825"/>
+<rect x="380" y="187" width="20" height="14" fill="#181825"/>
+<rect x="400" y="187" width="20" height="14" fill="#181825"/>
+<rect x="420" y="187" width="20" height="14" fill="#181825"/>
+<rect x="620" y="187" width="20" height="14" fill="#181825"/>
+<rect x="640" y="187" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="660" y="187" width="20" height="14" fill="#181825"/>
+<rect x="680" y="187" width="20" height="14" fill="#181825"/>
+<rect x="700" y="187" width="20" height="14" fill="#181825"/>
+<rect x="720" y="187" width="20" height="14" fill="#181825"/>
+<rect x="740" y="187" width="20" height="14" fill="#181825"/>
+<rect x="760" y="187" width="20" height="14" fill="#181825"/>
+<rect x="780" y="187" width="20" height="14" fill="#181825"/>
+<rect x="800" y="187" width="20" height="14" fill="#181825"/>
+<rect x="820" y="187" width="20" height="14" fill="#181825"/>
+<rect x="60" y="201" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="201" width="20" height="14" fill="#181825"/>
+<rect x="100" y="201" width="20" height="14" fill="#181825"/>
+<rect x="160" y="201" width="20" height="14" fill="#181825"/>
+<rect x="180" y="201" width="20" height="14" fill="#181825"/>
+<rect x="200" y="201" width="20" height="14" fill="#181825"/>
+<rect x="220" y="201" width="20" height="14" fill="#181825"/>
+<rect x="240" y="201" width="20" height="14" fill="#181825"/>
+<rect x="280" y="201" width="20" height="14" fill="#181825"/>
+<rect x="300" y="201" width="20" height="14" fill="#181825"/>
+<rect x="340" y="201" width="20" height="14" fill="#181825"/>
+<rect x="360" y="201" width="20" height="14" fill="#181825"/>
+<rect x="380" y="201" width="20" height="14" fill="#181825"/>
+<rect x="400" y="201" width="20" height="14" fill="#181825"/>
+<rect x="420" y="201" width="20" height="14" fill="#181825"/>
+<rect x="440" y="201" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #73 at Tile (19, 15)</title></rect>
+<rect x="540" y="201" width="20" height="14" fill="#181825"/>
+<rect x="560" y="201" width="20" height="14" fill="#181825"/>
+<rect x="580" y="201" width="20" height="14" fill="#181825"/>
+<rect x="620" y="201" width="20" height="14" fill="#181825"/>
+<rect x="640" y="201" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="660" y="201" width="20" height="14" fill="#181825"/>
+<rect x="680" y="201" width="20" height="14" fill="#181825"/>
+<rect x="700" y="201" width="20" height="14" fill="#181825"/>
+<rect x="720" y="201" width="20" height="14" fill="#181825"/>
+<rect x="740" y="201" width="20" height="14" fill="#181825"/>
+<rect x="760" y="201" width="20" height="14" fill="#181825"/>
+<rect x="780" y="201" width="20" height="14" fill="#181825"/>
+<rect x="800" y="201" width="20" height="14" fill="#181825"/>
+<rect x="820" y="201" width="20" height="14" fill="#181825"/>
+<rect x="60" y="215" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="215" width="20" height="14" fill="#181825"/>
+<rect x="100" y="215" width="20" height="14" fill="#181825"/>
+<rect x="160" y="215" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #60 at Tile (5, 16)</title></rect>
+<rect x="180" y="215" width="20" height="14" fill="#181825"/>
+<rect x="200" y="215" width="20" height="14" fill="#181825"/>
+<rect x="220" y="215" width="20" height="14" fill="#181825"/>
+<rect x="240" y="215" width="20" height="14" fill="#181825"/>
+<rect x="260" y="215" width="20" height="14" fill="#181825"/>
+<rect x="280" y="215" width="20" height="14" fill="#181825"/>
+<rect x="300" y="215" width="20" height="14" fill="#181825"/>
+<rect x="340" y="215" width="20" height="14" fill="#181825"/>
+<rect x="360" y="215" width="20" height="14" fill="#181825"/>
+<rect x="380" y="215" width="20" height="14" fill="#181825"/>
+<rect x="400" y="215" width="20" height="14" fill="#181825"/>
+<rect x="420" y="215" width="20" height="14" fill="#181825"/>
+<rect x="540" y="215" width="20" height="14" fill="#181825"/>
+<rect x="560" y="215" width="20" height="14" fill="#181825"/>
+<rect x="580" y="215" width="20" height="14" fill="#181825"/>
+<rect x="620" y="215" width="20" height="14" fill="#181825"/>
+<rect x="640" y="215" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="660" y="215" width="20" height="14" fill="#181825"/>
+<rect x="680" y="215" width="20" height="14" fill="#181825"/>
+<rect x="700" y="215" width="20" height="14" fill="#181825"/>
+<rect x="720" y="215" width="20" height="14" fill="#181825"/>
+<rect x="740" y="215" width="20" height="14" fill="#181825"/>
+<rect x="760" y="215" width="20" height="14" fill="#181825"/>
+<rect x="780" y="215" width="20" height="14" fill="#181825"/>
+<rect x="800" y="215" width="20" height="14" fill="#181825"/>
+<rect x="820" y="215" width="20" height="14" fill="#181825"/>
+<rect x="60" y="229" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="229" width="20" height="14" fill="#181825"/>
+<rect x="100" y="229" width="20" height="14" fill="#181825"/>
+<rect x="160" y="229" width="20" height="14" fill="#181825"/>
+<rect x="180" y="229" width="20" height="14" fill="#181825"/>
+<rect x="200" y="229" width="20" height="14" fill="#181825"/>
+<rect x="220" y="229" width="20" height="14" fill="#181825"/>
+<rect x="240" y="229" width="20" height="14" fill="#181825"/>
+<rect x="260" y="229" width="20" height="14" fill="#181825"/>
+<rect x="280" y="229" width="20" height="14" fill="#181825"/>
+<rect x="300" y="229" width="20" height="14" fill="#181825"/>
+<rect x="320" y="229" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #161 at Tile (13, 17)</title></rect>
+<rect x="340" y="229" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #90 at Tile (14, 17)</title></rect>
+<rect x="360" y="229" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #39 at Tile (15, 17)</title></rect>
+<rect x="380" y="229" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #63 at Tile (16, 17)</title></rect>
+<rect x="400" y="229" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #142 at Tile (17, 17)</title></rect>
+<rect x="420" y="229" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #143 at Tile (18, 17)</title></rect>
+<rect x="460" y="229" width="20" height="14" fill="#181825"/>
+<rect x="500" y="229" width="20" height="14" fill="#181825"/>
+<rect x="540" y="229" width="20" height="14" fill="#181825"/>
+<rect x="560" y="229" width="20" height="14" fill="#181825"/>
+<rect x="580" y="229" width="20" height="14" fill="#181825"/>
+<rect x="620" y="229" width="20" height="14" fill="#181825"/>
+<rect x="640" y="229" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="660" y="229" width="20" height="14" fill="#181825"/>
+<rect x="680" y="229" width="20" height="14" fill="#181825"/>
+<rect x="700" y="229" width="20" height="14" fill="#181825"/>
+<rect x="720" y="229" width="20" height="14" fill="#181825"/>
+<rect x="740" y="229" width="20" height="14" fill="#181825"/>
+<rect x="760" y="229" width="20" height="14" fill="#181825"/>
+<rect x="780" y="229" width="20" height="14" fill="#181825"/>
+<rect x="800" y="229" width="20" height="14" fill="#181825"/>
+<rect x="820" y="229" width="20" height="14" fill="#181825"/>
+<rect x="60" y="243" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="243" width="20" height="14" fill="#181825"/>
+<rect x="100" y="243" width="20" height="14" fill="#181825"/>
+<rect x="160" y="243" width="20" height="14" fill="#181825"/>
+<rect x="180" y="243" width="20" height="14" fill="#181825"/>
+<rect x="200" y="243" width="20" height="14" fill="#181825"/>
+<rect x="220" y="243" width="20" height="14" fill="#181825"/>
+<rect x="240" y="243" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #165 at Tile (9, 18)</title></rect>
+<rect x="260" y="243" width="20" height="14" fill="#181825"/>
+<rect x="280" y="243" width="20" height="14" fill="#181825"/>
+<rect x="300" y="243" width="20" height="14" fill="#181825"/>
+<rect x="320" y="243" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #135 at Tile (13, 18)</title></rect>
+<rect x="340" y="243" width="20" height="14" fill="#181825"/>
+<rect x="360" y="243" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #57 at Tile (15, 18)</title></rect>
+<rect x="380" y="243" width="20" height="14" fill="#181825"/>
+<rect x="400" y="243" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #92 at Tile (17, 18)</title></rect>
+<rect x="420" y="243" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #212 at Tile (18, 18)</title></rect>
+<rect x="460" y="243" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #65 at Tile (20, 18)</title></rect>
+<rect x="480" y="243" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #72 at Tile (21, 18)</title></rect>
+<rect x="500" y="243" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #66 at Tile (22, 18)</title></rect>
+<rect x="540" y="243" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #149 at Tile (24, 18)</title></rect>
+<rect x="560" y="243" width="20" height="14" fill="#181825"/>
+<rect x="580" y="243" width="20" height="14" fill="#181825"/>
+<rect x="600" y="243" width="20" height="14" fill="#181825"/>
+<rect x="620" y="243" width="20" height="14" fill="#181825"/>
+<rect x="640" y="243" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="660" y="243" width="20" height="14" fill="#181825"/>
+<rect x="680" y="243" width="20" height="14" fill="#181825"/>
+<rect x="700" y="243" width="20" height="14" fill="#181825"/>
+<rect x="720" y="243" width="20" height="14" fill="#181825"/>
+<rect x="740" y="243" width="20" height="14" fill="#181825"/>
+<rect x="760" y="243" width="20" height="14" fill="#181825"/>
+<rect x="780" y="243" width="20" height="14" fill="#181825"/>
+<rect x="800" y="243" width="20" height="14" fill="#181825"/>
+<rect x="820" y="243" width="20" height="14" fill="#181825"/>
+<rect x="60" y="257" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="257" width="20" height="14" fill="#181825"/>
+<rect x="100" y="257" width="20" height="14" fill="#181825"/>
+<rect x="140" y="257" width="20" height="14" fill="#181825"/>
+<rect x="160" y="257" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="180" y="257" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="200" y="257" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="220" y="257" width="20" height="14" fill="#181825"/>
+<rect x="240" y="257" width="20" height="14" fill="#181825"/>
+<rect x="260" y="257" width="20" height="14" fill="#181825"/>
+<rect x="280" y="257" width="20" height="14" fill="#181825"/>
+<rect x="300" y="257" width="20" height="14" fill="#181825"/>
+<rect x="340" y="257" width="20" height="14" fill="#181825"/>
+<rect x="360" y="257" width="20" height="14" fill="#181825"/>
+<rect x="380" y="257" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #117 at Tile (16, 19)</title></rect>
+<rect x="400" y="257" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #168 at Tile (17, 19)</title></rect>
+<rect x="420" y="257" width="20" height="14" fill="#181825"/>
+<rect x="460" y="257" width="20" height="14" fill="#181825"/>
+<rect x="480" y="257" width="20" height="14" fill="#181825"/>
+<rect x="500" y="257" width="20" height="14" fill="#181825"/>
+<rect x="520" y="257" width="20" height="14" fill="#181825"/>
+<rect x="540" y="257" width="20" height="14" fill="#181825"/>
+<rect x="560" y="257" width="20" height="14" fill="#181825"/>
+<rect x="580" y="257" width="20" height="14" fill="#181825"/>
+<rect x="600" y="257" width="20" height="14" fill="#181825"/>
+<rect x="620" y="257" width="20" height="14" fill="#181825"/>
+<rect x="640" y="257" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="660" y="257" width="20" height="14" fill="#181825"/>
+<rect x="680" y="257" width="20" height="14" fill="#181825"/>
+<rect x="700" y="257" width="20" height="14" fill="#181825"/>
+<rect x="720" y="257" width="20" height="14" fill="#181825"/>
+<rect x="740" y="257" width="20" height="14" fill="#181825"/>
+<rect x="760" y="257" width="20" height="14" fill="#181825"/>
+<rect x="780" y="257" width="20" height="14" fill="#181825"/>
+<rect x="800" y="257" width="20" height="14" fill="#181825"/>
+<rect x="820" y="257" width="20" height="14" fill="#181825"/>
+<rect x="60" y="271" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="271" width="20" height="14" fill="#181825"/>
+<rect x="100" y="271" width="20" height="14" fill="#181825"/>
+<rect x="120" y="271" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #80 at Tile (3, 20)</title></rect>
+<rect x="140" y="271" width="20" height="14" fill="#181825"/>
+<rect x="160" y="271" width="20" height="14" fill="#181825"/>
+<rect x="180" y="271" width="20" height="14" fill="#181825"/>
+<rect x="200" y="271" width="20" height="14" fill="#181825"/>
+<rect x="220" y="271" width="20" height="14" fill="#181825"/>
+<rect x="240" y="271" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #248 at Tile (9, 20)</title></rect>
+<rect x="260" y="271" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #191 at Tile (10, 20)</title></rect>
+<rect x="280" y="271" width="20" height="14" fill="#181825"/>
+<rect x="300" y="271" width="20" height="14" fill="#181825"/>
+<rect x="320" y="271" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="340" y="271" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="360" y="271" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="380" y="271" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="400" y="271" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="420" y="271" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="460" y="271" width="20" height="14" fill="#181825"/>
+<rect x="480" y="271" width="20" height="14" fill="#181825"/>
+<rect x="500" y="271" width="20" height="14" fill="#181825"/>
+<rect x="520" y="271" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #149 at Tile (23, 20)</title></rect>
+<rect x="540" y="271" width="20" height="14" fill="#181825"/>
+<rect x="560" y="271" width="20" height="14" fill="#181825"/>
+<rect x="580" y="271" width="20" height="14" fill="#181825"/>
+<rect x="600" y="271" width="20" height="14" fill="#181825"/>
+<rect x="620" y="271" width="20" height="14" fill="#181825"/>
+<rect x="640" y="271" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="660" y="271" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="680" y="271" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="700" y="271" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="720" y="271" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="740" y="271" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="760" y="271" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="780" y="271" width="20" height="14" fill="#181825"/>
+<rect x="800" y="271" width="20" height="14" fill="#181825"/>
+<rect x="820" y="271" width="20" height="14" fill="#181825"/>
+<rect x="60" y="285" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="285" width="20" height="14" fill="#181825"/>
+<rect x="100" y="285" width="20" height="14" fill="#181825"/>
+<rect x="120" y="285" width="20" height="14" fill="#181825"/>
+<rect x="140" y="285" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #67 at Tile (4, 21)</title></rect>
+<rect x="160" y="285" width="20" height="14" fill="#181825"/>
+<rect x="180" y="285" width="20" height="14" fill="#181825"/>
+<rect x="200" y="285" width="20" height="14" fill="#181825"/>
+<rect x="220" y="285" width="20" height="14" fill="#181825"/>
+<rect x="240" y="285" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="260" y="285" width="20" height="14" fill="#181825"/>
+<rect x="280" y="285" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="282" y1="292.0" x2="298" y2="292.0" stroke="#11111b" stroke-width="1"/>
+<rect x="300" y="285" width="20" height="14" fill="#181825"/>
+<rect x="320" y="285" width="20" height="14" fill="#181825"/>
+<rect x="340" y="285" width="20" height="14" fill="#181825"/>
+<rect x="360" y="285" width="20" height="14" fill="#181825"/>
+<rect x="380" y="285" width="20" height="14" fill="#181825"/>
+<rect x="400" y="285" width="20" height="14" fill="#181825"/>
+<rect x="420" y="285" width="20" height="14" fill="#181825"/>
+<rect x="460" y="285" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="480" y="285" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="500" y="285" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="520" y="285" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #154 at Tile (23, 21)</title></rect>
+<rect x="540" y="285" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #149 at Tile (24, 21)</title></rect>
+<rect x="560" y="285" width="20" height="14" fill="#181825"/>
+<rect x="580" y="285" width="20" height="14" fill="#181825"/>
+<rect x="600" y="285" width="20" height="14" fill="#181825"/>
+<rect x="620" y="285" width="20" height="14" fill="#181825"/>
+<rect x="640" y="285" width="20" height="14" fill="#181825"/>
+<rect x="660" y="285" width="20" height="14" fill="#181825"/>
+<rect x="680" y="285" width="20" height="14" fill="#181825"/>
+<rect x="700" y="285" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #180 at Tile (32, 21)</title></rect>
+<rect x="720" y="285" width="20" height="14" fill="#181825"/>
+<rect x="740" y="285" width="20" height="14" fill="#181825"/>
+<rect x="760" y="285" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="780" y="285" width="20" height="14" fill="#181825"/>
+<rect x="800" y="285" width="20" height="14" fill="#181825"/>
+<rect x="820" y="285" width="20" height="14" fill="#181825"/>
+<rect x="60" y="299" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="299" width="20" height="14" fill="#181825"/>
+<rect x="100" y="299" width="20" height="14" fill="#181825"/>
+<rect x="120" y="299" width="20" height="14" fill="#181825"/>
+<rect x="140" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #170 at Tile (4, 22)</title></rect>
+<rect x="160" y="299" width="20" height="14" fill="#181825"/>
+<rect x="180" y="299" width="20" height="14" fill="#181825"/>
+<rect x="200" y="299" width="20" height="14" fill="#181825"/>
+<rect x="220" y="299" width="20" height="14" fill="#181825"/>
+<rect x="240" y="299" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="260" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #248 at Tile (10, 22)</title></rect>
+<rect x="280" y="299" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="282" y1="306.0" x2="298" y2="306.0" stroke="#11111b" stroke-width="1"/>
+<rect x="300" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #191 at Tile (12, 22)</title></rect>
+<rect x="320" y="299" width="20" height="14" fill="#181825"/>
+<rect x="340" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #77 at Tile (14, 22)</title></rect>
+<rect x="360" y="299" width="20" height="14" fill="#181825"/>
+<rect x="380" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #78 at Tile (16, 22)</title></rect>
+<rect x="400" y="299" width="20" height="14" fill="#181825"/>
+<rect x="420" y="299" width="20" height="14" fill="#181825"/>
+<rect x="440" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #79 at Tile (19, 22)</title></rect>
+<rect x="460" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #149 at Tile (20, 22)</title></rect>
+<rect x="480" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #154 at Tile (21, 22)</title></rect>
+<rect x="500" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #154 at Tile (22, 22)</title></rect>
+<rect x="520" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #253 at Tile (23, 22)</title></rect>
+<rect x="540" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #132 at Tile (24, 22)</title></rect>
+<rect x="560" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #193 at Tile (25, 22)</title></rect>
+<rect x="580" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #203 at Tile (26, 22)</title></rect>
+<rect x="600" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #97 at Tile (27, 22)</title></rect>
+<rect x="620" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #189 at Tile (28, 22)</title></rect>
+<rect x="640" y="299" width="20" height="14" fill="#181825"/>
+<rect x="660" y="299" width="20" height="14" fill="#181825"/>
+<rect x="680" y="299" width="20" height="14" fill="#181825"/>
+<rect x="700" y="299" width="20" height="14" fill="#181825"/>
+<rect x="720" y="299" width="20" height="14" fill="#181825"/>
+<rect x="740" y="299" width="20" height="14" fill="#181825"/>
+<rect x="760" y="299" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="780" y="299" width="20" height="14" fill="#181825"/>
+<rect x="800" y="299" width="20" height="14" fill="#181825"/>
+<rect x="820" y="299" width="20" height="14" fill="#181825"/>
+<rect x="60" y="313" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="313" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="100" y="313" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="120" y="313" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="140" y="313" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="160" y="313" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="180" y="313" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="200" y="313" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="220" y="313" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="240" y="313" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="260" y="313" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="280" y="313" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="282" y1="320.0" x2="298" y2="320.0" stroke="#11111b" stroke-width="1"/>
+<rect x="300" y="313" width="20" height="14" fill="#181825"/>
+<rect x="320" y="313" width="20" height="14" fill="#181825"/>
+<rect x="340" y="313" width="20" height="14" fill="#181825"/>
+<rect x="360" y="313" width="20" height="14" fill="#181825"/>
+<rect x="380" y="313" width="20" height="14" fill="#181825"/>
+<rect x="400" y="313" width="20" height="14" fill="#181825"/>
+<rect x="420" y="313" width="20" height="14" fill="#181825"/>
+<rect x="440" y="313" width="20" height="14" fill="#181825"/>
+<rect x="460" y="313" width="20" height="14" fill="#181825"/>
+<rect x="480" y="313" width="20" height="14" fill="#181825"/>
+<rect x="500" y="313" width="20" height="14" fill="#181825"/>
+<rect x="520" y="313" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #99 at Tile (23, 23)</title></rect>
+<rect x="540" y="313" width="20" height="14" fill="#181825"/>
+<rect x="560" y="313" width="20" height="14" fill="#181825"/>
+<rect x="580" y="313" width="20" height="14" fill="#181825"/>
+<rect x="600" y="313" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #169 at Tile (27, 23)</title></rect>
+<rect x="620" y="313" width="20" height="14" fill="#181825"/>
+<rect x="640" y="313" width="20" height="14" fill="#181825"/>
+<rect x="660" y="313" width="20" height="14" fill="#181825"/>
+<rect x="680" y="313" width="20" height="14" fill="#181825"/>
+<rect x="700" y="313" width="20" height="14" fill="#181825"/>
+<rect x="720" y="313" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="722" y1="320.0" x2="738" y2="320.0" stroke="#11111b" stroke-width="1"/>
+<rect x="740" y="313" width="20" height="14" fill="#181825"/>
+<rect x="760" y="313" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="780" y="313" width="20" height="14" fill="#181825"/>
+<rect x="800" y="313" width="20" height="14" fill="#181825"/>
+<rect x="820" y="313" width="20" height="14" fill="#181825"/>
+<rect x="60" y="327" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="327" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="100" y="327" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="120" y="327" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="140" y="327" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="160" y="327" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="180" y="327" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="200" y="327" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="220" y="327" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="240" y="327" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="260" y="327" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="280" y="327" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="282" y1="334.0" x2="298" y2="334.0" stroke="#11111b" stroke-width="1"/>
+<rect x="300" y="327" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #248 at Tile (12, 24)</title></rect>
+<rect x="320" y="327" width="20" height="14" fill="#181825"/>
+<rect x="340" y="327" width="20" height="14" fill="#181825"/>
+<rect x="360" y="327" width="20" height="14" fill="#181825"/>
+<rect x="380" y="327" width="20" height="14" fill="#181825"/>
+<rect x="400" y="327" width="20" height="14" fill="#181825"/>
+<rect x="420" y="327" width="20" height="14" fill="#181825"/>
+<rect x="440" y="327" width="20" height="14" fill="#181825"/>
+<rect x="460" y="327" width="20" height="14" fill="#181825"/>
+<rect x="480" y="327" width="20" height="14" fill="#181825"/>
+<rect x="500" y="327" width="20" height="14" fill="#181825"/>
+<rect x="520" y="327" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #206 at Tile (23, 24)</title></rect>
+<rect x="540" y="327" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #149 at Tile (24, 24)</title></rect>
+<rect x="560" y="327" width="20" height="14" fill="#181825"/>
+<rect x="580" y="327" width="20" height="14" fill="#181825"/>
+<rect x="600" y="327" width="20" height="14" fill="#181825"/>
+<rect x="620" y="327" width="20" height="14" fill="#181825"/>
+<rect x="640" y="327" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="660" y="327" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="680" y="327" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="700" y="327" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="720" y="327" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="722" y1="334.0" x2="738" y2="334.0" stroke="#11111b" stroke-width="1"/>
+<rect x="740" y="327" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="760" y="327" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="780" y="327" width="20" height="14" fill="#181825"/>
+<rect x="800" y="327" width="20" height="14" fill="#181825"/>
+<rect x="820" y="327" width="20" height="14" fill="#181825"/>
+<rect x="60" y="341" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="341" width="20" height="14" fill="#181825"/>
+<rect x="100" y="341" width="20" height="14" fill="#181825"/>
+<rect x="120" y="341" width="20" height="14" fill="#181825"/>
+<rect x="140" y="341" width="20" height="14" fill="#181825"/>
+<rect x="160" y="341" width="20" height="14" fill="#181825"/>
+<rect x="180" y="341" width="20" height="14" fill="#181825"/>
+<rect x="200" y="341" width="20" height="14" fill="#181825"/>
+<rect x="220" y="341" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="240" y="341" width="20" height="14" fill="#181825"/>
+<rect x="260" y="341" width="20" height="14" fill="#181825"/>
+<rect x="280" y="341" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="282" y1="348.0" x2="298" y2="348.0" stroke="#11111b" stroke-width="1"/>
+<rect x="300" y="341" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="320" y="341" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="340" y="341" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="360" y="341" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="380" y="341" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="400" y="341" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="420" y="341" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="440" y="341" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="460" y="341" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="480" y="341" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="500" y="341" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="520" y="341" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="540" y="341" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="560" y="341" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="580" y="341" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="600" y="341" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="620" y="341" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="640" y="341" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="660" y="341" width="20" height="14" fill="#181825"/>
+<rect x="680" y="341" width="20" height="14" fill="#181825"/>
+<rect x="700" y="341" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="720" y="341" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="722" y1="348.0" x2="738" y2="348.0" stroke="#11111b" stroke-width="1"/>
+<rect x="740" y="341" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="760" y="341" width="20" height="14" fill="#181825"/>
+<rect x="780" y="341" width="20" height="14" fill="#181825"/>
+<rect x="800" y="341" width="20" height="14" fill="#181825"/>
+<rect x="820" y="341" width="20" height="14" fill="#181825"/>
+<rect x="60" y="355" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="355" width="20" height="14" fill="#181825"/>
+<rect x="100" y="355" width="20" height="14" fill="#181825"/>
+<rect x="120" y="355" width="20" height="14" fill="#181825"/>
+<rect x="140" y="355" width="20" height="14" fill="#181825"/>
+<rect x="160" y="355" width="20" height="14" fill="#181825"/>
+<rect x="180" y="355" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #194 at Tile (6, 26)</title></rect>
+<rect x="200" y="355" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #50 at Tile (7, 26)</title></rect>
+<rect x="220" y="355" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="240" y="355" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #253 at Tile (9, 26)</title></rect>
+<rect x="260" y="355" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #243 at Tile (10, 26)</title></rect>
+<rect x="280" y="355" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="282" y1="362.0" x2="298" y2="362.0" stroke="#11111b" stroke-width="1"/>
+<rect x="300" y="355" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="320" y="355" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="340" y="355" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="360" y="355" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="380" y="355" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="400" y="355" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="420" y="355" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="440" y="355" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="460" y="355" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="480" y="355" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="500" y="355" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="520" y="355" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="540" y="355" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="560" y="355" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="580" y="355" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="600" y="355" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="620" y="355" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="640" y="355" width="20" height="14" fill="#181825"/>
+<rect x="660" y="355" width="20" height="14" fill="#181825"/>
+<rect x="680" y="355" width="20" height="14" fill="#181825"/>
+<rect x="700" y="355" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="720" y="355" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="722" y1="362.0" x2="738" y2="362.0" stroke="#11111b" stroke-width="1"/>
+<rect x="740" y="355" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="760" y="355" width="20" height="14" fill="#181825"/>
+<rect x="780" y="355" width="20" height="14" fill="#181825"/>
+<rect x="800" y="355" width="20" height="14" fill="#181825"/>
+<rect x="820" y="355" width="20" height="14" fill="#181825"/>
+<rect x="60" y="369" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="369" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #81 at Tile (1, 27)</title></rect>
+<rect x="100" y="369" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #81 at Tile (2, 27)</title></rect>
+<rect x="120" y="369" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="122" y1="376.0" x2="138" y2="376.0" stroke="#11111b" stroke-width="1"/>
+<rect x="140" y="369" width="20" height="14" fill="#181825"/>
+<rect x="160" y="369" width="20" height="14" fill="#181825"/>
+<rect x="180" y="369" width="20" height="14" fill="#181825"/>
+<rect x="200" y="369" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #22 at Tile (7, 27)</title></rect>
+<rect x="220" y="369" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="240" y="369" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #218 at Tile (9, 27)</title></rect>
+<rect x="260" y="369" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #245 at Tile (10, 27)</title></rect>
+<rect x="280" y="369" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="282" y1="376.0" x2="298" y2="376.0" stroke="#11111b" stroke-width="1"/>
+<rect x="300" y="369" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="320" y="369" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="340" y="369" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="360" y="369" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="380" y="369" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="400" y="369" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="420" y="369" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="440" y="369" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="460" y="369" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="480" y="369" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="500" y="369" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="520" y="369" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="540" y="369" width="20" height="14" fill="#181825"/>
+<rect x="560" y="369" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="580" y="369" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="600" y="369" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="620" y="369" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="640" y="369" width="20" height="14" fill="#181825"/>
+<rect x="660" y="369" width="20" height="14" fill="#181825"/>
+<rect x="680" y="369" width="20" height="14" fill="#181825"/>
+<rect x="700" y="369" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="720" y="369" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="722" y1="376.0" x2="738" y2="376.0" stroke="#11111b" stroke-width="1"/>
+<rect x="740" y="369" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="760" y="369" width="20" height="14" fill="#181825"/>
+<rect x="780" y="369" width="20" height="14" fill="#181825"/>
+<rect x="800" y="369" width="20" height="14" fill="#181825"/>
+<rect x="820" y="369" width="20" height="14" fill="#181825"/>
+<rect x="60" y="383" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="383" width="20" height="14" fill="#181825"/>
+<rect x="100" y="383" width="20" height="14" fill="#181825"/>
+<rect x="120" y="383" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="122" y1="390.0" x2="138" y2="390.0" stroke="#11111b" stroke-width="1"/>
+<rect x="140" y="383" width="20" height="14" fill="#181825"/>
+<rect x="160" y="383" width="20" height="14" fill="#181825"/>
+<rect x="180" y="383" width="20" height="14" fill="#181825"/>
+<rect x="200" y="383" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #112 at Tile (7, 28)</title></rect>
+<rect x="220" y="383" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="240" y="383" width="20" height="14" fill="#181825"/>
+<rect x="260" y="383" width="20" height="14" fill="#181825"/>
+<rect x="280" y="383" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="282" y1="390.0" x2="298" y2="390.0" stroke="#11111b" stroke-width="1"/>
+<rect x="300" y="383" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="320" y="383" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="340" y="383" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="360" y="383" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="380" y="383" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="400" y="383" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="420" y="383" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="440" y="383" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="460" y="383" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="480" y="383" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="500" y="383" width="20" height="14" fill="#181825"/>
+<rect x="520" y="383" width="20" height="14" fill="#181825"/>
+<rect x="540" y="383" width="20" height="14" fill="#181825"/>
+<rect x="560" y="383" width="20" height="14" fill="#181825"/>
+<rect x="580" y="383" width="20" height="14" fill="#181825"/>
+<rect x="600" y="383" width="20" height="14" fill="#181825"/>
+<rect x="620" y="383" width="20" height="14" fill="#181825"/>
+<rect x="640" y="383" width="20" height="14" fill="#181825"/>
+<rect x="660" y="383" width="20" height="14" fill="#181825"/>
+<rect x="680" y="383" width="20" height="14" fill="#181825"/>
+<rect x="700" y="383" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="720" y="383" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="722" y1="390.0" x2="738" y2="390.0" stroke="#11111b" stroke-width="1"/>
+<rect x="740" y="383" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="760" y="383" width="20" height="14" fill="#181825"/>
+<rect x="780" y="383" width="20" height="14" fill="#181825"/>
+<rect x="800" y="383" width="20" height="14" fill="#181825"/>
+<rect x="820" y="383" width="20" height="14" fill="#181825"/>
+<rect x="60" y="397" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="397" width="20" height="14" fill="#181825"/>
+<rect x="100" y="397" width="20" height="14" fill="#181825"/>
+<rect x="120" y="397" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="122" y1="404.0" x2="138" y2="404.0" stroke="#11111b" stroke-width="1"/>
+<rect x="140" y="397" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="160" y="397" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="180" y="397" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="200" y="397" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="220" y="397" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="240" y="397" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="260" y="397" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="280" y="397" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="300" y="397" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="320" y="397" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="340" y="397" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="360" y="397" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="380" y="397" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="400" y="397" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="420" y="397" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="440" y="397" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="460" y="397" width="20" height="14" fill="#181825"/>
+<rect x="480" y="397" width="20" height="14" fill="#181825"/>
+<rect x="500" y="397" width="20" height="14" fill="#181825"/>
+<rect x="520" y="397" width="20" height="14" fill="#181825"/>
+<rect x="540" y="397" width="20" height="14" fill="#181825"/>
+<rect x="560" y="397" width="20" height="14" fill="#181825"/>
+<rect x="580" y="397" width="20" height="14" fill="#181825"/>
+<rect x="600" y="397" width="20" height="14" fill="#181825"/>
+<rect x="620" y="397" width="20" height="14" fill="#181825"/>
+<rect x="640" y="397" width="20" height="14" fill="#181825"/>
+<rect x="660" y="397" width="20" height="14" fill="#181825"/>
+<rect x="680" y="397" width="20" height="14" fill="#181825"/>
+<rect x="700" y="397" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="720" y="397" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="722" y1="404.0" x2="738" y2="404.0" stroke="#11111b" stroke-width="1"/>
+<rect x="740" y="397" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="760" y="397" width="20" height="14" fill="#181825"/>
+<rect x="780" y="397" width="20" height="14" fill="#181825"/>
+<rect x="800" y="397" width="20" height="14" fill="#181825"/>
+<rect x="820" y="397" width="20" height="14" fill="#181825"/>
+<rect x="60" y="411" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="411" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="82" y1="418.0" x2="98" y2="418.0" stroke="#11111b" stroke-width="1"/>
+<rect x="100" y="411" width="20" height="14" fill="#181825"/>
+<rect x="120" y="411" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="122" y1="418.0" x2="138" y2="418.0" stroke="#11111b" stroke-width="1"/>
+<rect x="140" y="411" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="160" y="411" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="180" y="411" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="200" y="411" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="220" y="411" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="240" y="411" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="260" y="411" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="280" y="411" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="300" y="411" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="320" y="411" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="340" y="411" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="360" y="411" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="380" y="411" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="400" y="411" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="420" y="411" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="440" y="411" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="460" y="411" width="20" height="14" fill="#181825"/>
+<rect x="480" y="411" width="20" height="14" fill="#181825"/>
+<rect x="500" y="411" width="20" height="14" fill="#181825"/>
+<rect x="520" y="411" width="20" height="14" fill="#181825"/>
+<rect x="540" y="411" width="20" height="14" fill="#181825"/>
+<rect x="560" y="411" width="20" height="14" fill="#181825"/>
+<rect x="580" y="411" width="20" height="14" fill="#181825"/>
+<rect x="600" y="411" width="20" height="14" fill="#181825"/>
+<rect x="620" y="411" width="20" height="14" fill="#181825"/>
+<rect x="640" y="411" width="20" height="14" fill="#181825"/>
+<rect x="660" y="411" width="20" height="14" fill="#181825"/>
+<rect x="680" y="411" width="20" height="14" fill="#181825"/>
+<rect x="700" y="411" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="720" y="411" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="722" y1="418.0" x2="738" y2="418.0" stroke="#11111b" stroke-width="1"/>
+<rect x="740" y="411" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="760" y="411" width="20" height="14" fill="#181825"/>
+<rect x="780" y="411" width="20" height="14" fill="#181825"/>
+<rect x="800" y="411" width="20" height="14" fill="#181825"/>
+<rect x="820" y="411" width="20" height="14" fill="#181825"/>
+<rect x="60" y="425" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="425" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="82" y1="432.0" x2="98" y2="432.0" stroke="#11111b" stroke-width="1"/>
+<rect x="100" y="425" width="20" height="14" fill="#181825"/>
+<rect x="120" y="425" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="122" y1="432.0" x2="138" y2="432.0" stroke="#11111b" stroke-width="1"/>
+<rect x="140" y="425" width="20" height="14" fill="#181825"/>
+<rect x="160" y="425" width="20" height="14" fill="#181825"/>
+<rect x="180" y="425" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="200" y="425" width="20" height="14" fill="#181825"/>
+<rect x="220" y="425" width="20" height="14" fill="#181825"/>
+<rect x="240" y="425" width="20" height="14" fill="#181825"/>
+<rect x="260" y="425" width="20" height="14" fill="#181825"/>
+<rect x="280" y="425" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="300" y="425" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="320" y="425" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="340" y="425" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="360" y="425" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="380" y="425" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="400" y="425" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="420" y="425" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="440" y="425" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="460" y="425" width="20" height="14" fill="#181825"/>
+<rect x="480" y="425" width="20" height="14" fill="#181825"/>
+<rect x="500" y="425" width="20" height="14" fill="#181825"/>
+<rect x="520" y="425" width="20" height="14" fill="#181825"/>
+<rect x="540" y="425" width="20" height="14" fill="#181825"/>
+<rect x="560" y="425" width="20" height="14" fill="#181825"/>
+<rect x="580" y="425" width="20" height="14" fill="#181825"/>
+<rect x="600" y="425" width="20" height="14" fill="#181825"/>
+<rect x="620" y="425" width="20" height="14" fill="#181825"/>
+<rect x="640" y="425" width="20" height="14" fill="#181825"/>
+<rect x="660" y="425" width="20" height="14" fill="#181825"/>
+<rect x="680" y="425" width="20" height="14" fill="#181825"/>
+<rect x="700" y="425" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="720" y="425" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="722" y1="432.0" x2="738" y2="432.0" stroke="#11111b" stroke-width="1"/>
+<rect x="740" y="425" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="760" y="425" width="20" height="14" fill="#181825"/>
+<rect x="780" y="425" width="20" height="14" fill="#181825"/>
+<rect x="800" y="425" width="20" height="14" fill="#181825"/>
+<rect x="820" y="425" width="20" height="14" fill="#181825"/>
+<rect x="60" y="439" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="439" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="82" y1="446.0" x2="98" y2="446.0" stroke="#11111b" stroke-width="1"/>
+<rect x="100" y="439" width="20" height="14" fill="#181825"/>
+<rect x="120" y="439" width="20" height="14" fill="#181825"/>
+<rect x="140" y="439" width="20" height="14" fill="#181825"/>
+<rect x="160" y="439" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #49 at Tile (5, 32)</title></rect>
+<rect x="180" y="439" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="200" y="439" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #172 at Tile (7, 32)</title></rect>
+<rect x="220" y="439" width="20" height="14" fill="#181825"/>
+<rect x="240" y="439" width="20" height="14" fill="#181825"/>
+<rect x="260" y="439" width="20" height="14" fill="#181825"/>
+<rect x="280" y="439" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="300" y="439" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="320" y="439" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="340" y="439" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="360" y="439" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="380" y="439" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="400" y="439" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="420" y="439" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="440" y="439" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="460" y="439" width="20" height="14" fill="#181825"/>
+<rect x="480" y="439" width="20" height="14" fill="#181825"/>
+<rect x="500" y="439" width="20" height="14" fill="#181825"/>
+<rect x="520" y="439" width="20" height="14" fill="#181825"/>
+<rect x="540" y="439" width="20" height="14" fill="#181825"/>
+<rect x="560" y="439" width="20" height="14" fill="#181825"/>
+<rect x="580" y="439" width="20" height="14" fill="#181825"/>
+<rect x="600" y="439" width="20" height="14" fill="#181825"/>
+<rect x="620" y="439" width="20" height="14" fill="#181825"/>
+<rect x="640" y="439" width="20" height="14" fill="#181825"/>
+<rect x="660" y="439" width="20" height="14" fill="#181825"/>
+<rect x="680" y="439" width="20" height="14" fill="#181825"/>
+<rect x="700" y="439" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="720" y="439" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="722" y1="446.0" x2="738" y2="446.0" stroke="#11111b" stroke-width="1"/>
+<rect x="740" y="439" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="760" y="439" width="20" height="14" fill="#181825"/>
+<rect x="780" y="439" width="20" height="14" fill="#181825"/>
+<rect x="800" y="439" width="20" height="14" fill="#181825"/>
+<rect x="820" y="439" width="20" height="14" fill="#181825"/>
+<rect x="60" y="453" width="20" height="14" fill="#181825"/>
+<rect x="80" y="453" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="82" y1="460.0" x2="98" y2="460.0" stroke="#11111b" stroke-width="1"/>
+<rect x="100" y="453" width="20" height="14" fill="#181825"/>
+<rect x="120" y="453" width="20" height="14" fill="#181825"/>
+<rect x="140" y="453" width="20" height="14" fill="#181825"/>
+<rect x="160" y="453" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #167 at Tile (5, 33)</title></rect>
+<rect x="180" y="453" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="200" y="453" width="20" height="14" fill="#181825"/>
+<rect x="220" y="453" width="20" height="14" fill="#181825"/>
+<rect x="240" y="453" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #55 at Tile (9, 33)</title></rect>
+<rect x="260" y="453" width="20" height="14" fill="#181825"/>
+<rect x="280" y="453" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="300" y="453" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="320" y="453" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="340" y="453" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="360" y="453" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="380" y="453" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="400" y="453" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="420" y="453" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="440" y="453" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="460" y="453" width="20" height="14" fill="#181825"/>
+<rect x="480" y="453" width="20" height="14" fill="#181825"/>
+<rect x="500" y="453" width="20" height="14" fill="#181825"/>
+<rect x="520" y="453" width="20" height="14" fill="#181825"/>
+<rect x="540" y="453" width="20" height="14" fill="#181825"/>
+<rect x="560" y="453" width="20" height="14" fill="#181825"/>
+<rect x="580" y="453" width="20" height="14" fill="#181825"/>
+<rect x="600" y="453" width="20" height="14" fill="#181825"/>
+<rect x="620" y="453" width="20" height="14" fill="#181825"/>
+<rect x="640" y="453" width="20" height="14" fill="#181825"/>
+<rect x="660" y="453" width="20" height="14" fill="#181825"/>
+<rect x="680" y="453" width="20" height="14" fill="#181825"/>
+<rect x="700" y="453" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="720" y="453" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="722" y1="460.0" x2="738" y2="460.0" stroke="#11111b" stroke-width="1"/>
+<rect x="740" y="453" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="760" y="453" width="20" height="14" fill="#181825"/>
+<rect x="780" y="453" width="20" height="14" fill="#181825"/>
+<rect x="800" y="453" width="20" height="14" fill="#181825"/>
+<rect x="820" y="453" width="20" height="14" fill="#181825"/>
+<rect x="60" y="467" width="20" height="14" fill="#181825"/>
+<rect x="80" y="467" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="82" y1="474.0" x2="98" y2="474.0" stroke="#11111b" stroke-width="1"/>
+<rect x="100" y="467" width="20" height="14" fill="#181825"/>
+<rect x="120" y="467" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="140" y="467" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="160" y="467" width="20" height="14" fill="#181825"/>
+<rect x="180" y="467" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="200" y="467" width="20" height="14" fill="#181825"/>
+<rect x="220" y="467" width="20" height="14" fill="#181825"/>
+<rect x="240" y="467" width="20" height="14" fill="#181825"/>
+<rect x="260" y="467" width="20" height="14" fill="#181825"/>
+<rect x="280" y="467" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="300" y="467" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="320" y="467" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="340" y="467" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="360" y="467" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="380" y="467" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="400" y="467" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="420" y="467" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="440" y="467" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="460" y="467" width="20" height="14" fill="#181825"/>
+<rect x="480" y="467" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="500" y="467" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="520" y="467" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="540" y="467" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="560" y="467" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="580" y="467" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="600" y="467" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="620" y="467" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="640" y="467" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="660" y="467" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="680" y="467" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="700" y="467" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="720" y="467" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="722" y1="474.0" x2="738" y2="474.0" stroke="#11111b" stroke-width="1"/>
+<rect x="740" y="467" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="760" y="467" width="20" height="14" fill="#181825"/>
+<rect x="780" y="467" width="20" height="14" fill="#181825"/>
+<rect x="800" y="467" width="20" height="14" fill="#181825"/>
+<rect x="820" y="467" width="20" height="14" fill="#181825"/>
+<rect x="60" y="481" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="481" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="82" y1="488.0" x2="98" y2="488.0" stroke="#11111b" stroke-width="1"/>
+<rect x="100" y="481" width="20" height="14" fill="#181825"/>
+<rect x="120" y="481" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="140" y="481" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="160" y="481" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="180" y="481" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="200" y="481" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="220" y="481" width="20" height="14" fill="#181825"/>
+<rect x="240" y="481" width="20" height="14" fill="#181825"/>
+<rect x="260" y="481" width="20" height="14" fill="#181825"/>
+<rect x="280" y="481" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="300" y="481" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="320" y="481" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="340" y="481" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="360" y="481" width="20" height="14" fill="#181825"/>
+<rect x="380" y="481" width="20" height="14" fill="#181825"/>
+<rect x="400" y="481" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="420" y="481" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="440" y="481" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="460" y="481" width="20" height="14" fill="#181825"/>
+<rect x="480" y="481" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="500" y="481" width="20" height="14" fill="#181825"/>
+<rect x="520" y="481" width="20" height="14" fill="#181825"/>
+<rect x="540" y="481" width="20" height="14" fill="#181825"/>
+<rect x="560" y="481" width="20" height="14" fill="#181825"/>
+<rect x="580" y="481" width="20" height="14" fill="#181825"/>
+<rect x="600" y="481" width="20" height="14" fill="#181825"/>
+<rect x="620" y="481" width="20" height="14" fill="#181825"/>
+<rect x="640" y="481" width="20" height="14" fill="#181825"/>
+<rect x="660" y="481" width="20" height="14" fill="#181825"/>
+<rect x="680" y="481" width="20" height="14" fill="#181825"/>
+<rect x="700" y="481" width="20" height="14" fill="#181825"/>
+<rect x="720" y="481" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="722" y1="488.0" x2="738" y2="488.0" stroke="#11111b" stroke-width="1"/>
+<rect x="740" y="481" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="760" y="481" width="20" height="14" fill="#181825"/>
+<rect x="780" y="481" width="20" height="14" fill="#181825"/>
+<rect x="800" y="481" width="20" height="14" fill="#181825"/>
+<rect x="820" y="481" width="20" height="14" fill="#181825"/>
+<rect x="60" y="495" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="495" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="82" y1="502.0" x2="98" y2="502.0" stroke="#11111b" stroke-width="1"/>
+<rect x="100" y="495" width="20" height="14" fill="#181825"/>
+<rect x="120" y="495" width="20" height="14" fill="#181825"/>
+<rect x="140" y="495" width="20" height="14" fill="#181825"/>
+<rect x="160" y="495" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="180" y="495" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="200" y="495" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="220" y="495" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="240" y="495" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="260" y="495" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="280" y="495" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="300" y="495" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="320" y="495" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="340" y="495" width="20" height="14" fill="#181825"/>
+<rect x="360" y="495" width="20" height="14" fill="#181825"/>
+<rect x="380" y="495" width="20" height="14" fill="#181825"/>
+<rect x="400" y="495" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="420" y="495" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="440" y="495" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="460" y="495" width="20" height="14" fill="#181825"/>
+<rect x="480" y="495" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="500" y="495" width="20" height="14" fill="#181825"/>
+<rect x="520" y="495" width="20" height="14" fill="#181825"/>
+<rect x="540" y="495" width="20" height="14" fill="#181825"/>
+<rect x="560" y="495" width="20" height="14" fill="#181825"/>
+<rect x="580" y="495" width="20" height="14" fill="#181825"/>
+<rect x="600" y="495" width="20" height="14" fill="#181825"/>
+<rect x="620" y="495" width="20" height="14" fill="#181825"/>
+<rect x="640" y="495" width="20" height="14" fill="#181825"/>
+<rect x="660" y="495" width="20" height="14" fill="#181825"/>
+<rect x="680" y="495" width="20" height="14" fill="#181825"/>
+<rect x="700" y="495" width="20" height="14" fill="#181825"/>
+<rect x="720" y="495" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="722" y1="502.0" x2="738" y2="502.0" stroke="#11111b" stroke-width="1"/>
+<rect x="740" y="495" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="760" y="495" width="20" height="14" fill="#181825"/>
+<rect x="780" y="495" width="20" height="14" fill="#181825"/>
+<rect x="800" y="495" width="20" height="14" fill="#181825"/>
+<rect x="820" y="495" width="20" height="14" fill="#181825"/>
+<rect x="60" y="509" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="509" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="82" y1="516.0" x2="98" y2="516.0" stroke="#11111b" stroke-width="1"/>
+<rect x="100" y="509" width="20" height="14" fill="#181825"/>
+<rect x="120" y="509" width="20" height="14" fill="#181825"/>
+<rect x="140" y="509" width="20" height="14" fill="#181825"/>
+<rect x="160" y="509" width="20" height="14" fill="#181825"/>
+<rect x="180" y="509" width="20" height="14" fill="#181825"/>
+<rect x="200" y="509" width="20" height="14" fill="#181825"/>
+<rect x="220" y="509" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="240" y="509" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="260" y="509" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="280" y="509" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="300" y="509" width="20" height="14" fill="#181825"/>
+<rect x="320" y="509" width="20" height="14" fill="#181825"/>
+<rect x="340" y="509" width="20" height="14" fill="#181825"/>
+<rect x="360" y="509" width="20" height="14" fill="#181825"/>
+<rect x="380" y="509" width="20" height="14" fill="#181825"/>
+<rect x="400" y="509" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="420" y="509" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="440" y="509" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="460" y="509" width="20" height="14" fill="#181825"/>
+<rect x="480" y="509" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="500" y="509" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #188 at Tile (22, 37)</title></rect>
+<rect x="520" y="509" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #213 at Tile (23, 37)</title></rect>
+<rect x="540" y="509" width="20" height="14" fill="#181825"/>
+<rect x="560" y="509" width="20" height="14" fill="#181825"/>
+<rect x="580" y="509" width="20" height="14" fill="#181825"/>
+<rect x="600" y="509" width="20" height="14" fill="#181825"/>
+<rect x="620" y="509" width="20" height="14" fill="#181825"/>
+<rect x="640" y="509" width="20" height="14" fill="#181825"/>
+<rect x="660" y="509" width="20" height="14" fill="#181825"/>
+<rect x="680" y="509" width="20" height="14" fill="#181825"/>
+<rect x="700" y="509" width="20" height="14" fill="#181825"/>
+<rect x="720" y="509" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="722" y1="516.0" x2="738" y2="516.0" stroke="#11111b" stroke-width="1"/>
+<rect x="740" y="509" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="760" y="509" width="20" height="14" fill="#181825"/>
+<rect x="780" y="509" width="20" height="14" fill="#181825"/>
+<rect x="800" y="509" width="20" height="14" fill="#181825"/>
+<rect x="820" y="509" width="20" height="14" fill="#181825"/>
+<rect x="60" y="523" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="523" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="82" y1="530.0" x2="98" y2="530.0" stroke="#11111b" stroke-width="1"/>
+<rect x="100" y="523" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #53 at Tile (2, 38)</title></rect>
+<rect x="120" y="523" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #253 at Tile (3, 38)</title></rect>
+<rect x="140" y="523" width="20" height="14" fill="#181825"/>
+<rect x="160" y="523" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #18 at Tile (5, 38)</title></rect>
+<rect x="180" y="523" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #18 at Tile (6, 38)</title></rect>
+<rect x="200" y="523" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #18 at Tile (7, 38)</title></rect>
+<rect x="220" y="523" width="20" height="14" fill="#181825"/>
+<rect x="240" y="523" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #198 at Tile (9, 38)</title></rect>
+<rect x="260" y="523" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #18 at Tile (10, 38)</title></rect>
+<rect x="280" y="523" width="20" height="14" fill="#181825"/>
+<rect x="300" y="523" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #23 at Tile (12, 38)</title></rect>
+<rect x="320" y="523" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #18 at Tile (13, 38)</title></rect>
+<rect x="340" y="523" width="20" height="14" fill="#181825"/>
+<rect x="360" y="523" width="20" height="14" fill="#181825"/>
+<rect x="380" y="523" width="20" height="14" fill="#181825"/>
+<rect x="400" y="523" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="420" y="523" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="440" y="523" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="460" y="523" width="20" height="14" fill="#181825"/>
+<rect x="480" y="523" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="500" y="523" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #187 at Tile (22, 38)</title></rect>
+<rect x="520" y="523" width="20" height="14" fill="#181825"/>
+<rect x="540" y="523" width="20" height="14" fill="#181825"/>
+<rect x="560" y="523" width="20" height="14" fill="#181825"/>
+<rect x="580" y="523" width="20" height="14" fill="#181825"/>
+<rect x="600" y="523" width="20" height="14" fill="#181825"/>
+<rect x="620" y="523" width="20" height="14" fill="#181825"/>
+<rect x="640" y="523" width="20" height="14" fill="#181825"/>
+<rect x="660" y="523" width="20" height="14" fill="#181825"/>
+<rect x="680" y="523" width="20" height="14" fill="#181825"/>
+<rect x="700" y="523" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #184 at Tile (32, 38)</title></rect>
+<rect x="720" y="523" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="722" y1="530.0" x2="738" y2="530.0" stroke="#11111b" stroke-width="1"/>
+<rect x="740" y="523" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="760" y="523" width="20" height="14" fill="#181825"/>
+<rect x="780" y="523" width="20" height="14" fill="#181825"/>
+<rect x="800" y="523" width="20" height="14" fill="#181825"/>
+<rect x="820" y="523" width="20" height="14" fill="#181825"/>
+<rect x="60" y="537" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="537" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="82" y1="544.0" x2="98" y2="544.0" stroke="#11111b" stroke-width="1"/>
+<rect x="100" y="537" width="20" height="14" fill="#181825"/>
+<rect x="120" y="537" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #86 at Tile (3, 39)</title></rect>
+<rect x="140" y="537" width="20" height="14" fill="#181825"/>
+<rect x="160" y="537" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #19 at Tile (5, 39)</title></rect>
+<rect x="180" y="537" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #19 at Tile (6, 39)</title></rect>
+<rect x="200" y="537" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #19 at Tile (7, 39)</title></rect>
+<rect x="220" y="537" width="20" height="14" fill="#181825"/>
+<rect x="240" y="537" width="20" height="14" fill="#181825"/>
+<rect x="260" y="537" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #19 at Tile (10, 39)</title></rect>
+<rect x="280" y="537" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #54 at Tile (11, 39)</title></rect>
+<rect x="300" y="537" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #10 at Tile (12, 39)</title></rect>
+<rect x="320" y="537" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #19 at Tile (13, 39)</title></rect>
+<rect x="340" y="537" width="20" height="14" fill="#181825"/>
+<rect x="360" y="537" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="362" y1="544.0" x2="378" y2="544.0" stroke="#11111b" stroke-width="1"/>
+<rect x="380" y="537" width="20" height="14" fill="#181825"/>
+<rect x="400" y="537" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="420" y="537" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="440" y="537" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="460" y="537" width="20" height="14" fill="#181825"/>
+<rect x="480" y="537" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="500" y="537" width="20" height="14" fill="#181825"/>
+<rect x="520" y="537" width="20" height="14" fill="#181825"/>
+<rect x="540" y="537" width="20" height="14" fill="#181825"/>
+<rect x="560" y="537" width="20" height="14" fill="#181825"/>
+<rect x="580" y="537" width="20" height="14" fill="#181825"/>
+<rect x="600" y="537" width="20" height="14" fill="#181825"/>
+<rect x="620" y="537" width="20" height="14" fill="#181825"/>
+<rect x="640" y="537" width="20" height="14" fill="#181825"/>
+<rect x="660" y="537" width="20" height="14" fill="#181825"/>
+<rect x="680" y="537" width="20" height="14" fill="#181825"/>
+<rect x="700" y="537" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #202 at Tile (32, 39)</title></rect>
+<rect x="720" y="537" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="722" y1="544.0" x2="738" y2="544.0" stroke="#11111b" stroke-width="1"/>
+<rect x="740" y="537" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="760" y="537" width="20" height="14" fill="#181825"/>
+<rect x="780" y="537" width="20" height="14" fill="#181825"/>
+<rect x="800" y="537" width="20" height="14" fill="#181825"/>
+<rect x="820" y="537" width="20" height="14" fill="#181825"/>
+<rect x="60" y="551" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="551" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="82" y1="558.0" x2="98" y2="558.0" stroke="#11111b" stroke-width="1"/>
+<rect x="100" y="551" width="20" height="14" fill="#181825"/>
+<rect x="120" y="551" width="20" height="14" fill="#181825"/>
+<rect x="140" y="551" width="20" height="14" fill="#181825"/>
+<rect x="160" y="551" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #47 at Tile (5, 40)</title></rect>
+<rect x="180" y="551" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #47 at Tile (6, 40)</title></rect>
+<rect x="200" y="551" width="20" height="14" fill="#181825"/>
+<rect x="220" y="551" width="20" height="14" fill="#181825"/>
+<rect x="240" y="551" width="20" height="14" fill="#181825"/>
+<rect x="260" y="551" width="20" height="14" fill="#181825"/>
+<rect x="280" y="551" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #56 at Tile (11, 40)</title></rect>
+<rect x="300" y="551" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #44 at Tile (12, 40)</title></rect>
+<rect x="320" y="551" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #44 at Tile (13, 40)</title></rect>
+<rect x="340" y="551" width="20" height="14" fill="#181825"/>
+<rect x="360" y="551" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="362" y1="558.0" x2="378" y2="558.0" stroke="#11111b" stroke-width="1"/>
+<rect x="380" y="551" width="20" height="14" fill="#181825"/>
+<rect x="400" y="551" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="420" y="551" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="440" y="551" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="460" y="551" width="20" height="14" fill="#181825"/>
+<rect x="480" y="551" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="500" y="551" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="520" y="551" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="540" y="551" width="20" height="14" fill="#181825"/>
+<rect x="560" y="551" width="20" height="14" fill="#181825"/>
+<rect x="580" y="551" width="20" height="14" fill="#181825"/>
+<rect x="600" y="551" width="20" height="14" fill="#181825"/>
+<rect x="620" y="551" width="20" height="14" fill="#181825"/>
+<rect x="640" y="551" width="20" height="14" fill="#181825"/>
+<rect x="660" y="551" width="20" height="14" fill="#181825"/>
+<rect x="680" y="551" width="20" height="14" fill="#181825"/>
+<rect x="700" y="551" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #190 at Tile (32, 40)</title></rect>
+<rect x="720" y="551" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="722" y1="558.0" x2="738" y2="558.0" stroke="#11111b" stroke-width="1"/>
+<rect x="740" y="551" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="760" y="551" width="20" height="14" fill="#181825"/>
+<rect x="780" y="551" width="20" height="14" fill="#181825"/>
+<rect x="800" y="551" width="20" height="14" fill="#181825"/>
+<rect x="820" y="551" width="20" height="14" fill="#181825"/>
+<rect x="60" y="565" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="565" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="100" y="565" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="120" y="565" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="140" y="565" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="160" y="565" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="180" y="565" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="200" y="565" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="220" y="565" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="240" y="565" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="260" y="565" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="280" y="565" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="300" y="565" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="320" y="565" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="340" y="565" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="360" y="565" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="362" y1="572.0" x2="378" y2="572.0" stroke="#11111b" stroke-width="1"/>
+<rect x="380" y="565" width="20" height="14" fill="#181825"/>
+<rect x="400" y="565" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="420" y="565" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="440" y="565" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="460" y="565" width="20" height="14" fill="#181825"/>
+<rect x="480" y="565" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="500" y="565" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="520" y="565" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="540" y="565" width="20" height="14" fill="#181825"/>
+<rect x="560" y="565" width="20" height="14" fill="#181825"/>
+<rect x="580" y="565" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #186 at Tile (26, 41)</title></rect>
+<rect x="600" y="565" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #183 at Tile (27, 41)</title></rect>
+<rect x="620" y="565" width="20" height="14" fill="#181825"/>
+<rect x="640" y="565" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="660" y="565" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="680" y="565" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="700" y="565" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="720" y="565" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="740" y="565" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="760" y="565" width="20" height="14" fill="#181825"/>
+<rect x="780" y="565" width="20" height="14" fill="#181825"/>
+<rect x="800" y="565" width="20" height="14" fill="#181825"/>
+<rect x="820" y="565" width="20" height="14" fill="#181825"/>
+<rect x="60" y="579" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="579" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="100" y="579" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="120" y="579" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="140" y="579" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="160" y="579" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="180" y="579" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="200" y="579" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="220" y="579" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="240" y="579" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="260" y="579" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="280" y="579" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="300" y="579" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="320" y="579" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="340" y="579" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="360" y="579" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="362" y1="586.0" x2="378" y2="586.0" stroke="#11111b" stroke-width="1"/>
+<rect x="380" y="579" width="20" height="14" fill="#181825"/>
+<rect x="400" y="579" width="20" height="14" fill="#181825"/>
+<rect x="420" y="579" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="440" y="579" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="460" y="579" width="20" height="14" fill="#181825"/>
+<rect x="480" y="579" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="500" y="579" width="20" height="14" fill="#181825"/>
+<rect x="520" y="579" width="20" height="14" fill="#181825"/>
+<rect x="540" y="579" width="20" height="14" fill="#181825"/>
+<rect x="560" y="579" width="20" height="14" fill="#181825"/>
+<rect x="580" y="579" width="20" height="14" fill="#181825"/>
+<rect x="600" y="579" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #197 at Tile (27, 42)</title></rect>
+<rect x="620" y="579" width="20" height="14" fill="#181825"/>
+<rect x="640" y="579" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="660" y="579" width="20" height="14" fill="#181825"/>
+<rect x="680" y="579" width="20" height="14" fill="#181825"/>
+<rect x="700" y="579" width="20" height="14" fill="#181825"/>
+<rect x="720" y="579" width="20" height="14" fill="#181825"/>
+<rect x="740" y="579" width="20" height="14" fill="#181825"/>
+<rect x="760" y="579" width="20" height="14" fill="#181825"/>
+<rect x="780" y="579" width="20" height="14" fill="#181825"/>
+<rect x="800" y="579" width="20" height="14" fill="#181825"/>
+<rect x="820" y="579" width="20" height="14" fill="#181825"/>
+<rect x="60" y="593" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="593" width="20" height="14" fill="#181825"/>
+<rect x="100" y="593" width="20" height="14" fill="#181825"/>
+<rect x="120" y="593" width="20" height="14" fill="#181825"/>
+<rect x="140" y="593" width="20" height="14" fill="#181825"/>
+<rect x="160" y="593" width="20" height="14" fill="#181825"/>
+<rect x="180" y="593" width="20" height="14" fill="#181825"/>
+<rect x="200" y="593" width="20" height="14" fill="#181825"/>
+<rect x="220" y="593" width="20" height="14" fill="#181825"/>
+<rect x="240" y="593" width="20" height="14" fill="#181825"/>
+<rect x="260" y="593" width="20" height="14" fill="#181825"/>
+<rect x="280" y="593" width="20" height="14" fill="#181825"/>
+<rect x="300" y="593" width="20" height="14" fill="#181825"/>
+<rect x="320" y="593" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #36 at Tile (13, 43)</title></rect>
+<rect x="340" y="593" width="20" height="14" fill="#181825"/>
+<rect x="360" y="593" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="362" y1="600.0" x2="378" y2="600.0" stroke="#11111b" stroke-width="1"/>
+<rect x="380" y="593" width="20" height="14" fill="#181825"/>
+<rect x="400" y="593" width="20" height="14" fill="#181825"/>
+<rect x="420" y="593" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="440" y="593" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="460" y="593" width="20" height="14" fill="#181825"/>
+<rect x="480" y="593" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="500" y="593" width="20" height="14" fill="#181825"/>
+<rect x="520" y="593" width="20" height="14" fill="#181825"/>
+<rect x="540" y="593" width="20" height="14" fill="#181825"/>
+<rect x="560" y="593" width="20" height="14" fill="#181825"/>
+<rect x="580" y="593" width="20" height="14" fill="#181825"/>
+<rect x="600" y="593" width="20" height="14" fill="#181825"/>
+<rect x="620" y="593" width="20" height="14" fill="#181825"/>
+<rect x="640" y="593" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="660" y="593" width="20" height="14" fill="#181825"/>
+<rect x="680" y="593" width="20" height="14" fill="#181825"/>
+<rect x="700" y="593" width="20" height="14" fill="#181825"/>
+<rect x="720" y="593" width="20" height="14" fill="#181825"/>
+<rect x="740" y="593" width="20" height="14" fill="#181825"/>
+<rect x="760" y="593" width="20" height="14" fill="#181825"/>
+<rect x="780" y="593" width="20" height="14" fill="#181825"/>
+<rect x="800" y="593" width="20" height="14" fill="#181825"/>
+<rect x="820" y="593" width="20" height="14" fill="#181825"/>
+<rect x="60" y="607" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="607" width="20" height="14" fill="#181825"/>
+<rect x="100" y="607" width="20" height="14" fill="#181825"/>
+<rect x="120" y="607" width="20" height="14" fill="#181825"/>
+<rect x="140" y="607" width="20" height="14" fill="#181825"/>
+<rect x="160" y="607" width="20" height="14" fill="#181825"/>
+<rect x="180" y="607" width="20" height="14" fill="#181825"/>
+<rect x="200" y="607" width="20" height="14" fill="#181825"/>
+<rect x="220" y="607" width="20" height="14" fill="#181825"/>
+<rect x="240" y="607" width="20" height="14" fill="#181825"/>
+<rect x="260" y="607" width="20" height="14" fill="#181825"/>
+<rect x="280" y="607" width="20" height="14" fill="#181825"/>
+<rect x="300" y="607" width="20" height="14" fill="#181825"/>
+<rect x="320" y="607" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #32 at Tile (13, 44)</title></rect>
+<rect x="340" y="607" width="20" height="14" fill="#181825"/>
+<rect x="360" y="607" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="362" y1="614.0" x2="378" y2="614.0" stroke="#11111b" stroke-width="1"/>
+<rect x="380" y="607" width="20" height="14" fill="#181825"/>
+<rect x="400" y="607" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="420" y="607" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="440" y="607" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="460" y="607" width="20" height="14" fill="#181825"/>
+<rect x="480" y="607" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="500" y="607" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="520" y="607" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="540" y="607" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="560" y="607" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="580" y="607" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="600" y="607" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="620" y="607" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="640" y="607" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="660" y="607" width="20" height="14" fill="#181825"/>
+<rect x="680" y="607" width="20" height="14" fill="#181825"/>
+<rect x="700" y="607" width="20" height="14" fill="#181825"/>
+<rect x="720" y="607" width="20" height="14" fill="#181825"/>
+<rect x="740" y="607" width="20" height="14" fill="#181825"/>
+<rect x="760" y="607" width="20" height="14" fill="#181825"/>
+<rect x="780" y="607" width="20" height="14" fill="#181825"/>
+<rect x="800" y="607" width="20" height="14" fill="#181825"/>
+<rect x="820" y="607" width="20" height="14" fill="#181825"/>
+<rect x="60" y="621" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="621" width="20" height="14" fill="#181825"/>
+<rect x="100" y="621" width="20" height="14" fill="#181825"/>
+<rect x="120" y="621" width="20" height="14" fill="#181825"/>
+<rect x="140" y="621" width="20" height="14" fill="#181825"/>
+<rect x="160" y="621" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #28 at Tile (5, 45)</title></rect>
+<rect x="180" y="621" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #48 at Tile (6, 45)</title></rect>
+<rect x="200" y="621" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #26 at Tile (7, 45)</title></rect>
+<rect x="220" y="621" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #31 at Tile (8, 45)</title></rect>
+<rect x="240" y="621" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #48 at Tile (9, 45)</title></rect>
+<rect x="260" y="621" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #128 at Tile (10, 45)</title></rect>
+<rect x="280" y="621" width="20" height="14" fill="#181825"/>
+<rect x="300" y="621" width="20" height="14" fill="#181825"/>
+<rect x="320" y="621" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #29 at Tile (13, 45)</title></rect>
+<rect x="340" y="621" width="20" height="14" fill="#181825"/>
+<rect x="360" y="621" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="362" y1="628.0" x2="378" y2="628.0" stroke="#11111b" stroke-width="1"/>
+<rect x="380" y="621" width="20" height="14" fill="#181825"/>
+<rect x="400" y="621" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="420" y="621" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="440" y="621" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="460" y="621" width="20" height="14" fill="#181825"/>
+<rect x="480" y="621" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="500" y="621" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="520" y="621" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="540" y="621" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="560" y="621" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="580" y="621" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="600" y="621" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="620" y="621" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="640" y="621" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="660" y="621" width="20" height="14" fill="#181825"/>
+<rect x="680" y="621" width="20" height="14" fill="#181825"/>
+<rect x="700" y="621" width="20" height="14" fill="#181825"/>
+<rect x="720" y="621" width="20" height="14" fill="#181825"/>
+<rect x="740" y="621" width="20" height="14" fill="#181825"/>
+<rect x="760" y="621" width="20" height="14" fill="#181825"/>
+<rect x="780" y="621" width="20" height="14" fill="#181825"/>
+<rect x="800" y="621" width="20" height="14" fill="#181825"/>
+<rect x="820" y="621" width="20" height="14" fill="#181825"/>
+<rect x="60" y="635" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="635" width="20" height="14" fill="#181825"/>
+<rect x="100" y="635" width="20" height="14" fill="#181825"/>
+<rect x="120" y="635" width="20" height="14" fill="#181825"/>
+<rect x="140" y="635" width="20" height="14" fill="#181825"/>
+<rect x="160" y="635" width="20" height="14" fill="#181825"/>
+<rect x="180" y="635" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #24 at Tile (6, 46)</title></rect>
+<rect x="200" y="635" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #30 at Tile (7, 46)</title></rect>
+<rect x="220" y="635" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #35 at Tile (8, 46)</title></rect>
+<rect x="240" y="635" width="20" height="14" fill="#181825"/>
+<rect x="260" y="635" width="20" height="14" fill="#181825"/>
+<rect x="280" y="635" width="20" height="14" fill="#181825"/>
+<rect x="300" y="635" width="20" height="14" fill="#181825"/>
+<rect x="320" y="635" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="340" y="635" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="360" y="635" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="362" y1="642.0" x2="378" y2="642.0" stroke="#11111b" stroke-width="1"/>
+<rect x="380" y="635" width="20" height="14" fill="#181825"/>
+<rect x="400" y="635" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="420" y="635" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="440" y="635" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="460" y="635" width="20" height="14" fill="#181825"/>
+<rect x="480" y="635" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="500" y="635" width="20" height="14" fill="#181825"/>
+<rect x="520" y="635" width="20" height="14" fill="#181825"/>
+<rect x="540" y="635" width="20" height="14" fill="#181825"/>
+<rect x="560" y="635" width="20" height="14" fill="#181825"/>
+<rect x="580" y="635" width="20" height="14" fill="#181825"/>
+<rect x="600" y="635" width="20" height="14" fill="#181825"/>
+<rect x="620" y="635" width="20" height="14" fill="#181825"/>
+<rect x="640" y="635" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="660" y="635" width="20" height="14" fill="#181825"/>
+<rect x="680" y="635" width="20" height="14" fill="#181825"/>
+<rect x="700" y="635" width="20" height="14" fill="#181825"/>
+<rect x="720" y="635" width="20" height="14" fill="#181825"/>
+<rect x="740" y="635" width="20" height="14" fill="#181825"/>
+<rect x="760" y="635" width="20" height="14" fill="#181825"/>
+<rect x="780" y="635" width="20" height="14" fill="#181825"/>
+<rect x="800" y="635" width="20" height="14" fill="#181825"/>
+<rect x="820" y="635" width="20" height="14" fill="#181825"/>
+<rect x="60" y="649" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="649" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="100" y="649" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="120" y="649" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="140" y="649" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #25 at Tile (4, 47)</title></rect>
+<rect x="160" y="649" width="20" height="14" fill="#181825"/>
+<rect x="180" y="649" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #229 at Tile (6, 47)</title></rect>
+<rect x="200" y="649" width="20" height="14" fill="#181825"/>
+<rect x="220" y="649" width="20" height="14" fill="#181825"/>
+<rect x="240" y="649" width="20" height="14" fill="#181825"/>
+<rect x="260" y="649" width="20" height="14" fill="#181825"/>
+<rect x="280" y="649" width="20" height="14" fill="#181825"/>
+<rect x="300" y="649" width="20" height="14" fill="#181825"/>
+<rect x="320" y="649" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="340" y="649" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="360" y="649" width="20" height="14" fill="#181825"/>
+<rect x="380" y="649" width="20" height="14" fill="#181825"/>
+<rect x="400" y="649" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="420" y="649" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="440" y="649" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="460" y="649" width="20" height="14" fill="#181825"/>
+<rect x="480" y="649" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="500" y="649" width="20" height="14" fill="#181825"/>
+<rect x="520" y="649" width="20" height="14" fill="#181825"/>
+<rect x="540" y="649" width="20" height="14" fill="#181825"/>
+<rect x="560" y="649" width="20" height="14" fill="#181825"/>
+<rect x="580" y="649" width="20" height="14" fill="#181825"/>
+<rect x="600" y="649" width="20" height="14" fill="#181825"/>
+<rect x="620" y="649" width="20" height="14" fill="#181825"/>
+<rect x="640" y="649" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="660" y="649" width="20" height="14" fill="#181825"/>
+<rect x="680" y="649" width="20" height="14" fill="#181825"/>
+<rect x="700" y="649" width="20" height="14" fill="#181825"/>
+<rect x="720" y="649" width="20" height="14" fill="#181825"/>
+<rect x="740" y="649" width="20" height="14" fill="#181825"/>
+<rect x="760" y="649" width="20" height="14" fill="#181825"/>
+<rect x="780" y="649" width="20" height="14" fill="#181825"/>
+<rect x="800" y="649" width="20" height="14" fill="#181825"/>
+<rect x="820" y="649" width="20" height="14" fill="#181825"/>
+<rect x="60" y="663" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="663" width="20" height="14" fill="#181825"/>
+<rect x="100" y="663" width="20" height="14" fill="#181825"/>
+<rect x="120" y="663" width="20" height="14" fill="#181825"/>
+<rect x="140" y="663" width="20" height="14" fill="#181825"/>
+<rect x="160" y="663" width="20" height="14" fill="#181825"/>
+<rect x="180" y="663" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="200" y="663" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="220" y="663" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="240" y="663" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="260" y="663" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="280" y="663" width="20" height="14" fill="#181825"/>
+<rect x="300" y="663" width="20" height="14" fill="#181825"/>
+<rect x="320" y="663" width="20" height="14" fill="#181825"/>
+<rect x="340" y="663" width="20" height="14" fill="#181825"/>
+<rect x="360" y="663" width="20" height="14" fill="#181825"/>
+<rect x="380" y="663" width="20" height="14" fill="#181825"/>
+<rect x="400" y="663" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="420" y="663" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="440" y="663" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="460" y="663" width="20" height="14" fill="#181825"/>
+<rect x="480" y="663" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="500" y="663" width="20" height="14" fill="#181825"/>
+<rect x="520" y="663" width="20" height="14" fill="#181825"/>
+<rect x="540" y="663" width="20" height="14" fill="#181825"/>
+<rect x="560" y="663" width="20" height="14" fill="#181825"/>
+<rect x="580" y="663" width="20" height="14" fill="#181825"/>
+<rect x="600" y="663" width="20" height="14" fill="#181825"/>
+<rect x="620" y="663" width="20" height="14" fill="#181825"/>
+<rect x="640" y="663" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="660" y="663" width="20" height="14" fill="#181825"/>
+<rect x="680" y="663" width="20" height="14" fill="#181825"/>
+<rect x="700" y="663" width="20" height="14" fill="#181825"/>
+<rect x="720" y="663" width="20" height="14" fill="#181825"/>
+<rect x="740" y="663" width="20" height="14" fill="#181825"/>
+<rect x="760" y="663" width="20" height="14" fill="#181825"/>
+<rect x="780" y="663" width="20" height="14" fill="#181825"/>
+<rect x="800" y="663" width="20" height="14" fill="#181825"/>
+<rect x="60" y="677" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="677" width="20" height="14" fill="#181825"/>
+<rect x="100" y="677" width="20" height="14" fill="#181825"/>
+<rect x="120" y="677" width="20" height="14" fill="#181825"/>
+<rect x="140" y="677" width="20" height="14" fill="#181825"/>
+<rect x="160" y="677" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #253 at Tile (5, 49)</title></rect>
+<rect x="180" y="677" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #12 at Tile (6, 49)</title></rect>
+<rect x="200" y="677" width="20" height="14" fill="#181825"/>
+<rect x="220" y="677" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #8 at Tile (8, 49)</title></rect>
+<rect x="240" y="677" width="20" height="14" fill="#181825"/>
+<rect x="260" y="677" width="20" height="14" fill="#181825"/>
+<rect x="280" y="677" width="20" height="14" fill="#181825"/>
+<rect x="300" y="677" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #6 at Tile (12, 49)</title></rect>
+<rect x="320" y="677" width="20" height="14" fill="#181825"/>
+<rect x="340" y="677" width="20" height="14" fill="#181825"/>
+<rect x="360" y="677" width="20" height="14" fill="#181825"/>
+<rect x="380" y="677" width="20" height="14" fill="#181825"/>
+<rect x="400" y="677" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="420" y="677" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="440" y="677" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="460" y="677" width="20" height="14" fill="#181825"/>
+<rect x="480" y="677" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="500" y="677" width="20" height="14" fill="#181825"/>
+<rect x="520" y="677" width="20" height="14" fill="#181825"/>
+<rect x="540" y="677" width="20" height="14" fill="#181825"/>
+<rect x="560" y="677" width="20" height="14" fill="#181825"/>
+<rect x="580" y="677" width="20" height="14" fill="#181825"/>
+<rect x="600" y="677" width="20" height="14" fill="#181825"/>
+<rect x="620" y="677" width="20" height="14" fill="#181825"/>
+<rect x="640" y="677" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="660" y="677" width="20" height="14" fill="#181825"/>
+<rect x="680" y="677" width="20" height="14" fill="#181825"/>
+<rect x="700" y="677" width="20" height="14" fill="#181825"/>
+<rect x="60" y="691" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="691" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="100" y="691" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="120" y="691" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="140" y="691" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="160" y="691" width="20" height="14" fill="#181825"/>
+<rect x="180" y="691" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #13 at Tile (6, 50)</title></rect>
+<rect x="200" y="691" width="20" height="14" fill="#181825"/>
+<rect x="220" y="691" width="20" height="14" fill="#181825"/>
+<rect x="240" y="691" width="20" height="14" fill="#181825"/>
+<rect x="260" y="691" width="20" height="14" fill="#181825"/>
+<rect x="280" y="691" width="20" height="14" fill="#181825"/>
+<rect x="300" y="691" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #26 at Tile (12, 50)</title></rect>
+<rect x="320" y="691" width="20" height="14" fill="#181825"/>
+<rect x="340" y="691" width="20" height="14" fill="#181825"/>
+<rect x="360" y="691" width="20" height="14" fill="#181825"/>
+<rect x="380" y="691" width="20" height="14" fill="#181825"/>
+<rect x="400" y="691" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="420" y="691" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="440" y="691" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="460" y="691" width="20" height="14" fill="#181825"/>
+<rect x="480" y="691" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="500" y="691" width="20" height="14" fill="#181825"/>
+<rect x="520" y="691" width="20" height="14" fill="#181825"/>
+<rect x="540" y="691" width="20" height="14" fill="#181825"/>
+<rect x="560" y="691" width="20" height="14" fill="#181825"/>
+<rect x="580" y="691" width="20" height="14" fill="#181825"/>
+<rect x="600" y="691" width="20" height="14" fill="#181825"/>
+<rect x="620" y="691" width="20" height="14" fill="#181825"/>
+<rect x="640" y="691" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="660" y="691" width="20" height="14" fill="#181825"/>
+<rect x="680" y="691" width="20" height="14" fill="#181825"/>
+<rect x="700" y="691" width="20" height="14" fill="#181825"/>
+<rect x="60" y="705" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="705" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="100" y="705" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="120" y="705" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="140" y="705" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="160" y="705" width="20" height="14" fill="#181825"/>
+<rect x="180" y="705" width="20" height="14" fill="#181825"/>
+<rect x="200" y="705" width="20" height="14" fill="#181825"/>
+<rect x="220" y="705" width="20" height="14" fill="#181825"/>
+<rect x="240" y="705" width="20" height="14" fill="#181825"/>
+<rect x="260" y="705" width="20" height="14" fill="#181825"/>
+<rect x="280" y="705" width="20" height="14" fill="#181825"/>
+<rect x="300" y="705" width="20" height="14" fill="#181825"/>
+<rect x="320" y="705" width="20" height="14" fill="#181825"/>
+<rect x="340" y="705" width="20" height="14" fill="#181825"/>
+<rect x="360" y="705" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #85 at Tile (15, 51)</title></rect>
+<rect x="380" y="705" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="382" y1="712.0" x2="398" y2="712.0" stroke="#11111b" stroke-width="1"/>
+<rect x="400" y="705" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="420" y="705" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="440" y="705" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="460" y="705" width="20" height="14" fill="#181825"/>
+<rect x="480" y="705" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="500" y="705" width="20" height="14" fill="#181825"/>
+<rect x="520" y="705" width="20" height="14" fill="#181825"/>
+<rect x="540" y="705" width="20" height="14" fill="#181825"/>
+<rect x="560" y="705" width="20" height="14" fill="#181825"/>
+<rect x="580" y="705" width="20" height="14" fill="#181825"/>
+<rect x="600" y="705" width="20" height="14" fill="#181825"/>
+<rect x="620" y="705" width="20" height="14" fill="#181825"/>
+<rect x="640" y="705" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="660" y="705" width="20" height="14" fill="#181825"/>
+<rect x="680" y="705" width="20" height="14" fill="#181825"/>
+<rect x="700" y="705" width="20" height="14" fill="#181825"/>
+<rect x="60" y="719" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="719" width="20" height="14" fill="#181825"/>
+<rect x="100" y="719" width="20" height="14" fill="#181825"/>
+<rect x="120" y="719" width="20" height="14" fill="#181825"/>
+<rect x="140" y="719" width="20" height="14" fill="#181825"/>
+<rect x="160" y="719" width="20" height="14" fill="#181825"/>
+<rect x="180" y="719" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="200" y="719" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="220" y="719" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="240" y="719" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="260" y="719" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="280" y="719" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="300" y="719" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="320" y="719" width="20" height="14" fill="#181825"/>
+<rect x="340" y="719" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #20 at Tile (14, 52)</title></rect>
+<rect x="360" y="719" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #166 at Tile (15, 52)</title></rect>
+<rect x="380" y="719" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="382" y1="726.0" x2="398" y2="726.0" stroke="#11111b" stroke-width="1"/>
+<rect x="400" y="719" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="420" y="719" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="440" y="719" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="460" y="719" width="20" height="14" fill="#181825"/>
+<rect x="480" y="719" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="500" y="719" width="20" height="14" fill="#181825"/>
+<rect x="520" y="719" width="20" height="14" fill="#181825"/>
+<rect x="540" y="719" width="20" height="14" fill="#181825"/>
+<rect x="560" y="719" width="20" height="14" fill="#181825"/>
+<rect x="580" y="719" width="20" height="14" fill="#181825"/>
+<rect x="600" y="719" width="20" height="14" fill="#181825"/>
+<rect x="620" y="719" width="20" height="14" fill="#181825"/>
+<rect x="640" y="719" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="660" y="719" width="20" height="14" fill="#181825"/>
+<rect x="680" y="719" width="20" height="14" fill="#181825"/>
+<rect x="700" y="719" width="20" height="14" fill="#181825"/>
+<rect x="60" y="733" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="733" width="20" height="14" fill="#181825"/>
+<rect x="100" y="733" width="20" height="14" fill="#181825"/>
+<rect x="120" y="733" width="20" height="14" fill="#181825"/>
+<rect x="140" y="733" width="20" height="14" fill="#181825"/>
+<rect x="160" y="733" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #16 at Tile (5, 53)</title></rect>
+<rect x="180" y="733" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #1 at Tile (6, 53)</title></rect>
+<rect x="200" y="733" width="20" height="14" fill="#181825"/>
+<rect x="220" y="733" width="20" height="14" fill="#181825"/>
+<rect x="240" y="733" width="20" height="14" fill="#181825"/>
+<rect x="260" y="733" width="20" height="14" fill="#181825"/>
+<rect x="280" y="733" width="20" height="14" fill="#181825"/>
+<rect x="300" y="733" width="20" height="14" fill="#181825"/>
+<rect x="320" y="733" width="20" height="14" fill="#181825"/>
+<rect x="340" y="733" width="20" height="14" fill="#181825"/>
+<rect x="360" y="733" width="20" height="14" fill="#181825"/>
+<rect x="380" y="733" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="382" y1="740.0" x2="398" y2="740.0" stroke="#11111b" stroke-width="1"/>
+<rect x="400" y="733" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="420" y="733" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="440" y="733" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="460" y="733" width="20" height="14" fill="#181825"/>
+<rect x="480" y="733" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="500" y="733" width="20" height="14" fill="#181825"/>
+<rect x="520" y="733" width="20" height="14" fill="#181825"/>
+<rect x="540" y="733" width="20" height="14" fill="#181825"/>
+<rect x="560" y="733" width="20" height="14" fill="#181825"/>
+<rect x="580" y="733" width="20" height="14" fill="#181825"/>
+<rect x="600" y="733" width="20" height="14" fill="#181825"/>
+<rect x="620" y="733" width="20" height="14" fill="#181825"/>
+<rect x="640" y="733" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="660" y="733" width="20" height="14" fill="#181825"/>
+<rect x="680" y="733" width="20" height="14" fill="#181825"/>
+<rect x="700" y="733" width="20" height="14" fill="#181825"/>
+<rect x="60" y="747" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="747" width="20" height="14" fill="#181825"/>
+<rect x="100" y="747" width="20" height="14" fill="#181825"/>
+<rect x="120" y="747" width="20" height="14" fill="#181825"/>
+<rect x="140" y="747" width="20" height="14" fill="#181825"/>
+<rect x="160" y="747" width="20" height="14" fill="#181825"/>
+<rect x="180" y="747" width="20" height="14" fill="#181825"/>
+<rect x="200" y="747" width="20" height="14" fill="#181825"/>
+<rect x="220" y="747" width="20" height="14" fill="#181825"/>
+<rect x="240" y="747" width="20" height="14" fill="#181825"/>
+<rect x="260" y="747" width="20" height="14" fill="#181825"/>
+<rect x="280" y="747" width="20" height="14" fill="#181825"/>
+<rect x="300" y="747" width="20" height="14" fill="#181825"/>
+<rect x="320" y="747" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="340" y="747" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="360" y="747" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="380" y="747" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="382" y1="754.0" x2="398" y2="754.0" stroke="#11111b" stroke-width="1"/>
+<rect x="400" y="747" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="420" y="747" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="440" y="747" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="460" y="747" width="20" height="14" fill="#181825"/>
+<rect x="480" y="747" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="500" y="747" width="20" height="14" fill="#181825"/>
+<rect x="520" y="747" width="20" height="14" fill="#181825"/>
+<rect x="540" y="747" width="20" height="14" fill="#181825"/>
+<rect x="560" y="747" width="20" height="14" fill="#181825"/>
+<rect x="580" y="747" width="20" height="14" fill="#181825"/>
+<rect x="600" y="747" width="20" height="14" fill="#181825"/>
+<rect x="620" y="747" width="20" height="14" fill="#181825"/>
+<rect x="640" y="747" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="660" y="747" width="20" height="14" fill="#181825"/>
+<rect x="680" y="747" width="20" height="14" fill="#181825"/>
+<rect x="700" y="747" width="20" height="14" fill="#181825"/>
+<rect x="60" y="761" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="761" width="20" height="14" fill="#181825"/>
+<rect x="100" y="761" width="20" height="14" fill="#181825"/>
+<rect x="120" y="761" width="20" height="14" fill="#181825"/>
+<rect x="140" y="761" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #17 at Tile (4, 55)</title></rect>
+<rect x="160" y="761" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="180" y="761" width="20" height="14" fill="#181825"/>
+<rect x="200" y="761" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="202" y1="768.0" x2="218" y2="768.0" stroke="#11111b" stroke-width="1"/>
+<rect x="220" y="761" width="20" height="14" fill="#181825"/>
+<rect x="240" y="761" width="20" height="14" fill="#181825"/>
+<rect x="260" y="761" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #37 at Tile (10, 55)</title></rect>
+<rect x="280" y="761" width="20" height="14" fill="#181825"/>
+<rect x="300" y="761" width="20" height="14" fill="#181825"/>
+<rect x="320" y="761" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="340" y="761" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="360" y="761" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="380" y="761" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="382" y1="768.0" x2="398" y2="768.0" stroke="#11111b" stroke-width="1"/>
+<rect x="400" y="761" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="420" y="761" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="440" y="761" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="460" y="761" width="20" height="14" fill="#181825"/>
+<rect x="480" y="761" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="500" y="761" width="20" height="14" fill="#181825"/>
+<rect x="520" y="761" width="20" height="14" fill="#181825"/>
+<rect x="540" y="761" width="20" height="14" fill="#181825"/>
+<rect x="560" y="761" width="20" height="14" fill="#181825"/>
+<rect x="580" y="761" width="20" height="14" fill="#181825"/>
+<rect x="600" y="761" width="20" height="14" fill="#181825"/>
+<rect x="620" y="761" width="20" height="14" fill="#181825"/>
+<rect x="640" y="761" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="660" y="761" width="20" height="14" fill="#181825"/>
+<rect x="680" y="761" width="20" height="14" fill="#181825"/>
+<rect x="700" y="761" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="720" y="761" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="740" y="761" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="760" y="761" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="860" y="761" width="20" height="14" fill="#181825"/>
+<rect x="60" y="775" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="775" width="20" height="14" fill="#181825"/>
+<rect x="100" y="775" width="20" height="14" fill="#181825"/>
+<rect x="120" y="775" width="20" height="14" fill="#181825"/>
+<rect x="140" y="775" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #21 at Tile (4, 56)</title></rect>
+<rect x="160" y="775" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="180" y="775" width="20" height="14" fill="#181825"/>
+<rect x="200" y="775" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="202" y1="782.0" x2="218" y2="782.0" stroke="#11111b" stroke-width="1"/>
+<rect x="220" y="775" width="20" height="14" fill="#181825"/>
+<rect x="240" y="775" width="20" height="14" fill="#181825"/>
+<rect x="260" y="775" width="20" height="14" fill="#181825"/>
+<rect x="280" y="775" width="20" height="14" fill="#181825"/>
+<rect x="300" y="775" width="20" height="14" fill="#181825"/>
+<rect x="320" y="775" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="340" y="775" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="360" y="775" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="380" y="775" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="382" y1="782.0" x2="398" y2="782.0" stroke="#11111b" stroke-width="1"/>
+<rect x="400" y="775" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="420" y="775" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="440" y="775" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="460" y="775" width="20" height="14" fill="#181825"/>
+<rect x="480" y="775" width="20" height="14" fill="#181825"/>
+<rect x="500" y="775" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="520" y="775" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="540" y="775" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="560" y="775" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="580" y="775" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="600" y="775" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="620" y="775" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="640" y="775" width="20" height="14" fill="#181825"/>
+<rect x="660" y="775" width="20" height="14" fill="#181825"/>
+<rect x="680" y="775" width="20" height="14" fill="#181825"/>
+<rect x="700" y="775" width="20" height="14" fill="#181825"/>
+<rect x="60" y="789" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="789" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="100" y="789" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="120" y="789" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="140" y="789" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="160" y="789" width="20" height="14" fill="#181825"/>
+<rect x="180" y="789" width="20" height="14" fill="#181825"/>
+<rect x="200" y="789" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="202" y1="796.0" x2="218" y2="796.0" stroke="#11111b" stroke-width="1"/>
+<rect x="220" y="789" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="240" y="789" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="260" y="789" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="280" y="789" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="300" y="789" width="20" height="14" fill="#181825"/>
+<rect x="320" y="789" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="340" y="789" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="360" y="789" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="380" y="789" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="382" y1="796.0" x2="398" y2="796.0" stroke="#11111b" stroke-width="1"/>
+<rect x="400" y="789" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="420" y="789" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="440" y="789" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="460" y="789" width="20" height="14" fill="#181825"/>
+<rect x="480" y="789" width="20" height="14" fill="#181825"/>
+<rect x="500" y="789" width="20" height="14" fill="#181825"/>
+<rect x="520" y="789" width="20" height="14" fill="#181825"/>
+<rect x="540" y="789" width="20" height="14" fill="#181825"/>
+<rect x="560" y="789" width="20" height="14" fill="#181825"/>
+<rect x="580" y="789" width="20" height="14" fill="#181825"/>
+<rect x="600" y="789" width="20" height="14" fill="#181825"/>
+<rect x="620" y="789" width="20" height="14" fill="#181825"/>
+<rect x="640" y="789" width="20" height="14" fill="#181825"/>
+<rect x="660" y="789" width="20" height="14" fill="#181825"/>
+<rect x="680" y="789" width="20" height="14" fill="#181825"/>
+<rect x="700" y="789" width="20" height="14" fill="#181825"/>
+<rect x="60" y="803" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="803" width="20" height="14" fill="#181825"/>
+<rect x="100" y="803" width="20" height="14" fill="#181825"/>
+<rect x="120" y="803" width="20" height="14" fill="#181825"/>
+<rect x="140" y="803" width="20" height="14" fill="#181825"/>
+<rect x="160" y="803" width="20" height="14" fill="#181825"/>
+<rect x="180" y="803" width="20" height="14" fill="#181825"/>
+<rect x="200" y="803" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="202" y1="810.0" x2="218" y2="810.0" stroke="#11111b" stroke-width="1"/>
+<rect x="220" y="803" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="240" y="803" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="260" y="803" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="280" y="803" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="300" y="803" width="20" height="14" fill="#181825"/>
+<rect x="320" y="803" width="20" height="14" fill="#181825"/>
+<rect x="340" y="803" width="20" height="14" fill="#181825"/>
+<rect x="360" y="803" width="20" height="14" fill="#181825"/>
+<rect x="380" y="803" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="382" y1="810.0" x2="398" y2="810.0" stroke="#11111b" stroke-width="1"/>
+<rect x="400" y="803" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="420" y="803" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="440" y="803" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="460" y="803" width="20" height="14" fill="#181825"/>
+<rect x="480" y="803" width="20" height="14" fill="#181825"/>
+<rect x="500" y="803" width="20" height="14" fill="#181825"/>
+<rect x="520" y="803" width="20" height="14" fill="#181825"/>
+<rect x="540" y="803" width="20" height="14" fill="#181825"/>
+<rect x="560" y="803" width="20" height="14" fill="#181825"/>
+<rect x="580" y="803" width="20" height="14" fill="#181825"/>
+<rect x="600" y="803" width="20" height="14" fill="#181825"/>
+<rect x="620" y="803" width="20" height="14" fill="#181825"/>
+<rect x="640" y="803" width="20" height="14" fill="#181825"/>
+<rect x="660" y="803" width="20" height="14" fill="#181825"/>
+<rect x="680" y="803" width="20" height="14" fill="#181825"/>
+<rect x="700" y="803" width="20" height="14" fill="#181825"/>
+<rect x="60" y="817" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="817" width="20" height="14" fill="#181825"/>
+<rect x="100" y="817" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #223 at Tile (2, 59)</title></rect>
+<rect x="120" y="817" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #1 at Tile (3, 59)</title></rect>
+<rect x="140" y="817" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #193 at Tile (4, 59)</title></rect>
+<rect x="160" y="817" width="20" height="14" fill="#181825"/>
+<rect x="180" y="817" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #2 at Tile (6, 59)</title></rect>
+<rect x="200" y="817" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="202" y1="824.0" x2="218" y2="824.0" stroke="#11111b" stroke-width="1"/>
+<rect x="220" y="817" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #14 at Tile (8, 59)</title></rect>
+<rect x="240" y="817" width="20" height="14" fill="#181825"/>
+<rect x="260" y="817" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="280" y="817" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="300" y="817" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #38 at Tile (12, 59)</title></rect>
+<rect x="320" y="817" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #38 at Tile (13, 59)</title></rect>
+<rect x="340" y="817" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #7 at Tile (14, 59)</title></rect>
+<rect x="360" y="817" width="20" height="14" fill="#181825"/>
+<rect x="380" y="817" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="382" y1="824.0" x2="398" y2="824.0" stroke="#11111b" stroke-width="1"/>
+<rect x="400" y="817" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="420" y="817" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="440" y="817" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="460" y="817" width="20" height="14" fill="#181825"/>
+<rect x="480" y="817" width="20" height="14" fill="#181825"/>
+<rect x="500" y="817" width="20" height="14" fill="#181825"/>
+<rect x="520" y="817" width="20" height="14" fill="#181825"/>
+<rect x="540" y="817" width="20" height="14" fill="#181825"/>
+<rect x="560" y="817" width="20" height="14" fill="#181825"/>
+<rect x="580" y="817" width="20" height="14" fill="#181825"/>
+<rect x="600" y="817" width="20" height="14" fill="#181825"/>
+<rect x="620" y="817" width="20" height="14" fill="#181825"/>
+<rect x="640" y="817" width="20" height="14" fill="#181825"/>
+<rect x="660" y="817" width="20" height="14" fill="#181825"/>
+<rect x="680" y="817" width="20" height="14" fill="#181825"/>
+<rect x="60" y="831" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="831" width="20" height="14" fill="#181825"/>
+<rect x="100" y="831" width="20" height="14" fill="#181825"/>
+<rect x="120" y="831" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #217 at Tile (3, 60)</title></rect>
+<rect x="140" y="831" width="20" height="14" fill="#181825"/>
+<rect x="160" y="831" width="20" height="14" fill="#181825"/>
+<rect x="180" y="831" width="20" height="14" fill="#181825"/>
+<rect x="200" y="831" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="202" y1="838.0" x2="218" y2="838.0" stroke="#11111b" stroke-width="1"/>
+<rect x="220" y="831" width="20" height="14" fill="#181825"/>
+<rect x="240" y="831" width="20" height="14" fill="#181825"/>
+<rect x="260" y="831" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="280" y="831" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="300" y="831" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #40 at Tile (12, 60)</title></rect>
+<rect x="320" y="831" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #40 at Tile (13, 60)</title></rect>
+<rect x="340" y="831" width="20" height="14" fill="#181825"/>
+<rect x="360" y="831" width="20" height="14" fill="#181825"/>
+<rect x="380" y="831" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="382" y1="838.0" x2="398" y2="838.0" stroke="#11111b" stroke-width="1"/>
+<rect x="400" y="831" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="420" y="831" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="440" y="831" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="460" y="831" width="20" height="14" fill="#181825"/>
+<rect x="480" y="831" width="20" height="14" fill="#181825"/>
+<rect x="500" y="831" width="20" height="14" fill="#181825"/>
+<rect x="520" y="831" width="20" height="14" fill="#181825"/>
+<rect x="540" y="831" width="20" height="14" fill="#181825"/>
+<rect x="560" y="831" width="20" height="14" fill="#181825"/>
+<rect x="580" y="831" width="20" height="14" fill="#181825"/>
+<rect x="600" y="831" width="20" height="14" fill="#181825"/>
+<rect x="620" y="831" width="20" height="14" fill="#181825"/>
+<rect x="640" y="831" width="20" height="14" fill="#181825"/>
+<rect x="660" y="831" width="20" height="14" fill="#181825"/>
+<rect x="680" y="831" width="20" height="14" fill="#181825"/>
+<rect x="60" y="845" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="845" width="20" height="14" fill="#181825"/>
+<rect x="100" y="845" width="20" height="14" fill="#181825"/>
+<rect x="120" y="845" width="20" height="14" fill="#181825"/>
+<rect x="140" y="845" width="20" height="14" fill="#181825"/>
+<rect x="160" y="845" width="20" height="14" fill="#181825"/>
+<rect x="180" y="845" width="20" height="14" fill="#181825"/>
+<rect x="200" y="845" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="202" y1="852.0" x2="218" y2="852.0" stroke="#11111b" stroke-width="1"/>
+<rect x="220" y="845" width="20" height="14" fill="#181825"/>
+<rect x="240" y="845" width="20" height="14" fill="#181825"/>
+<rect x="260" y="845" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="280" y="845" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="300" y="845" width="20" height="14" fill="#181825"/>
+<rect x="320" y="845" width="20" height="14" fill="#181825"/>
+<rect x="340" y="845" width="20" height="14" fill="#181825"/>
+<rect x="360" y="845" width="20" height="14" fill="#181825"/>
+<rect x="380" y="845" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
+<line x1="382" y1="852.0" x2="398" y2="852.0" stroke="#11111b" stroke-width="1"/>
+<rect x="400" y="845" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="420" y="845" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="440" y="845" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="460" y="845" width="20" height="14" fill="#181825"/>
+<rect x="480" y="845" width="20" height="14" fill="#181825"/>
+<rect x="500" y="845" width="20" height="14" fill="#181825"/>
+<rect x="520" y="845" width="20" height="14" fill="#181825"/>
+<rect x="540" y="845" width="20" height="14" fill="#181825"/>
+<rect x="560" y="845" width="20" height="14" fill="#181825"/>
+<rect x="580" y="845" width="20" height="14" fill="#181825"/>
+<rect x="600" y="845" width="20" height="14" fill="#181825"/>
+<rect x="620" y="845" width="20" height="14" fill="#181825"/>
+<rect x="640" y="845" width="20" height="14" fill="#181825"/>
+<rect x="660" y="845" width="20" height="14" fill="#181825"/>
+<rect x="680" y="845" width="20" height="14" fill="#181825"/>
+<rect x="60" y="859" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="859" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="100" y="859" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="120" y="859" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="140" y="859" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="160" y="859" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="180" y="859" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="200" y="859" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="220" y="859" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="240" y="859" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="260" y="859" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="280" y="859" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="300" y="859" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="320" y="859" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="340" y="859" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="360" y="859" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="380" y="859" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="400" y="859" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="420" y="859" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="440" y="859" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="460" y="859" width="20" height="14" fill="#181825"/>
+<rect x="480" y="859" width="20" height="14" fill="#181825"/>
+<rect x="500" y="859" width="20" height="14" fill="#181825"/>
+<rect x="520" y="859" width="20" height="14" fill="#181825"/>
+<rect x="540" y="859" width="20" height="14" fill="#181825"/>
+<rect x="560" y="859" width="20" height="14" fill="#181825"/>
+<rect x="580" y="859" width="20" height="14" fill="#181825"/>
+<rect x="600" y="859" width="20" height="14" fill="#181825"/>
+<rect x="620" y="859" width="20" height="14" fill="#181825"/>
+<rect x="640" y="859" width="20" height="14" fill="#181825"/>
+<rect x="660" y="859" width="20" height="14" fill="#181825"/>
+<rect x="680" y="859" width="20" height="14" fill="#181825"/>
+<rect x="60" y="873" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="80" y="873" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="100" y="873" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="120" y="873" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="140" y="873" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="160" y="873" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="180" y="873" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="200" y="873" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="220" y="873" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="240" y="873" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="260" y="873" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="280" y="873" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="300" y="873" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="320" y="873" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="340" y="873" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="360" y="873" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="380" y="873" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="400" y="873" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="420" y="873" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="440" y="873" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
+<rect x="460" y="873" width="20" height="14" fill="#181825"/>
+<rect x="480" y="873" width="20" height="14" fill="#181825"/>
+<rect x="500" y="873" width="20" height="14" fill="#181825"/>
+<rect x="520" y="873" width="20" height="14" fill="#181825"/>
+<rect x="540" y="873" width="20" height="14" fill="#181825"/>
+<rect x="560" y="873" width="20" height="14" fill="#181825"/>
+<rect x="580" y="873" width="20" height="14" fill="#181825"/>
+<rect x="600" y="873" width="20" height="14" fill="#181825"/>
+<rect x="620" y="873" width="20" height="14" fill="#181825"/>
+<rect x="640" y="873" width="20" height="14" fill="#181825"/>
+<rect x="660" y="873" width="20" height="14" fill="#181825"/>
+<rect x="680" y="873" width="20" height="14" fill="#181825"/>
+<circle cx="170.0" cy="264.0" r="7" fill="#a6e3a1" stroke="#11111b" stroke-width="1.5"><title>Hercules Start Spawn at Tile (5, 19) [px: 160, 304]</title></circle>
+<text x="170.0" y="267.0" fill="#11111b" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="bold" text-anchor="middle">S</text>
+<rect x="180" y="439" width="20" height="14" fill="#89dceb" fill-opacity="0.8" stroke="#11111b" stroke-width="1"><title>Rule #12: Secret Wall Passage at Tile (6, 32) [px: 192, 512]</title></rect>
+<rect x="220" y="355" width="20" height="14" fill="#89dceb" fill-opacity="0.8" stroke="#11111b" stroke-width="1"><title>Rule #13: Secret Wall Passage at Tile (8, 26) [px: 256, 416]</title></rect>
+<rect x="780" y="719" width="20" height="14" fill="#89dceb" fill-opacity="0.8" stroke="#11111b" stroke-width="1"><title>Rule #25: Secret Wall Passage at Tile (36, 52) [px: 1152, 832]</title></rect>
+<rect x="780" y="719" width="20" height="14" fill="#89dceb" fill-opacity="0.8" stroke="#11111b" stroke-width="1"><title>Rule #32: Secret Wall Passage at Tile (36, 52) [px: 1152, 832]</title></rect>
+<rect x="220" y="355" width="20" height="14" fill="#89dceb" fill-opacity="0.8" stroke="#11111b" stroke-width="1"><title>Rule #35: Secret Wall Passage at Tile (8, 26) [px: 256, 416]</title></rect>
+<rect x="740" y="761" width="20" height="14" fill="#f38ba8" fill-opacity="0.85" stroke="#11111b" stroke-width="1"><title>Rule #17: Open Trapdoor at Tile (34, 55) [px: 1088, 880]</title></rect>
+<rect x="540" y="341" width="20" height="14" fill="#f38ba8" fill-opacity="0.85" stroke="#11111b" stroke-width="1"><title>Rule #31: Open Trapdoor at Tile (24, 25) [px: 768, 400]</title></rect>
+<rect x="720" y="761" width="20" height="14" fill="#f38ba8" fill-opacity="0.85" stroke="#11111b" stroke-width="1"><title>Rule #34: Open Trapdoor at Tile (33, 55) [px: 1056, 880]</title></rect>
+<rect x="240" y="831" width="20" height="14" fill="#f38ba8" fill-opacity="0.85" stroke="#11111b" stroke-width="1"><title>Rule #47: Open Trapdoor at Tile (9, 60) [px: 288, 960]</title></rect>
+<circle cx="90.0" cy="614.0" r="4.5" fill="#f9e2af" stroke="#11111b" stroke-width="0.8"><title>Object #128 armoury key at Tile (1, 44) [px: 51, 704]</title></circle>
+<circle cx="230.0" cy="432.0" r="4.5" fill="#f5c2e7" stroke="#11111b" stroke-width="0.8"><title>Object #10 diamond at Tile (8, 31) [px: 261, 509]</title></circle>
+<circle cx="110.0" cy="278.0" r="4.5" fill="#f9e2af" stroke="#11111b" stroke-width="0.8"><title>Object #127 teleport key at Tile (2, 20) [px: 75, 323]</title></circle>
+<circle cx="170.0" cy="208.0" r="4.5" fill="#94e2d5" stroke="#11111b" stroke-width="0.8"><title>Object #2 power potion (increases weapon power) at Tile (5, 15) [px: 180, 247]</title></circle>
+<circle cx="510.0" cy="586.0" r="4.5" fill="#f9e2af" stroke="#11111b" stroke-width="0.8"><title>Object #76 ceramic pot at Tile (22, 42) [px: 714, 677]</title></circle>
+<circle cx="470.0" cy="236.0" r="4.5" fill="#94e2d5" stroke="#11111b" stroke-width="0.8"><title>Object #36 starburst (destruction) at Tile (20, 17) [px: 641, 282]</title></circle>
+<circle cx="250.0" cy="432.0" r="4.5" fill="#f5c2e7" stroke="#11111b" stroke-width="0.8"><title>Object #5 bag of gold at Tile (9, 31) [px: 302, 506]</title></circle>
+<circle cx="270.0" cy="432.0" r="4.5" fill="#f5c2e7" stroke="#11111b" stroke-width="0.8"><title>Object #11 chrystal at Tile (10, 31) [px: 323, 510]</title></circle>
+<circle cx="370.0" cy="824.0" r="4.5" fill="#f5c2e7" stroke="#11111b" stroke-width="0.8"><title>Object #5 bag of gold at Tile (15, 59) [px: 493, 954]</title></circle>
+<circle cx="290.0" cy="376.0" r="4.5" fill="#94e2d5" stroke="#11111b" stroke-width="0.8"><title>Object #83 shop potion (summons the shopkeeper) at Tile (11, 27) [px: 363, 434]</title></circle>
+<circle cx="270.0" cy="446.0" r="4.5" fill="#f5c2e7" stroke="#11111b" stroke-width="0.8"><title>Object #11 chrystal at Tile (10, 32) [px: 333, 521]</title></circle>
+<circle cx="250.0" cy="600.0" r="4.5" fill="#94e2d5" stroke="#11111b" stroke-width="0.8"><title>Object #69 tablet (reveals clues) at Tile (9, 43) [px: 316, 694]</title></circle>
+<circle cx="130.0" cy="502.0" r="4.5" fill="#94e2d5" stroke="#11111b" stroke-width="0.8"><title>Object #53 weapon arc (wide) at Tile (3, 36) [px: 111, 590]</title></circle>
+<circle cx="90.0" cy="502.0" r="4.5" fill="#94e2d5" stroke="#11111b" stroke-width="0.8"><title>Object #69 tablet (reveals clues) at Tile (1, 36) [px: 53, 583]</title></circle>
+<circle cx="250.0" cy="250.0" r="4.5" fill="#94e2d5" stroke="#11111b" stroke-width="0.8"><title>Object #51 weapon arc (standard) at Tile (9, 18) [px: 297, 292]</title></circle>
+<circle cx="250.0" cy="446.0" r="4.5" fill="#f9e2af" stroke="#11111b" stroke-width="0.8"><title>Object #18 door key at Tile (9, 32) [px: 290, 515]</title></circle>
+<circle cx="230.0" cy="446.0" r="4.5" fill="#f9e2af" stroke="#11111b" stroke-width="0.8"><title>Object #91 gold cross at Tile (8, 32) [px: 274, 519]</title></circle>
+<circle cx="90.0" cy="740.0" r="4.5" fill="#94e2d5" stroke="#11111b" stroke-width="0.8"><title>Object #54 teleport stone at Tile (1, 53) [px: 41, 850]</title></circle>
+<circle cx="190.0" cy="782.0" r="4.5" fill="#94e2d5" stroke="#11111b" stroke-width="0.8"><title>Object #69 tablet (reveals clues) at Tile (6, 56) [px: 215, 910]</title></circle>
+<polygon points="90.0,748.0 96.0,754.0 90.0,760.0 84.0,754.0" fill="#f9e2af" stroke="#ff0055" stroke-width="1"><title>Rule #0 Spawn: water chrystal  at Tile (1, 54) [px: 58, 866]</title></polygon>
+<polygon points="310.0,510.0 316.0,516.0 310.0,522.0 304.0,516.0" fill="#f9e2af" stroke="#ff0055" stroke-width="1"><title>Rule #3 Spawn: treasure chest (iron)  at Tile (12, 37) [px: 393, 597]</title></polygon>
+<polygon points="290.0,510.0 296.0,516.0 290.0,522.0 284.0,516.0" fill="#f9e2af" stroke="#ff0055" stroke-width="1"><title>Rule #4 Spawn: chest key  at Tile (11, 37) [px: 368, 594]</title></polygon>
+<polygon points="110.0,734.0 116.0,740.0 110.0,746.0 104.0,740.0" fill="#f9e2af" stroke="#ff0055" stroke-width="1"><title>Rule #5 Spawn: power potion (increases weapon power)  at Tile (2, 53) [px: 81, 862]</title></polygon>
+<polygon points="250.0,594.0 256.0,600.0 250.0,606.0 244.0,600.0" fill="#f9e2af" stroke="#ff0055" stroke-width="1"><title>Rule #6 Spawn: bag of gold [speed bonus] at Tile (9, 43) [px: 297, 688]</title></polygon>
+<polygon points="130.0,202.0 136.0,208.0 130.0,214.0 124.0,208.0" fill="#f9e2af" stroke="#ff0055" stroke-width="1"><title>Rule #14 Spawn: bag of gold [speed bonus] at Tile (3, 15) [px: 121, 246]</title></polygon>
+<polygon points="330.0,188.0 336.0,194.0 330.0,200.0 324.0,194.0" fill="#f9e2af" stroke="#ff0055" stroke-width="1"><title>Rule #40 Spawn: teleport key  at Tile (13, 14) [px: 435, 233]</title></polygon>
+<polygon points="590.0,216.0 596.0,222.0 590.0,228.0 584.0,222.0" fill="#f9e2af" stroke="#ff0055" stroke-width="1"><title>Rule #67 Spawn: extra life  at Tile (26, 16) [px: 845, 258]</title></polygon>
+<polygon points="610.0,216.0 616.0,222.0 610.0,228.0 604.0,222.0" fill="#f9e2af" stroke="#ff0055" stroke-width="1"><title>Rule #68 Spawn: extra life  at Tile (27, 16) [px: 872, 265]</title></polygon>
+<polygon points="630.0,230.0 636.0,236.0 630.0,242.0 624.0,236.0" fill="#f9e2af" stroke="#ff0055" stroke-width="1"><title>Rule #70 Spawn: extra life  at Tile (28, 17) [px: 914, 280]</title></polygon>
+<polygon points="230.0,524.0 236.0,530.0 230.0,536.0 224.0,530.0" fill="#f9e2af" stroke="#ff0055" stroke-width="1"><title>Rule #74 Spawn: extra life [help bonus] at Tile (8, 38) [px: 256, 608]</title></polygon>
+<polygon points="510.0,286.0 516.0,292.0 510.0,298.0 504.0,292.0" fill="#f9e2af" stroke="#ff0055" stroke-width="1"><title>Rule #77 Spawn: potion (attracts monsters)  at Tile (22, 21) [px: 713, 342]</title></polygon>
+<polygon points="250.0,230.0 256.0,236.0 250.0,242.0 244.0,236.0" fill="#f9e2af" stroke="#ff0055" stroke-width="1"><title>Rule #87 Spawn: extra life [help bonus] at Tile (9, 17) [px: 298, 284]</title></polygon>
+<polygon points="290.0,286.0 296.0,292.0 290.0,298.0 284.0,292.0" fill="#f9e2af" stroke="#ff0055" stroke-width="1"><title>Rule #88 Spawn: health (restores energy) [help bonus] at Tile (11, 21) [px: 377, 344]</title></polygon>
+<polygon points="430.0,188.0 436.0,194.0 430.0,200.0 424.0,194.0" fill="#f9e2af" stroke="#ff0055" stroke-width="1"><title>Rule #94 Spawn: health (restores energy)  at Tile (18, 14) [px: 583, 227]</title></polygon>
+<polygon points="530.0,244.0 536.0,250.0 530.0,256.0 524.0,250.0" fill="#f9e2af" stroke="#ff0055" stroke-width="1"><title>Rule #95 Spawn: diamond [lives bonus] at Tile (23, 18) [px: 745, 300]</title></polygon>
+<polygon points="90.0,328.0 96.0,334.0 90.0,340.0 84.0,334.0" fill="#f9e2af" stroke="#ff0055" stroke-width="1"><title>Rule #98 Spawn: water chrystal  at Tile (1, 24) [px: 45, 391]</title></polygon>
+<rect x="325.0" y="511.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever #0 at Tile (13, 37) [px: 427, 600]</title></rect>
+<text x="330.0" y="519.0" fill="#11111b" font-family="Consolas, monospace" font-size="7.5" font-weight="bold" text-anchor="middle">L0</text>
+<rect x="165.0" y="511.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever #1 at Tile (5, 37) [px: 184, 600]</title></rect>
+<text x="170.0" y="519.0" fill="#11111b" font-family="Consolas, monospace" font-size="7.5" font-weight="bold" text-anchor="middle">L1</text>
+<rect x="185.0" y="511.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever #2 at Tile (6, 37) [px: 219, 600]</title></rect>
+<text x="190.0" y="519.0" fill="#11111b" font-family="Consolas, monospace" font-size="7.5" font-weight="bold" text-anchor="middle">L2</text>
+<rect x="325.0" y="805.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever #3 at Tile (13, 58) [px: 416, 928]</title></rect>
+<text x="330.0" y="813.0" fill="#11111b" font-family="Consolas, monospace" font-size="7.5" font-weight="bold" text-anchor="middle">L3</text>
+<rect x="185.0" y="609.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever #4 at Tile (6, 44) [px: 200, 713]</title></rect>
+<text x="190.0" y="617.0" fill="#11111b" font-family="Consolas, monospace" font-size="7.5" font-weight="bold" text-anchor="middle">L4</text>
+<rect x="365.0" y="693.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever #5 at Tile (15, 50) [px: 484, 800]</title></rect>
+<text x="370.0" y="701.0" fill="#11111b" font-family="Consolas, monospace" font-size="7.5" font-weight="bold" text-anchor="middle">L5</text>
+<rect x="405.0" y="217.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever #6 at Tile (17, 16) [px: 552, 256]</title></rect>
+<text x="410.0" y="225.0" fill="#11111b" font-family="Consolas, monospace" font-size="7.5" font-weight="bold" text-anchor="middle">L6</text>
+<rect x="605.0" y="287.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever #7 at Tile (27, 21) [px: 872, 336]</title></rect>
+<text x="610.0" y="295.0" fill="#11111b" font-family="Consolas, monospace" font-size="7.5" font-weight="bold" text-anchor="middle">L7</text>
+<rect x="85.0" y="357.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever #12 at Tile (1, 26) [px: 54, 416]</title></rect>
+<text x="90.0" y="365.0" fill="#11111b" font-family="Consolas, monospace" font-size="7.5" font-weight="bold" text-anchor="middle">L12</text>
+<rect x="205.0" y="343.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever #19 at Tile (7, 25) [px: 229, 400]</title></rect>
+<text x="210.0" y="351.0" fill="#11111b" font-family="Consolas, monospace" font-size="7.5" font-weight="bold" text-anchor="middle">L19</text>
+<rect x="165.0" y="427.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever #20 at Tile (5, 31) [px: 168, 497]</title></rect>
+<text x="170.0" y="435.0" fill="#11111b" font-family="Consolas, monospace" font-size="7.5" font-weight="bold" text-anchor="middle">L20</text>
+<rect x="585.0" y="553.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever #24 at Tile (26, 40) [px: 840, 640]</title></rect>
+<text x="590.0" y="561.0" fill="#11111b" font-family="Consolas, monospace" font-size="7.5" font-weight="bold" text-anchor="middle">L24</text>
+<rect x="605.0" y="553.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever #25 at Tile (27, 40) [px: 872, 640]</title></rect>
+<text x="610.0" y="561.0" fill="#11111b" font-family="Consolas, monospace" font-size="7.5" font-weight="bold" text-anchor="middle">L25</text>
+<rect x="205.0" y="203.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever #61 at Tile (7, 15) [px: 228, 240]</title></rect>
+<text x="210.0" y="211.0" fill="#11111b" font-family="Consolas, monospace" font-size="7.5" font-weight="bold" text-anchor="middle">L61</text>
+<rect x="485.0" y="315.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever #63 at Tile (21, 23) [px: 695, 368]</title></rect>
+<text x="490.0" y="323.0" fill="#11111b" font-family="Consolas, monospace" font-size="7.5" font-weight="bold" text-anchor="middle">L63</text>
+<circle cx="350.0" cy="712.0" r="6.5" fill="#cba6f7" stroke="#ffffff" stroke-width="1.2"><title>Rule #15: Teleport Portal at (14, 51) -&gt; Teleports to Tile (120, 58)</title></circle>
+<text x="350.0" y="704.0" fill="#cba6f7" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">T-&gt;(120,58)</text>
+<circle cx="390.0" cy="236.0" r="6.5" fill="#cba6f7" stroke="#ffffff" stroke-width="1.2"><title>Rule #19: Teleport Portal at (16, 17) -&gt; Teleports to Tile (111, 58)</title></circle>
+<text x="390.0" y="228.0" fill="#cba6f7" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">T-&gt;(111,58)</text>
+<circle cx="590.0" cy="306.0" r="6.5" fill="#cba6f7" stroke="#ffffff" stroke-width="1.2"><title>Rule #23: Teleport Portal at (26, 22) -&gt; Teleports to Tile (89, 58)</title></circle>
+<text x="590.0" y="298.0" fill="#cba6f7" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">T-&gt;(89,58)</text>
+<circle cx="810.0" cy="250.0" r="6.5" fill="#cba6f7" stroke="#ffffff" stroke-width="1.2"><title>Rule #61: Teleport Portal at (37, 18) -&gt; Teleports to Tile (99, 6)</title></circle>
+<text x="810.0" y="242.0" fill="#cba6f7" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">T-&gt;(99,6)</text>
+<circle cx="670.0" cy="824.0" r="6.5" fill="#cba6f7" stroke="#ffffff" stroke-width="1.2"><title>Rule #75: Teleport Portal at (30, 59) -&gt; Teleports to Tile (120, 58)</title></circle>
+<text x="670.0" y="816.0" fill="#cba6f7" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">T-&gt;(120,58)</text>
+<rect x="60" y="915" width="10" height="10" fill="#45475a" stroke="#11111b" stroke-width="0.6"/>
+<text x="74" y="924" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Solid Stone / Wall (Plane B=1)</text>
+<rect x="266" y="915" width="10" height="10" fill="#fab387" stroke="#11111b" stroke-width="0.6"/>
+<text x="280" y="924" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Climbable Ladder (Plane B=2)</text>
+<rect x="460" y="915" width="10" height="10" fill="#313244" stroke="#11111b" stroke-width="0.6"/>
+<text x="474" y="924" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Trigger Zone (Plane B>=3)</text>
+<rect x="636" y="915" width="10" height="10" fill="#a6e3a1" stroke="#11111b" stroke-width="0.6"/>
+<text x="650" y="924" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Player Spawn (5,19)</text>
+<rect x="776" y="915" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="0.6"/>
+<text x="790" y="924" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Wall Lever (L0..L63)</text>
+<rect x="60" y="933" width="10" height="10" fill="#cba6f7" stroke="#11111b" stroke-width="0.6"/>
+<text x="74" y="942" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Teleport Portal -> (DestCol,Row)</text>
+<rect x="278" y="933" width="10" height="10" fill="#f38ba8" stroke="#11111b" stroke-width="0.6"/>
+<text x="292" y="942" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Trapdoor (Open/Close)</text>
+<rect x="430" y="933" width="10" height="10" fill="#89dceb" stroke="#11111b" stroke-width="0.6"/>
+<text x="444" y="942" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Secret Wall Passage</text>
+<rect x="570" y="933" width="10" height="10" fill="#f9e2af" stroke="#11111b" stroke-width="0.6"/>
+<text x="584" y="942" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Key / Quest Relic / Bonus Spawn</text>
+</svg>
