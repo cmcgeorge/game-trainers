@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 977" width="980" height="977">
 <rect width="980" height="977" fill="#11131a"/>
-<text x="490" y="28" fill="#f5e0dc" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="bold" text-anchor="middle">Gods — Level 1 Section A: The Citadel, Ramparts, Armoury, Treasure Room &amp; Crypt (Cols 0..42, Rows 6..63)</text>
-<text x="490" y="48" fill="#a6adc8" font-family="Segoe UI, Arial, sans-serif" font-size="12" text-anchor="middle">Decoded from CLEV1A.MAP &amp; CALFILS.0A1 (Active Plane B Trigger Rules, Exact Portal Coordinates, 2x3 Secret Walls &amp; Teleport Stone #54)</text>
+<text x="490" y="28" fill="#f5e0dc" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="bold" text-anchor="middle">Gods — Level 1 Section A: The Citadel, Ramparts, Guard House, Armoury, Treasure Room &amp; Crypt (Cols 0..42, Rows 6..63)</text>
+<text x="490" y="48" fill="#a6adc8" font-family="Segoe UI, Arial, sans-serif" font-size="12" text-anchor="middle">Decoded from CLEV1A.MAP &amp; CALFILS.0A1 (0-Based Trigger Rules, Portals (13,51)/(25,22)/(15,17), 2x3 Secret Walls &amp; Relic Altar)</text>
 <text x="70.0" y="67" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="middle">0</text>
 <line x1="60" y1="75" x2="60" y2="887" stroke="#1e1e2e" stroke-width="0.5"/>
 <text x="110.0" y="67" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="middle">2</text>
@@ -254,7 +254,7 @@
 <rect x="380" y="201" width="20" height="14" fill="#181825"/>
 <rect x="400" y="201" width="20" height="14" fill="#181825"/>
 <rect x="420" y="201" width="20" height="14" fill="#181825"/>
-<rect x="440" y="201" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #73 at Tile (19, 15)</title></rect>
+<rect x="440" y="201" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #72 at Tile (19, 15)</title></rect>
 <rect x="540" y="201" width="20" height="14" fill="#181825"/>
 <rect x="560" y="201" width="20" height="14" fill="#181825"/>
 <rect x="580" y="201" width="20" height="14" fill="#181825"/>
@@ -272,7 +272,7 @@
 <rect x="60" y="215" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
 <rect x="80" y="215" width="20" height="14" fill="#181825"/>
 <rect x="100" y="215" width="20" height="14" fill="#181825"/>
-<rect x="160" y="215" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #60 at Tile (5, 16)</title></rect>
+<rect x="160" y="215" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #59 at Tile (5, 16)</title></rect>
 <rect x="180" y="215" width="20" height="14" fill="#181825"/>
 <rect x="200" y="215" width="20" height="14" fill="#181825"/>
 <rect x="220" y="215" width="20" height="14" fill="#181825"/>
@@ -310,12 +310,12 @@
 <rect x="260" y="229" width="20" height="14" fill="#181825"/>
 <rect x="280" y="229" width="20" height="14" fill="#181825"/>
 <rect x="300" y="229" width="20" height="14" fill="#181825"/>
-<rect x="320" y="229" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #161 at Tile (13, 17)</title></rect>
-<rect x="340" y="229" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #90 at Tile (14, 17)</title></rect>
-<rect x="360" y="229" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #39 at Tile (15, 17)</title></rect>
-<rect x="380" y="229" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #63 at Tile (16, 17)</title></rect>
-<rect x="400" y="229" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #142 at Tile (17, 17)</title></rect>
-<rect x="420" y="229" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #143 at Tile (18, 17)</title></rect>
+<rect x="320" y="229" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #160 at Tile (13, 17)</title></rect>
+<rect x="340" y="229" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #89 at Tile (14, 17)</title></rect>
+<rect x="360" y="229" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #38 at Tile (15, 17)</title></rect>
+<rect x="380" y="229" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #62 at Tile (16, 17)</title></rect>
+<rect x="400" y="229" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #141 at Tile (17, 17)</title></rect>
+<rect x="420" y="229" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #142 at Tile (18, 17)</title></rect>
 <rect x="460" y="229" width="20" height="14" fill="#181825"/>
 <rect x="500" y="229" width="20" height="14" fill="#181825"/>
 <rect x="540" y="229" width="20" height="14" fill="#181825"/>
@@ -339,20 +339,20 @@
 <rect x="180" y="243" width="20" height="14" fill="#181825"/>
 <rect x="200" y="243" width="20" height="14" fill="#181825"/>
 <rect x="220" y="243" width="20" height="14" fill="#181825"/>
-<rect x="240" y="243" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #165 at Tile (9, 18)</title></rect>
+<rect x="240" y="243" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #164 at Tile (9, 18)</title></rect>
 <rect x="260" y="243" width="20" height="14" fill="#181825"/>
 <rect x="280" y="243" width="20" height="14" fill="#181825"/>
 <rect x="300" y="243" width="20" height="14" fill="#181825"/>
-<rect x="320" y="243" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #135 at Tile (13, 18)</title></rect>
+<rect x="320" y="243" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #134 at Tile (13, 18)</title></rect>
 <rect x="340" y="243" width="20" height="14" fill="#181825"/>
-<rect x="360" y="243" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #57 at Tile (15, 18)</title></rect>
+<rect x="360" y="243" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #56 at Tile (15, 18)</title></rect>
 <rect x="380" y="243" width="20" height="14" fill="#181825"/>
-<rect x="400" y="243" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #92 at Tile (17, 18)</title></rect>
-<rect x="420" y="243" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #212 at Tile (18, 18)</title></rect>
-<rect x="460" y="243" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #65 at Tile (20, 18)</title></rect>
-<rect x="480" y="243" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #72 at Tile (21, 18)</title></rect>
-<rect x="500" y="243" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #66 at Tile (22, 18)</title></rect>
-<rect x="540" y="243" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #149 at Tile (24, 18)</title></rect>
+<rect x="400" y="243" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #91 at Tile (17, 18)</title></rect>
+<rect x="420" y="243" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #211 at Tile (18, 18)</title></rect>
+<rect x="460" y="243" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #64 at Tile (20, 18)</title></rect>
+<rect x="480" y="243" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #71 at Tile (21, 18)</title></rect>
+<rect x="500" y="243" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #65 at Tile (22, 18)</title></rect>
+<rect x="540" y="243" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #148 at Tile (24, 18)</title></rect>
 <rect x="560" y="243" width="20" height="14" fill="#181825"/>
 <rect x="580" y="243" width="20" height="14" fill="#181825"/>
 <rect x="600" y="243" width="20" height="14" fill="#181825"/>
@@ -381,8 +381,8 @@
 <rect x="300" y="257" width="20" height="14" fill="#181825"/>
 <rect x="340" y="257" width="20" height="14" fill="#181825"/>
 <rect x="360" y="257" width="20" height="14" fill="#181825"/>
-<rect x="380" y="257" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #117 at Tile (16, 19)</title></rect>
-<rect x="400" y="257" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #168 at Tile (17, 19)</title></rect>
+<rect x="380" y="257" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #116 at Tile (16, 19)</title></rect>
+<rect x="400" y="257" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #167 at Tile (17, 19)</title></rect>
 <rect x="420" y="257" width="20" height="14" fill="#181825"/>
 <rect x="460" y="257" width="20" height="14" fill="#181825"/>
 <rect x="480" y="257" width="20" height="14" fill="#181825"/>
@@ -406,14 +406,14 @@
 <rect x="60" y="271" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
 <rect x="80" y="271" width="20" height="14" fill="#181825"/>
 <rect x="100" y="271" width="20" height="14" fill="#181825"/>
-<rect x="120" y="271" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #80 at Tile (3, 20)</title></rect>
+<rect x="120" y="271" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #79 at Tile (3, 20)</title></rect>
 <rect x="140" y="271" width="20" height="14" fill="#181825"/>
 <rect x="160" y="271" width="20" height="14" fill="#181825"/>
 <rect x="180" y="271" width="20" height="14" fill="#181825"/>
 <rect x="200" y="271" width="20" height="14" fill="#181825"/>
 <rect x="220" y="271" width="20" height="14" fill="#181825"/>
-<rect x="240" y="271" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #248 at Tile (9, 20)</title></rect>
-<rect x="260" y="271" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #191 at Tile (10, 20)</title></rect>
+<rect x="240" y="271" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #247 at Tile (9, 20)</title></rect>
+<rect x="260" y="271" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #190 at Tile (10, 20)</title></rect>
 <rect x="280" y="271" width="20" height="14" fill="#181825"/>
 <rect x="300" y="271" width="20" height="14" fill="#181825"/>
 <rect x="320" y="271" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
@@ -425,7 +425,7 @@
 <rect x="460" y="271" width="20" height="14" fill="#181825"/>
 <rect x="480" y="271" width="20" height="14" fill="#181825"/>
 <rect x="500" y="271" width="20" height="14" fill="#181825"/>
-<rect x="520" y="271" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #149 at Tile (23, 20)</title></rect>
+<rect x="520" y="271" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #148 at Tile (23, 20)</title></rect>
 <rect x="540" y="271" width="20" height="14" fill="#181825"/>
 <rect x="560" y="271" width="20" height="14" fill="#181825"/>
 <rect x="580" y="271" width="20" height="14" fill="#181825"/>
@@ -445,7 +445,7 @@
 <rect x="80" y="285" width="20" height="14" fill="#181825"/>
 <rect x="100" y="285" width="20" height="14" fill="#181825"/>
 <rect x="120" y="285" width="20" height="14" fill="#181825"/>
-<rect x="140" y="285" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #67 at Tile (4, 21)</title></rect>
+<rect x="140" y="285" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #66 at Tile (4, 21)</title></rect>
 <rect x="160" y="285" width="20" height="14" fill="#181825"/>
 <rect x="180" y="285" width="20" height="14" fill="#181825"/>
 <rect x="200" y="285" width="20" height="14" fill="#181825"/>
@@ -464,8 +464,8 @@
 <rect x="460" y="285" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
 <rect x="480" y="285" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
 <rect x="500" y="285" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
-<rect x="520" y="285" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #154 at Tile (23, 21)</title></rect>
-<rect x="540" y="285" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #149 at Tile (24, 21)</title></rect>
+<rect x="520" y="285" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #153 at Tile (23, 21)</title></rect>
+<rect x="540" y="285" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #148 at Tile (24, 21)</title></rect>
 <rect x="560" y="285" width="20" height="14" fill="#181825"/>
 <rect x="580" y="285" width="20" height="14" fill="#181825"/>
 <rect x="600" y="285" width="20" height="14" fill="#181825"/>
@@ -473,7 +473,7 @@
 <rect x="640" y="285" width="20" height="14" fill="#181825"/>
 <rect x="660" y="285" width="20" height="14" fill="#181825"/>
 <rect x="680" y="285" width="20" height="14" fill="#181825"/>
-<rect x="700" y="285" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #180 at Tile (32, 21)</title></rect>
+<rect x="700" y="285" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #179 at Tile (32, 21)</title></rect>
 <rect x="720" y="285" width="20" height="14" fill="#181825"/>
 <rect x="740" y="285" width="20" height="14" fill="#181825"/>
 <rect x="760" y="285" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
@@ -484,32 +484,32 @@
 <rect x="80" y="299" width="20" height="14" fill="#181825"/>
 <rect x="100" y="299" width="20" height="14" fill="#181825"/>
 <rect x="120" y="299" width="20" height="14" fill="#181825"/>
-<rect x="140" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #170 at Tile (4, 22)</title></rect>
+<rect x="140" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #169 at Tile (4, 22)</title></rect>
 <rect x="160" y="299" width="20" height="14" fill="#181825"/>
 <rect x="180" y="299" width="20" height="14" fill="#181825"/>
 <rect x="200" y="299" width="20" height="14" fill="#181825"/>
 <rect x="220" y="299" width="20" height="14" fill="#181825"/>
 <rect x="240" y="299" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
-<rect x="260" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #248 at Tile (10, 22)</title></rect>
+<rect x="260" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #247 at Tile (10, 22)</title></rect>
 <rect x="280" y="299" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
 <line x1="282" y1="306.0" x2="298" y2="306.0" stroke="#11111b" stroke-width="1"/>
-<rect x="300" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #191 at Tile (12, 22)</title></rect>
+<rect x="300" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #190 at Tile (12, 22)</title></rect>
 <rect x="320" y="299" width="20" height="14" fill="#181825"/>
-<rect x="340" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #77 at Tile (14, 22)</title></rect>
+<rect x="340" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #76 at Tile (14, 22)</title></rect>
 <rect x="360" y="299" width="20" height="14" fill="#181825"/>
-<rect x="380" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #78 at Tile (16, 22)</title></rect>
+<rect x="380" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #77 at Tile (16, 22)</title></rect>
 <rect x="400" y="299" width="20" height="14" fill="#181825"/>
 <rect x="420" y="299" width="20" height="14" fill="#181825"/>
-<rect x="440" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #79 at Tile (19, 22)</title></rect>
-<rect x="460" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #149 at Tile (20, 22)</title></rect>
-<rect x="480" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #154 at Tile (21, 22)</title></rect>
-<rect x="500" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #154 at Tile (22, 22)</title></rect>
-<rect x="520" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #253 at Tile (23, 22)</title></rect>
-<rect x="540" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #132 at Tile (24, 22)</title></rect>
-<rect x="560" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #193 at Tile (25, 22)</title></rect>
-<rect x="580" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #203 at Tile (26, 22)</title></rect>
-<rect x="600" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #97 at Tile (27, 22)</title></rect>
-<rect x="620" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #189 at Tile (28, 22)</title></rect>
+<rect x="440" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #78 at Tile (19, 22)</title></rect>
+<rect x="460" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #148 at Tile (20, 22)</title></rect>
+<rect x="480" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #153 at Tile (21, 22)</title></rect>
+<rect x="500" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #153 at Tile (22, 22)</title></rect>
+<rect x="520" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #252 at Tile (23, 22)</title></rect>
+<rect x="540" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #131 at Tile (24, 22)</title></rect>
+<rect x="560" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #192 at Tile (25, 22)</title></rect>
+<rect x="580" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #202 at Tile (26, 22)</title></rect>
+<rect x="600" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #96 at Tile (27, 22)</title></rect>
+<rect x="620" y="299" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #188 at Tile (28, 22)</title></rect>
 <rect x="640" y="299" width="20" height="14" fill="#181825"/>
 <rect x="660" y="299" width="20" height="14" fill="#181825"/>
 <rect x="680" y="299" width="20" height="14" fill="#181825"/>
@@ -544,11 +544,11 @@
 <rect x="460" y="313" width="20" height="14" fill="#181825"/>
 <rect x="480" y="313" width="20" height="14" fill="#181825"/>
 <rect x="500" y="313" width="20" height="14" fill="#181825"/>
-<rect x="520" y="313" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #99 at Tile (23, 23)</title></rect>
+<rect x="520" y="313" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #98 at Tile (23, 23)</title></rect>
 <rect x="540" y="313" width="20" height="14" fill="#181825"/>
 <rect x="560" y="313" width="20" height="14" fill="#181825"/>
 <rect x="580" y="313" width="20" height="14" fill="#181825"/>
-<rect x="600" y="313" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #169 at Tile (27, 23)</title></rect>
+<rect x="600" y="313" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #168 at Tile (27, 23)</title></rect>
 <rect x="620" y="313" width="20" height="14" fill="#181825"/>
 <rect x="640" y="313" width="20" height="14" fill="#181825"/>
 <rect x="660" y="313" width="20" height="14" fill="#181825"/>
@@ -574,7 +574,7 @@
 <rect x="260" y="327" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
 <rect x="280" y="327" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
 <line x1="282" y1="334.0" x2="298" y2="334.0" stroke="#11111b" stroke-width="1"/>
-<rect x="300" y="327" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #248 at Tile (12, 24)</title></rect>
+<rect x="300" y="327" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #247 at Tile (12, 24)</title></rect>
 <rect x="320" y="327" width="20" height="14" fill="#181825"/>
 <rect x="340" y="327" width="20" height="14" fill="#181825"/>
 <rect x="360" y="327" width="20" height="14" fill="#181825"/>
@@ -585,8 +585,8 @@
 <rect x="460" y="327" width="20" height="14" fill="#181825"/>
 <rect x="480" y="327" width="20" height="14" fill="#181825"/>
 <rect x="500" y="327" width="20" height="14" fill="#181825"/>
-<rect x="520" y="327" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #206 at Tile (23, 24)</title></rect>
-<rect x="540" y="327" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #149 at Tile (24, 24)</title></rect>
+<rect x="520" y="327" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #205 at Tile (23, 24)</title></rect>
+<rect x="540" y="327" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #148 at Tile (24, 24)</title></rect>
 <rect x="560" y="327" width="20" height="14" fill="#181825"/>
 <rect x="580" y="327" width="20" height="14" fill="#181825"/>
 <rect x="600" y="327" width="20" height="14" fill="#181825"/>
@@ -649,11 +649,11 @@
 <rect x="120" y="355" width="20" height="14" fill="#181825"/>
 <rect x="140" y="355" width="20" height="14" fill="#181825"/>
 <rect x="160" y="355" width="20" height="14" fill="#181825"/>
-<rect x="180" y="355" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #194 at Tile (6, 26)</title></rect>
-<rect x="200" y="355" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #50 at Tile (7, 26)</title></rect>
+<rect x="180" y="355" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #193 at Tile (6, 26)</title></rect>
+<rect x="200" y="355" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #49 at Tile (7, 26)</title></rect>
 <rect x="220" y="355" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
-<rect x="240" y="355" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #253 at Tile (9, 26)</title></rect>
-<rect x="260" y="355" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #243 at Tile (10, 26)</title></rect>
+<rect x="240" y="355" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #252 at Tile (9, 26)</title></rect>
+<rect x="260" y="355" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #242 at Tile (10, 26)</title></rect>
 <rect x="280" y="355" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
 <line x1="282" y1="362.0" x2="298" y2="362.0" stroke="#11111b" stroke-width="1"/>
 <rect x="300" y="355" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
@@ -685,17 +685,17 @@
 <rect x="800" y="355" width="20" height="14" fill="#181825"/>
 <rect x="820" y="355" width="20" height="14" fill="#181825"/>
 <rect x="60" y="369" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
-<rect x="80" y="369" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #81 at Tile (1, 27)</title></rect>
-<rect x="100" y="369" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #81 at Tile (2, 27)</title></rect>
+<rect x="80" y="369" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #80 at Tile (1, 27)</title></rect>
+<rect x="100" y="369" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #80 at Tile (2, 27)</title></rect>
 <rect x="120" y="369" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
 <line x1="122" y1="376.0" x2="138" y2="376.0" stroke="#11111b" stroke-width="1"/>
 <rect x="140" y="369" width="20" height="14" fill="#181825"/>
 <rect x="160" y="369" width="20" height="14" fill="#181825"/>
 <rect x="180" y="369" width="20" height="14" fill="#181825"/>
-<rect x="200" y="369" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #22 at Tile (7, 27)</title></rect>
+<rect x="200" y="369" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #21 at Tile (7, 27)</title></rect>
 <rect x="220" y="369" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
-<rect x="240" y="369" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #218 at Tile (9, 27)</title></rect>
-<rect x="260" y="369" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #245 at Tile (10, 27)</title></rect>
+<rect x="240" y="369" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #217 at Tile (9, 27)</title></rect>
+<rect x="260" y="369" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #244 at Tile (10, 27)</title></rect>
 <rect x="280" y="369" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
 <line x1="282" y1="376.0" x2="298" y2="376.0" stroke="#11111b" stroke-width="1"/>
 <rect x="300" y="369" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
@@ -734,7 +734,7 @@
 <rect x="140" y="383" width="20" height="14" fill="#181825"/>
 <rect x="160" y="383" width="20" height="14" fill="#181825"/>
 <rect x="180" y="383" width="20" height="14" fill="#181825"/>
-<rect x="200" y="383" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #112 at Tile (7, 28)</title></rect>
+<rect x="200" y="383" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #111 at Tile (7, 28)</title></rect>
 <rect x="220" y="383" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
 <rect x="240" y="383" width="20" height="14" fill="#181825"/>
 <rect x="260" y="383" width="20" height="14" fill="#181825"/>
@@ -899,9 +899,9 @@
 <rect x="100" y="439" width="20" height="14" fill="#181825"/>
 <rect x="120" y="439" width="20" height="14" fill="#181825"/>
 <rect x="140" y="439" width="20" height="14" fill="#181825"/>
-<rect x="160" y="439" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #49 at Tile (5, 32)</title></rect>
+<rect x="160" y="439" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #48 at Tile (5, 32)</title></rect>
 <rect x="180" y="439" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
-<rect x="200" y="439" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #172 at Tile (7, 32)</title></rect>
+<rect x="200" y="439" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #171 at Tile (7, 32)</title></rect>
 <rect x="220" y="439" width="20" height="14" fill="#181825"/>
 <rect x="240" y="439" width="20" height="14" fill="#181825"/>
 <rect x="260" y="439" width="20" height="14" fill="#181825"/>
@@ -940,11 +940,11 @@
 <rect x="100" y="453" width="20" height="14" fill="#181825"/>
 <rect x="120" y="453" width="20" height="14" fill="#181825"/>
 <rect x="140" y="453" width="20" height="14" fill="#181825"/>
-<rect x="160" y="453" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #167 at Tile (5, 33)</title></rect>
+<rect x="160" y="453" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #166 at Tile (5, 33)</title></rect>
 <rect x="180" y="453" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
 <rect x="200" y="453" width="20" height="14" fill="#181825"/>
 <rect x="220" y="453" width="20" height="14" fill="#181825"/>
-<rect x="240" y="453" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #55 at Tile (9, 33)</title></rect>
+<rect x="240" y="453" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #54 at Tile (9, 33)</title></rect>
 <rect x="260" y="453" width="20" height="14" fill="#181825"/>
 <rect x="280" y="453" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
 <rect x="300" y="453" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
@@ -1121,8 +1121,8 @@
 <rect x="440" y="509" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
 <rect x="460" y="509" width="20" height="14" fill="#181825"/>
 <rect x="480" y="509" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
-<rect x="500" y="509" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #188 at Tile (22, 37)</title></rect>
-<rect x="520" y="509" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #213 at Tile (23, 37)</title></rect>
+<rect x="500" y="509" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #187 at Tile (22, 37)</title></rect>
+<rect x="520" y="509" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #212 at Tile (23, 37)</title></rect>
 <rect x="540" y="509" width="20" height="14" fill="#181825"/>
 <rect x="560" y="509" width="20" height="14" fill="#181825"/>
 <rect x="580" y="509" width="20" height="14" fill="#181825"/>
@@ -1142,18 +1142,18 @@
 <rect x="60" y="523" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
 <rect x="80" y="523" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
 <line x1="82" y1="530.0" x2="98" y2="530.0" stroke="#11111b" stroke-width="1"/>
-<rect x="100" y="523" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #53 at Tile (2, 38)</title></rect>
-<rect x="120" y="523" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #253 at Tile (3, 38)</title></rect>
+<rect x="100" y="523" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #52 at Tile (2, 38)</title></rect>
+<rect x="120" y="523" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #252 at Tile (3, 38)</title></rect>
 <rect x="140" y="523" width="20" height="14" fill="#181825"/>
-<rect x="160" y="523" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #18 at Tile (5, 38)</title></rect>
-<rect x="180" y="523" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #18 at Tile (6, 38)</title></rect>
-<rect x="200" y="523" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #18 at Tile (7, 38)</title></rect>
+<rect x="160" y="523" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #17 at Tile (5, 38)</title></rect>
+<rect x="180" y="523" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #17 at Tile (6, 38)</title></rect>
+<rect x="200" y="523" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #17 at Tile (7, 38)</title></rect>
 <rect x="220" y="523" width="20" height="14" fill="#181825"/>
-<rect x="240" y="523" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #198 at Tile (9, 38)</title></rect>
-<rect x="260" y="523" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #18 at Tile (10, 38)</title></rect>
+<rect x="240" y="523" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #197 at Tile (9, 38)</title></rect>
+<rect x="260" y="523" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #17 at Tile (10, 38)</title></rect>
 <rect x="280" y="523" width="20" height="14" fill="#181825"/>
-<rect x="300" y="523" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #23 at Tile (12, 38)</title></rect>
-<rect x="320" y="523" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #18 at Tile (13, 38)</title></rect>
+<rect x="300" y="523" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #22 at Tile (12, 38)</title></rect>
+<rect x="320" y="523" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #17 at Tile (13, 38)</title></rect>
 <rect x="340" y="523" width="20" height="14" fill="#181825"/>
 <rect x="360" y="523" width="20" height="14" fill="#181825"/>
 <rect x="380" y="523" width="20" height="14" fill="#181825"/>
@@ -1162,7 +1162,7 @@
 <rect x="440" y="523" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
 <rect x="460" y="523" width="20" height="14" fill="#181825"/>
 <rect x="480" y="523" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
-<rect x="500" y="523" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #187 at Tile (22, 38)</title></rect>
+<rect x="500" y="523" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #186 at Tile (22, 38)</title></rect>
 <rect x="520" y="523" width="20" height="14" fill="#181825"/>
 <rect x="540" y="523" width="20" height="14" fill="#181825"/>
 <rect x="560" y="523" width="20" height="14" fill="#181825"/>
@@ -1172,7 +1172,7 @@
 <rect x="640" y="523" width="20" height="14" fill="#181825"/>
 <rect x="660" y="523" width="20" height="14" fill="#181825"/>
 <rect x="680" y="523" width="20" height="14" fill="#181825"/>
-<rect x="700" y="523" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #184 at Tile (32, 38)</title></rect>
+<rect x="700" y="523" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #183 at Tile (32, 38)</title></rect>
 <rect x="720" y="523" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
 <line x1="722" y1="530.0" x2="738" y2="530.0" stroke="#11111b" stroke-width="1"/>
 <rect x="740" y="523" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
@@ -1184,17 +1184,17 @@
 <rect x="80" y="537" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
 <line x1="82" y1="544.0" x2="98" y2="544.0" stroke="#11111b" stroke-width="1"/>
 <rect x="100" y="537" width="20" height="14" fill="#181825"/>
-<rect x="120" y="537" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #86 at Tile (3, 39)</title></rect>
+<rect x="120" y="537" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #85 at Tile (3, 39)</title></rect>
 <rect x="140" y="537" width="20" height="14" fill="#181825"/>
-<rect x="160" y="537" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #19 at Tile (5, 39)</title></rect>
-<rect x="180" y="537" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #19 at Tile (6, 39)</title></rect>
-<rect x="200" y="537" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #19 at Tile (7, 39)</title></rect>
+<rect x="160" y="537" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #18 at Tile (5, 39)</title></rect>
+<rect x="180" y="537" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #18 at Tile (6, 39)</title></rect>
+<rect x="200" y="537" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #18 at Tile (7, 39)</title></rect>
 <rect x="220" y="537" width="20" height="14" fill="#181825"/>
 <rect x="240" y="537" width="20" height="14" fill="#181825"/>
-<rect x="260" y="537" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #19 at Tile (10, 39)</title></rect>
-<rect x="280" y="537" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #54 at Tile (11, 39)</title></rect>
-<rect x="300" y="537" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #10 at Tile (12, 39)</title></rect>
-<rect x="320" y="537" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #19 at Tile (13, 39)</title></rect>
+<rect x="260" y="537" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #18 at Tile (10, 39)</title></rect>
+<rect x="280" y="537" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #53 at Tile (11, 39)</title></rect>
+<rect x="300" y="537" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #9 at Tile (12, 39)</title></rect>
+<rect x="320" y="537" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #18 at Tile (13, 39)</title></rect>
 <rect x="340" y="537" width="20" height="14" fill="#181825"/>
 <rect x="360" y="537" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
 <line x1="362" y1="544.0" x2="378" y2="544.0" stroke="#11111b" stroke-width="1"/>
@@ -1214,7 +1214,7 @@
 <rect x="640" y="537" width="20" height="14" fill="#181825"/>
 <rect x="660" y="537" width="20" height="14" fill="#181825"/>
 <rect x="680" y="537" width="20" height="14" fill="#181825"/>
-<rect x="700" y="537" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #202 at Tile (32, 39)</title></rect>
+<rect x="700" y="537" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #201 at Tile (32, 39)</title></rect>
 <rect x="720" y="537" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
 <line x1="722" y1="544.0" x2="738" y2="544.0" stroke="#11111b" stroke-width="1"/>
 <rect x="740" y="537" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
@@ -1228,15 +1228,15 @@
 <rect x="100" y="551" width="20" height="14" fill="#181825"/>
 <rect x="120" y="551" width="20" height="14" fill="#181825"/>
 <rect x="140" y="551" width="20" height="14" fill="#181825"/>
-<rect x="160" y="551" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #47 at Tile (5, 40)</title></rect>
-<rect x="180" y="551" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #47 at Tile (6, 40)</title></rect>
+<rect x="160" y="551" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #46 at Tile (5, 40)</title></rect>
+<rect x="180" y="551" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #46 at Tile (6, 40)</title></rect>
 <rect x="200" y="551" width="20" height="14" fill="#181825"/>
 <rect x="220" y="551" width="20" height="14" fill="#181825"/>
 <rect x="240" y="551" width="20" height="14" fill="#181825"/>
 <rect x="260" y="551" width="20" height="14" fill="#181825"/>
-<rect x="280" y="551" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #56 at Tile (11, 40)</title></rect>
-<rect x="300" y="551" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #44 at Tile (12, 40)</title></rect>
-<rect x="320" y="551" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #44 at Tile (13, 40)</title></rect>
+<rect x="280" y="551" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #55 at Tile (11, 40)</title></rect>
+<rect x="300" y="551" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #43 at Tile (12, 40)</title></rect>
+<rect x="320" y="551" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #43 at Tile (13, 40)</title></rect>
 <rect x="340" y="551" width="20" height="14" fill="#181825"/>
 <rect x="360" y="551" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
 <line x1="362" y1="558.0" x2="378" y2="558.0" stroke="#11111b" stroke-width="1"/>
@@ -1256,7 +1256,7 @@
 <rect x="640" y="551" width="20" height="14" fill="#181825"/>
 <rect x="660" y="551" width="20" height="14" fill="#181825"/>
 <rect x="680" y="551" width="20" height="14" fill="#181825"/>
-<rect x="700" y="551" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #190 at Tile (32, 40)</title></rect>
+<rect x="700" y="551" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #189 at Tile (32, 40)</title></rect>
 <rect x="720" y="551" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
 <line x1="722" y1="558.0" x2="738" y2="558.0" stroke="#11111b" stroke-width="1"/>
 <rect x="740" y="551" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
@@ -1291,8 +1291,8 @@
 <rect x="520" y="565" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
 <rect x="540" y="565" width="20" height="14" fill="#181825"/>
 <rect x="560" y="565" width="20" height="14" fill="#181825"/>
-<rect x="580" y="565" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #186 at Tile (26, 41)</title></rect>
-<rect x="600" y="565" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #183 at Tile (27, 41)</title></rect>
+<rect x="580" y="565" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #185 at Tile (26, 41)</title></rect>
+<rect x="600" y="565" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #182 at Tile (27, 41)</title></rect>
 <rect x="620" y="565" width="20" height="14" fill="#181825"/>
 <rect x="640" y="565" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
 <rect x="660" y="565" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
@@ -1332,7 +1332,7 @@
 <rect x="540" y="579" width="20" height="14" fill="#181825"/>
 <rect x="560" y="579" width="20" height="14" fill="#181825"/>
 <rect x="580" y="579" width="20" height="14" fill="#181825"/>
-<rect x="600" y="579" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #197 at Tile (27, 42)</title></rect>
+<rect x="600" y="579" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #196 at Tile (27, 42)</title></rect>
 <rect x="620" y="579" width="20" height="14" fill="#181825"/>
 <rect x="640" y="579" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
 <rect x="660" y="579" width="20" height="14" fill="#181825"/>
@@ -1357,7 +1357,7 @@
 <rect x="260" y="593" width="20" height="14" fill="#181825"/>
 <rect x="280" y="593" width="20" height="14" fill="#181825"/>
 <rect x="300" y="593" width="20" height="14" fill="#181825"/>
-<rect x="320" y="593" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #36 at Tile (13, 43)</title></rect>
+<rect x="320" y="593" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #35 at Tile (13, 43)</title></rect>
 <rect x="340" y="593" width="20" height="14" fill="#181825"/>
 <rect x="360" y="593" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
 <line x1="362" y1="600.0" x2="378" y2="600.0" stroke="#11111b" stroke-width="1"/>
@@ -1397,7 +1397,7 @@
 <rect x="260" y="607" width="20" height="14" fill="#181825"/>
 <rect x="280" y="607" width="20" height="14" fill="#181825"/>
 <rect x="300" y="607" width="20" height="14" fill="#181825"/>
-<rect x="320" y="607" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #32 at Tile (13, 44)</title></rect>
+<rect x="320" y="607" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #31 at Tile (13, 44)</title></rect>
 <rect x="340" y="607" width="20" height="14" fill="#181825"/>
 <rect x="360" y="607" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
 <line x1="362" y1="614.0" x2="378" y2="614.0" stroke="#11111b" stroke-width="1"/>
@@ -1429,15 +1429,15 @@
 <rect x="100" y="621" width="20" height="14" fill="#181825"/>
 <rect x="120" y="621" width="20" height="14" fill="#181825"/>
 <rect x="140" y="621" width="20" height="14" fill="#181825"/>
-<rect x="160" y="621" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #28 at Tile (5, 45)</title></rect>
-<rect x="180" y="621" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #48 at Tile (6, 45)</title></rect>
-<rect x="200" y="621" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #26 at Tile (7, 45)</title></rect>
-<rect x="220" y="621" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #31 at Tile (8, 45)</title></rect>
-<rect x="240" y="621" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #48 at Tile (9, 45)</title></rect>
-<rect x="260" y="621" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #128 at Tile (10, 45)</title></rect>
+<rect x="160" y="621" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #27 at Tile (5, 45)</title></rect>
+<rect x="180" y="621" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #47 at Tile (6, 45)</title></rect>
+<rect x="200" y="621" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #25 at Tile (7, 45)</title></rect>
+<rect x="220" y="621" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #30 at Tile (8, 45)</title></rect>
+<rect x="240" y="621" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #47 at Tile (9, 45)</title></rect>
+<rect x="260" y="621" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #127 at Tile (10, 45)</title></rect>
 <rect x="280" y="621" width="20" height="14" fill="#181825"/>
 <rect x="300" y="621" width="20" height="14" fill="#181825"/>
-<rect x="320" y="621" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #29 at Tile (13, 45)</title></rect>
+<rect x="320" y="621" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #28 at Tile (13, 45)</title></rect>
 <rect x="340" y="621" width="20" height="14" fill="#181825"/>
 <rect x="360" y="621" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
 <line x1="362" y1="628.0" x2="378" y2="628.0" stroke="#11111b" stroke-width="1"/>
@@ -1470,9 +1470,9 @@
 <rect x="120" y="635" width="20" height="14" fill="#181825"/>
 <rect x="140" y="635" width="20" height="14" fill="#181825"/>
 <rect x="160" y="635" width="20" height="14" fill="#181825"/>
-<rect x="180" y="635" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #24 at Tile (6, 46)</title></rect>
-<rect x="200" y="635" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #30 at Tile (7, 46)</title></rect>
-<rect x="220" y="635" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #35 at Tile (8, 46)</title></rect>
+<rect x="180" y="635" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #23 at Tile (6, 46)</title></rect>
+<rect x="200" y="635" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #29 at Tile (7, 46)</title></rect>
+<rect x="220" y="635" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #34 at Tile (8, 46)</title></rect>
 <rect x="240" y="635" width="20" height="14" fill="#181825"/>
 <rect x="260" y="635" width="20" height="14" fill="#181825"/>
 <rect x="280" y="635" width="20" height="14" fill="#181825"/>
@@ -1508,9 +1508,9 @@
 <rect x="80" y="649" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
 <rect x="100" y="649" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
 <rect x="120" y="649" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
-<rect x="140" y="649" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #25 at Tile (4, 47)</title></rect>
+<rect x="140" y="649" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #24 at Tile (4, 47)</title></rect>
 <rect x="160" y="649" width="20" height="14" fill="#181825"/>
-<rect x="180" y="649" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #229 at Tile (6, 47)</title></rect>
+<rect x="180" y="649" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #228 at Tile (6, 47)</title></rect>
 <rect x="200" y="649" width="20" height="14" fill="#181825"/>
 <rect x="220" y="649" width="20" height="14" fill="#181825"/>
 <rect x="240" y="649" width="20" height="14" fill="#181825"/>
@@ -1586,14 +1586,14 @@
 <rect x="100" y="677" width="20" height="14" fill="#181825"/>
 <rect x="120" y="677" width="20" height="14" fill="#181825"/>
 <rect x="140" y="677" width="20" height="14" fill="#181825"/>
-<rect x="160" y="677" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #253 at Tile (5, 49)</title></rect>
-<rect x="180" y="677" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #12 at Tile (6, 49)</title></rect>
+<rect x="160" y="677" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #252 at Tile (5, 49)</title></rect>
+<rect x="180" y="677" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #11 at Tile (6, 49)</title></rect>
 <rect x="200" y="677" width="20" height="14" fill="#181825"/>
-<rect x="220" y="677" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #8 at Tile (8, 49)</title></rect>
+<rect x="220" y="677" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #7 at Tile (8, 49)</title></rect>
 <rect x="240" y="677" width="20" height="14" fill="#181825"/>
 <rect x="260" y="677" width="20" height="14" fill="#181825"/>
 <rect x="280" y="677" width="20" height="14" fill="#181825"/>
-<rect x="300" y="677" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #6 at Tile (12, 49)</title></rect>
+<rect x="300" y="677" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #5 at Tile (12, 49)</title></rect>
 <rect x="320" y="677" width="20" height="14" fill="#181825"/>
 <rect x="340" y="677" width="20" height="14" fill="#181825"/>
 <rect x="360" y="677" width="20" height="14" fill="#181825"/>
@@ -1620,13 +1620,13 @@
 <rect x="120" y="691" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
 <rect x="140" y="691" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
 <rect x="160" y="691" width="20" height="14" fill="#181825"/>
-<rect x="180" y="691" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #13 at Tile (6, 50)</title></rect>
+<rect x="180" y="691" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #12 at Tile (6, 50)</title></rect>
 <rect x="200" y="691" width="20" height="14" fill="#181825"/>
 <rect x="220" y="691" width="20" height="14" fill="#181825"/>
 <rect x="240" y="691" width="20" height="14" fill="#181825"/>
 <rect x="260" y="691" width="20" height="14" fill="#181825"/>
 <rect x="280" y="691" width="20" height="14" fill="#181825"/>
-<rect x="300" y="691" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #26 at Tile (12, 50)</title></rect>
+<rect x="300" y="691" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #25 at Tile (12, 50)</title></rect>
 <rect x="320" y="691" width="20" height="14" fill="#181825"/>
 <rect x="340" y="691" width="20" height="14" fill="#181825"/>
 <rect x="360" y="691" width="20" height="14" fill="#181825"/>
@@ -1662,7 +1662,7 @@
 <rect x="300" y="705" width="20" height="14" fill="#181825"/>
 <rect x="320" y="705" width="20" height="14" fill="#181825"/>
 <rect x="340" y="705" width="20" height="14" fill="#181825"/>
-<rect x="360" y="705" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #85 at Tile (15, 51)</title></rect>
+<rect x="360" y="705" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #84 at Tile (15, 51)</title></rect>
 <rect x="380" y="705" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
 <line x1="382" y1="712.0" x2="398" y2="712.0" stroke="#11111b" stroke-width="1"/>
 <rect x="400" y="705" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
@@ -1695,8 +1695,8 @@
 <rect x="280" y="719" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
 <rect x="300" y="719" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
 <rect x="320" y="719" width="20" height="14" fill="#181825"/>
-<rect x="340" y="719" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #20 at Tile (14, 52)</title></rect>
-<rect x="360" y="719" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #166 at Tile (15, 52)</title></rect>
+<rect x="340" y="719" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #19 at Tile (14, 52)</title></rect>
+<rect x="360" y="719" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #165 at Tile (15, 52)</title></rect>
 <rect x="380" y="719" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
 <line x1="382" y1="726.0" x2="398" y2="726.0" stroke="#11111b" stroke-width="1"/>
 <rect x="400" y="719" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
@@ -1720,8 +1720,8 @@
 <rect x="100" y="733" width="20" height="14" fill="#181825"/>
 <rect x="120" y="733" width="20" height="14" fill="#181825"/>
 <rect x="140" y="733" width="20" height="14" fill="#181825"/>
-<rect x="160" y="733" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #16 at Tile (5, 53)</title></rect>
-<rect x="180" y="733" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #1 at Tile (6, 53)</title></rect>
+<rect x="160" y="733" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #15 at Tile (5, 53)</title></rect>
+<rect x="180" y="733" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #0 at Tile (6, 53)</title></rect>
 <rect x="200" y="733" width="20" height="14" fill="#181825"/>
 <rect x="220" y="733" width="20" height="14" fill="#181825"/>
 <rect x="240" y="733" width="20" height="14" fill="#181825"/>
@@ -1787,14 +1787,14 @@
 <rect x="80" y="761" width="20" height="14" fill="#181825"/>
 <rect x="100" y="761" width="20" height="14" fill="#181825"/>
 <rect x="120" y="761" width="20" height="14" fill="#181825"/>
-<rect x="140" y="761" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #17 at Tile (4, 55)</title></rect>
+<rect x="140" y="761" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #16 at Tile (4, 55)</title></rect>
 <rect x="160" y="761" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
 <rect x="180" y="761" width="20" height="14" fill="#181825"/>
 <rect x="200" y="761" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
 <line x1="202" y1="768.0" x2="218" y2="768.0" stroke="#11111b" stroke-width="1"/>
 <rect x="220" y="761" width="20" height="14" fill="#181825"/>
 <rect x="240" y="761" width="20" height="14" fill="#181825"/>
-<rect x="260" y="761" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #37 at Tile (10, 55)</title></rect>
+<rect x="260" y="761" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #36 at Tile (10, 55)</title></rect>
 <rect x="280" y="761" width="20" height="14" fill="#181825"/>
 <rect x="300" y="761" width="20" height="14" fill="#181825"/>
 <rect x="320" y="761" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
@@ -1826,7 +1826,7 @@
 <rect x="80" y="775" width="20" height="14" fill="#181825"/>
 <rect x="100" y="775" width="20" height="14" fill="#181825"/>
 <rect x="120" y="775" width="20" height="14" fill="#181825"/>
-<rect x="140" y="775" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #21 at Tile (4, 56)</title></rect>
+<rect x="140" y="775" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #20 at Tile (4, 56)</title></rect>
 <rect x="160" y="775" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
 <rect x="180" y="775" width="20" height="14" fill="#181825"/>
 <rect x="200" y="775" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
@@ -1929,20 +1929,20 @@
 <rect x="700" y="803" width="20" height="14" fill="#181825"/>
 <rect x="60" y="817" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
 <rect x="80" y="817" width="20" height="14" fill="#181825"/>
-<rect x="100" y="817" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #223 at Tile (2, 59)</title></rect>
-<rect x="120" y="817" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #1 at Tile (3, 59)</title></rect>
-<rect x="140" y="817" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #193 at Tile (4, 59)</title></rect>
+<rect x="100" y="817" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #222 at Tile (2, 59)</title></rect>
+<rect x="120" y="817" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #0 at Tile (3, 59)</title></rect>
+<rect x="140" y="817" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #192 at Tile (4, 59)</title></rect>
 <rect x="160" y="817" width="20" height="14" fill="#181825"/>
-<rect x="180" y="817" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #2 at Tile (6, 59)</title></rect>
+<rect x="180" y="817" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #1 at Tile (6, 59)</title></rect>
 <rect x="200" y="817" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
 <line x1="202" y1="824.0" x2="218" y2="824.0" stroke="#11111b" stroke-width="1"/>
-<rect x="220" y="817" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #14 at Tile (8, 59)</title></rect>
+<rect x="220" y="817" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #13 at Tile (8, 59)</title></rect>
 <rect x="240" y="817" width="20" height="14" fill="#181825"/>
 <rect x="260" y="817" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
 <rect x="280" y="817" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
-<rect x="300" y="817" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #38 at Tile (12, 59)</title></rect>
-<rect x="320" y="817" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #38 at Tile (13, 59)</title></rect>
-<rect x="340" y="817" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #7 at Tile (14, 59)</title></rect>
+<rect x="300" y="817" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #37 at Tile (12, 59)</title></rect>
+<rect x="320" y="817" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #37 at Tile (13, 59)</title></rect>
+<rect x="340" y="817" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #6 at Tile (14, 59)</title></rect>
 <rect x="360" y="817" width="20" height="14" fill="#181825"/>
 <rect x="380" y="817" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
 <line x1="382" y1="824.0" x2="398" y2="824.0" stroke="#11111b" stroke-width="1"/>
@@ -1964,7 +1964,7 @@
 <rect x="60" y="831" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
 <rect x="80" y="831" width="20" height="14" fill="#181825"/>
 <rect x="100" y="831" width="20" height="14" fill="#181825"/>
-<rect x="120" y="831" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #217 at Tile (3, 60)</title></rect>
+<rect x="120" y="831" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #216 at Tile (3, 60)</title></rect>
 <rect x="140" y="831" width="20" height="14" fill="#181825"/>
 <rect x="160" y="831" width="20" height="14" fill="#181825"/>
 <rect x="180" y="831" width="20" height="14" fill="#181825"/>
@@ -1974,8 +1974,8 @@
 <rect x="240" y="831" width="20" height="14" fill="#181825"/>
 <rect x="260" y="831" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
 <rect x="280" y="831" width="20" height="14" fill="#45475a" stroke="#313244" stroke-width="0.3"/>
-<rect x="300" y="831" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #40 at Tile (12, 60)</title></rect>
-<rect x="320" y="831" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #40 at Tile (13, 60)</title></rect>
+<rect x="300" y="831" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #39 at Tile (12, 60)</title></rect>
+<rect x="320" y="831" width="20" height="14" fill="#313244" fill-opacity="0.65"><title>Trigger Zone #39 at Tile (13, 60)</title></rect>
 <rect x="340" y="831" width="20" height="14" fill="#181825"/>
 <rect x="360" y="831" width="20" height="14" fill="#181825"/>
 <rect x="380" y="831" width="20" height="14" fill="#fab387" fill-opacity="0.75"/>
@@ -2095,9 +2095,8 @@
 <rect x="680" y="873" width="20" height="14" fill="#181825"/>
 <rect x="180" y="439" width="40" height="42" fill="#89dceb" fill-opacity="0.45" stroke="#89dceb" stroke-width="1.2" stroke-dasharray="3,2"><title>Rule #12: 2x3 Secret Wall Passage at Cols 6..7, Rows 32..34</title></rect>
 <rect x="220" y="355" width="40" height="42" fill="#89dceb" fill-opacity="0.45" stroke="#89dceb" stroke-width="1.2" stroke-dasharray="3,2"><title>Rule #13: 2x3 Secret Wall Passage at Cols 8..9, Rows 26..28</title></rect>
-<rect x="780" y="719" width="40" height="42" fill="#89dceb" fill-opacity="0.45" stroke="#89dceb" stroke-width="1.2" stroke-dasharray="3,2"><title>Rule #25: 2x3 Secret Wall Passage at Cols 36..37, Rows 52..54</title></rect>
-<rect x="720" y="761" width="20" height="14" fill="#f38ba8" fill-opacity="0.85" stroke="#11111b" stroke-width="1"><title>Rule #34: Open Trapdoor at Tile (33, 55) [px: 1056, 880]</title></rect>
-<rect x="240" y="831" width="20" height="14" fill="#f38ba8" fill-opacity="0.85" stroke="#11111b" stroke-width="1"><title>Rule #47: Open Trapdoor at Tile (9, 60) [px: 288, 960]</title></rect>
+<rect x="220" y="355" width="40" height="42" fill="#89dceb" fill-opacity="0.45" stroke="#89dceb" stroke-width="1.2" stroke-dasharray="3,2"><title>Rule #35: 2x3 Secret Wall Passage at Cols 8..9, Rows 26..28</title></rect>
+<rect x="740" y="761" width="20" height="14" fill="#f38ba8" fill-opacity="0.85" stroke="#11111b" stroke-width="1"><title>Rule #17: Open Trapdoor at Tile (34, 55) [px: 1088, 880]</title></rect>
 <rect x="145.5" y="540.5" width="9" height="7" fill="#fab387" stroke="#11111b" stroke-width="0.9"><title>Locked Chest (#50 spike) at Tile (4, 39) [px: 137, 624]</title></rect>
 <rect x="145.5" y="540.5" width="9" height="7" fill="#fab387" stroke="#11111b" stroke-width="0.9"><title>Locked Chest (#50 spike) at Tile (4, 39) [px: 158, 624]</title></rect>
 <rect x="345.5" y="834.5" width="9" height="7" fill="#fab387" stroke="#11111b" stroke-width="0.9"><title>Locked Chest (#50 spike) at Tile (14, 60) [px: 462, 960]</title></rect>
@@ -2119,94 +2118,94 @@
 <circle cx="90.0" cy="502.0" r="4.5" fill="#94e2d5" stroke="#11111b" stroke-width="0.8"><title>Object #69 tablet (reveals clues) at Tile (1, 36) [px: 53, 583]</title></circle>
 <circle cx="250.0" cy="250.0" r="4.5" fill="#94e2d5" stroke="#11111b" stroke-width="0.8"><title>Object #51 weapon arc (standard) at Tile (9, 18) [px: 297, 292]</title></circle>
 <circle cx="250.0" cy="446.0" r="4.5" fill="#f9e2af" stroke="#11111b" stroke-width="0.8"><title>Object #18 door key at Tile (9, 32) [px: 290, 515]</title></circle>
-<circle cx="230.0" cy="446.0" r="4.5" fill="#f9e2af" stroke="#11111b" stroke-width="0.8"><title>Object #91 gold cross at Tile (8, 32) [px: 274, 519]</title></circle>
+<polygon points="230.0,440.0 236.0,446.0 230.0,452.0 224.0,446.0" fill="#f38ba8" stroke="#ffffff" stroke-width="1"><title>Quest Relic #91 gold cross at Tile (8, 32) [px: 274, 519]</title></polygon>
 <polygon points="90.0,734.0 96.0,740.0 90.0,746.0 84.0,740.0" fill="#74c7ec" stroke="#11111b" stroke-width="1"><title>Teleport Stone (#54) at Tile (1, 53) [px: 41, 850] -&gt; Warps to Tile (3, 38) [px: 97, 608]</title></polygon>
 <circle cx="190.0" cy="782.0" r="4.5" fill="#94e2d5" stroke="#11111b" stroke-width="0.8"><title>Object #69 tablet (reveals clues) at Tile (6, 56) [px: 215, 910]</title></circle>
 <polygon points="90.0,748.5 95.5,754.0 90.0,759.5 84.5,754.0" fill="#f9e2af" stroke="#11111b" stroke-width="0.9"><title>Rule #0 Spawn: #6 water chrystal  at Tile (1, 54) [px: 58, 866]</title></polygon>
 <polygon points="310.0,510.5 315.5,516.0 310.0,521.5 304.5,516.0" fill="#f9e2af" stroke="#11111b" stroke-width="0.9"><title>Rule #3 Spawn: #16 treasure chest (iron)  at Tile (12, 37) [px: 393, 597]</title></polygon>
-<polygon points="290.0,510.5 295.5,516.0 290.0,521.5 284.5,516.0" fill="#f38ba8" stroke="#11111b" stroke-width="0.9"><title>Rule #4 Spawn: #23 chest key  at Tile (11, 37) [px: 368, 594]</title></polygon>
+<polygon points="290.0,510.5 295.5,516.0 290.0,521.5 284.5,516.0" fill="#f9e2af" stroke="#11111b" stroke-width="0.9"><title>Rule #4 Spawn: #23 chest key  at Tile (11, 37) [px: 368, 594]</title></polygon>
 <polygon points="110.0,734.5 115.5,740.0 110.0,745.5 104.5,740.0" fill="#f9e2af" stroke="#11111b" stroke-width="0.9"><title>Rule #5 Spawn: #3 power potion (increases weapon power)  at Tile (2, 53) [px: 81, 862]</title></polygon>
 <polygon points="250.0,594.5 255.5,600.0 250.0,605.5 244.5,600.0" fill="#f9e2af" stroke="#11111b" stroke-width="0.9"><title>Rule #6 Spawn: #5 bag of gold [speed bonus] at Tile (9, 43) [px: 297, 688]</title></polygon>
 <polygon points="130.0,202.5 135.5,208.0 130.0,213.5 124.5,208.0" fill="#f9e2af" stroke="#11111b" stroke-width="0.9"><title>Rule #14 Spawn: #5 bag of gold [speed bonus] at Tile (3, 15) [px: 121, 246]</title></polygon>
+<polygon points="330.0,188.5 335.5,194.0 330.0,199.5 324.5,194.0" fill="#f9e2af" stroke="#11111b" stroke-width="0.9"><title>Rule #40 Spawn: #129 teleport key  at Tile (13, 14) [px: 435, 233]</title></polygon>
 <polygon points="590.0,216.5 595.5,222.0 590.0,227.5 584.5,222.0" fill="#f9e2af" stroke="#11111b" stroke-width="0.9"><title>Rule #67 Spawn: #42 extra life  at Tile (26, 16) [px: 845, 258]</title></polygon>
 <polygon points="610.0,216.5 615.5,222.0 610.0,227.5 604.5,222.0" fill="#f9e2af" stroke="#11111b" stroke-width="0.9"><title>Rule #68 Spawn: #42 extra life  at Tile (27, 16) [px: 872, 265]</title></polygon>
 <polygon points="630.0,230.5 635.5,236.0 630.0,241.5 624.5,236.0" fill="#f9e2af" stroke="#11111b" stroke-width="0.9"><title>Rule #70 Spawn: #42 extra life  at Tile (28, 17) [px: 914, 280]</title></polygon>
 <polygon points="230.0,524.5 235.5,530.0 230.0,535.5 224.5,530.0" fill="#f9e2af" stroke="#11111b" stroke-width="0.9"><title>Rule #74 Spawn: #42 extra life [help bonus] at Tile (8, 38) [px: 256, 608]</title></polygon>
+<polygon points="510.0,286.5 515.5,292.0 510.0,297.5 504.5,292.0" fill="#f9e2af" stroke="#11111b" stroke-width="0.9"><title>Rule #77 Spawn: #45 potion (attracts monsters)  at Tile (22, 21) [px: 713, 342]</title></polygon>
 <polygon points="250.0,230.5 255.5,236.0 250.0,241.5 244.5,236.0" fill="#f9e2af" stroke="#11111b" stroke-width="0.9"><title>Rule #87 Spawn: #42 extra life [help bonus] at Tile (9, 17) [px: 298, 284]</title></polygon>
+<polygon points="290.0,286.5 295.5,292.0 290.0,297.5 284.5,292.0" fill="#f9e2af" stroke="#11111b" stroke-width="0.9"><title>Rule #88 Spawn: #0 health (restores energy) [help bonus] at Tile (11, 21) [px: 377, 344]</title></polygon>
 <polygon points="430.0,188.5 435.5,194.0 430.0,199.5 424.5,194.0" fill="#f9e2af" stroke="#11111b" stroke-width="0.9"><title>Rule #94 Spawn: #0 health (restores energy)  at Tile (18, 14) [px: 583, 227]</title></polygon>
+<polygon points="530.0,244.5 535.5,250.0 530.0,255.5 524.5,250.0" fill="#f9e2af" stroke="#11111b" stroke-width="0.9"><title>Rule #95 Spawn: #10 diamond [lives bonus] at Tile (23, 18) [px: 745, 300]</title></polygon>
 <polygon points="90.0,328.5 95.5,334.0 90.0,339.5 84.5,334.0" fill="#f9e2af" stroke="#11111b" stroke-width="0.9"><title>Rule #98 Spawn: #6 water chrystal  at Tile (1, 24) [px: 45, 391]</title></polygon>
-<rect x="325.0" y="511.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever #0 at Tile (13, 37) [px: 427, 600]</title></rect>
+<rect x="325.0" y="511.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever L0 at Tile (13, 37) [px: 427, 600]</title></rect>
 <text x="330.0" y="519.0" fill="#11111b" font-family="Consolas, monospace" font-size="7.5" font-weight="bold" text-anchor="middle">L0</text>
-<rect x="165.0" y="511.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever #1 at Tile (5, 37) [px: 184, 600]</title></rect>
+<rect x="165.0" y="511.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever L1 at Tile (5, 37) [px: 184, 600]</title></rect>
 <text x="170.0" y="519.0" fill="#11111b" font-family="Consolas, monospace" font-size="7.5" font-weight="bold" text-anchor="middle">L1</text>
-<rect x="185.0" y="511.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever #2 at Tile (6, 37) [px: 219, 600]</title></rect>
+<rect x="185.0" y="511.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever L2 at Tile (6, 37) [px: 219, 600]</title></rect>
 <text x="190.0" y="519.0" fill="#11111b" font-family="Consolas, monospace" font-size="7.5" font-weight="bold" text-anchor="middle">L2</text>
-<rect x="325.0" y="805.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever #3 at Tile (13, 58) [px: 416, 928]</title></rect>
+<rect x="325.0" y="805.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever L3 at Tile (13, 58) [px: 416, 928]</title></rect>
 <text x="330.0" y="813.0" fill="#11111b" font-family="Consolas, monospace" font-size="7.5" font-weight="bold" text-anchor="middle">L3</text>
-<rect x="185.0" y="609.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever #4 at Tile (6, 44) [px: 200, 713]</title></rect>
+<rect x="185.0" y="609.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever L4 at Tile (6, 44) [px: 200, 713]</title></rect>
 <text x="190.0" y="617.0" fill="#11111b" font-family="Consolas, monospace" font-size="7.5" font-weight="bold" text-anchor="middle">L4</text>
-<rect x="365.0" y="693.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever #5 at Tile (15, 50) [px: 484, 800]</title></rect>
+<rect x="365.0" y="693.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever L5 at Tile (15, 50) [px: 484, 800]</title></rect>
 <text x="370.0" y="701.0" fill="#11111b" font-family="Consolas, monospace" font-size="7.5" font-weight="bold" text-anchor="middle">L5</text>
-<rect x="405.0" y="217.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever #6 at Tile (17, 16) [px: 552, 256]</title></rect>
+<rect x="405.0" y="217.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever L6 at Tile (17, 16) [px: 552, 256]</title></rect>
 <text x="410.0" y="225.0" fill="#11111b" font-family="Consolas, monospace" font-size="7.5" font-weight="bold" text-anchor="middle">L6</text>
-<rect x="605.0" y="287.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever #7 at Tile (27, 21) [px: 872, 336]</title></rect>
+<rect x="605.0" y="287.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever L7 at Tile (27, 21) [px: 872, 336]</title></rect>
 <text x="610.0" y="295.0" fill="#11111b" font-family="Consolas, monospace" font-size="7.5" font-weight="bold" text-anchor="middle">L7</text>
-<rect x="85.0" y="357.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever #12 at Tile (1, 26) [px: 54, 416]</title></rect>
+<rect x="85.0" y="357.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever L12 at Tile (1, 26) [px: 54, 416]</title></rect>
 <text x="90.0" y="365.0" fill="#11111b" font-family="Consolas, monospace" font-size="7.5" font-weight="bold" text-anchor="middle">L12</text>
-<rect x="205.0" y="343.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever #19 at Tile (7, 25) [px: 229, 400]</title></rect>
+<rect x="205.0" y="343.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever L19 at Tile (7, 25) [px: 229, 400]</title></rect>
 <text x="210.0" y="351.0" fill="#11111b" font-family="Consolas, monospace" font-size="7.5" font-weight="bold" text-anchor="middle">L19</text>
-<rect x="165.0" y="427.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever #20 at Tile (5, 31) [px: 168, 497]</title></rect>
+<rect x="165.0" y="427.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever L20 at Tile (5, 31) [px: 168, 497]</title></rect>
 <text x="170.0" y="435.0" fill="#11111b" font-family="Consolas, monospace" font-size="7.5" font-weight="bold" text-anchor="middle">L20</text>
-<rect x="585.0" y="553.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever #24 at Tile (26, 40) [px: 840, 640]</title></rect>
+<rect x="585.0" y="553.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever L24 at Tile (26, 40) [px: 840, 640]</title></rect>
 <text x="590.0" y="561.0" fill="#11111b" font-family="Consolas, monospace" font-size="7.5" font-weight="bold" text-anchor="middle">L24</text>
-<rect x="605.0" y="553.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever #25 at Tile (27, 40) [px: 872, 640]</title></rect>
+<rect x="605.0" y="553.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever L25 at Tile (27, 40) [px: 872, 640]</title></rect>
 <text x="610.0" y="561.0" fill="#11111b" font-family="Consolas, monospace" font-size="7.5" font-weight="bold" text-anchor="middle">L25</text>
-<rect x="205.0" y="203.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever #61 at Tile (7, 15) [px: 228, 240]</title></rect>
-<text x="210.0" y="211.0" fill="#11111b" font-family="Consolas, monospace" font-size="7.5" font-weight="bold" text-anchor="middle">L61</text>
-<rect x="485.0" y="315.0" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="1"><title>Lever #63 at Tile (21, 23) [px: 695, 368]</title></rect>
-<text x="490.0" y="323.0" fill="#11111b" font-family="Consolas, monospace" font-size="7.5" font-weight="bold" text-anchor="middle">L63</text>
 <circle cx="330.0" cy="712.0" r="6.5" fill="#cba6f7" stroke="#ffffff" stroke-width="1.2"><title>Rule #15: Teleport Portal at Tile (13, 51) -&gt; Teleports to Tile (120, 58)</title></circle>
 <text x="330.0" y="703.0" fill="#cba6f7" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">T-&gt;(120,58)</text>
+<circle cx="370.0" cy="236.0" r="6.5" fill="#cba6f7" stroke="#ffffff" stroke-width="1.2"><title>Rule #19: Teleport Portal at Tile (15, 17) -&gt; Teleports to Tile (111, 58)</title></circle>
+<text x="370.0" y="227.0" fill="#cba6f7" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">T-&gt;(111,58)</text>
 <circle cx="570.0" cy="306.0" r="6.5" fill="#cba6f7" stroke="#ffffff" stroke-width="1.2"><title>Rule #23: Teleport Portal at Tile (25, 22) -&gt; Teleports to Tile (89, 58)</title></circle>
 <text x="570.0" y="297.0" fill="#cba6f7" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">T-&gt;(89,58)</text>
-<circle cx="790.0" cy="250.0" r="6.5" fill="#cba6f7" stroke="#ffffff" stroke-width="1.2"><title>Rule #61: Teleport Portal at Tile (36, 18) -&gt; Teleports to Tile (99, 6)</title></circle>
-<text x="790.0" y="241.0" fill="#cba6f7" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">T-&gt;(99,6)</text>
 <circle cx="170.0" cy="264.0" r="7" fill="#a6e3a1" stroke="#11111b" stroke-width="1.5"><title>Hercules Start Spawn at Tile (5, 19) [px: 160, 304]</title></circle>
 <text x="170.0" y="267.0" fill="#11111b" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="bold" text-anchor="middle">S</text>
 <text x="170.0" y="254.0" fill="#a6e3a1" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">START (5,19)</text>
-<text x="510.0" y="142.0" fill="#f9e2af" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Shopkeeper (L3)</text>
-<text x="490.0" y="115.0" fill="#f9e2af" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">World Key #31 (L0)</text>
-<text x="666.0" y="300.0" fill="#f9e2af" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Trapdoor Key #32</text>
-<text x="276.0" y="298.0" fill="#f9e2af" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Shortcut Key #59</text>
-<text x="590.0" y="353.0" fill="#f9e2af" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Door Key #30 (L10)</text>
-<text x="282.0" y="344.0" fill="#89dceb" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">2x3 Wall (L1)</text>
-<text x="244.0" y="450.0" fill="#89dceb" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">2x3 Wall (L20)</text>
-<text x="122.0" y="246.0" fill="#74c7ec" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Stone->(3,38)</text>
-<text x="138.0" y="498.0" fill="#f38ba8" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Pot #17 (1)</text>
-<text x="510.0" y="367.0" fill="#f38ba8" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Pot #20 (2)</text>
-<text x="760.0" y="636.0" fill="#f38ba8" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Pot #23 (3)</text>
-<text x="370.0" y="604.0" fill="#f9e2af" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">TREASURE ROOM</text>
-<text x="158.0" y="704.0" fill="#f9e2af" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Chest Key #33 (R6<=50s)</text>
-<text x="774.0" y="704.0" fill="#f9e2af" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Teleport Key #34</text>
-<text x="670.0" y="800.0" fill="#a6e3a1" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">EXIT PORTAL (3 Pots)</text>
+<text x="122.0" y="246.0" fill="#74c7ec" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Stone-&gt;(3,38)</text>
+<text x="148.0" y="288.0" fill="#f9e2af" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Teleport Key #127</text>
+<text x="330.0" y="240.0" fill="#f38ba8" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Relic Altar (3 Relics-&gt;#129)</text>
+<text x="330.0" y="185.0" fill="#f9e2af" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Teleport Key #129 (R40)</text>
+<text x="646.0" y="284.0" fill="#cba6f7" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">L7+#127-&gt;T(89,58)</text>
+<text x="268.0" y="358.0" fill="#89dceb" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">2x3 Wall (L19+#18)</text>
+<text x="324.0" y="384.0" fill="#94e2d5" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Shop Potion #83</text>
+<text x="228.0" y="440.0" fill="#89dceb" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">2x3 Wall (L20+#19)</text>
+<text x="284.0" y="458.0" fill="#f38ba8" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Gold Cross #91 (Relic 1) + Key #18</text>
+<text x="126.0" y="606.0" fill="#f9e2af" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Armoury Key #128</text>
+<text x="630.0" y="507.0" fill="#f9e2af" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Treasure Key #19 (R9&lt;=90s)</text>
+<text x="510.0" y="591.0" fill="#f9e2af" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Door Key #17</text>
+<text x="156.0" y="704.0" fill="#f9e2af" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Chest Key #20 (R5&lt;=50s)</text>
+<text x="312.0" y="725.0" fill="#cba6f7" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Portal-&gt;(120,58) (L5+#128)</text>
+<text x="750.0" y="759.0" fill="#f38ba8" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Crypt Trapdoor (L24+#17)</text>
 <rect x="60" y="913" width="10" height="10" fill="#45475a" stroke="#11111b" stroke-width="0.6"/>
 <text x="74" y="922" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Solid Wall (Plane B=1)</text>
 <rect x="213.6" y="913" width="10" height="10" fill="#fab387" stroke="#11111b" stroke-width="0.6"/>
 <text x="227.6" y="922" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Climbable Ladder (Plane B=2)</text>
 <rect x="402.0" y="913" width="10" height="10" fill="#313244" stroke="#11111b" stroke-width="0.6"/>
-<text x="416.0" y="922" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Trigger Zone (Plane B>=3)</text>
+<text x="416.0" y="922" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Trigger Zone (Plane B&gt;=3)</text>
 <rect x="573.0" y="913" width="10" height="10" fill="#a6e3a1" stroke="#11111b" stroke-width="0.6"/>
-<text x="587.0" y="922" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Start (5,19) / Exit Portal (30,58)</text>
-<rect x="796.2" y="913" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="0.6"/>
-<text x="810.2" y="922" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Wall Lever (L0..L44)</text>
-<rect x="60" y="931" width="10" height="10" fill="#cba6f7" stroke="#11111b" stroke-width="0.6"/>
-<text x="74" y="940" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Teleport Portal T->(Col,Row)</text>
-<rect x="248.4" y="931" width="10" height="10" fill="#74c7ec" stroke="#11111b" stroke-width="0.6"/>
-<text x="262.4" y="940" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Teleport Stone (#54) Warp</text>
-<rect x="419.4" y="931" width="10" height="10" fill="#f38ba8" stroke="#11111b" stroke-width="0.6"/>
-<text x="433.4" y="940" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Trapdoor / World Key Pot (#17/#20/#23)</text>
-<rect x="665.8" y="931" width="10" height="10" fill="#89dceb" stroke="#11111b" stroke-width="0.6"/>
-<text x="679.8" y="940" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Secret 2x3 Wall Passage</text>
+<text x="587.0" y="922" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Start (5,19) / World Key #131 (109,57)</text>
+<rect x="60" y="931" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="0.6"/>
+<text x="74" y="940" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Wall Lever (L0..L27)</text>
+<rect x="202.0" y="931" width="10" height="10" fill="#cba6f7" stroke="#11111b" stroke-width="0.6"/>
+<text x="216.0" y="940" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Teleport Portal T-&gt;(Col,Row)</text>
+<rect x="390.4" y="931" width="10" height="10" fill="#74c7ec" stroke="#11111b" stroke-width="0.6"/>
+<text x="404.4" y="940" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Teleport Stone (#54) Warp</text>
+<rect x="561.4" y="931" width="10" height="10" fill="#f38ba8" stroke="#11111b" stroke-width="0.6"/>
+<text x="575.4" y="940" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Trapdoor / Quest Relic (#74/#86/#91)</text>
+<rect x="796.1999999999999" y="931" width="10" height="10" fill="#89dceb" stroke="#11111b" stroke-width="0.6"/>
+<text x="810.1999999999999" y="940" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Secret 2x3 Wall Passage</text>
 <rect x="60" y="949" width="10" height="10" fill="#f9e2af" stroke="#11111b" stroke-width="0.6"/>
 <text x="74" y="958" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Key / Bonus / Locked Chest</text>
 </svg>

@@ -1,6 +1,6 @@
 # Gods — Strategy Guide & Clue Book
 
-*The Bitmap Brothers / Renegade Software, 1991 · Covers: the MS-DOS release (`GODS.EXE` launcher + EXEPACK-compressed `GAME.EXE`, unpacking to 142,064 bytes) under DOSBox / DOSBox-X, cross-checked against the unpacked binary and all 35 LZ77-decompressed `C*` data files (`LEV1A.MAP`, `OBJECTS.001`, `MONSTER1.BOS`, `GUARD1.SPR`)*
+*The Bitmap Brothers / Renegade Software, 1991 · Covers: the MS-DOS release (`GODS.EXE` launcher + EXEPACK-compressed `GAME.EXE`, unpacking to 142,064 bytes) under DOSBox / DOSBox-X, cross-checked against the unpacked binary, the LZ77-decompressed `C*` data files (`LEV1A.MAP`, `ALFILS.0A1`, `OBJECTS.001`, `WEAPONS.001`), and the full four-level classic map grids (`128×64`, `146×65`, `136×64`, and `128×64` tiles)*
 
 > **Spoiler levels.** Sections 1–4 are spoiler-light. Sections 5 and 6 contain complete level solutions, lever/door/portal coordinates, secret speed/help bonuses, and schematic maps decoded from the binary map and rule tables.
 
@@ -99,141 +99,160 @@ Select **Password** on the main menu and enter any of the three world passwords 
 
 ## 5. Level walkthrough & puzzle solutions
 
-Every lever, door, secret passage, teleport portal, trapdoor, and adaptive bonus in **Level 1 — The City** (`CLEV1A.MAP` + `CALFILS.0A1`) is driven by the Plane B trigger-zone dispatcher (`0000:5721`, `zone_idx = plane_b_byte - 3`), the `SS:0x35B0` condition table (17 conditions), and the `SS:0x3592` action table (15 actions). Note that both **Section A (The Citadel)** and **Section B (The Lower Catacombs)** reside inside the same `128 × 64` map grid (`CLEV1A.MAP`), connected by bidirectional teleport portals before the 3-pot World Exit Altar at `(30, 58)` loads `CLEV1B.MAP`.
+Each of the four levels in *Gods* packs **all three Worlds (`World 1`, `World 2`, `World 3`), detached teleport chambers, and the end-of-level Guardian Arena** onto a single unified `32 × 16`-pixel tile grid (`128 × 64` on Levels 1 & 4, `146 × 65` on Level 2, and `136 × 64` on Level 3). Coordinates `(Col, Row)` below match the grid rulers on the four full-level SVG maps in [Section 6](#6-maps).
 
-### 5.1 Section A — The Citadel, Ramparts, Armoury, Treasure Room & Crypt (`Cols 0..42, Rows 6..63`)
+### 5.1 Level 1 — The City (`128 × 64` Tiles: Worlds 1–3, Stores & Centurion Guardian)
 
-1. **Starting Ramparts & Upper Citadel (`Spawn at Col 5, Row 19`)**:
-   - From the start at **`(5, 19)`**, pick up the **Chest Key (`#55`)** at `(2, 20)`.
-   - Climb to the upper citadel (`Cols 17..28, Rows 9..22`) and pull **Lever `L3`** at `(22, 11)` (`Rule 24`, `"shopkeeper"`): this summons the **Trader (`Shopkeeper`)** at `(22, 11)`!
-   - Pull **Lever `L0`** at `(21, 9)` (`Rule 2`) to spawn the **World Key (`#31`)** at `(21, 9)`.
-   - Pull **Lever `L4`** at `(17, 16)` (`Rule 21`) to open **Portal `P21`** at **`(15, 17)` -> `(111, 58)`** (leading to the eastern Section B catacomb chamber, where **World Key Pot #1 (`#17`)** sits at `(2, 36)` / `(122, 57)` and **Portal `P22` `(112, 58)`** returns you to `(15, 17)`).
-2. **Upper Guard House, Trapdoor & Shortcut Portal (`Cols 12..36, Rows 18..29`)**:
-   - Pick up the **Shortcut Key (`#59`, `"short cut"`)** at `(12, 22)` and the **Trapdoor Key (`#32`)** at `(28, 22)` (spawned by **Lever `L2`** at `(27, 21)`, `Rule 4`).
-   - Carry **Trapdoor Key `#32`** to `(31, 21)` (`Rule 5`) to open the **Trapdoor (`T5`)** at **`(32, 22)`** and drop into the vertical ladder shaft (`Col 33, Rows 22..40`).
-   - Carry **Shortcut Key `#59`** to `(25, 22)` (`Rule 61`) to activate **Portal `P61`** at **`(25, 22)` -> `(89, 58)`** (warping straight into Section B's central hub, with **Portal `P76` `(72, 58)`** returning to `(25, 22)`).
-   - Pull **Lever `L10`** at `(26, 26)` (`Rule 63`) to spawn the **Door Key (`#30`)** at `(26, 26)` and **World Key Pot #2 (`#20`)** at `(22, 27)`.
-3. **Western Shaft, 2×3 Secret Walls & Teleport Stone #54 (`Cols 1..16, Rows 18..45`)**:
-   - Pull **Lever `L1`** at `(7, 25)` (`Rule 1`) to carve a **2-wide × 3-tall secret passage (`W1`)** through the solid stone wall at **`Cols 9..10, Rows 25..27`** (`0000:3971`), linking the left shaft to the central ladder at `Col 11`.
-   - Pull **Lever `L20`** at `(5, 31)` (`Rule 17`) to carve a second **2×3 secret wall (`W17`)** at **`Cols 7..8, Rows 32..34`**, exposing the hidden **Chest Keys (`#58`)** at `(8, 32)` and `(9, 32)`.
-   - **Teleport Stone (`#54`) Secret Room (`(1, 18)` -> `(3, 38)`)**: Carry the **Teleport Stone (`#54`)** from `(2, 52)` up the left shaft to **`Tile (1, 18)`** (`X = 41`). Entry 0 of the `DGROUP:0xA762` (`ALFILS.0A1 + 0x1770`) warp table teleports Hercules straight into the sealed chamber at **`Tile (3, 38)`**, where **World Key Pot #1 (`#17`)** rests at `(2, 36)` along with **Levers `L18` `(5, 37)` and `L19` `(6, 37)`** (`Rule 18`, opening the floor trapdoor at `(8, 42)`).
-   - **Speed Bonus (`Rule 14`, `Clock < 180s`)**: Reaching `(12, 35)` with the level clock under **180 seconds** (`arg = 36 × 5s`) and pulling **Lever `L21` `(12, 36)`** spawns a bonus **Familiar (`#39`)** and **Fire Ball (`#34`)** at `(12, 35)`.
-   - **Special Bonus (`Rule 79`, `Clock < 300s`)**: Reaching `(25, 41)` with the level clock under **300 seconds** (`arg = 60 × 5s`) and pulling **Lever `L8` `(25, 41)`** triggers `"special bonus"`, spawning a **Gold Bag (`#53`)**, **Spear (`#32`)**, and **Starburst (`#5`)** at `(23, 39)`.
-4. **Treasure Room, Lower Citadel & Portal to Section B (`Cols 1..38, Rows 42..61`)**:
-   - Carry **Door Key `#30`** to **Door `D1` `(22, 43)`** (`Rule 59`) to unlock the lower citadel, or unlock the **Treasure Room** (`"entering treasure room"`, `Rule 58`) at `(15, 44)`.
-   - **50-Second Speed Bonus (`Rule 6`, `Clock < 50s`)**: Reaching the lower-left room `(2, 51)` before **50 seconds** (`arg = 10 × 5s`) spawns the **Chest Key (`#33`)** at `(2, 51)`, unlocking the treasure cache (`Rule 9`) at `(1, 45)`.
-   - Carry **World Key `#31`** to **Door `D0` `(14, 52)`** (`Rule 60`) and pull **Lever `L5` `(13, 50)`** (`Rule 15`): this spawns **Portal `P15`** at **`(13, 51)`**, which teleports Hercules to **Section B (The Catacombs)** at **`(120, 58)`**!
+- **World 1 — Outer Citadel (`Cols 0..18, Rows 25..63`, Start `(1, 59)` -> Exit `(10, 26)`)**:
+  - Climb from **`(1, 59)`** into the western shaft, pick up the **Treasure Key** at **`(1, 43)`**, and use the **Teleport Gem** at **`(1, 53)` -> `(3, 38)`** (or reset the lower spike levers while holding the Treasure Key to slide open the `(5, 52)` shortcut block).
+  - Solve the **Four-Part Bonus Riddle**: pull the iron-chest levers to spawn the **Iron Chest & Key** at **`(11, 37)`**, reset Lever 4 and pull Lever 5 for a Fire Crystal, press the **Secret Wall Button** at **`(1, 26)`**, and unlock the `1×3` Treasure Room gate at `(6, 32)` for **World Key 1** at **`(10, 32)`**.
+  - Pull the exit lever within **120 seconds** (to extend the secret moving platform for World 2) and pass through the gate at `(8, 26)` into **`(10, 26)`**.
+- **World 2 — Upper Towers, Courtyard & The Stores (`Cols 0..44, Rows 0..63` + `Cols 115..127, Rows 51..63`, Exit `(44, 59)`)**:
+  - Grab the **Trapdoor Key** at **`(2, 17)`** and press the **Secret Button** at **`(7, 15)`** (if you also pressed World 1's button `(1, 26)`, a **Giant Jump Potion** spawns at **`(6, 15)`**, letting you reach the upper **Gold Chest Key** at **`(17, 2)`**).
+  - Descend the central courtyard (`Cols 20..44`): collect **Pot #1** at **`(35, 26)`**, pull the right lever before the left lever above `(32, 36)` to release the **Teleport Gem** at **`(32, 34)` -> `(24, 44)`**, and claim **Pot #2** at **`(24, 42)`** (taking the return gem at `(25, 42)` -> `(32, 39)`).
+  - Press all four **Secret Wall Buttons** (`(7, 15)`, `(16, 16)`, `(32, 28)`, `(35, 58)`) to drop the entire World 2 Treasure Room (`(32..35, 55)`) onto the lower floor, enter **The Stores** via Portal Door **`(29, 59)` <-> `(120, 58)`** with both Pots to unlock **World Key 2** at **`(124, 56)`** plus a Special Bonus, and exit at **`(44, 59)`** (**Shopkeeper Token** at **`(45, 58)`**).
+- **World 3 — East Towers, Bridges & Centurion Guardian (`Cols 45..127, Rows 0..63`, Level Exit `(118, 24)`)**:
+  - Close the spike-pit trapdoors `(51, 46)` and drink **Giant Jump** at **`(54, 57)`** (or wait 120s for the fallback Teleport Gem at `(51, 52)` -> `(49, 41)`).
+  - Climb the twin eastern towers (`Cols 66..103`): leap left across the high sky platforms (`Cols 99 -> 70`) for the **W3 Treasure Key** at **`(70, 10)`** and **Shield Trap Key** at **`(77, 8)`**, or use the **Teleport Key** (`(94, 12)`) at Portal Door **`(99, 12)` -> `(70, 9)`**.
+  - Portal Door **`(91, 26)` -> `(99, 6)`** leads to the **W3 Treasure Room** (`(99, 6)` <-> `(36, 18)`), where the **Lightning Bolt** sits at **`(32, 15)`** (skipping the Lightning Bolt and defeating the boss without it awards a secret **Gold Chest & Key** at `(121, 36)`!).
+  - Take **World Key 3** at **`(101, 7)`**, descend to `(101, 28)` for the **Boss Key**, open `boss_door` at **`(106, 38)`**, and defeat **The Centurion** (`(107, 38)`) by standing at the apex of his bouncing fireballs. Claim the **Shopkeeper Token** at **`(121, 25)`** and exit through **`(118, 24)`**.
 
 ---
 
-### 5.2 Section B — Lower Catacombs, Teleport Room, Trap Room & Thief's Lair (`Cols 68..127, Rows 34..63`)
+### 5.2 Level 2 — The Temple (`146 × 65` Tiles: Worlds 1–3, Mosaic Halls & Dragon Guardian)
 
-1. **Eastern Catacomb Arrival Chambers (`Cols 110..126, Rows 50..62`)**:
-   - **Portal `P15` `(13, 51)`** lands you at **`(120, 58)`** in the rightmost chamber (`Cols 118..126`). Pick up the **World Key (`#31`)** at `(123, 57)` and **Door Key (`#30`)** at `(123, 59)`, and pull **Lever `L6` `(121, 58)`** (`Rule 16`) to open the return **Portal `P16`** at **`(121, 58)` -> `(13, 51)`**.
-   - **Portal `P21` `(15, 17)`** lands you at **`(111, 58)`** (`Cols 110..115`). Pull **Lever `L7` `(114, 58)`** (`Rule 22`) to open the return **Portal `P22`** at **`(112, 58)` -> `(15, 17)`**.
-2. **Central Hub, Trap Room & Teleport Room (`Cols 85..105, Rows 50..62`)**:
-   - **Portal `P61` `(25, 22)`** lands you at **`(89, 58)`** (`"entering teleport room"`, `Rule 45`).
-   - Here the four **Teleport Stone (`#54`)** warp pads (`ALFILS.0A1 + 0x1770` Entries 1–4) connect all four sealed lower rooms whenever you carry or drop **Teleport Stone `#54`**:
-     - **Entry 1 (`X = 2825`, `Tile (88, 54)`)** -> Warps to **`Tile (77, 59)`** (**Thief's Lair**, `"entering thiefs lair"`, `Rule 54`).
-     - **Entry 2 (`X = 2439`, `Tile (76, 53)`)** -> Warps back from the Thief's Lair to **`Tile (87, 59)`** (Central Hub).
-     - **Entry 3 (`X = 2952`, `Tile (92, 54)`)** -> Warps to **`Tile (98, 59)`** (**Trap Room**, `"entering trap room"`, `Rule 52`).
-     - **Entry 4 (`X = 3305`, `Tile (103, 55)`)** -> Warps back from the Trap Room to **`Tile (91, 59)`** (Central Hub).
-   - In the **Trap Room (`Cols 97..105, Rows 50..61`)**, pull **Levers `L11` `(98, 58)`**, **`L12` `(100, 58)`**, and **`L13` `(103, 58)`** (`Rules 64–72`) to open the three ceiling doors (`D4` `(98, 55)`, `D5` `(100, 55)`, `D6` `(102, 55)`) and release the treasure drop (`Fire Chrystals #60`, `Water Chrystals #59`, `Gold Bags #53`, and `Chest Key #58` at `(99, 49)`).
-   - In the **Thief's Lair (`Cols 73..80, Rows 50..62`)**, pick up **Chest Key `#58`** at `(78, 54)` and pull **Lever `L15` `(75, 58)`** (`Rule 80`) to open **Door `D7` `(76, 55)`** and spawn the **Extra Energy (`#3`)** and **Treasure Key (`#33`)** at `(76, 51)`.
-3. **Returning to Section A & Completing the 3-Pot World Exit Altar (`(30, 58)`)**:
-   - Step into **Portal `P76`** at **`(72, 58)`** (activated by **Lever `L14` `(87, 58)`** and **Lever `L16` `(91, 58)`**, `Rule 76`) to warp back to Section A at **`(25, 22)`**.
-   - Carry **Teleport Key `#34`** (from `(37, 51)`) into `(36, 46)` (`Rule 23`) to spawn **World Key Pot #3 (`#23`)** at `(36, 46)` and open **Portal `P23`** at **`(36, 18)` -> `(37, 45)`**.
-   - Deliver all three **World Key Pots (`#17`, `#20`, `#23`)** to the **World Exit Altar (`Cols 30..34, Rows 57..58`)** at the bottom of Section A (`0000:870A` checks `DGROUP:0xDCF6 == 8`, `0xDD88 == 8`, and `0xDE1A == 8`; `0000:5BB6` then triggers the `"LEVEL ONE"` completion bonus screen and loads `CLEV1B.MAP`).
+- **World 1 — East Temple & Three-Gem Shaft (`Cols 103..145, Rows 0..61` + Bonus Room `Cols 0..18, Rows 45..64`, Start `(139, 7)` -> Exit `(104, 59)`)**:
+  - Level 2 flows **right-to-left** from **`(139, 7)`**. Press the **Secret Button** at **`(144, 6)`**, lure the helpful Thief on the upper tier to ferry the shield and **W1 Treasure Key** (`(137, 16)`) safely past the spike pit, and take Portal Door **`(142, 18)` -> `(121, 5)`** to collect the **Ice Gem** at **`(116, 4)`**.
+  - Descend the chimney shaft to the **Gem Room** (`(118, 35)` <-> `(124, 47)`): pulling the inner lever twice opens the trapdoor to the **Teleport Gem** at **`(123, 42)` -> `(9, 60)`** (**Secret Bonus Room**, with **Giant Jump** at `(13, 49)` and return gems `(14, 57)`/`(3, 51)`/`(14, 49)` -> `(121, 47)`).
+  - Gather the **Water Gem** (`(110, 40)`) and **Fire Gem** (`(105, 54)`), deliver all three Gems **one at a time** to the **3-Gem Altar** at **`(118, 48)`** to lower the platform holding **World Key 1** (`(117, 43)`), raid the **W1 Treasure Room** (`(118, 57)` <-> `(79, 5)`), and exit via **`(104, 59)` -> `(42, 28)`**.
+- **World 2 — Sunken Halls & Three Chalices (`Cols 40..84, Rows 28..64` + `Cols 122..145, Rows 52..64`, Exit `(45, 60)`)**:
+  - From **`(42, 28)`**, collect the three Chalices across the sunken pits: **Gold Chalice** at **`(56, 29)`**, **Iron Chalice** at **`(59, 53)`** (via the right pit trapdoor), and **Steel Chalice** at **`(82, 37)`**.
+  - Carry all three Chalices through the **Ship / Chalice Room** Portal Door **`(82, 36)` <-> `(130, 60)`**: bringing all three spawns the **W2 Treasure Key** at **`(127, 55)`** (for Treasure Room `(54, 44)` <-> `(143, 56)`), and leaving all three Chalices inside the room spawns a bonus Steel Chest & Key when you exit! Grab **World Key 2** at **`(126, 60)`**, use the **Shopkeeper Token** at **`(43, 61)`** (buy a Shield for World 3's speed run), and exit via **`(42, 56)` -> `(73, 25)`**.
+- **World 3 — Four-Piece Mosaic, Candle Halls, Chapel & Dragon Guardian (`Cols 16..104, Rows 0..64`, Level Exit `(31, 61)`)**:
+  - **Part 1 — The 4-Piece Mosaic (`(68, 24)`)**: Visit the four corridor portal doors (`Cols 79..91, Row 25`) in order — **Armoury** `(83, 25)` <-> `(91, 36)` for the **Skull** `(87, 37)`; **Crypt** `(91, 25)` <-> `(90, 49)` to trade the Skull for **Mosaic Piece #2** `(97, 54)` & **Herb** `(97, 49)`; **Apothecary** `(87, 25)` <-> `(91, 59)` for **Mosaic Piece #1** `(88, 56)` & **Globe** `(83, 61)`; and **Wizard's Study** `(79, 25)` <-> `(103, 12)` to place the Globe on its stand for **Mosaic Piece #4** `(102, 1)` (with **Piece #3** at `(75, 22)`). Completing all 4 tiles at **`(68, 24)`** spawns the **Teleport Gem** at **`(74, 21)` -> `(71, 12)`**.
+  - **Part 2 — Upper Candle Halls, Chapel & Dragon Boss**: Ride the moving platform to **Candle #1** (`(52, 1)`) and **Trap Key** (`(39, 4)`), then **return all levers in this section to the UP position** (`"return levers to get cross"`) to clear the spikes guarding the **Cross** at **`(27, 20)`** (reaching the ladder within 230s while holding the Cross awards a massive Extra-Life & Fire-Crystal speed bonus).
+  - Bring **Candle #1** to **The Study** (`(32..38, 37)`) to illuminate it and spawn the **Boss Door Key** (`(37, 37)`), trade the **Cross** at **The Chapel** (`(29, 28)`) for the **Dragon Gem** (`(29, 28)`) and **Candles #2 & #3** (`(29..30, 32)` -> **W3 Treasure Key** `(26, 31)` for `(23, 25)` <-> `(137, 43)`).
+  - Enter `w3_boss_door` at **`(22, 61)`** and drop the **Dragon Gem** near the right side of the arena (`(28..30, 61)`): the **Dragon Guardian** refuses to walk past the gem, letting you destroy him safely for **World Key 3** (`(29, 56)`), the **Shopkeeper Token** (`(27, 57)`), and Level Exit **`(31, 61)`**.
+
+---
+
+### 5.3 Level 3 — The Labyrinth (`136 × 64` Tiles: Worlds 1–3, Elemental Gems & Minotaur Guardian)
+
+- **World 1 — Labyrinth, Beehive/Bat/Bowl Warps & Thief's Lair (`Cols 0..45, Rows 0..63`, Start `(1, 3)` -> Exit `(35, 49)`)**:
+  - From **`(1, 3)`**, pull the Starburst lever (and step back left to `(4, 1)` for the **Shortcut Key**, or reach `(26, 3)` under 25s to open the `(26, 0..3)` shortcut).
+  - Enter the **5-Second Beehive Room** (`(30..36, 13..18)`), destroy the hive through the gate with Spears before the 5s spike timer expires, and visit the **Weaponry** (`(38, 16)` <-> `(25, 60)`) for Maces (which shatter `%` **destructible stone blocks**), **Time Bombs**, and **Treasure Key #1** (`(8, 58)`) / **#2** (`(29, 58)`).
+  - At the upper-left warp gallery (`Cols 2..6, Row 10`), three **Teleport Gems** lead to the **Bee Room** (`(2, 10)` -> `(15, 60)`), **Bowl Room** (`(4, 10)` -> `(1, 49)`, holding the **Gold Bowl** at **`(3, 50)`** which unlocks the lower trapdoor for the **Teleport Key** at `(2, 22)`), and **Bat Room** (`(6, 10)` -> `(1, 60)`).
+  - Loot the **Thief's Lair** (`(17..35, 29..35)`), unlock the **Main Treasure Room** (`(24, 49)`), shoot the upper stone block to drop the Sorcery skull, claim **World Key 1** at **`(29, 43)`**, exit at **`(35, 49)`**, and visit the **Trader Shop** at **`(40, 48)`**.
+- **World 2 — Elemental Gem Shafts (`Cols 46..91, Rows 0..63`, Start `(48, 49)` -> Exit `(71, 14)`)**:
+  - Climb the central shaft (`Cols 58..61`) and reach the top at **full health without losing a life** (`"reach the top with max energy for a key"`) to spawn the **Trapdoor Key** at **`(59, 10)`**.
+  - Collect all three Elemental Gems and bring them to the **3-Gem Door** (`(71, 14)`):
+    1. **Fire Gem** at **`(49, 34)`** (warping back via `(66, 25)` <-> `(65, 57)`).
+    2. **Water Gem** at **`(82, 38)`** in the lower-right thief pit.
+    3. **Ice Gem** at **`(83, 6)`** via the three-lever combination puzzle (`L1`, `L2`, `L3` all DOWN slides open the secret block to the **W2 Treasure Room** `(92, 10)` <-> `(73, 28)` — **press Secret Button #1 at `(91, 9)`** inside!).
+  - Delivering all three Gems opens **`(71, 14)` -> `(92, 40)`**.
+- **World 3 — Vessel Pits, Mega-Chest & Minotaur Guardian (`Cols 92..135, Rows 0..63`, Level Exit `(132, 8)`)**:
+  - Collect both Vessels — **Flask (`w3_pot_1`)** in the lower pit at **`(98, 50)`** and **Vase (`w3_pot_2`)** on the upper ledge at **`(106, 35)`** — and press **Secret Button #2** at **`(103, 32)`**.
+  - Trade both Vessels at lever `(122, 38)` for the **Trapdoor Key**, trigger the **15-Second Rising Platform Run** (`"get the key in fifteen seconds"`) to snag the **Boss Key** at **`(120, 29)`** and **W3 Treasure Key** at **`(123, 25)`**.
+  - Before entering the boss door, unlock the **W3 Treasure Room** (`(110, 40)` <-> `(109, 54)`) and press **Secret Button #3** at **`(110, 53)`**: if all three buttons (`(91, 9)`, `(103, 32)`, `(110, 53)`) were pressed, the **Enormous Bonus Chest** erupts at `(106, 50)` with 28 Diamonds, Gold Bags, and Fire Crystals!
+  - Take Boss Door **`(123, 40)` -> `(102, 4)`** into the upper arena, defeat the jumping **Minotaur Guardian** for **World Key 3** (`(112, 6)`), use the **Shopkeeper Token** (`(127, 8)`), and exit at **`(132, 8)`**.
+
+---
+
+### 5.4 Level 4 — The Underworld (`128 × 64` Tiles: Worlds 1–3, Alchemist Tools & Final Guardian)
+
+- **World 1 — West Underworld & Room of Traps (`Cols 0..33, Rows 14..63` + `Cols 93..106, Rows 30..63`, Start `(12, 31)` -> Exit `(14, 11)`)**:
+  - Ignore the misleading clue `"I wouldn't go down there"` (`"don't always believe what you read"`) and drop into the bonus pit at **`(19, 21)`** for a Special Bonus. Collect **Door Key 1** (`(10, 17)`), **Room Key 3** (`(29, 18)`), and **Gold Chest Key** (`(30, 18)`).
+  - Descend the left destructible-block caverns to **`(1, 58)`** for **Trapdoor Key #4**, then enter Portal Door **`(11, 42)` <-> `(99, 59)`** into the **Room of Traps** (`Cols 93..106, Rows 30..63`).
+  - Pick up the **Time Bombs** at **`(94, 44..46)`** to blow up the spike blocking **World Key 1** at **`(101, 55)`**, conserve your **Trapdoor Key** (`"use your trap key wisely"`) when closing the upper trapdoors to earn **Block Key #5** at **`(98, 33)`**, return via `(100, 33)` -> `(11, 42)`, unlock the western secret chamber `(1..4, 28)`, and climb to World 1 Exit **`(14, 11)`** (**Final Shopkeeper Token** of the game at **`(17, 12)`**).
+- **World 2 — Alchemist's Three Tools (`Cols 0..67, Rows 0..63` + Pestle Room `Cols 107..127, Rows 45..63`, Start `(24, 10)` -> Exit `(64, 47)`)**:
+  - Climb to **`(7, 1)`** for **Room Key 1**, enter the **Bonus Room** (`(15, 11)` -> `(11, 51)`, exit `(8, 60)` -> `(15, 11)`) to retrieve the **Familiar Oil Lamp** at **`(19, 59)`**, and pull the corridor lever at **`(37, 11)`** (`"release the birds"`) to trade the Oil Lamp for a **Familiar**!
+  - Collect **W2 Treasure Key** at **`(56, 6)`** (press **Secret Button** `(52, 28)` to open Treasure Room `(49, 29)`), then gather the **Three Alchemist's Tools** (`"bring the alchemist his tools"`):
+    1. **Gold Bowl** at **`(62, 20)`** below the upper breakable-stone bridge.
+    2. **Pestle** at **`(114, 60)`** inside the **Pestle Chamber** (`(62, 30)` <-> `(117, 59)`): either lure the Thief with the Attract Monster potion `(117, 51)` (`"careful, that thief can help"`) or wait 60s after resetting the spike lever to spawn the wall-moving key at `(120, 54)`.
+    3. **Lamp** at **`(24, 49)`** deep in the lower-left destructible-block labyrinth (leave stepping-stone blocks intact until you loot the upper alcove, then clear the right wall to exit).
+  - Carry all three Tools to `(51, 55)` (`"the alchemists room is close but hidden"`) to spawn the **End Trapdoor Key**, climb into the hidden Alchemist's Room `(57..59, 45..47)` to trade all three Tools for **World Key 2** (`(57, 47)`), and exit at **`(64, 47)`**.
+- **World 3 — Spear & Pit Halls & Final Guardian (`Cols 68..127, Rows 0..36`, Start `(69, 34)` -> Final Boss `(98, 14)`)**:
+  - Pick up the **Spear** (`"you need the spear to progress"`), let the Thief fetch the **W3 Treasure Key** (`(72, 36)`), and toggle `w3_spear_lever` twice to take Portal Door **`(69, 34)` -> `(69, 7)`**.
+  - Press the **Axe Secret Button** at **`(72, 6)`** (once you have `w3_trap_door_key`, returning here slides open the ceiling block to powerful **Throwing Axes**!), cross to Portal Door **`(82, 13)` -> `(124, 11)`**, and solve the three-lever **Pit Trap Puzzle** (`Cols 108..116, Rows 7..29`) to drop and claim the **Pit Trap Key** (`(109, 7)`).
+  - Exit the pit at **`(108, 29)`** (warping to **W3 Treasure Room** `(124, 29)` if holding the Treasure Key, then `(124, 11)` -> **`(74, 22)`** Cave) to collect the triple weapon power-up and **World Key 3** at **`(73, 23)`**.
+  - Close the fatal floor trap on the upper corridor, unlock **`w3_boss_door` at `(101, 12)`** (`"behind this door lies immortality"`), and stand on the **far-left edge of the lower-left platform** (`Cols 88..90, Row 11`) to gun down the **Final Guardian** while dodging its lethal instant-kill head serpent — winning **Immortality and 10 Bonus Lives**!
+
+---
+
+### 5.5 Playable DOS Demo Variant (`CLEV1A.MAP` + `CALFILS.0A1`, `128 × 64` Grid)
+
+In the standalone 1-level playable DOS demo (`CLEV1A.MAP` + `CALFILS.0A1`), every lever, door, secret passage, teleport portal, trapdoor, and adaptive bonus is driven by the Plane B trigger-zone dispatcher (`0000:5721`, `zone_idx = plane_b_byte - 3`, indexing 0-based into the 100 × 24-byte `Section 4` rule table loaded at `DGROUP:0x6FEE`), the `SS:0x35B0` condition table (17 conditions), and the `SS:0x3592` action table (15 actions). Both **Section A (The Citadel, `Cols 0..42, Rows 6..63`)** and **Section B (The Lower Catacombs, `Cols 68..127, Rows 46..63`)** reside inside `CLEV1A.MAP`, connected by three bidirectional teleport portal pairs:
+
+1. **Section A — The Citadel (`Spawn at (5, 19)`)**:
+   - Drop left from **`(5, 19)`** for **Teleport Key `#127`** at **`(2, 20)`**, cross the Guard House (`(23, 21)`, Door Key `#16` at `(21, 20)`), and pull **Lever `L7` `(27, 21)`** (`Rule 23`) to open **Portal `P23` `(25, 22)` -> `(89, 58)`**.
+   - Descend the western ladder shaft into the **Armoury** (`(2, 43)`) for **Armoury Key `#128`** at **`(1, 44)`** (reaching `(2, 55)` within **50s**, `Rule 5`, spawns **Chest Key `#20`** at `(2, 51)`), grab **Teleport Stone `#54`** at **`(2, 52)`**, and pull **Lever `L5` `(15, 50)`** with `#128` (`Rule 15`) to open **Portal `P15` `(13, 51)` -> `(120, 58)`**.
+   - Return from `(120, 58)` with **Treasure Key `#19`** and **Relic #2 (`#86 The King's Skull`)**, pull **Lever `L20` `(5, 31)`** (`Rule 12`) to carve the **2×3 secret wall** at `Cols 6..7, Rows 32..34` for **Relic #1 (`#91 Gold Cross`)** at `(8, 32)` and **Door Key `#18`** at `(9, 32)`, then pull **Lever `L19` `(7, 25)`** (`Rules 13 & 35`) to carve the second **2×3 wall** at `Cols 8..9, Rows 26..28` for **Shop Potion `#83`** at `(11, 27)`. Carrying **Teleport Stone `#54`** to **`(1, 18)`** warps into the sealed `(3, 38)` chamber (`ALFILS.0A1 + 0x1770` Entry 0).
+2. **Section B — Lower Catacombs & Final Exit (`(109, 57)`–`(110, 60)`)**:
+   - In the **Teleport Room (`(89, 58)`)**, use **Teleport Stone `#54`** across Entries 1–4 (`(88, 54) -> (77, 59)` West Catacombs for **Relic #3 `#74 Funeral Urn`** at `(78, 54)`, `(76, 53) -> (87, 59)`, `(92, 54) -> (98, 59)` Trap Room, `(103, 55) -> (91, 59)`) and return via **Lever `L10` `(91, 58)`** (`Portal P22` `(89, 58) -> (25, 22)`).
+   - Bring all three Quest Relics (`#91`, `#86`, `#74`) to the **Upper Citadel Relic Altar** at **`(13, 18)`** (`Rule 40`) to spawn **Teleport Key `#129`** at **`(13, 14)`**, pull **Lever `L6` `(17, 16)`** (`Rule 19`) for **Portal `P19` `(15, 17)` -> `(111, 58)`**, pull **Lever `L26` `(109, 58)`** for **World Key `#131`** at **`(109, 57)`**, and step onto **`(110, 60)`** (`Rule 79`) to finish the demo!
 
 ---
 
 ## 6. Maps
 
-**Provenance.** Both SVG maps and the ASCII schematics below were generated directly from the LZ77-decompressed `CLEV1A.MAP` (21,868 bytes: Plane A tiles at `0x002C..0x202B`, Plane B collision/trigger-zone bytes at `0x202C..0x402B`, Section 2 object placements at `0x402C..0x44DB`, Section 3 strings at `0x44DC..0x4C0B`, and Section 4 24-byte rules at `0x4C0C..0x556B`) and `CALFILS.0A1` (`+0x0324` trigger zones, `+0x15F0` levers, `+0x1770` Teleport Stone `#54` warps, and `+0x1824` doors).
+**Provenance.** Maps 6.1–6.4 render the complete `32 × 16`-pixel tile grids, `Foreground_Block`/`Background_Block` collision overrides, destructible stone blocks, climbable ladders, doors, trapdoors, teleport portals, levers, secret wall buttons, keys, quest relics, shop tokens, and Guardian arenas for all four retail levels of *Gods* (`128 × 64`, `146 × 65`, `136 × 64`, and `128 × 64` tiles). Maps 6.5–6.6 provide zoomed detail views of the playable DOS demo (`CLEV1A.MAP` + `CALFILS.0A1`, 21,868 + 8,760 bytes).
 
-### 6.1 Level 1 Section A — The Citadel, Armoury, Treasure Room & Crypt (SVG)
+### 6.1 Level 1 — The City: Complete Map (Worlds 1–3, Stores & Centurion Guardian)
 
-![Gods — Level 1 Section A Map](maps/Gods/01-level1-section-a-citadel.svg)
+![Gods — Level 1: The City Complete Map](maps/Gods/03-level1-the-city.svg)
 
-### 6.2 Level 1 Section B — Lower Catacombs, Teleport Room, Trap Room & Thief's Lair (SVG)
+### 6.2 Level 2 — The Temple: Complete Map (Worlds 1–3, Mosaic Halls & Dragon Guardian)
 
-![Gods — Level 1 Section B Map](maps/Gods/02-level1-section-b-catacombs.svg)
+![Gods — Level 2: The Temple Complete Map](maps/Gods/04-level2-the-temple.svg)
 
-### 6.3 ASCII Map — Section A (`Cols 0..42, Rows 6..63`, 2 rows per line)
+### 6.3 Level 3 — The Labyrinth: Complete Map (Worlds 1–3, Elemental Gems & Minotaur Guardian)
 
-Legend: `#` = Solid Stone (`Plane B = 1`), `H` = Ladder (`Plane B = 2`), `.` = Passable Air, `S` = Player Spawn `(5, 19)`, `L` = Lever (`L0..L22`), `K` = Key, `P` = World Key Pot (`#17, #20, #23`), `W` = Teleport Stone `#54` Warp Pad, `T` = Teleport Portal, `M` = Door / Trapdoor / 2×3 Secret Wall Passage, `E` = World Exit Altar `(30, 58)`.
+![Gods — Level 3: The Labyrinth Complete Map](maps/Gods/05-level3-the-labyrinth.svg)
 
-```text
-Row\Col 00123456789012345678901234567890123456789012
-006     #..........................................
-008     #..........................................
-010     #............................#.............
-012     #............................#.............
-014     #......L.....................#.............
-016     #................L...........#.............
-018     #....S##.....................#......T......
-020     #.K......#.H.######.###....L.#######.......
-022     ###########H.........L...T.......H.#.......
-024     #######L###H#####################H##.......
-026     #L.H....MM.H#################...#H#........
-028     #..H####MM#H##########..........#H#........
-030     #H.H#L##############............#H#........
-032     #H....MMKK.#########............#H#........
-034     #H.###MM...#########.############H#........
-036     #H...LL####P#L...###.#...........H#........
-038     #H.............H.###.#...........H#........
-040     #H#############H.###.###..LL.####H#........
-042     ###############H..##.#K......#.............
-044     #K....L........H.###.#########.............
-046     ####.........##H.###.#.......#.............
-048     #.....#####......###.#.......#.............
-050     #####........T.LH###.#.......#.............
-052     #W....#######...H###.#.......#......MM.....
-054     #....#.H.....###H###.#.......#..#M##MM.....
-056     ######.H####.###H###..#######..............
-058     #......H####.L..H###..........E............
-060     #......H.M##....H###.......................
-062     ####################.......................
-```
+### 6.4 Level 4 — The Underworld: Complete Map (Worlds 1–3, Alchemist Tools & Final Guardian)
 
-### 6.4 ASCII Map — Section B (`Cols 68..127, Rows 48..63`, 1 row per line)
+![Gods — Level 4: The Underworld Complete Map](maps/Gods/06-level4-the-underworld.svg)
 
-```text
-Row\Col 68        78        88        98       108       118     127
-048     ............................................................
-049     .....................................##.....................
-050     .....######.................###########.......#.............
-051     .....#########........##....#.......###.......#.............
-052     .....#.......#....########..#.......###.......#.............
-053     .....#..W....#....#......#..#.......###.......#...########..
-054     .....#....K..#....#.W...W#..#......M###.......#...#.......#.
-055     .....#..M.####....#......#..#..M#M#W###.......#...#.......#.
-056     .....#....####....##M...M#.##.#.....#.#.......#...#.......#.
-057     .....#.......#....#......#.##......M###.......#...#....PK.#.
-058     .....#..L....#....#.LT.KL#.##.L.L..L#.#....T.L#...#.T.L....#
-059     .....#.......#....#......#.##.......#.#.......##..#.....K..#
-060     .....#.......#....#......#..#.......#.#.......##..#.......#.
-061     .....#.......#....#..##..#..#.......#.#....##.##..#.##....#.
-062     .....########.....########..#########.#####..##....#..#####.
-063     .....#...................#...####.....#.....................
-```
+### 6.5 Four-Level World & Guardian Quick-Reference Coordinate Table
 
-### 6.5 Complete Teleport Portal & Teleport Stone `#54` Coordinate Table
+| Level & Grid Size | Section / World | Start `(Col, Row)` | World Key / Core Relics `(Col, Row)` | Exit / Portal `(Col, Row)` |
+|---|---|---|---|---|
+| **Level 1 — The City** (`128 × 64`) | **World 1** (Outer Citadel) | `(1, 59)` | Treasure Key `(1, 43)`, Gem `(1, 53)->(3, 38)`, **World Key 1** `(10, 32)` | `(10, 26)` |
+| **Level 1 — The City** (`128 × 64`) | **World 2** (Towers & Stores) | `(10, 26)` | Pot #1 `(35, 26)`, Pot #2 `(24, 42)`, Stores `(29, 59)<->(120, 58)`, **World Key 2** `(124, 56)` | `(44, 59)` + Shop `(45, 58)` |
+| **Level 1 — The City** (`128 × 64`) | **World 3 & Centurion** | `(45, 58)` | Lightning Bolt `(32, 15)`, **World Key 3** `(101, 7)`, Boss Key `(101, 28)`, **Centurion** `(107, 38)` | Shop `(121, 25)` + Exit `(118, 24)` |
+| **Level 2 — The Temple** (`146 × 65`) | **World 1** (East Temple) | `(139, 7)` | Ice Gem `(116, 4)`, Water Gem `(110, 40)`, Fire Gem `(105, 54)`, **World Key 1** `(117, 43)` | `(104, 59)->(42, 28)` |
+| **Level 2 — The Temple** (`146 × 65`) | **World 2** (Sunken Halls) | `(42, 28)` | Gold `(56, 29)`, Iron `(59, 53)` & Steel `(82, 37)` Chalices, Ship `(82, 36)<->(130, 60)`, **World Key 2** `(126, 60)` | Shop `(43, 61)` + `(42, 56)->(73, 25)` |
+| **Level 2 — The Temple** (`146 × 65`) | **World 3 & Dragon** | `(73, 25)` | 4 Mosaic Tiles -> `(68, 24)`, Candle `(52, 1)`, Cross `(27, 20)`, Dragon Gem `(29, 28)`, **Dragon** `(24, 61)` | **World Key 3** `(29, 56)` + Exit `(31, 61)` |
+| **Level 3 — The Labyrinth** (`136 × 64`) | **World 1** (Thief's Lair) | `(1, 3)` | 3 Gems `(2..6, 10)`, Gold Bowl `(3, 50)`, Weaponry `(38, 16)<->(25, 60)`, **World Key 1** `(29, 43)` | `(35, 49)` + Shop `(40, 48)` |
+| **Level 3 — The Labyrinth** (`136 × 64`) | **World 2** (Gem Shafts) | `(48, 49)` | Max-HP Key `(59, 10)`, Fire `(49, 34)`, Water `(82, 38)` & Ice `(83, 6)` Gems, Btn #1 `(91, 9)` | `(71, 14)->(92, 40)` |
+| **Level 3 — The Labyrinth** (`136 × 64`) | **World 3 & Minotaur** | `(92, 40)` | Flask `(98, 50)`, Vase `(106, 35)`, Btns #2 `(103, 32)` & #3 `(110, 53)`, Boss Key `(120, 29)`, **Minotaur** `(102, 4)` | **World Key 3** `(112, 6)` + Exit `(132, 8)` |
+| **Level 4 — The Underworld** (`128 × 64`) | **World 1** (Room of Traps) | `(12, 31)` | Trap Key #4 `(1, 58)`, Traps `(11, 42)<->(99, 59)`, Bombs `(94, 45)`, **World Key 1** `(101, 55)` | `(14, 11)` + Final Shop `(17, 12)` |
+| **Level 4 — The Underworld** (`128 × 64`) | **World 2** (Alchemist Halls) | `(24, 10)` | Oil Lamp `(19, 59)`->Familiar `(37, 11)`, Gold Bowl `(62, 20)`, Pestle `(114, 60)`, Lamp `(24, 49)`, **World Key 2** `(57, 47)` | `(64, 47)` |
+| **Level 4 — The Underworld** (`128 × 64`) | **World 3 & Final Boss** | `(69, 34)` | Axe Btn `(72, 6)`, Pit Key `(109, 7)`, **World Key 3** `(73, 23)`, Boss Door `(101, 12)`, **Final Guardian** `(98, 14)` | Immortality + 10 Bonus Lives |
+
+### 6.6 Playable DOS Demo (`CLEV1A.MAP`) Detail Map — Section A (The Citadel)
+
+![Gods — Playable DOS Demo Section A Map](maps/Gods/01-level1-section-a-citadel.svg)
+
+### 6.7 Playable DOS Demo (`CLEV1A.MAP`) Detail Map — Section B (Lower Catacombs)
+
+![Gods — Playable DOS Demo Section B Map](maps/Gods/02-level1-section-b-catacombs.svg)
+
+### 6.8 Playable DOS Demo (`CLEV1A.MAP`) Portal & Teleport Stone `#54` Coordinate Table
 
 | Portal / Warp ID | Source Tile `(Col, Row)` | Destination Tile `(Col, Row)` | Activated By / Condition |
 |---|---|---|---|
-| **Portal `P15`** (`Rule 15`) | **`(13, 51)`** (Section A Lower Door) | **`(120, 58)`** (Section B East Chamber) | Carry World Key `#31` at `(14, 52)` + Pull Lever `L5` `(13, 50)` |
-| **Portal `P16`** (`Rule 16`) | **`(121, 58)`** (Section B East Chamber) | **`(13, 51)`** (Section A Lower Door) | Pull Lever `L6` at `(121, 58)` |
-| **Portal `P21`** (`Rule 21`) | **`(15, 17)`** (Section A Upper Citadel) | **`(111, 58)`** (Section B Mid-East Chamber) | Pull Lever `L4` at `(17, 16)` |
-| **Portal `P22`** (`Rule 22`) | **`(112, 58)`** (Section B Mid-East Chamber) | **`(15, 17)`** (Section A Upper Citadel) | Pull Lever `L7` at `(114, 58)` |
-| **Portal `P23`** (`Rule 23`) | **`(36, 18)`** (Section A Right Ledge) | **`(37, 45)`** (Section A Pot #3 Room) | Carry Teleport Key `#34` into `(36, 46)` |
-| **Portal `P61`** (`Rule 61`) | **`(25, 22)`** (Section A Guard House) | **`(89, 58)`** (Section B Teleport Room) | Carry Shortcut Key `#59` (`"short cut"`) at `(25, 22)` |
-| **Portal `P76`** (`Rule 76`) | **`(72, 58)`** (Section B Thief's Lair) | **`(25, 22)`** (Section A Guard House) | Pull Levers `L14` `(87, 58)` & `L16` `(91, 58)` |
-| **Stone `#54` Warp #0** | **`(1, 18)`** (`X = 41`, Left Shaft) | **`(3, 38)`** (Sealed Pot #1 Chamber) | Carry/use Teleport Stone `#54` at `(1, 18)` (`ALFILS.0A1 + 0x1770`) |
-| **Stone `#54` Warp #1** | **`(88, 54)`** (`X = 2825`, Teleport Room) | **`(77, 59)`** (Thief's Lair) | Carry/use Teleport Stone `#54` at `(88, 54)` |
-| **Stone `#54` Warp #2** | **`(76, 53)`** (`X = 2439`, Thief's Lair) | **`(87, 59)`** (Teleport Room) | Carry/use Teleport Stone `#54` at `(76, 53)` |
-| **Stone `#54` Warp #3** | **`(92, 54)`** (`X = 2952`, Teleport Room) | **`(98, 59)`** (Trap Room) | Carry/use Teleport Stone `#54` at `(92, 54)` |
-| **Stone `#54` Warp #4** | **`(103, 55)`** (`X = 3305`, Trap Room) | **`(91, 59)`** (Teleport Room) | Carry/use Teleport Stone `#54` at `(103, 55)` |
+| **Portal `P15`** (`Rule 15`) | **`(13, 51)`** (Section A Lower Door) | **`(120, 58)`** (Section B East Chamber) | Carry Armoury Key `#128` (`(1, 44)`) + Pull Lever `L5` `(15, 50)` |
+| **Portal `P16`** (`Rule 16`) | **`(120, 58)`** (Section B East Chamber) | **`(13, 51)`** (Section A Lower Door) | Pull Lever `L8` at `(122, 58)` |
+| **Portal `P23`** (`Rule 23`) | **`(25, 22)`** (Section A Guard House) | **`(89, 58)`** (Section B Teleport Room) | Carry Teleport Key `#127` (`(2, 20)`) + Pull Lever `L7` `(27, 21)` |
+| **Portal `P22`** (`Rule 22`) | **`(89, 58)`** (Section B Teleport Room) | **`(25, 22)`** (Section A Guard House) | Pull Lever `L10` at `(91, 58)` |
+| **Portal `P19`** (`Rule 19`) | **`(15, 17)`** (Section A Upper Citadel) | **`(111, 58)`** (Section B Final Chamber) | Carry Teleport Key `#129` (`Rule 40`, 3 Relics at `(13, 18)`) + Pull Lever `L6` `(17, 16)` |
+| **Portal `P21`** (`Rule 21`) | **`(111, 58)`** (Section B Final Chamber) | **`(15, 17)`** (Section A Upper Citadel) | Pull Lever `L9` at `(113, 58)` |
+| **Stone `#54` Warp #0** | **`(1, 18)`** (`X = 41`, Left Shaft) | **`(3, 38)`** (Sealed Lever `L21`/`L22` Room) | Carry/use Teleport Stone `#54` at `(1, 18)` (`ALFILS.0A1 + 0x1770`) |
+| **Stone `#54` Warp #1** | **`(88, 54)`** (`X = 2825`, Teleport Room) | **`(77, 59)`** (West Catacombs / Urn `#74`) | Pull `L14` `(88, 58)` + Potion `#45` (`Rule 26`), use Stone `#54` at `(88, 54)` |
+| **Stone `#54` Warp #2** | **`(76, 53)`** (`X = 2439`, West Catacombs) | **`(87, 59)`** (Teleport Room) | Pull `L11` `(76, 58)` + Urn `#74` (`Rule 27`), use Stone `#54` at `(76, 53)` |
+| **Stone `#54` Warp #3** | **`(92, 54)`** (`X = 2952`, Teleport Room) | **`(98, 59)`** (Trap Room) | Pull `L13` `(92, 58)` (`Rule 24`), use Stone `#54` at `(92, 54)` |
+| **Stone `#54` Warp #4** | **`(103, 55)`** (`X = 3305`, Trap Room) | **`(91, 59)`** (Teleport Room) | Open `D15` (`L15..L17`, `Rule 28`), use Stone `#54` at `(103, 55)` |
 
 ---
 
@@ -321,7 +340,8 @@ For live memory editing (infinite health, infinite lives, permanent starburst in
 
 ## 10. Sources
 
-- Unpacked `GAME.EXE` (decompressed from 65,529-byte EXEPACK image to 142,064 bytes) and all 35 LZ77-decompressed `C*` files (`LEV1A.MAP`, `OBJECTS.001`, `MONSTER1.BOS`, `GUARD1.SPR`) from the shipped DOS version.
+- Unpacked `GAME.EXE` (decompressed from 65,529-byte EXEPACK image to 142,064 bytes) and all 35 LZ77-decompressed `C*` files (`LEV1A.MAP`, `ALFILS.0A1`, `OBJECTS.001`, `WEAPONS.001`) from the shipped DOS version.
+- Classic 4-level map grids, object associations, and puzzle state machines from Jean-François Fabre's (`jotd666`) open-source `gods-deluxe` classic level preservation (`levels/classic/1.glv`–`4.glv`, `GodsClassicLevel1`–`4`).
 - This repository: [`GodsTrainer/docs/ReverseEngineering.md`](../GodsTrainer/docs/ReverseEngineering.md), [`GodsTrainer/docs/StrategyGuide.md`](../GodsTrainer/docs/StrategyGuide.md), and [`GodsTrainer/README.md`](../GodsTrainer/README.md).
 - Colinossus / Classicgaming *Gods* Shrine & Walkthrough (cross-checked against the `DGROUP:0x7FCA` rule table).
 - Wikipedia, *Gods (video game)*: <https://en.wikipedia.org/wiki/Gods_(video_game)>.
