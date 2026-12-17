@@ -1,0 +1,454 @@
+<Window x:Class="Civilization2MultiplayerGoldTrainer.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Civilization II Multiplayer Gold Edition — Trainer" Height="800" Width="1240"
+        Icon="Assets/app.ico"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <!-- Several tooltips here carry real instructions — when to switch a toggle on, what it costs,
+             what to expect — rather than a one-line hint. A default WPF tooltip is a single unwrapped
+             line that vanishes after five seconds, so tooltips wrap at a sane width and stay up long
+             enough to read. ShowDuration is an attached property set on the owning control, not on the
+             tooltip, hence the setters in the Button and CheckBox styles. -->
+        <Style TargetType="ToolTip">
+            <Setter Property="MaxWidth" Value="460"/>
+            <Setter Property="ContentTemplate">
+                <Setter.Value>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+                    </DataTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Margin" Value="2"/>
+            <Setter Property="Padding" Value="8,3"/>
+            <Setter Property="ToolTipService.ShowDuration" Value="60000"/>
+        </Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="ToolTipService.ShowDuration" Value="60000"/>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Margin" Value="2"/>
+            <Setter Property="Padding" Value="2,1"/>
+        </Style>
+        <Style x:Key="Toolbar" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"/>
+            <Setter Property="Padding" Value="6,4"/>
+        </Style>
+        <Style x:Key="Note" TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="4,2"/>
+            <Setter Property="Foreground" Value="#555"/>
+        </Style>
+        <Style x:Key="Head" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Margin" Value="4,10,4,3"/>
+        </Style>
+    </Window.Resources>
+
+    <DockPanel>
+        <!-- what to open: a running game, or a save file -->
+        <Border DockPanel.Dock="Top" Style="{StaticResource Toolbar}">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="Process:" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                <ComboBox Width="230" VerticalAlignment="Center"
+                          ItemsSource="{Binding Processes}" DisplayMemberPath="Display"
+                          SelectedItem="{Binding SelectedProcess}"/>
+                <Button Content="Refresh list" Command="{Binding RefreshProcessesCommand}"
+                        ToolTip="Re-list running processes. This does not refresh game data — that happens by itself twice a second."/>
+                <Button Content="Attach" Command="{Binding AttachCommand}"/>
+                <Button Content="Detach" Command="{Binding DetachCommand}"/>
+                <Button Content="Auto-locate (no scan)" FontWeight="Bold" Command="{Binding AutoLocateCommand}"
+                        ToolTip="Runs the locator again: adds the recovered offsets to the game's module base and proves the result against the game's own rule tables before trusting any of it. No value scanning at any point.&#10;&#10;YOU DO NOT NORMALLY NEED THIS BUTTON. Locating is part of attaching, and the trainer notices by itself when a different game or scenario is loaded.&#10;&#10;PRESS IT WHEN: you attached while the game was still at its main menu and nothing has appeared since you started a game, or a locate failed and you want to try again."/>
+                <Separator Margin="6,0"/>
+                <Button Content="Open save file…" Command="{Binding OpenSaveCommand}"
+                        ToolTip="Opens a Multiplayer Gold Edition saved game (.SAV) or scenario (.SCN) for editing instead of a running game. Every tab then works on the file.&#10;&#10;Nothing is written until you click Write save file, and the first write keeps the untouched original beside it as &lt;name&gt;.bak.&#10;&#10;Holds and freezes are switched off for a file — they need a game that is running."/>
+                <Button Content="Write save file" Command="{Binding WriteSaveCommand}"
+                        ToolTip="Writes your edits to the save file. The first time, the original is copied to &lt;name&gt;.bak first; later writes leave that backup alone, so it always holds the file as the game last wrote it."/>
+                <Button Content="Close save file" Command="{Binding CloseSaveCommand}"/>
+                <CheckBox Content="My civ only" IsChecked="{Binding MineOnly}" VerticalAlignment="Center" Margin="10,0,0,0"
+                          ToolTip="Shows only your own cities and units. Untick to see — and edit — everybody's."/>
+            </StackPanel>
+        </Border>
+
+        <!-- session summary -->
+        <Border DockPanel.Dock="Top" Padding="8,3" Background="#F4F4F4">
+            <TextBlock Text="{Binding SessionSummary}" FontWeight="SemiBold"/>
+        </Border>
+
+        <!-- status -->
+        <Border DockPanel.Dock="Bottom" Style="{StaticResource Toolbar}">
+            <TextBlock Text="{Binding Status}" TextWrapping="Wrap"/>
+        </Border>
+
+        <TabControl Margin="6">
+
+            <!-- ============ Civilizations ============ -->
+            <TabItem Header="Civilizations">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Style="{StaticResource Toolbar}">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="Max treasury, research + city shields" FontWeight="Bold"
+                                        Command="{Binding MaxAllCommand}"
+                                        ToolTip="One click for three of the buttons to the right: sets your treasury to the amount shown, banks enough research to finish the current advance, and fills every one of your cities' shield boxes. Food is deliberately left out — a city that grows every turn outruns its happiness and falls into disorder."/>
+                                <Separator Margin="6,0"/>
+                                <Button Content="Set my treasury" Command="{Binding MaxTreasuryCommand}"/>
+                                <TextBlock Text="to" VerticalAlignment="Center" Margin="2,0"/>
+                                <TextBox Width="80" VerticalAlignment="Center"
+                                         Text="{Binding MaxTreasuryAmount, UpdateSourceTrigger=LostFocus}"
+                                         ToolTip="How much gold the treasury buttons write. The game keeps a treasury between 0 and 30,000: anything larger is cut back to 30,000 at the next end of turn, so a larger amount is refused here rather than silently lost."/>
+                                <Button Content="Finish my research" Command="{Binding FinishResearchCommand}"
+                                        ToolTip="Banks 30,000 research points — more than any advance costs. The game checks research at the end of a turn, so the advance arrives then, not instantly. To get advances without waiting, tick them in the list below."/>
+                            </StackPanel>
+                            <TextBlock Style="{StaticResource Note}"
+                                       Text="Edit a cell to write that one value. Rates are in tenths (4 = 40%) and luxury is whatever tax and science leave. Tick Freeze to hold a treasury against the turn's income and upkeep. Select a row to list that civilization's advances below."/>
+                        </StackPanel>
+                    </Border>
+
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="240" MinHeight="120"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <DataGrid Grid.Row="0" ItemsSource="{Binding Civs}" SelectedItem="{Binding SelectedCiv}"
+                                  AutoGenerateColumns="False" SelectionMode="Single"
+                                  CanUserAddRows="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                                  BeginningEdit="Grid_BeginningEdit" CellEditEnding="Grid_CellEditEnding">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Civilization" Binding="{Binding RowLabel}" IsReadOnly="True" Width="170"/>
+                                <!-- No StringFormat: the same binding feeds the edit box, and a grouped
+                                     number would not convert back, silently losing the edit. -->
+                                <DataGridTextColumn Header="Treasury" Width="80"
+                                                    Binding="{Binding Treasury, UpdateSourceTrigger=LostFocus}"/>
+                                <!-- A control in a CellTemplate must bind with UpdateSourceTrigger=PropertyChanged:
+                                     a DataGrid row's BindingGroup otherwise holds the update until a commit
+                                     that never comes, because the cell is not in edit mode when it is used. -->
+                                <DataGridTemplateColumn Header="Freeze $" Width="62">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                      IsChecked="{Binding FreezeTreasury, UpdateSourceTrigger=PropertyChanged}"
+                                                      ToolTip="Holds this treasury at its current amount, re-writing it twice a second. Edit the Treasury cell while it is ticked to hold a different amount. Running games only."/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="Tax" Binding="{Binding TaxRate, UpdateSourceTrigger=LostFocus}" Width="42"/>
+                                <DataGridTextColumn Header="Lux" Binding="{Binding LuxuryRate, Mode=OneWay}" IsReadOnly="True" Width="42"/>
+                                <DataGridTextColumn Header="Sci" Binding="{Binding ScienceRate, UpdateSourceTrigger=LostFocus}" Width="42"/>
+                                <DataGridTemplateColumn Header="Government" Width="130">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <ComboBox ItemsSource="{Binding GovernmentChoices}" DisplayMemberPath="Name" SelectedValuePath="Id"
+                                                      SelectedValue="{Binding Government, UpdateSourceTrigger=PropertyChanged}"
+                                                      BorderThickness="0" Background="Transparent"
+                                                      ToolTipService.ShowDuration="60000"
+                                                      ToolTip="Writes the form of government directly — there is no revolution and no turns of Anarchy, and nothing checks that the civilization has discovered it."/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="Researching" Width="170">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <ComboBox ItemsSource="{Binding ResearchChoices}" DisplayMemberPath="Name" SelectedValuePath="Id"
+                                                      SelectedValue="{Binding Researching, UpdateSourceTrigger=PropertyChanged}"
+                                                      BorderThickness="0" Background="Transparent"
+                                                      ToolTipService.ShowDuration="60000"
+                                                      ToolTip="The advance this civilization is working toward. '(nothing chosen)' makes the game ask for a new goal at the next end of turn. The list is every advance in the rules; the game itself would only offer the ones whose prerequisites are known."/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="Research pts" Binding="{Binding Beakers, UpdateSourceTrigger=LostFocus}" Width="84"/>
+                                <DataGridTextColumn Header="Advances" Binding="{Binding TechsKnown}" IsReadOnly="True" Width="66"/>
+                                <DataGridTextColumn Header="Cities" Binding="{Binding CityCount}" IsReadOnly="True" Width="50"/>
+                                <DataGridTextColumn Header="Units" Binding="{Binding UnitCount}" IsReadOnly="True" Width="50"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <GridSplitter Grid.Row="1" Height="5" HorizontalAlignment="Stretch" Background="#DDD"/>
+
+                        <DockPanel Grid.Row="2">
+                            <Border DockPanel.Dock="Top" Style="{StaticResource Toolbar}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding TechsHeading}" FontWeight="Bold" VerticalAlignment="Center" Margin="2,0,12,0"/>
+                                    <Button Content="Grant every advance" Command="{Binding GrantAllTechsCommand}"
+                                            ToolTip="Ticks every advance for the selected civilization, except Future Technology (which the game counts rather than flags).&#10;&#10;WHAT TO EXPECT: new units, buildings and governments are available at once. If the civilization was researching one of them the game asks for a new goal at the next end of turn.&#10;&#10;It works on whichever civilization is selected in the grid above — check the heading before you click, because it will happily make a rival omniscient."/>
+                                    <TextBlock Style="{StaticResource Note}" VerticalAlignment="Center"
+                                               Text="Tick an advance to grant it, untick to take it away. Hover a name for what it requires."/>
+                                </StackPanel>
+                            </Border>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding Techs}" Margin="6,4">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <UniformGrid Columns="5"/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <CheckBox Content="{Binding Name}" Margin="2,2"
+                                                      IsChecked="{Binding Known, UpdateSourceTrigger=PropertyChanged}"
+                                                      ToolTip="{Binding Requires, StringFormat=Requires: {0}}"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </DockPanel>
+                    </Grid>
+                </DockPanel>
+            </TabItem>
+
+            <!-- ============ Cities ============ -->
+            <TabItem Header="Cities">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Style="{StaticResource Toolbar}">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="Fill shield boxes (my cities)" Command="{Binding FillShieldsCommand}"
+                                        ToolTip="Sets each of your cities' shield boxes to the cost of what it is building, so every one of them completes it at the next end of turn. Cities that already have enough are left alone."/>
+                                <Button Content="Fill food boxes (my cities)" Command="{Binding FillFoodCommand}"
+                                        ToolTip="Fills each of your cities' food boxes, so every one of them grows at the next end of turn.&#10;&#10;USE IT SPARINGLY. Growth outruns happiness — a city that jumps several sizes falls into disorder — and under the stock rules a city needs an Aqueduct to pass size 8 and a Sewer System to pass 12. To make a city a particular size, edit its Size cell instead."/>
+                                <CheckBox Content="Keep my cities' production complete" VerticalAlignment="Center" Margin="8,0,0,0"
+                                          IsChecked="{Binding CompleteProduction}"
+                                          ToolTip="The standing version of Fill shield boxes: twice a second, any of your cities whose shield box is short of the cost of what it is building is topped up. Every city then finishes something every turn.&#10;&#10;TURN IT ON: when you want to build out an empire quickly. Change what a city is building as often as you like — the box follows.&#10;&#10;TURN IT OFF: when you want normal production back. Nothing to undo: it only ever writes your own cities' shield boxes.&#10;&#10;It costs nothing while idle — a box already full is skipped, not rewritten. Running games only."/>
+                            </StackPanel>
+                            <TextBlock Style="{StaticResource Note}"
+                                       Text="Edit a cell to write that one value. Size takes effect at once; the game hands the new citizens their squares the next time it works the city. Select a city to tick its buildings and wonders on the right."/>
+                        </StackPanel>
+                    </Border>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="400" MinWidth="240"/>
+                        </Grid.ColumnDefinitions>
+
+                        <DataGrid Grid.Column="0" ItemsSource="{Binding Cities}" SelectedItem="{Binding SelectedCity}"
+                                  AutoGenerateColumns="False" SelectionMode="Single"
+                                  CanUserAddRows="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                                  BeginningEdit="Grid_BeginningEdit" CellEditEnding="Grid_CellEditEnding">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="#" Binding="{Binding Slot}" IsReadOnly="True" Width="36"/>
+                                <DataGridTextColumn Header="City" Binding="{Binding Name, UpdateSourceTrigger=LostFocus}" Width="120"/>
+                                <DataGridTextColumn Header="Owner" Binding="{Binding Owner}" IsReadOnly="True" Width="100"/>
+                                <DataGridTextColumn Header="At" Binding="{Binding Position}" IsReadOnly="True" Width="60"/>
+                                <DataGridTextColumn Header="Size" Binding="{Binding Size, UpdateSourceTrigger=LostFocus}" Width="44"/>
+                                <DataGridTextColumn Header="Food" Binding="{Binding Food, UpdateSourceTrigger=LostFocus}" Width="54"/>
+                                <DataGridTextColumn Header="Shields" Binding="{Binding Shields, UpdateSourceTrigger=LostFocus}" Width="58"/>
+                                <DataGridTemplateColumn Header="Building" Width="170">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <ComboBox ItemsSource="{Binding ProductionChoices}" DisplayMemberPath="Name" SelectedValuePath="Id"
+                                                      SelectedValue="{Binding Building, UpdateSourceTrigger=PropertyChanged}"
+                                                      BorderThickness="0" Background="Transparent"
+                                                      ToolTipService.ShowDuration="60000"
+                                                      ToolTip="What the city is building. The list is everything in the rules — unit types first, then buildings and wonders — whether or not the civilization has the advance for it, and whether or not the city already has it. The shields already in the box are kept."/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="Cost" Binding="{Binding BuildingCost, Mode=OneWay}" IsReadOnly="True" Width="48"/>
+                                <DataGridTextColumn Header="Bldgs" Binding="{Binding BuildingCount}" IsReadOnly="True" Width="46"/>
+                                <DataGridTextColumn Header="Food / shields a turn" Binding="{Binding PerTurn}" IsReadOnly="True" Width="124"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch" Background="#DDD"/>
+
+                        <DockPanel Grid.Column="2">
+                            <Border DockPanel.Dock="Top" Style="{StaticResource Toolbar}">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding CityHeading}" FontWeight="Bold" Margin="2,0" TextWrapping="Wrap"/>
+                                    <Button Content="Add every building" HorizontalAlignment="Left" Command="{Binding AddBuildingsCommand}"
+                                            ToolTip="Ticks every building the selected city does not have — except the Palace, which marks the capital and belongs in one city only.&#10;&#10;MIND THE UPKEEP. Almost every building costs gold each turn, and a full set costs a city dozens. When the treasury runs dry the game starts selling buildings off. Either keep the income up, or tick Freeze $ on the Civilizations tab."/>
+                                </StackPanel>
+                            </Border>
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+                                    <ItemsControl ItemsSource="{Binding CityBuildings}" Margin="6,4">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <CheckBox Content="{Binding Label}" Margin="2,2"
+                                                          IsChecked="{Binding Owned, UpdateSourceTrigger=PropertyChanged}"/>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                                <GridSplitter Grid.Row="1" Height="5" HorizontalAlignment="Stretch" Background="#DDD"/>
+                                <DataGrid Grid.Row="2" ItemsSource="{Binding Wonders}" AutoGenerateColumns="False"
+                                          CanUserAddRows="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal">
+                                    <DataGrid.Columns>
+                                        <DataGridTemplateColumn Header="Here" Width="44">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                              IsChecked="{Binding Here, UpdateSourceTrigger=PropertyChanged}"
+                                                              ToolTip="Tick to put this wonder in the selected city — moving it from wherever it stands, even a rival's city. Untick to return it to 'not yet built', so it can be built again."/>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTextColumn Header="Wonder" Binding="{Binding Name}" IsReadOnly="True" Width="190"/>
+                                        <DataGridTextColumn Header="Stands in" Binding="{Binding Location, Mode=OneWay}" IsReadOnly="True" Width="*"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Grid>
+                        </DockPanel>
+                    </Grid>
+                </DockPanel>
+            </TabItem>
+
+            <!-- ============ Units ============ -->
+            <TabItem Header="Units">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Style="{StaticResource Toolbar}">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="Heal all (mine)" Command="{Binding HealAllCommand}"/>
+                                <Button Content="Restore movement (mine)" Command="{Binding RestoreMovesCommand}"
+                                        ToolTip="Gives every one of your units its whole move back, once. A unit that has finished moving has to be selected again in the game before it will go — press W there to cycle to it."/>
+                                <Button Content="Make all veterans (mine)" Command="{Binding VeteranAllCommand}"/>
+                                <CheckBox Content="Hold my units' movement" VerticalAlignment="Center" Margin="8,0,0,0"
+                                          IsChecked="{Binding HoldMyUnitMoves}"
+                                          ToolTip="Re-zeroes spent movement on every unit of yours twice a second, for as long as it is ticked — the standing version of Restore movement.&#10;&#10;TURN IT ON: at the start of a turn in which you want to move without limit — exploring, or getting an army across a continent.&#10;&#10;TURN IT OFF: whenever you want the game's normal movement back. There is nothing to undo: it writes only to your own units.&#10;&#10;WHAT TO EXPECT: when a unit spends its last movement point the game moves on to the next unit. Come back to it with W (wait) and it moves again. The game can end your turn by itself once no unit is left to move, so switch on 'Always wait at end of turn' in its Game Options first. Running games only."/>
+                                <CheckBox Content="Hold my units' health" VerticalAlignment="Center" Margin="8,0,0,0"
+                                          IsChecked="{Binding HoldMyUnitHealth}"
+                                          ToolTip="Re-zeroes damage on every unit of yours twice a second — the standing version of Heal all.&#10;&#10;WHAT IT IS GOOD FOR: a unit that survives a fight is whole again before the next one, with no resting in a city.&#10;&#10;WHAT IT CANNOT DO: save a unit that loses. The game fights a whole battle to the finish before anything outside it gets a look, so a unit that would die still dies. For units that win, make them veterans or change their type.&#10;&#10;Nothing to undo when you untick it. Running games only."/>
+                            </StackPanel>
+                            <TextBlock Style="{StaticResource Note}"
+                                       Text="Damage is hit points LOST and Moves spent is movement USED, in thirds of a square under the stock rules — zero in either is a fresh unit. Health and Moves left show the same thing the way the game's own unit panel does. Changing Type rewrites what a unit is and clears its damage; the game will not stop you turning a ship into a land unit, so mind where it is standing."/>
+                        </StackPanel>
+                    </Border>
+                    <DataGrid ItemsSource="{Binding Units}" AutoGenerateColumns="False" SelectionMode="Single"
+                              CanUserAddRows="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                              BeginningEdit="Grid_BeginningEdit" CellEditEnding="Grid_CellEditEnding">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="#" Binding="{Binding Slot}" IsReadOnly="True" Width="44"/>
+                            <DataGridTemplateColumn Header="Type" Width="170">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <ComboBox ItemsSource="{Binding TypeChoices}" DisplayMemberPath="Name" SelectedValuePath="Id"
+                                                  SelectedValue="{Binding TypeId, UpdateSourceTrigger=PropertyChanged}"
+                                                  BorderThickness="0" Background="Transparent"
+                                                  ToolTipService.ShowDuration="60000"
+                                                  ToolTip="Changes what this unit IS: its attack, defence, movement and hit points all come from its type. Damage is cleared as part of the change, because a wounded unit rewritten as a frailer type could otherwise be past dead.&#10;&#10;The list is every unit type in the rules. Nothing checks that you have the advance for it, or that the new type belongs where the unit is standing — a Trireme turned into Warriors is a land unit at sea."/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Owner" Binding="{Binding Owner}" IsReadOnly="True" Width="110"/>
+                            <DataGridTextColumn Header="At" Binding="{Binding Position}" IsReadOnly="True" Width="64"/>
+                            <DataGridTextColumn Header="Damage" Binding="{Binding HpLost, UpdateSourceTrigger=LostFocus}" Width="60"/>
+                            <DataGridTextColumn Header="Health" Binding="{Binding Health, Mode=OneWay}" IsReadOnly="True" Width="64"/>
+                            <DataGridTextColumn Header="Moves spent" Binding="{Binding MovesSpent, UpdateSourceTrigger=LostFocus}" Width="84"/>
+                            <DataGridTextColumn Header="Moves left" Binding="{Binding MovesLeft, Mode=OneWay}" IsReadOnly="True" Width="72"/>
+                            <DataGridTemplateColumn Header="Veteran" Width="60">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                  IsChecked="{Binding Veteran, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Orders" Binding="{Binding Orders}" IsReadOnly="True" Width="90"/>
+                            <DataGridTextColumn Header="Home city" Binding="{Binding Home}" IsReadOnly="True" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+
+            <!-- ============ World ============ -->
+            <TabItem Header="World">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="10" MaxWidth="900" HorizontalAlignment="Left">
+                        <TextBlock Style="{StaticResource Head}" Text="This game"/>
+                        <TextBlock Text="{Binding WorldInfo}" Margin="4,2" FontFamily="Consolas"/>
+
+                        <TextBlock Style="{StaticResource Head}" Text="The map"/>
+                        <CheckBox Content="Reveal the whole map (the game's own switch)" Margin="4,4"
+                                  IsChecked="{Binding RevealMap}"
+                                  ToolTip="Sets the same byte the game's own Cheat ▸ Reveal Map ▸ Entire Map sets — without enabling cheat mode, so the game's cheat marker stays clear.&#10;&#10;WHAT IT DOES: the game draws every square, every city and every unit, whoever they belong to.&#10;&#10;WHAT IT DOES NOT DO: mark anything explored. Untick it and you are back to your own map.&#10;&#10;WHAT TO EXPECT: the game only repaints the map when something makes it — scroll the view, or press C to centre on the active unit, and the change appears."/>
+                        <TextBlock Style="{StaticResource Note}"
+                                   Text="A display switch: it changes what is drawn, not what you know. The game repaints at its next map redraw — scroll, or press C."/>
+                        <Button Content="Mark the whole map explored (permanent)" HorizontalAlignment="Left" Margin="4,8,4,2"
+                                Command="{Binding ExploreMapCommand}"
+                                ToolTip="Marks every square as seen by your civilization and copies the real terrain into your map, so the whole world is drawn with the reveal switch off.&#10;&#10;WHAT IT DOES NOT DO: show you rival cities or units. Those still appear only when one of your own units sees them — for a look at everything, use the switch above.&#10;&#10;Unlike the switch this cannot be switched off again, and it is saved with the game. Press C in the game (or scroll) to redraw the map afterwards."/>
+                        <TextBlock Style="{StaticResource Note}"
+                                   Text="Writes one visibility bit per square and your civilization's own copy of the map. The terrain of the whole world becomes known; rival cities and units still only appear once one of your units has seen them."/>
+
+                        <TextBlock Style="{StaticResource Head}" Text="The game's cheat marker"/>
+                        <TextBlock Text="{Binding CheatMarker}" Margin="4,2" TextWrapping="Wrap"/>
+                        <Button Content="Clear the marker" HorizontalAlignment="Left" Margin="4,6,4,2"
+                                Command="{Binding ClearCheatMarkerCommand}"
+                                ToolTip="The first time the game's own Cheat menu is switched on it warns 'this will be recorded in your game score' and sets a marker that stays set when cheat mode is switched off again. This clears that one bit.&#10;&#10;The marker itself was found by diffing memory around that warning; what the game does with it when it tallies the score was not checked."/>
+                        <TextBlock Style="{StaticResource Note}"
+                                   Text="Nothing on any tab of this trainer sets the marker — it is written only by the game's own Cheat ▸ Toggle Cheat Mode (Ctrl+K)."/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ============ Reference ============ -->
+            <TabItem Header="Reference">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Style="{StaticResource Toolbar}">
+                        <TextBlock Text="{Binding RulesSource}" TextWrapping="Wrap"/>
+                    </Border>
+                    <TabControl Margin="4">
+                        <TabItem Header="Unit types">
+                            <DataGrid ItemsSource="{Binding ReferenceUnits}" AutoGenerateColumns="False" IsReadOnly="True"
+                                      CanUserAddRows="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Id" Binding="{Binding Id}" Width="40"/>
+                                    <DataGridTextColumn Header="Unit" Binding="{Binding Name}" Width="180"/>
+                                    <DataGridTextColumn Header="Domain" Binding="{Binding DomainName}" Width="60"/>
+                                    <DataGridTextColumn Header="Attack" Binding="{Binding Attack}" Width="54"/>
+                                    <DataGridTextColumn Header="Defence" Binding="{Binding Defense}" Width="60"/>
+                                    <DataGridTextColumn Header="Hit points" Binding="{Binding HitPoints}" Width="70"/>
+                                    <DataGridTextColumn Header="Firepower" Binding="{Binding Firepower}" Width="70"/>
+                                    <DataGridTextColumn Header="Move (parts)" Binding="{Binding Move}" Width="84"/>
+                                    <DataGridTextColumn Header="Cost (rows)" Binding="{Binding Cost}" Width="78"/>
+                                    <DataGridTextColumn Header="Carries" Binding="{Binding Hold}" Width="56"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </TabItem>
+                        <TabItem Header="Buildings and wonders">
+                            <DataGrid ItemsSource="{Binding ReferenceImprovements}" AutoGenerateColumns="False" IsReadOnly="True"
+                                      CanUserAddRows="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Id" Binding="{Binding Id}" Width="40"/>
+                                    <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="240"/>
+                                    <DataGridCheckBoxColumn Header="Wonder" Binding="{Binding IsWonder, Mode=OneWay}" Width="60"/>
+                                    <DataGridTextColumn Header="Cost (rows of 10 shields)" Binding="{Binding Cost}" Width="160"/>
+                                    <DataGridTextColumn Header="Upkeep (gold a turn)" Binding="{Binding Upkeep}" Width="130"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </TabItem>
+                        <TabItem Header="Advances">
+                            <DataGrid ItemsSource="{Binding ReferenceTechs}" AutoGenerateColumns="False" IsReadOnly="True"
+                                      CanUserAddRows="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Id" Binding="{Binding Id}" Width="40"/>
+                                    <DataGridTextColumn Header="Advance" Binding="{Binding Name}" Width="220"/>
+                                    <DataGridTextColumn Header="Requires" Binding="{Binding Requires1}" Width="200"/>
+                                    <DataGridTextColumn Header="and" Binding="{Binding Requires2}" Width="200"/>
+                                    <DataGridTextColumn Header="Epoch" Binding="{Binding Epoch}" Width="60"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </TabItem>
+                        <TabItem Header="How it works">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <TextBlock Text="{Binding Notes, Mode=OneTime}" TextWrapping="Wrap" Margin="12" MaxWidth="900" HorizontalAlignment="Left"/>
+                            </ScrollViewer>
+                        </TabItem>
+                    </TabControl>
+                </DockPanel>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>
