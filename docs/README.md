@@ -1,6 +1,6 @@
 # Clue Books & Strategy Guides
 
-Player's guides for every game this repository has a trainer for: 52 games, one file each. Every guide
+Player's guides for every game this repository has a trainer for: 53 games, one file each. Every guide
 follows the same layout:
 
 1. The game at a glance · 2. Getting started · 3. Controls · 4. How the game works ·
@@ -46,6 +46,7 @@ real game, those maps were left out rather than reproduced.
 | [The Bard's Tale Trilogy (remaster)](BardsTaleTrilogy.md) | 2018 | [Developer menu exists but can't be opened; Vol. III level-skip passwords](BardsTaleTrilogy.md#9-cheats--exploits-no-trainer-needed) | 16 (Vol. I dungeons) |
 | [BattleTech: The Crescent Hawk's Inception](BattleTech1.md) | 1988 | [None known](BattleTech1.md#9-cheats--exploits-no-trainer-needed) | Coordinate table |
 | [BeachHead 2000](BeachHead2000.md) | 2000 | [No confirmed codes; two reported, untested ammo tricks; official level editor](BeachHead2000.md#9-cheats--exploits-no-trainer-needed) | — (single battlefield) |
+| [Civilization II Multiplayer Gold Edition](Civilization2MultiplayerGold.md) | 1998 | [Built-in Cheat menu (Ctrl+K): create units, reveal the map, grant advances, force a government, change money, edit units, cities and kings; `CITYPREF.TXT`; `RULES.TXT`](Civilization2MultiplayerGold.md#9-cheats--exploits-no-trainer-needed) | — (random maps; seven premade worlds ship with the game) |
 | [Civilization III: Conquests](Civilization3Conquests.md) | 2003 | [Editor Debug Mode; `conquests.ini` options](Civilization3Conquests.md#9-cheats--exploits-no-trainer-needed) | — (random maps) |
 | [Colonization](Colonization.md) | 1994 | [Cheat menu Alt+W, I, N (present in v2.25 too); `VICEROY -K` starts in cheat mode (from code)](Colonization.md#9-cheats--exploits-no-trainer-needed) | — (random maps) |
 | [Curse of the Azure Bonds](CurseOfTheAzureBonds.md) | 1989 | [`STING` cheat mode: Alt+X wins fights, J trains free](CurseOfTheAzureBonds.md#9-cheats--exploits-no-trainer-needed) | 16 |
