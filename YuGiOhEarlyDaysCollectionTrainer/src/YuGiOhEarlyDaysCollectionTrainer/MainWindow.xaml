@@ -1,0 +1,435 @@
+<Window x:Class="YuGiOhEarlyDaysCollectionTrainer.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Yu-Gi-Oh! Early Days Collection (Konami, 2025) — Live Memory Trainer"
+        Width="1240" Height="860" MinWidth="1060" MinHeight="720"
+        Background="#12101A" Foreground="#EAE6DF"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.Resources>
+        <SolidColorBrush x:Key="PanelBg" Color="#1A1726"/>
+        <SolidColorBrush x:Key="CardBg" Color="#221E32"/>
+        <SolidColorBrush x:Key="BorderBrush" Color="#3D3658"/>
+        <SolidColorBrush x:Key="GoldAccent" Color="#E3B341"/>
+        <SolidColorBrush x:Key="WarnAccent" Color="#E0703A"/>
+        <SolidColorBrush x:Key="MutedFg" Color="#A39DBA"/>
+
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#2E2944"/>
+            <Setter Property="Foreground" Value="#F2EFE9"/>
+            <Setter Property="BorderBrush" Value="#514873"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="Margin" Value="0,0,6,6"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="#14111E"/>
+            <Setter Property="Foreground" Value="#F5F3EE"/>
+            <Setter Property="BorderBrush" Value="#514873"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="6,4"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <Style TargetType="ComboBox">
+            <Setter Property="Margin" Value="0,2"/>
+            <Setter Property="Padding" Value="6,4"/>
+        </Style>
+
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#EAE6DF"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,4,14,4"/>
+        </Style>
+
+        <Style TargetType="GroupBox">
+            <Setter Property="BorderBrush" Value="#3D3658"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+            <Setter Property="Padding" Value="10"/>
+            <Setter Property="Foreground" Value="#E3B341"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+
+        <Style TargetType="DataGrid">
+            <Setter Property="Background" Value="#161322"/>
+            <Setter Property="RowBackground" Value="#1C1929"/>
+            <Setter Property="AlternatingRowBackground" Value="#231F33"/>
+            <Setter Property="Foreground" Value="#ECEAE4"/>
+            <Setter Property="GridLinesVisibility" Value="All"/>
+            <Setter Property="HorizontalGridLinesBrush" Value="#322C49"/>
+            <Setter Property="VerticalGridLinesBrush" Value="#322C49"/>
+            <Setter Property="HeadersVisibility" Value="Column"/>
+            <Setter Property="RowHeaderWidth" Value="0"/>
+            <Setter Property="AutoGenerateColumns" Value="False"/>
+            <Setter Property="CanUserAddRows" Value="False"/>
+            <Setter Property="CanUserDeleteRows" Value="False"/>
+            <Setter Property="BorderBrush" Value="#3D3658"/>
+        </Style>
+
+        <Style TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="#2A2540"/>
+            <Setter Property="Foreground" Value="#E3B341"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Padding" Value="8,6"/>
+        </Style>
+
+        <Style x:Key="Wrap" TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Padding" Value="4,2"/>
+        </Style>
+
+        <Style x:Key="Note" TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Foreground" Value="#A39DBA"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="FontSize" Value="11.5"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header & process bar -->
+        <Border Grid.Row="0" Background="{StaticResource PanelBg}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="4" Padding="12" Margin="0,0,0,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,18,0">
+                    <TextBlock Text="YU-GI-OH! EARLY DAYS COLLECTION" FontSize="18" FontWeight="Bold" Foreground="{StaticResource GoldAccent}"/>
+                    <TextBlock Text="Konami / Digital Eclipse, 2025 — 14 GB, GBC and GBA games" FontSize="11.5" Foreground="{StaticResource MutedFg}"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="Process:" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{StaticResource MutedFg}"/>
+                    <ComboBox ItemsSource="{Binding Processes}" SelectedItem="{Binding SelectedProcess}" DisplayMemberPath="Display" Width="250" Margin="0,0,8,0"/>
+                    <Button Content="Refresh" Command="{Binding RefreshProcessesCommand}" Margin="0,0,6,0"/>
+                    <Button Content="Attach &amp; Locate" Command="{Binding AttachAndLocateCommand}" Background="#5B3A8C" BorderBrush="#8A63C4" Margin="0,0,6,0"/>
+                    <Button Content="Locate again" Command="{Binding RelocateCommand}" Margin="0,0,6,0"/>
+                    <Button Content="Detach" Command="{Binding DetachCommand}" Margin="0"/>
+                </StackPanel>
+
+                <Border Grid.Column="2" Background="#14111E" BorderBrush="#514873" BorderThickness="1" CornerRadius="3" Padding="10,5" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding ConnectionBadge}" FontFamily="Consolas" FontWeight="Bold" Foreground="{StaticResource GoldAccent}"/>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Located game -->
+        <Border Grid.Row="1" Background="#171422" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="4" Padding="10,7" Margin="0,0,0,10">
+            <DockPanel>
+                <CheckBox DockPanel.Dock="Right" Content="Read-only (never write)" IsChecked="{Binding ReadOnly}" Margin="14,0,0,0" VerticalAlignment="Center"/>
+                <StackPanel>
+                    <TextBlock Text="{Binding GameTitle}" FontWeight="Bold" FontSize="14" Foreground="#F2EFE9"/>
+                    <TextBlock Text="{Binding GameDetail}" FontFamily="Consolas" FontSize="11.5" Foreground="#C9C3DD" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding BuildNote}" Style="{StaticResource Note}"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <TabControl Grid.Row="2" Background="{StaticResource PanelBg}" BorderBrush="{StaticResource BorderBrush}">
+
+            <!-- TAB 1: GAME -->
+            <TabItem Header="  Game  " FontWeight="SemiBold">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" DataContext="{Binding Game}" TextElement.Foreground="#EAE6DF">
+                    <StackPanel Margin="12">
+                        <TextBlock Text="{Binding Summary}" FontWeight="Bold" Foreground="{StaticResource GoldAccent}" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding Notes}" Style="{StaticResource Note}" Margin="0,4,0,10"/>
+
+                        <TextBlock Text="This game has no single values the trainer knows — see the Cards tab, or find what you want with the Scanner."
+                                   Style="{StaticResource Note}" Visibility="{Binding HasNothing, Converter={StaticResource BoolToVis}}"/>
+
+                        <ItemsControl ItemsSource="{Binding Values}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{StaticResource CardBg}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="4" Padding="10" Margin="0,0,0,8">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="300"/>
+                                                <ColumnDefinition Width="130"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock FontWeight="Bold" FontSize="13.5">
+                                                    <Run Text="{Binding Name, Mode=OneWay}"/>
+                                                    <Run Text="{Binding EvidenceTag, Mode=OneWay}" Foreground="#A39DBA" FontWeight="Normal" FontSize="11.5"/>
+                                                </TextBlock>
+                                                <TextBlock Text="{Binding Group}" Foreground="{StaticResource MutedFg}" FontSize="11.5" FontWeight="Normal"/>
+                                                <TextBlock Text="{Binding AddressText}" FontFamily="Consolas" Foreground="{StaticResource MutedFg}" FontSize="11.5" FontWeight="Normal"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="In game now" Foreground="{StaticResource MutedFg}" FontSize="11" FontWeight="Normal"/>
+                                                <TextBlock Text="{Binding CurrentText}" FontFamily="Consolas" FontSize="18" FontWeight="Bold" Foreground="{StaticResource GoldAccent}"/>
+                                                <TextBlock Text="{Binding RangeWarning}" Foreground="{StaticResource WarnAccent}" FontSize="10.5" FontWeight="Normal" TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <TextBox Text="{Binding EditText, UpdateSourceTrigger=PropertyChanged}" Width="110" Margin="0,0,6,0" ToolTip="{Binding RangeText}"/>
+                                                <Button Content="Write" Command="{Binding ApplyCommand}" Margin="0,0,6,0"/>
+                                                <Button Content="{Binding MaxLabel}" Command="{Binding MaxCommand}" Margin="0,0,10,0"/>
+                                                <CheckBox Content="Freeze" IsChecked="{Binding Freeze}" Margin="0,0,12,0"/>
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="3" Text="{Binding Note}" Style="{StaticResource Note}" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <ItemsControl ItemsSource="{Binding Flags}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{StaticResource CardBg}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="4" Padding="10" Margin="0,0,0,8">
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Content="Unlock all" Command="{Binding UnlockCommand}" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding StateText}" FontFamily="Consolas" FontWeight="Bold" Foreground="{StaticResource GoldAccent}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                            <StackPanel>
+                                                <TextBlock FontWeight="Bold" FontSize="13.5">
+                                                    <Run Text="{Binding Name, Mode=OneWay}"/>
+                                                    <Run Text="{Binding EvidenceTag, Mode=OneWay}" Foreground="#A39DBA" FontWeight="Normal" FontSize="11.5"/>
+                                                </TextBlock>
+                                                <TextBlock Text="{Binding AddressText}" FontFamily="Consolas" Foreground="{StaticResource MutedFg}" FontSize="11.5" FontWeight="Normal"/>
+                                                <TextBlock Text="{Binding Note}" Style="{StaticResource Note}"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- TAB 2: CARDS -->
+            <TabItem Header="  Cards / Trunk  " FontWeight="SemiBold">
+                <Grid Margin="10" DataContext="{Binding Cards}" TextElement.Foreground="#EAE6DF">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <WrapPanel Grid.Row="0" Margin="0,0,0,6">
+                        <TextBlock Text="Filter:" VerticalAlignment="Center" Margin="0,0,6,6" FontWeight="Normal"/>
+                        <TextBox Text="{Binding Filter, UpdateSourceTrigger=PropertyChanged}" Width="220" Margin="0,0,10,6"/>
+                        <CheckBox Content="Owned only" IsChecked="{Binding OwnedOnly}" Margin="0,0,14,6"/>
+                        <Button Content="Re-read from game" Command="{Binding RefreshCommand}"/>
+                        <Button Content="Write edited rows" Command="{Binding ApplyCommand}" Background="#5B3A8C" BorderBrush="#8A63C4"/>
+                        <TextBlock Text="Copies:" VerticalAlignment="Center" Margin="12,0,6,6" FontWeight="Normal"/>
+                        <TextBox Text="{Binding BulkCopies, UpdateSourceTrigger=PropertyChanged}" Width="50" Margin="0,0,6,6"/>
+                        <Button Content="Set every entry" Command="{Binding SetAllCommand}"/>
+                        <Button Content="Set the filtered rows" Command="{Binding SetShownCommand}"/>
+                    </WrapPanel>
+
+                    <TextBlock Grid.Row="1" Text="{Binding Summary}" FontWeight="Bold" Foreground="{StaticResource GoldAccent}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+
+                    <DataGrid Grid.Row="2" ItemsSource="{Binding View}" EnableRowVirtualization="True" SelectionMode="Single"
+                              Visibility="{Binding HasStore, Converter={StaticResource BoolToVis}}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="#" Binding="{Binding Number}" Width="70" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="Trunk copies (edit)" Binding="{Binding Copies, UpdateSourceTrigger=LostFocus}" Width="150"/>
+                            <DataGridTextColumn Header="In game now" Binding="{Binding StoredText, Mode=OneWay}" Width="110" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="In deck" Binding="{Binding InDeck, Mode=OneWay}" Width="80" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="Side deck" Binding="{Binding InSideDeck, Mode=OneWay}" Width="85" IsReadOnly="True"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <TextBlock Grid.Row="2" Text="Locate a game with a card collection to see it here." Style="{StaticResource Note}" Margin="4"
+                               Visibility="{Binding HasNoStore, Converter={StaticResource BoolToVis}}"/>
+
+                    <TextBlock Grid.Row="3" Text="{Binding LayoutNote}" Style="{StaticResource Note}" Margin="0,8,0,0"/>
+                </Grid>
+            </TabItem>
+
+            <!-- TAB 3: SCANNER -->
+            <TabItem Header="  Scanner  " FontWeight="SemiBold">
+                <Grid Margin="10" DataContext="{Binding Scanner}" TextElement.Foreground="#EAE6DF">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Style="{StaticResource Note}" Margin="0,0,0,8"
+                               Text="Searches the emulated machine's RAM (at most 288 KiB), not the 1 GB host process — so results are guest addresses that stay valid for this ROM in later sessions. Example: at the start of a duel search for 8000 (16-bit), take damage, then narrow with the new total."/>
+
+                    <WrapPanel Grid.Row="1">
+                        <TextBlock Text="Value:" VerticalAlignment="Center" Margin="0,0,6,6" FontWeight="Normal"/>
+                        <TextBox Text="{Binding ValueText, UpdateSourceTrigger=PropertyChanged}" Width="110" Margin="0,0,8,6"/>
+                        <ComboBox ItemsSource="{Binding Widths}" SelectedIndex="{Binding WidthIndex}" Width="140" Margin="0,0,10,6"/>
+                        <Button Content="New scan for value" Command="{Binding NewScanCommand}" Background="#5B3A8C" BorderBrush="#8A63C4"/>
+                        <Button Content="New scan, value unknown" Command="{Binding UnknownScanCommand}"/>
+                        <Button Content="Reset" Command="{Binding ResetCommand}"/>
+                    </WrapPanel>
+
+                    <WrapPanel Grid.Row="2">
+                        <TextBlock Text="Narrow to cells that are:" VerticalAlignment="Center" Margin="0,0,8,6" FontWeight="Normal"/>
+                        <Button Content="Equal to value" Command="{Binding ExactCommand}"/>
+                        <Button Content="Changed" Command="{Binding ChangedCommand}"/>
+                        <Button Content="Unchanged" Command="{Binding UnchangedCommand}"/>
+                        <Button Content="Increased" Command="{Binding IncreasedCommand}"/>
+                        <Button Content="Decreased" Command="{Binding DecreasedCommand}"/>
+                        <TextBlock Text="{Binding ResultText}" VerticalAlignment="Center" Margin="10,0,0,6" Foreground="{StaticResource GoldAccent}" FontWeight="Bold"/>
+                    </WrapPanel>
+
+                    <DataGrid Grid.Row="3" ItemsSource="{Binding Hits}" SelectedItem="{Binding SelectedHit}" IsReadOnly="True" SelectionMode="Single">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Guest address" Binding="{Binding AddressText}" Width="180" FontFamily="Consolas"/>
+                            <DataGridTextColumn Header="Previous" Binding="{Binding Previous}" Width="150" FontFamily="Consolas"/>
+                            <DataGridTextColumn Header="Now" Binding="{Binding Current}" Width="150" FontFamily="Consolas"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <WrapPanel Grid.Row="4" Margin="0,8,0,0">
+                        <TextBlock Text="Label:" VerticalAlignment="Center" Margin="0,0,6,6" FontWeight="Normal"/>
+                        <TextBox Text="{Binding PinLabelText, UpdateSourceTrigger=PropertyChanged}" Width="220" Margin="0,0,8,6"/>
+                        <Button Content="Pin the selected result" Command="{Binding PinSelectedCommand}"/>
+                    </WrapPanel>
+                </Grid>
+            </TabItem>
+
+            <!-- TAB 4: PINNED -->
+            <TabItem Header="  Pinned values  " FontWeight="SemiBold">
+                <Grid Margin="10" DataContext="{Binding Scanner}" TextElement.Foreground="#EAE6DF">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Style="{StaticResource Note}" Margin="0,0,0,8"
+                               Text="Addresses you pinned for the located ROM. They are saved per ROM id and come back the next time that game is located. Pin from the Scanner, or type an address here (0x020192E4, $CAE4, or bank:address such as 2:D000) — the width comes from the Scanner tab's selector."/>
+
+                    <WrapPanel Grid.Row="1">
+                        <TextBlock Text="Address:" VerticalAlignment="Center" Margin="0,0,6,6" FontWeight="Normal"/>
+                        <TextBox Text="{Binding PinAddressText, UpdateSourceTrigger=PropertyChanged}" Width="150" Margin="0,0,8,6" FontFamily="Consolas"/>
+                        <ComboBox ItemsSource="{Binding Widths}" SelectedIndex="{Binding WidthIndex}" Width="140" Margin="0,0,8,6"/>
+                        <TextBlock Text="Label:" VerticalAlignment="Center" Margin="0,0,6,6" FontWeight="Normal"/>
+                        <TextBox Text="{Binding PinLabelText, UpdateSourceTrigger=PropertyChanged}" Width="220" Margin="0,0,8,6"/>
+                        <Button Content="Pin address" Command="{Binding AddPinCommand}"/>
+                    </WrapPanel>
+
+                    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding Pins}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{StaticResource CardBg}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="4" Padding="10" Margin="0,0,0,8">
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Content="Remove" Margin="12,0,0,0" VerticalAlignment="Center"
+                                                    Command="{Binding DataContext.RemovePinCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"/>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBox Text="{Binding Label, UpdateSourceTrigger=LostFocus}" Width="240" Margin="0,0,10,0"/>
+                                                <TextBlock Text="{Binding AddressText}" FontFamily="Consolas" Width="120" VerticalAlignment="Center" Foreground="{StaticResource MutedFg}"/>
+                                                <TextBlock Text="{Binding WidthText}" Width="55" VerticalAlignment="Center" Foreground="{StaticResource MutedFg}" FontWeight="Normal"/>
+                                                <TextBlock Text="{Binding CurrentText}" FontFamily="Consolas" FontSize="16" FontWeight="Bold" Width="150" VerticalAlignment="Center" Foreground="{StaticResource GoldAccent}"/>
+                                                <TextBox Text="{Binding EditText, UpdateSourceTrigger=PropertyChanged}" Width="110" Margin="0,0,6,0"/>
+                                                <Button Content="Write" Command="{Binding ApplyCommand}" Margin="0,0,10,0"/>
+                                                <CheckBox Content="Freeze" IsChecked="{Binding Freeze}" Margin="0"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </TabItem>
+
+            <!-- TAB 5: REFERENCE -->
+            <TabItem Header="  14 Games &amp; Reference  " FontWeight="SemiBold">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" DataContext="{Binding Reference}" TextElement.Foreground="#EAE6DF">
+                    <StackPanel Margin="10">
+                        <GroupBox Header="What the trainer edits, per game">
+                            <DataGrid ItemsSource="{Binding Coverage}" IsReadOnly="True" MaxHeight="330">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Game" Binding="{Binding Title}" Width="210" ElementStyle="{StaticResource Wrap}"/>
+                                    <DataGridTextColumn Header="Year" Binding="{Binding Year}" Width="50"/>
+                                    <DataGridTextColumn Header="System" Binding="{Binding System}" Width="125" ElementStyle="{StaticResource Wrap}"/>
+                                    <DataGridTextColumn Header="Builds" Binding="{Binding Builds}" Width="105" ElementStyle="{StaticResource Wrap}"/>
+                                    <DataGridTextColumn Header="Collection" Binding="{Binding Collection}" Width="170" ElementStyle="{StaticResource Wrap}"/>
+                                    <DataGridTextColumn Header="Values" Binding="{Binding Values}" Width="*" ElementStyle="{StaticResource Wrap}"/>
+                                    <DataGridTextColumn Header="The collection's own enhancements" Binding="{Binding BuiltIn}" Width="230" ElementStyle="{StaticResource Wrap}"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </GroupBox>
+
+                        <GroupBox Header="How to read the evidence tags">
+                            <ItemsControl ItemsSource="{Binding EvidenceLegend}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding}" TextWrapping="Wrap" Foreground="#DCD7EC" FontWeight="Normal" Margin="0,0,0,4"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </GroupBox>
+
+                        <GroupBox Header="Every address the trainer uses (guest addresses in the emulated machine)">
+                            <DataGrid ItemsSource="{Binding Addresses}" IsReadOnly="True" MaxHeight="360">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Game" Binding="{Binding Game}" Width="200" ElementStyle="{StaticResource Wrap}"/>
+                                    <DataGridTextColumn Header="Builds" Binding="{Binding Builds}" Width="95" ElementStyle="{StaticResource Wrap}"/>
+                                    <DataGridTextColumn Header="What" Binding="{Binding What}" Width="210" ElementStyle="{StaticResource Wrap}"/>
+                                    <DataGridTextColumn Header="Address" Binding="{Binding Address}" Width="110" FontFamily="Consolas"/>
+                                    <DataGridTextColumn Header="Evidence" Binding="{Binding Evidence}" Width="150" ElementStyle="{StaticResource Wrap}"/>
+                                    <DataGridTextColumn Header="Note" Binding="{Binding Note}" Width="*" ElementStyle="{StaticResource Wrap}"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </GroupBox>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="430"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <GroupBox Grid.Column="0" Header="Default controls (keyboard / gamepad)" Margin="0,0,10,10">
+                                <DataGrid ItemsSource="{Binding Controls}" IsReadOnly="True">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Action" Binding="{Binding Action}" Width="*"/>
+                                        <DataGridTextColumn Header="Keyboard" Binding="{Binding Keyboard}" Width="130"/>
+                                        <DataGridTextColumn Header="Gamepad" Binding="{Binding Gamepad}" Width="105"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </GroupBox>
+                            <GroupBox Grid.Column="1" Header="Using the trainer">
+                                <ItemsControl ItemsSource="{Binding Tips}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock TextWrapping="Wrap" Foreground="#DCD7EC" FontWeight="Normal" Margin="0,0,0,6">
+                                                <Run Text="•  "/><Run Text="{Binding Mode=OneWay}"/>
+                                            </TextBlock>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </GroupBox>
+                        </Grid>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+        </TabControl>
+
+        <!-- Status bar -->
+        <Border Grid.Row="3" Background="{StaticResource PanelBg}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="4" Padding="10,6" Margin="0,8,0,0">
+            <TextBlock Text="{Binding StatusText}" FontFamily="Consolas" Foreground="#DCE2F0" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding StatusText}"/>
+        </Border>
+    </Grid>
+</Window>

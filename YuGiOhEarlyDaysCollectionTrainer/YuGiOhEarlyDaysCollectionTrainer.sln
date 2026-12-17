@@ -1,0 +1,48 @@
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "YuGiOhEarlyDaysCollectionTrainer", "src\YuGiOhEarlyDaysCollectionTrainer\YuGiOhEarlyDaysCollectionTrainer.csproj", "{7E3D5A91-4C2B-4F68-9A17-2D8E6B51C0F3}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FormatCheck", "test\FormatCheck\FormatCheck.csproj", "{1F6A8C24-9B3E-4D75-8E02-5C7A3F914B6D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GameTrainers.Common", "..\GameTrainers.Common\GameTrainers.Common.csproj", "{FC613122-ED75-44F0-B76E-EBB3D6C8C131}"
+EndProject
+Global
+    GlobalSection(SolutionConfigurationPlatforms) = preSolution
+        Debug|Any CPU = Debug|Any CPU
+        Debug|x64 = Debug|x64
+        Release|Any CPU = Release|Any CPU
+        Release|x64 = Release|x64
+    EndGlobalSection
+    GlobalSection(ProjectConfigurationPlatforms) = postSolution
+        {7E3D5A91-4C2B-4F68-9A17-2D8E6B51C0F3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+        {7E3D5A91-4C2B-4F68-9A17-2D8E6B51C0F3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+        {7E3D5A91-4C2B-4F68-9A17-2D8E6B51C0F3}.Debug|x64.ActiveCfg = Debug|x64
+        {7E3D5A91-4C2B-4F68-9A17-2D8E6B51C0F3}.Debug|x64.Build.0 = Debug|x64
+        {7E3D5A91-4C2B-4F68-9A17-2D8E6B51C0F3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+        {7E3D5A91-4C2B-4F68-9A17-2D8E6B51C0F3}.Release|Any CPU.Build.0 = Release|Any CPU
+        {7E3D5A91-4C2B-4F68-9A17-2D8E6B51C0F3}.Release|x64.ActiveCfg = Release|x64
+        {7E3D5A91-4C2B-4F68-9A17-2D8E6B51C0F3}.Release|x64.Build.0 = Release|x64
+        {1F6A8C24-9B3E-4D75-8E02-5C7A3F914B6D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+        {1F6A8C24-9B3E-4D75-8E02-5C7A3F914B6D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+        {1F6A8C24-9B3E-4D75-8E02-5C7A3F914B6D}.Debug|x64.ActiveCfg = Debug|Any CPU
+        {1F6A8C24-9B3E-4D75-8E02-5C7A3F914B6D}.Debug|x64.Build.0 = Debug|Any CPU
+        {1F6A8C24-9B3E-4D75-8E02-5C7A3F914B6D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+        {1F6A8C24-9B3E-4D75-8E02-5C7A3F914B6D}.Release|Any CPU.Build.0 = Release|Any CPU
+        {1F6A8C24-9B3E-4D75-8E02-5C7A3F914B6D}.Release|x64.ActiveCfg = Release|Any CPU
+        {1F6A8C24-9B3E-4D75-8E02-5C7A3F914B6D}.Release|x64.Build.0 = Release|Any CPU
+        {FC613122-ED75-44F0-B76E-EBB3D6C8C131}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+        {FC613122-ED75-44F0-B76E-EBB3D6C8C131}.Debug|Any CPU.Build.0 = Debug|Any CPU
+        {FC613122-ED75-44F0-B76E-EBB3D6C8C131}.Debug|x64.ActiveCfg = Debug|x64
+        {FC613122-ED75-44F0-B76E-EBB3D6C8C131}.Debug|x64.Build.0 = Debug|x64
+        {FC613122-ED75-44F0-B76E-EBB3D6C8C131}.Release|Any CPU.ActiveCfg = Release|Any CPU
+        {FC613122-ED75-44F0-B76E-EBB3D6C8C131}.Release|Any CPU.Build.0 = Release|Any CPU
+        {FC613122-ED75-44F0-B76E-EBB3D6C8C131}.Release|x64.ActiveCfg = Release|x64
+        {FC613122-ED75-44F0-B76E-EBB3D6C8C131}.Release|x64.Build.0 = Release|x64
+    EndGlobalSection
+    GlobalSection(SolutionProperties) = preSolution
+        HideSolutionNode = FALSE
+    EndGlobalSection
+EndGlobal

@@ -1,6 +1,6 @@
 # Clue Books & Strategy Guides
 
-Player's guides for every game this repository has a trainer for: 51 games, one file each. Every guide
+Player's guides for every game this repository has a trainer for: 52 games, one file each. Every guide
 follows the same layout:
 
 1. The game at a glance · 2. Getting started · 3. Controls · 4. How the game works ·
@@ -89,6 +89,7 @@ real game, those maps were left out rather than reproduced.
 | [Wasteland](Wasteland.md) | 1988 | [None](Wasteland.md#9-cheats--exploits-no-trainer-needed) | Direction table |
 | [Wasteland Remastered](WastelandRemastered.md) | 2020 | [None](WastelandRemastered.md#9-cheats--exploits-no-trainer-needed) | — (in-game maps) |
 | [Wizardry I](Wizardry1.md) | 1981 | [None](Wizardry1.md#9-cheats--exploits-no-trainer-needed) | 10 levels (text) |
+| [Yu-Gi-Oh! Early Days Collection](YuGiOhEarlyDaysCollection.md) | 2025 (games of 1998–2004) | [Built-in Enhancements menu for all 14 games (unlock all cards/dice, max deck capacity, max duelist level, max money, Dark Stage opponents); rewind; save states](YuGiOhEarlyDaysCollection.md#9-cheats--exploits-no-trainer-needed) | None (card and board games; board data not decoded) |
 
 "None" refers to built-in cheats only: nearly every guide still documents exploits and save tricks in
 §9.2–9.3.
