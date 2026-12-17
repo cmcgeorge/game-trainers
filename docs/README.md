@@ -1,6 +1,6 @@
 # Clue Books & Strategy Guides
 
-Player's guides for every game this repository has a trainer for: 50 games, one file each. Every guide
+Player's guides for every game this repository has a trainer for: 51 games, one file each. Every guide
 follows the same layout:
 
 1. The game at a glance · 2. Getting started · 3. Controls · 4. How the game works ·
@@ -69,6 +69,7 @@ real game, those maps were left out rather than reproduced.
 | [Might and Magic I](MightAndMagic1.md) | 1986 | [None](MightAndMagic1.md#9-cheats--exploits-no-trainer-needed) | 55 (every town, dungeon and outdoor area) |
 | [Mines of Titan](MinesOfTitan.md) | 1989 | [None known](MinesOfTitan.md#9-cheats--exploits-no-trainer-needed) | — (use the auto-map) |
 | [The Dungeons of Moria](Moria.md) | 1983 / 5.5.2 | [Wizard mode (Ctrl-W, `-w`); bars the character from the scoreboard](Moria.md#9-cheats--exploits-no-trainer-needed) | Town schematic (levels are random) |
+| [Mortal Kombat Trilogy](MortalKombatTrilogy.md) | 1996 | [Secret `?` Konfigure menu (1-Button Fatalities, Instant Aggressor, Normal Boss Damage); Chameleon & Classic fighter select; 6-digit Versus Kombat Kodes](MortalKombatTrilogy.md#9-cheats--exploits-no-trainer-needed) | 30 Kombat Zones table |
 | [Pirates!](Pirates.md) | 1987 | [None for this version (listed codes are for the 2004 remake)](Pirates.md#9-cheats--exploits-no-trainer-needed) | Caribbean 1560 & 1660 (text) |
 | [Pool of Radiance](PoolOfRadiance.md) | 1988 | [`STING` cheat mode: Alt+X wins fights, J trains free](PoolOfRadiance.md#9-cheats--exploits-no-trainer-needed) | 27 + text maps |
 | [Quest for Glory I](QuestForGlory1.md) | 1989 | [Debug mode: "razzle dazzle root beer" (EGA only)](QuestForGlory1.md#9-cheats--exploits-no-trainer-needed) | Room gazetteer |
