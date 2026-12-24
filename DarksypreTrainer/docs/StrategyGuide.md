@@ -1,5 +1,8 @@
 # DarkSpyre — Strategy Guide
 
+> **There is a newer guide.** [docs/DarkSpyre.md](../../docs/DarkSpyre.md) is this repository's current player's guide for the game.
+> Where the two disagree, trust that one. This older guide is kept for reference.
+
 ## 1. Overview
 
 DarkSpyre is a real-time dungeon-crawler RPG set in a towering spire of 50 levels. You control a single adventurer who must descend through the levels,

@@ -11,6 +11,8 @@ emulator needed) and gives you a Cheat-Engine-style **value scanner** to pin dow
 ammo, score, and the current level — plus a **freeze table** to hold them — and an offline
 **level-file editor** for the 61 shipped level scripts.
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/BeachHead2000.md](../docs/BeachHead2000.md).
+
 > Single-player cheat tool for your own game. Nothing here touches other machines or online services.
 
 BeachHead 2000 is a native 32-bit Windows game with **no ASLR** (image base `0x00400000`),

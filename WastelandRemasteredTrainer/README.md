@@ -3,6 +3,8 @@
 A live-memory trainer for **Wasteland Remastered** (inXile Entertainment, 2020 Steam remaster of
 the 1988 Interplay / Electronic Arts post-apocalyptic RPG). Written in C# / WPF (.NET 8, x64).
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/WastelandRemastered.md](../docs/WastelandRemastered.md).
+
 This is the **native Win32** counterpart to `../WastelandTrainer/` (which targets the original
 DOS game under DOSBox). The remaster is a **Unity IL2CPP 64-bit** build (Unity 2018.4.0f1), so the
 trainer attaches straight to `Wasteland Remastered.exe` — no emulator — and walks the IL2CPP object

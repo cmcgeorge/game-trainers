@@ -3,6 +3,8 @@
 A Windows WPF live-memory trainer for **DarkSpyre** (Event Horizon Software, 1990) running
 under **DOSBox** or **DOSBox-X**.
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/DarkSpyre.md](../docs/DarkSpyre.md).
+
 It finds your character on its own. Attach to the emulator and the trainer searches guest
 RAM for the live character by content — no addresses to type, no Cheat-Engine-style value
 hunting for the things that matter.

@@ -208,6 +208,10 @@ Change government with **Kingdom ▸ Revolution** (Shift+R), which costs a turn 
 | Republic | Every unit costs 1 shield; Settlers eat 2 | Each military unit after the first that is away from a friendly city makes one citizen unhappy | Low | 80% | **+1 trade on every square that already produces trade.** The Senate may force peace |
 | Democracy | Every unit costs 1 shield; Settlers eat 2 | Each unit away from a friendly city makes **two** citizens unhappy | None | 100% | +1 trade as the Republic. Immune to bribery. The Senate may force peace |
 
+**The game contradicts itself about Communism's Settlers.** The Civilopedia says they eat one food, as in
+the table; the comments in `RULES.TXT` put Communism with the governments whose Settlers eat **two**.
+Which one the program follows was not tested, so check a city's food box before you plan around it.
+
 ### 4.4 Units and combat
 
 A unit has an **attack** and a **defence** strength, **hit points** and **firepower**. A battle is a
@@ -244,6 +248,10 @@ carry their shields into a wonder under construction, which is the usual way to 
 Rivals have an attitude toward you on a nine-step scale — Worshipful, Enthusiastic, Cordial, Receptive,
 Neutral, Uncooperative, Icy, Hostile, Enraged — and remember broken treaties. Under a Republic or a
 Democracy your own Senate can overrule you and sign a cease-fire or peace you did not want.
+
+Expect less from diplomacy here than older Civilization II advice promises. Players report that the
+computer civilizations in the Multiplayer Gold Edition are much more hostile to a human player than in
+the original release (2.42), and that a lasting alliance is rare. **[Reported]**
 
 ### 4.8 The spaceship
 
@@ -678,6 +686,34 @@ No typed cheat codes or command-line switches were found in this build.
   line stops the military advisor building defensive units. The file is re-read every time you click
   AUTO.
 
+The rest are long-standing community tricks. They were written up mostly for the original release (2.42)
+and were **not re-tested in this build**, so all of them are **[Reported]** even where several pages
+agree.
+
+- **Never buy from an empty box.** Rushing something with no shields in the box costs at least twice as
+  much as rushing it with even one shield there. Let the city work for a turn first. **[Reported]**
+- **Incremental rush-buying.** Price rises faster than size, so buy a big unit in steps: set production
+  to a cheap unit and buy it, switch to the next dearer one, buy that, and carry on up to the one you
+  want. Staying within units avoids the production-change penalty. Most players consider this fair play;
+  some do not. **[Reported]**
+- **Rush Caravans, not wonders.** Wonders cost about twice as much per missing shield as buildings do. A
+  Caravan bought in steps and added to the wonder brings all 50 of its shields; any other unit you
+  disband in a city gives only half its cost. **[Reported]**
+- **Time your trade deliveries.** A Caravan or Freight that sets up a trade route pays a one-off bonus in
+  gold *and* the same amount in research. Put the home city's workers on its best trade squares just
+  before it arrives, and do not deliver when the current advance is about to finish, because the surplus
+  is mostly wasted. **[Reported]**
+- **Ship chains.** Land units can cross any distance of sea in one turn if ships are waiting in a line:
+  sail the loaded ship onto the next ship's square, wake the passengers, and sail the second ship on with
+  them. The passengers spend no movement. **[Reported]**
+- **Time a revolution.** A new government is said to take effect only on every fourth turn of the game,
+  so a revolution started just before one of those turns costs one turn of Anarchy instead of several.
+  **[Reported]**
+- **Ransom barbarian leaders.** Catch the leader alone on a square and you are paid 50 gold at *Roving
+  Bands*, 100 at *Restless Tribes* and 150 at *Raging Hordes*. **[Reported]**
+- **Pay for peace with knowledge.** A treasury under 50 gold makes a rival ask for an advance rather than
+  money, and giving an advance away costs you nothing you can spend. **[Reported]**
+
 ### 9.3 Save and file tricks
 
 - **Autosaves.** **[Verified — observed]** With *Autosave each turn* on, the game keeps two autosaves in
@@ -696,8 +732,8 @@ No typed cheat codes or command-line switches were found in this build.
 ## 10. Sources
 
 **Confidence legend.** **[Verified]** = confirmed in the game itself or by its own files.
-**[Reported]** = one outside source only. Nothing in section 9 is [Reported]: no cheat lists from the
-web were used, because those mix Civilization II's several editions freely.
+**[Reported]** = from players' guides and forums, not tested in this build. Those sources mix
+Civilization II's several editions freely, so treat their numbers as approximate here.
 
 **The game's own files (Multiplayer Gold Edition CD)**
 
@@ -715,6 +751,19 @@ web were used, because those mix Civilization II's several editions freely.
 - The main menu, the new-game dialogs, the Game Options list, the Cheat menu and the dialogs of Create
   Unit, Reveal Map and Technology Advance.
 - The autosave files; Quit returning to the main menu; the Science Advisor and city screens.
+
+**Players' guides and forums** (the [Reported] entries in sections 4.7 and 9.2)
+
+- CivFanatics forums, *Tips & Tricks for New Players* — buying costs, deliveries, ship chains, revolution
+  timing, barbarian ransoms, the hostility of the Gold Edition's rivals:
+  <https://forums.civfanatics.com/threads/tips-tricks-for-new-players.96725>
+- CivFanatics forums, *OCC Strategies Anyone?* (quotes a One City Challenge guide) — incremental buying,
+  delivery timing, asking price for a cease-fire:
+  <https://forums.civfanatics.com/threads/occ-strategies-anyone.244989/latest>
+- Apolyton archive, *The value of rushing caravans* — incremental buying and Caravans against wonders:
+  <https://apolyton.net/forum/miscellaneous/archives/civ2-strategy-archive/63880-the-value-of-rushing-caravans>
+- *Civilization II FAQ 1.4* — the price drop once a unit has a shield in the box; giving advances away:
+  <https://civfanatics.com/?p=747>
 
 **This repository**
 

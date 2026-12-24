@@ -3,6 +3,8 @@
 A Windows/WPF live-memory trainer and save editor for **Roadwar 2000** (Strategic Simulations
 Inc., 1987) running under DOSBox or DOSBox-X.
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/Roadwar2000.md](../docs/Roadwar2000.md).
+
 Nothing has to be searched for. The trainer finds the game's data segment by signature — typically
 in well under a second — and reads and writes the gang, the fleet, all 120 cities and the overland
 position directly. There is no Cheat-Engine-style scan step and no address to type in.

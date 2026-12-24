@@ -1,5 +1,8 @@
 # Alternate Reality: The City — Play & Strategy Guide
 
+> **There is a newer guide.** [docs/AlternateReality.md](../../docs/AlternateReality.md) is this repository's current player's guide for the game.
+> Where the two disagree, trust that one. This older guide is kept for reference.
+
 *Datasoft / Intellicreations, IBM PC conversion © 1987, 1988. Original concept and program by
 Philip Price.*
 

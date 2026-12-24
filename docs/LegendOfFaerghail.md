@@ -699,8 +699,9 @@ files:
     that in one English Amiga release this guard rejected even correct answers.
 
     The same check first tests for a fifth word, **HOLLI**, which the guard accepts **whatever he
-    asked** — apparently a developer's back door that also answers every other riddle in the game
-    (section 9.1).
+    asked** — apparently a developer's back door that also answers other riddles in the game
+    (section 9.1). Tried in the DOS game: a wrong answer got "That wasn't the right answer", while
+    HOLLI was accepted for "Tell me the name of Findal's father!".
 
 16. Inside, the walkthrough's priorities are:
     - **Level 1:** an Elven bathroom makes a quiet place to rest (save first).
@@ -1280,8 +1281,8 @@ swallow horse and rider.
 
 ### 7.9 Riddle answers (spoilers)
 
-These are read from the game's own data. According to the program's answer checks, **HOLLI** should
-also be accepted in place of any of them (section 9.1; not play-tested).
+These are read from the game's own data. **HOLLI** should also be accepted in place of any of them
+(section 9.1; it worked on the two riddles tried).
 
 | Where | Question (short) | Answer |
 |---|---|---|
@@ -1355,7 +1356,8 @@ Amiga version and are marked as such. Behaviour differs between versions.
 
 ### 9.1 Built-in cheat codes, debug modes and launch switches
 
-**The developers' debug keys.** **[Verified]** (repo binary evidence), but **not play-tested**.
+**The developers' debug keys.** **[Verified]** (repo binary evidence; `H`, `K`, `R`, `N`, `E`, `O` and
+`A` were also pressed in the DOS game under DOSBox).
 
 The repo's reverse-engineering notes record that the game's debug-menu strings are still inside
 `LOF.EXE`: "Debugmode activ!", "Enter room-number?", "Enter dungeon-number?" and others. For this
@@ -1370,33 +1372,37 @@ DOSBox:
 2. Press the grey **Insert** key once. Insert is also a movement key in this game, so expect one
    movement action as you press it.
 
-While both toggles are on, these letters run debug commands:
+While both toggles are on, these letters run debug commands. **Tried** marks what was seen in a
+running game; the rest is what the code does.
 
-| Key | What the program does |
-|---|---|
-| `H` | Heals the whole party to full hit points, sets everyone's state to Good, restores magic points and every spell's daily uses, and **adds 25,000 experience to each character** |
-| `O` | "Enter object-number?": accepts 0–185 and offers that item (numbered as in section 7.3) as if you had found it |
-| `N` | "Enter dungeon-number?" (0–7, the region numbers in section 5.1), then "Enter level-number?": warps the party there |
-| `R` | Shows "Akt. room: *n*" (your current location number), then "Enter room-number?" (up to 1,295): moves the party to that square on the current level. Entering 0 cancels. |
-| `E` | "Enter special-number?": lists the room numbers on this level that hold that event, or "No more specials found in this level." |
-| `T` | "Enter text-number?": shows that text from the current area's text file |
-| `K` | Adds 5,000 to each character's second gold total and prints it. This is apparently the bank-account balance the Bank shows (inferred). |
-| `L` | "Dragon killed.": sets the flag the ending checks for. Don't use it before you have killed the dragon. |
-| `B` | "Zap!": clears the encounter at your current position (inferred) |
-| `W` | "Werwolf created!": turns **party member 2** into a werewolf |
-| `G` | "Character poisoned!": poisons party member 2 |
-| `P` | "Enter GFX-number?" (0–76): shows a picture |
-| `A` | Runs the routine that stores the whole party in the tavern roster and **quits to DOS** (inferred from the code it calls) |
-| `D` | Toggles "Debugmode activ!/inactiv!". Its own effects look minor: some extra diagnostic text, and changes to how encounters are handled. |
+| Key | What the program does | Tried |
+|---|---|---|
+| `H` | Heals the whole party to full hit points, sets everyone's state to Good, restores magic points and every spell's daily uses, and **adds 25,000 experience to each character** | Yes. It even revived a dead character, and it prints the new totals |
+| `O` | "Enter object-number?": accepts 0–185 and offers that item (numbered as in section 7.3) as if you had found it | Question appears; the item itself was not checked |
+| `N` | "Enter dungeon-number?" (0–7, the region numbers in section 5.1), then "Enter level-number?": warps the party there | Yes. Dungeon 1, level 1 is the Monastery of Sagacita |
+| `R` | Shows "Akt. room: *n*" (your current location number), then "Enter room-number?" (up to 1,295): moves the party to that square on the current level. Entering 0 cancels. | Yes |
+| `E` | "Enter special-number?": lists the room numbers on this level that hold that event, or "No more specials found in this level." | Yes |
+| `T` | "Enter text-number?": shows that text from the current area's text file | — |
+| `K` | Adds 5,000 to each character's second gold total and prints it. This is apparently the bank-account balance the Bank shows (inferred). | Yes, the totals are printed |
+| `L` | "Dragon killed.": sets the flag the ending checks for. Don't use it before you have killed the dragon. | — |
+| `B` | "Zap!": clears the encounter at your current position (inferred) | — |
+| `W` | "Werwolf created!": turns **party member 2** into a werewolf | — |
+| `G` | "Character poisoned!": poisons party member 2 | — |
+| `P` | "Enter GFX-number?" (0–76): shows a picture | — |
+| `A` | **Plays the whole ending** (the volcano, the knighthood, "This is the end of the Legend of Faerghail…"), stores the party in the tavern roster and **quits to DOS** | Yes. The characters keep any experience `H` gave them |
+| `D` | Toggles "Debugmode activ!/inactiv!". Its own effects look minor: some extra diagnostic text, and changes to how encounters are handled. | — |
 
 **Cautions.**
 
 - While both toggles are on, `R`, `D`, `L`, `O` and `P` run their debug versions instead of Rest,
   Dismiss, Lure, Options and Pick lock. Switch Scroll Lock off to play normally.
+- An event does not fire when `R` drops you on its square. Step off it and back on.
 - `N` and `R` can drop you inside solid rock, or onto a level whose events haven't been set up,
   which can soft-lock the game. In this release you may not be able to load a save afterwards (9.3).
   Take a **DOSBox-X save state** first.
-- Nothing here has been tried in a running game. The table describes what the code does.
+- The keys do nothing with Scroll Lock off, and random encounters still happen with it on.
+- `A` spoils the ending. Its only practical use is as an exit: this release often refuses to load a
+  save (9.3), but characters written to the tavern roster can be added again next time.
 
 **Start-up switches.** **[Verified]** (binary), effects untested. `START.BAT` passes its parameters to
 the game. The program looks at the first letter of each one:
@@ -1407,19 +1413,21 @@ the game. The program looks at the first letter of each one:
 
 Nothing suggests these unlock anything.
 
-**HOLLI: a master answer for every riddle.** **[Verified]** (this guide's disassembly of `LOF.EXE`),
-**not play-tested**. The word **HOLLI** appears twice in the program, once in each of its two
+**HOLLI: a master answer for riddles.** **[Verified]** (this guide's disassembly of `LOF.EXE`, and
+played in the DOS game under DOSBox). The word **HOLLI** appears twice in the program, once in each of its two
 answer checks, and both treat it exactly like the right answer:
 
 - **The Elven Pyramid guard** (section 5.7). Before looking up the name that matches the question he
   asked, the program compares your answer with HOLLI and lets you through if it matches — whichever
-  of the four family-tree questions you got.
+  of the four family-tree questions you got. **Played:** he refused a wrong name and let the party
+  past for HOLLI.
 - **Every other riddle and password.** Riddle mouths, Elementals and guards keep their answer in the
   area's event data (`SYST\SPEC0`–`SPEC7`). The routine that checks what you type compares it first
   with that stored answer and then with HOLLI, and takes the same "correct" branch for either. All
   the other answers in section 7.9 — FIRE, DAUGHTER, PLOUGH, KHAZAD MARAN, AND, CIRCLE, STAIRS,
   SPINGO, ICEFLOWER and the rest — sit in that event data, so HOLLI should work for each of them
-  (only this one checking routine was traced).
+  (only this one checking routine was traced). **Played:** the Mines guard who wants a greeting
+  (KHAZAD MARAN) came back after a wrong answer and was gone for good after HOLLI.
 
 It is presumably a tester's or developer's back door. Type it in capitals, as you would any answer.
 
@@ -1623,10 +1631,9 @@ For direct memory/save editing, see the [Legend of Faerghail trainer](../LegendO
 **Not verified.**
 
 - The mogelpower step directions (not re-walked; no second route description was found).
-- The effects of debug keys `B`, `D` and `K`, and that the debug keys work in a running game at all
-  (derived from code only).
-- HOLLI and the family-tree pairing in a running game (derived from code only; the general riddle
-  routine's success and failure branches were read, not traced through every event type).
+- The effects of debug keys `B`, `D`, `G`, `L`, `P`, `T` and `W` (derived from code only).
+- HOLLI on riddles other than the Pyramid guard's and the Mines guard's, and the family-tree pairing
+  in a running game (both derived from code).
 - The starvation rule (inferred from code).
 - The KHAZAD MARAN greeting.
 - Whether the castle door also accepts RULER.

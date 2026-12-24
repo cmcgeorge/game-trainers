@@ -8,6 +8,8 @@ like Cheat Engine — and lets you edit every character live: name, class, level
 slots**, and the **four readied equipment slots**, with per-vital **freeze** toggles and one-click
 **max** actions, both per-character and party-wide.
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/DarkDesigns1.md](../docs/DarkDesigns1.md).
+
 It additionally includes a **character-creation roller** that automates the town (C)reate screen's
 re-roll, an **offline save editor** for `DDCHARS.DAT` (the character file) that edits inventory and
 the saved party position, a **Maps** tab that draws all five castle levels, tracks where the party

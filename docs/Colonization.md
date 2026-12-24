@@ -583,7 +583,8 @@ succession — the letter keys, not the Windows key). A **CHEAT** menu appears o
 turns it off again. **[Verified]** — documented by MicroProse in the v3.0 readme and confirmed by GOG
 forum users; the game's own `MENU.TXT` and `DEBUG.TXT` define the menu.
 
-**It works in v2.25 too.** **[Verified — this repo's disassembly of the v2.25 `VICEROY.EXE`]** The
+**It works in v2.25 too.** **[Verified — played in v2.25 under DOSBox, on a loaded saved game, and read
+in the program]** The
 v3.0 readme presents these "development tools" as newly opened up, but the 15-Sept-94 v2.25 executable
 already contains the whole sequence. The map's key handler counts Alt-W, then Alt-I, then Alt-N. Any
 other key resets the count, and the third key toggles a "cheat" bit in the game-options word and redraws
@@ -618,20 +619,22 @@ With the cheat menu active:
 | Europe screen | $ | +1,000 gold |
 | Europe screen | [ / ] | Tax rate −1% / +1% |
 
+Of these, Create Unit, Reveal Map (*Complete Map*) and the Europe screen's `$`, `[` and `]` were tried in
+v2.25 for this guide and work as described. The rest are as the v3.0 readme gives them.
+
 **Does cheating affect the score?** The readme does not say. In this repo's reading of the v2.25 code,
 the cheat bit is tested only by the cheat menu, its hot keys and the developer displays. No use of it was
 found in the scoring code. But the scoring routine itself was not traced, so "no score penalty" is
 **unconfirmed**.
 
-**Developer switches that start a game in cheat mode** (v2.25). **[Verified — disassembly]**, not
-play-tested. When a new game is set up, the game switches the cheat bit on from turn 1 if either of these
+**Developer switches that start a game in cheat mode** (v2.25). **[Verified — both played in v2.25 under
+DOSBox]** When a new game is set up, the game switches the cheat bit on from turn 1 if either of these
 is true:
 
 - `VICEROY.EXE` was started with the switch **`-K`** (or `/K`; the parser accepts `-` or `/`). From
   inside the DOSBox game folder: `VICEROY -K`. Normally `COLONIZE.BAT` starts the intro program
-  (`OPENING`), which then runs `VICEROY -o`. To pass the switch, launch `VICEROY` yourself; adding `-o`
-  as well (`VICEROY -o -K`) mimics the normal start. Whether the game starts cleanly this way was not
-  tested.
+  (`OPENING`), which then runs `VICEROY -o`. To pass the switch, launch `VICEROY` yourself. It starts
+  cleanly, and the CHEAT menu is there from the first turn.
 - The DOS environment variable `USERNAME` begins with **`BREYNOLDS`** — Brian Reynolds, one of the
   designers. In DOSBox, type `SET USERNAME=BREYNOLDS` before starting the game; DOSBox does not pass on
   your Windows user name.
@@ -641,6 +644,10 @@ job, so these switches only save you the key presses.
 
 **Map editor** (v3.0 only): run `MAPEDIT` from the game folder; play the map through *Start a Game in
 AMERICA*. **[Verified]** — v3.0 readme and its `MAPEDIT.TXT`. It is not in the repo's v2.25 copy.
+
+**Windows version.** The Windows release reportedly opens the same kind of cheat menu if you hold
+**Ctrl** and type **W, I, N**, rather than Alt. **[Reported]** — The Cutting Room Floor, seen only in a
+search excerpt; this guide covers the DOS game, so it was not tried.
 
 **Other reported switches.** A hidden "Spring" nation and editing `NAMES.TXT` are mentioned on cheat
 sites but are unconfirmed; the data files themselves warn that altering them "may cause the game to
@@ -668,15 +675,7 @@ malfunction". **[Reported]**
 ### 9.3 Save and file tricks
 
 - **Saves** are `COLONY00.SAV`–`COLONY09.SAV` in the game folder (the autosave uses slot 9). Copy them
-  to keep backups before risky attacks or declaring independence. The format is a flat little-endian
-  memory serialization with **no checksum and no encryption**. **[Verified]** — this repo's save-format analysis.
-- **Save layout and treasury:** The file begins with a 158-byte (`0x9E`) header, followed by four 52-byte
-  player records and a 24-byte block, putting colony records at `0x186`. Because sections after the header
-  are count-addressed, nation records begin at `0x186 + 202 · colony_count + 28 · unit_count`. The player's
-  treasury is a 32-bit little-endian integer at offset `0x2A` of their nation block. If editing by hand,
-  cap gold at 999,999,999 to avoid pushing the UI tax display off-screen. A wandering Treasure unit's value
-  is not in the treasury; it is stored in that unit's `profession` byte as `gold / 100` (e.g. `0x32` = 5,000 gold).
-  **[Verified]** — confirmed empirically and against executable disassembly.
+  to keep backups before risky attacks or declaring independence. **[Verified]** — this repo's save-format analysis.
 - **Retire vs Exit.** *Retire* (Game menu) scores the game and offers the Hall of Fame; *Exit* quits
   without scoring. **[Verified]** — manual and in-game menu behaviour.
 - **Difficulty.** Lower levels give a smaller REF and tolerate more Tories (10 at Discoverer vs 6 at
@@ -707,7 +706,9 @@ and the game's data files unless marked.
   covers the map key handler (the Alt-W, I, N sequence and the cheat bit in the game-options word that
   the RE notes list at save offset `0x12`), the command-line parser and new-game set-up (`-K`, the
   `USERNAME` check, demo mode), and the two treasure routines: the King's transport offer and
-  treasure arriving in Europe, with the Crown's share. Nothing was patched or run.
+  treasure arriving in Europe, with the Crown's share. Nothing was patched.
+- The v2.25 game itself, run in DOSBox to try the cheat menu, `-K`, the `USERNAME` switch and the
+  Europe-screen keys (9.1).
 
 **Manual and readme**
 

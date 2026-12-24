@@ -4,6 +4,8 @@ A reverse-engineering study of **AUTODUEL** (Origin Systems, 1985) and a live
 memory-editing trainer for it, built from DOSBox-X memory dumps and Ghidra
 disassembly.
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/Autoduel.md](../docs/Autoduel.md).
+
 The repository contains three things:
 
 1. **Reverse-engineering documentation** — how the game stores its state.

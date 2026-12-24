@@ -1,5 +1,8 @@
 # Mines of Titan — Strategy Guide
 
+> **There is a newer guide.** [docs/MinesOfTitan.md](../../docs/MinesOfTitan.md) is this repository's current player's guide for the game.
+> Where the two disagree, trust that one. This older guide is kept for reference.
+
 A player's guide to Westwood/Infocom's 1989 RPG *Mines of Titan*: how it plays, how to
 build a winning party, and how to reach the ending. Compiled from the game's bundled
 manuals (`.game/docs/`), the disassembly, and community walkthroughs.

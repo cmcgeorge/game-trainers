@@ -1,5 +1,8 @@
 # Jumpman Lives! — Strategy Guide
 
+> **There is a newer guide.** [docs/JumpmanLives.md](../../docs/JumpmanLives.md) is this repository's current player's guide for the game.
+> Where the two disagree, trust that one. This older guide is kept for reference.
+
 ## How to Play
 
 ### Starting the Game

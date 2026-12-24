@@ -95,9 +95,9 @@ The game installs its own keyboard interrupt handler and tracks key presses and 
 | `F2` | Hand grenade |
 | `F3` | LAW rocket |
 | `F4` | Knife |
-| `F9` (probably) | Map / status screen |
+| `F9` | Map / status screen |
 
-The dispatcher has codes for the four weapons and the map in the usual function-key encoding, which matches the published DOS key list for the weapons. The map key's exact identity was not confirmed on screen — if `F9` does nothing, try the other function keys. After throwing a grenade, firing the LAW or setting a bomb you automatically return to the carbine *(manual; binary)*.
+The dispatcher has codes for the four weapons and the map in the usual function-key encoding, which matches the published DOS key list for the weapons. `F9` was confirmed by playing the DOS version. After throwing a grenade, firing the LAW or setting a bomb you automatically return to the carbine *(manual; binary)*.
 
 The second research pass looked for the PC key card and did not find it. The manual Atari links from the Steam store (MicroProse's 1987 manual) refers you to "the keyboard overlay" for the weapon and movement keys and to "the MAP key" and "the PICKUP key" by name only, and sends you to the separate *Technical Supplement* for loading — neither card is in that PDF. A VOGONS thread reports trouble switching weapons from the keyboard under DOSBox (the thread itself could not be read); if the function keys seem dead, check that DOSBox is passing them through rather than using them as its own hotkeys.
 
@@ -208,7 +208,7 @@ Briefing summaries below paraphrase the game's own briefing text. "Challenge" is
 | 7 | Disable SAM Site | Desert | 2 | **Yes — penalty** |
 | 8 | Liberate a P.O.W. Camp | Temperate | 2 | **Yes — prisoners may be moved** |
 | 9 | Photograph an Experimental Aircraft | Arctic | 2 | **Yes — near the hangar** |
-| 10 | Free the Hostages | Desert | 2 | Yes — near the prison |
+| 10 | Free the Hostages | Desert | 2 | Not demanded by the briefing — but expect to defend the prison |
 | 11 | Create a Diversion | Temperate | 3 | **Yes until the buzzer, then the opposite** |
 | 12 | Delayed Sabotage | Arctic | 3 | **Yes — near the fuel dump** |
 | — | `***CAMPAIGN***` | all | 3 | All of the above, in sequence |
@@ -265,7 +265,7 @@ Plant a time bomb at the **aviation fuel dump**. Your bombs are pre-set to go of
 
 ### The Campaign
 
-Runs all twelve missions in sequence with one Ranger. It is the only route to **Colonel** and the **Congressional Medal of Honor** *(binary: the messages exist and the roster's `(CMPN)` marker records it)*. Treat it as a test of resource discipline: every wound and lost first-aid kit matters for the next mission only in the sense that your Ranger must survive all twelve.
+Runs all twelve missions in sequence with one Ranger. It is the only route to **Colonel** and the **Congressional Medal of Honor** *(binary: the messages exist and the roster's `(CMPN)` marker records it)*. Your Ranger has to survive all twelve, so play each mission for survival first and merit points second.
 
 ---
 
@@ -377,7 +377,7 @@ The look-up can ask about any of these: Army Achievement Medal, Army Commendatio
 ### 9.1 Built-in cheat codes, debug modes and launch switches
 
 - **No player-facing cheat codes are known for the PC version.** A web search turned up only trainer-style lists (e.g. "infinite continues / stage select" entries on a forum list of trainers), not built-in codes.
-- **Possible developer resupply key `?` — unconfirmed.** `AR.EXE` contains a leftover routine, in a secondary command-dispatcher block, that answers the `?` key by setting spare magazines, grenades, LAW rockets, time bombs and first-aid kits to **3 each**. The routine exists in the binary, but this repo's analysis did not trace whether the shipped game still routes the key to it, and it was never tested in play. Neither the manual nor any web page found in the second pass mentions it. Try it on a Practice Ranger; don't rely on it. *(This repo's binary evidence for the code; reachability untested.)*
+- **The leftover resupply key `?` does not work.** [Verified — played in version 441.01 under DOSBox] The program still contains a routine that answers `?` by giving you **3 each** of magazines, grenades, LAW rockets, time bombs and first-aid kits, but the shipped game never seems to reach it: `?`, `/` and the keypad `/` all left the supplies unchanged during a mission. It is listed here so you don't waste time on it.
 - **Unidentified toggles.** The dispatcher also toggles internal flags on `K` and on one function-key code; their effect (probably a display or sound option) is unknown.
 - **No command-line switches** were found; graphics mode and controls are chosen at the start-up prompts.
 

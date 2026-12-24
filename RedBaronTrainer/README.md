@@ -3,6 +3,8 @@
 A Windows/WPF **live-memory trainer** for *Red Baron* (Dynamix / Sierra, 1990) running under
 **DOSBox** or **DOSBox-X**, plus a diagnostic for the game's notoriously fussy joystick detection.
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/RedBaron.md](../docs/RedBaron.md).
+
 There is **nothing to search for**. Start the trainer and it finds the emulator, pins guest linear
 0 through the emulated BIOS data area, sweeps for the game's data group, and reports which of Red
 Baron's two executables is currently running. Measured against the live game: **3 ms for the

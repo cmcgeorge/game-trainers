@@ -5,6 +5,8 @@ Game Boy Color and Game Boy Advance Yu-Gi-Oh! games running inside one 64-bit pr
 to `yugioh_early_days_collection.exe`, finds the emulator inside it, works out which game is loaded, and
 edits that game's memory while it runs.
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/YuGiOhEarlyDaysCollection.md](../docs/YuGiOhEarlyDaysCollection.md).
+
 It is for **single-player use**. The trainer checks for a netplay session before every write and refuses to
 write while one is running.
 

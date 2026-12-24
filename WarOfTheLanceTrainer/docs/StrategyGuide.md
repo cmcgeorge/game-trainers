@@ -1,5 +1,8 @@
 # War of the Lance — Strategy Guide
 
+> **There is a newer guide.** [docs/WarOfTheLance.md](../../docs/WarOfTheLance.md) is this repository's current player's guide for the game.
+> Where the two disagree, trust that one. This older guide is kept for reference.
+
 A player's guide to **War of the Lance** (SSI, 1989), the *AD&D Dragonlance* strategic wargame set on
 the continent of **Ansalon** on the world of Krynn. You command either the evil **Highlord**
 dragonarmies (based in Neraka) or the good **Whitestone** alliance, over a war that runs **6 game

@@ -17,7 +17,7 @@
 9. [Cheats & exploits (no trainer needed)](#9-cheats--exploits-no-trainer-needed)
 10. [Sources](#10-sources)
 
-**Where facts come from.** Almost everything here was read from the game's own **source code** (the Turbo Pascal units `JMLIVES!.PAS`, `ROUTINES.PAS`, `WRITESU.PAS`, `GLOBALS.PAS` and the 45 level units `SC01U`…`SC45U`), from the in-game **help** and **story** screens that ship with it, and from this repository's reverse-engineering notes, whose memory offsets — taken from the source's linker map — matched the running `JMAN2.EXE`. Source-derived facts are marked *(source)*.
+**Where facts come from.** Almost everything here was read from the game's own **source code** (the Turbo Pascal units `JMLIVES!.PAS`, `ROUTINES.PAS`, `WRITESU.PAS`, `GLOBALS.PAS` and the 45 level units `SC01U`…`SC45U`), from the in-game **help** and **story** screens that ship with it, and from this repository's reverse-engineering notes, whose memory offsets — taken from the source's linker map — matched the running `JMAN2.EXE`. Source-derived facts are marked *(source)*. The shipped game is not identical to that source: where the two were found to differ by playing it (the skip and save keys, the length of the Advanced mission), this guide follows the shipped game.
 
 ---
 
@@ -70,7 +70,7 @@ After `S`, pick a mission by number:
 | --- | --- | --- | --- |
 | `1` | **Beginner** | 12 (levels 1–12) | 100 |
 | `2` | **Intermediate** | 15 (levels 13–27) | 250 |
-| `3` | **Advanced** | 18 listed (levels 28–45) — but see the quirk in §9.2 | 500 |
+| `3` | **Advanced** | 18 (levels 28–45) | 500 |
 | `4` | **Grand Loop** | all 45 | 750 |
 | `5` | **Randomizer** (spelled "RANOMIZER" on screen) | endless; all 45 shuffled, reshuffled after each pass, always starting with *Fire! Fire!* | none |
 | `6` | **Saved game** (only shown if a save exists) | resumes where you saved | — |
@@ -271,7 +271,7 @@ The play order does not follow the source file numbering; for reference:
 3. **Use the straight-up jump** to grab bombs above you and to hop over things on your own girder.
 4. **Pick your speed per screen.** Learn a screen slowly, then replay it faster for bonus; on the three zero-bonus screens there is no reason to rush.
 5. **Watch the 10,000-point thresholds** — an extra Jumpman each time.
-6. **Save when asked.** Every fifth screen the game offers *"Save your game now?"* (not in trainer mode or the Randomizer). There is only one save, so think before overwriting a good one.
+6. **Save when asked.** Every fifth screen the game offers *"Save your game now?"* (but not in the Randomizer). There is only one save, so think before overwriting a good one.
 7. **Don't press `Esc` to "restart".** Aborting a mission throws away the score and any high-score entry.
 
 **Common mistakes:** climbing a long ladder with a dart drifting toward your column; running at speed 1 on an unfamiliar screen; forgetting that a new speed only applies after you next beam in.
@@ -282,24 +282,19 @@ The play order does not follow the source file numbering; for reference:
 
 ### 9.1 Built-in cheat codes, debug modes and launch switches
 
-**Trainer mode — press `Tab` four times in a row on the main menu** (any other key in between resets the count); the whole screen blinks to confirm it. [Verified — game source, this repository's reverse engineering, and Apogee's own hint sheet, which calls it "Cheat Mode"]
+**Trainer mode — press `Tab` four times in a row on the main menu** (any other key in between resets the count); the whole screen blinks to confirm it. Press it firmly: very quick taps may not register. [Verified — played in the shipped `JMAN2.EXE` under DOSBox; also in the game source and Apogee's own hint sheet, which calls it "Cheat Mode"]
 
-Apogee's sheet describes the level skip as **`Ctrl`+`Backspace`**. The released source — whose layout matched the shipped `JMAN2.EXE` — skips only when **`Backspace` is held and `Esc` is pressed**, and never reads `Ctrl` there; use `Backspace`+`Esc`, and treat the sheet's key as a description of another build or a slip.
+It gives every player **21 Jumpmen** instead of 7 when you start a mission, and lasts until you quit the program.
 
-| Effect in trainer mode | How |
-| --- | --- |
-| **21 Jumpmen** instead of 7 for every player | Automatic when you start a mission |
-| **Skip the current screen** | Hold `Backspace` and press `Esc`; keep holding `Backspace` until the next screen comes up. You keep your Jumpmen and score but get no time bonus |
-| **Save on any screen** | Hold `Backspace` and press `S` — saves the game at the current screen |
-| No "Save your game now?" interruptions | The every-fifth-screen prompt is skipped |
+**Skip a screen — `Ctrl`+`Backspace` during play.** The next screen comes up; you keep your Jumpmen and score but get no time bonus. **You don't need trainer mode for this:** it also works in a normal game. [Verified — played in the shipped `JMAN2.EXE`, with and without trainer mode; the key is on Apogee's hint sheet]
 
-Trainer mode lasts until you quit the program.
+**Keys that don't work here.** The released source code differs from the shipped game: the source skips with `Backspace`+`Esc` and saves on any screen with `Backspace`+`S`. In the shipped game `Backspace`+`Esc` only brings up the "Abort game?" question, `Backspace` alone does nothing, and `Backspace`+`S`, `Ctrl`+`S` and `Alt`+`S` all failed to save. You can only save when the game offers to, after every fifth screen.
 
 **Command-line switches:** `/VGA`, `/EGA`, `/CGA` force a graphics mode; `/NOSOUND` disables all sound. [Verified — help screen and source]
 
 **Pause screenshot:** `F1` to pause, then `D` dumps the screen to disk. [Verified — help screen and source]
 
-No other codes or debug keys exist in the source. Second-pass web searches found no other cheat listings for this game (download archives and Apogee's history pages mention none), so the Tab code is the only one.
+No other codes or debug keys exist in the source. Second-pass web searches found no other cheat listings for this game (download archives and Apogee's history pages mention none), so the Tab code and the skip key are the only ones known.
 
 ### 9.2 Gameplay exploits and bugs
 
@@ -307,7 +302,6 @@ No other codes or debug keys exist in the source. Second-pass web searches found
 | --- | --- | --- |
 | **Speed for score** | The bonus drains in real time (≈100 points per 3.8 s), so a fast speed setting on a screen you know earns noticeably more | [Verified] — source (timer and bonus code) |
 | **No bonus loss while dying** | The bonus countdown pauses during the death animation | [Verified] — source |
-| **Advanced mission ends early (quirk)** | The source sets the Advanced mission to **15** screens although **18** are listed. If the shipped build matches the source, the mission awards its end bonus and ends after level 42 (*Going Down?*), so *Hatchlings*, *Roll Me Over* and *Grand Puzzle III* are only played in **Grand Loop** or the **Randomizer**. Not confirmed in play | [Verified] — source; untested in play |
 | **Randomizer start** | The Randomizer always opens with *Fire! Fire!*, then plays the rest in a shuffled order, reshuffling after each full pass | [Verified] — source |
 | **Robots wake on bombs** | On *Robots*, idle robots start moving only when you collect a bomb — study their routes before grabbing the next one | [Verified] — source |
 | **Climbing a down-rope** | Jump onto a down-rope and straight off again to reach the level above without a long jump (Apogee's tip for *Bombs Away*) | [Reported] — Apogee hint sheet |
@@ -318,7 +312,9 @@ No other codes or debug keys exist in the source. Second-pass web searches found
 ### 9.3 Save and file tricks
 
 - **One save slot.** `JMLIVES!.SAV` holds one game. **Copy it** before saving over a good position; copy it back to restore. Reload it with menu option `6`. [Verified — source]
-- **Save anywhere** with trainer mode's `Backspace`+`S` (above).
+- **Start where you like.** Pick a mission, skip ahead with `Ctrl`+`Backspace`, and answer `Y` to *"Save your game now?"* after any fifth screen. Menu option `6` then starts you there. [Verified — played]
+- **21 Jumpmen in a normal game.** A game saved in trainer mode keeps its 21 Jumpmen when you reload it later without the Tab code. [Verified — played]
+- **There is no save-anywhere key** in the shipped game, even in trainer mode (9.1).
 - **Practise in trainer mode**, then play the real mission normally.
 - **DOSBox:** the game paces itself from the reprogrammed PC timer, so `cycles` only needs to be high enough for smooth play.
 
@@ -332,11 +328,11 @@ For direct memory/save editing, see the [Jumpman Lives! trainer](../JumpmanLives
 - This repository: [`JumpmanLivesTrainer/docs/ReverseEngineering.md`](../JumpmanLivesTrainer/docs/ReverseEngineering.md) (offsets from the source's linker map matched against `JMAN2.EXE` running in DOSBox), [`JumpmanLivesTrainer/README.md`](../JumpmanLivesTrainer/README.md), and the earlier [`StrategyGuide.md`](../JumpmanLivesTrainer/docs/StrategyGuide.md).
 - Wikipedia, *Jumpman Lives!*: <https://en.wikipedia.org/wiki/Jumpman_Lives!> (credits, release, episodes, withdrawal).
 - Apogee Software, *Jumpman Lives! — Instructions, Hints, Tips and Cheat Mode!* (two-page hint sheet, created by Dave Sharpless), formerly `ftp://ftp.3drealms.com/misc/jumpman.pdf`; archived copy: <https://web.archive.org/web/20151130210957/ftp://ftp.3drealms.com/misc/jumpman.pdf> (cheat mode, Grand Puzzle solutions, per-level hints, level editor keys).
-- 3D Realms, *The Apogee Legacy #11 — Dave Sharpless* (2006 interview, which links the hint sheet): <https://legacy.3drealms.com/news/2006/03/the_apogee_legacy_11.html>.
+- 3D Realms, *The Apogee Legacy #11 — Dave Sharpless* (2006 interview, which links the hint sheet): <https://web.archive.org/web/20250326064339/https://legacy.3drealms.com/news/2006/03/the_apogee_legacy_11.html> (archived copy; the original site is offline).
 - Classic DOS Games and DOS Games Archive entries (shareware vs registered downloads, 45 levels in the commercial version, freeware status, no cheats listed): <https://www.classicdosgames.com/game/Jumpman_Lives.html>, <https://www.dosgamesarchive.com/download/jumpman-lives>.
 
-**Corrections to the earlier per-trainer guide:** its per-level tips were not drawn from the source and several are wrong (robots don't chase — they run fixed routes; the levels' hazards are listed above from the code). It said the bonus should be earned "in under 15 seconds" — the bonus actually lasts about 57 seconds (100 points per ~3.8 s). It described `Backspace` alone as skipping a level — the source needs `Backspace`+`Esc`. It omitted the Grand Puzzles' 500-point bombs, the Randomizer's fixed first screen and the Advanced mission's 15-screen limit.
+**Corrections to the earlier per-trainer guide:** its per-level tips were not drawn from the source and several are wrong (robots don't chase — they run fixed routes; the levels' hazards are listed above from the code). It said the bonus should be earned "in under 15 seconds" — the bonus actually lasts about 57 seconds (100 points per ~3.8 s). It described `Backspace` alone as skipping a level — the shipped game needs `Ctrl`+`Backspace`. It omitted the Grand Puzzles' 500-point bombs and the Randomizer's fixed first screen.
 
-**Correction to the first version of this guide (second pass):** it advised collecting every bomb on the Grand Puzzles; Apogee's hint sheet shows some bombs there are traps (they withhold the ladder pieces on *Grand Puzzle I*, and on *Grand Puzzle III*'s second screen every bomb except four is instant death) — §5.5 now follows the sheet.
+**Correction to the first version of this guide (second pass):** it advised collecting every bomb on the Grand Puzzles; Apogee's hint sheet shows some bombs there are traps (they withhold the ladder pieces on *Grand Puzzle I*, and on *Grand Puzzle III*'s second screen every bomb except four is instant death) — §5.5 now follows the sheet. It also gave the trainer-mode skip as `Backspace`+`Esc` and a save-anywhere key, both taken from the source; playing the shipped game showed the skip is `Ctrl`+`Backspace` and the save key does not work. The source also ends the Advanced mission after 15 screens; the shipped game plays all 18.
 
 **Confidence legend:** [Verified] = confirmed by the game's own source/help or this repository's binary evidence (two independent sources where marked); [Reported] = one secondary source.

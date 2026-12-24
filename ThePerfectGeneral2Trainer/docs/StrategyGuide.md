@@ -1,5 +1,8 @@
 # The Perfect General II — Strategy Guide
 
+> **There is a newer guide.** [docs/ThePerfectGeneral2.md](../../docs/ThePerfectGeneral2.md) is this repository's current player's guide for the game.
+> Where the two disagree, trust that one. This older guide is kept for reference.
+
 A player's guide to *The Perfect General II* (Quantum Quality Productions, 1994): how the turn works,
 every control, how to win, the units, and the shipped scenarios. Rules and controls below are transcribed
 from the game's own help data (`PG2HELP.DAT`) and unit reference (`UNITINFO.DOC`); see

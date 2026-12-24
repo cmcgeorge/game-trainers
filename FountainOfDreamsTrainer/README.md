@@ -3,6 +3,8 @@
 A live-memory trainer for **Fountain of Dreams** (Electronic Arts, 1990), the post-apocalyptic
 RPG set in the irradiated ruins of Florida.
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/FountainOfDreams.md](../docs/FountainOfDreams.md).
+
 ## Quick Start
 
 1. Launch Fountain of Dreams in **DOSBox** or **DOSBox-X**.

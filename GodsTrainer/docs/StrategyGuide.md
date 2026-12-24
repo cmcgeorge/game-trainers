@@ -1,5 +1,8 @@
 # Gods — Strategy Guide & Clue Book
 
+> **There is a newer guide.** [docs/Gods.md](../../docs/Gods.md) is this repository's current player's guide for the game.
+> Where the two disagree, trust that one. This older guide is kept for reference.
+
 *The Bitmap Brothers / Renegade Software, 1991 · Covers: the MS-DOS release (`GODS.EXE` launcher + EXEPACK-compressed `GAME.EXE`, unpacking to 142,064 bytes) under DOSBox / DOSBox-X, cross-checked against the unpacked binary, the LZ77-decompressed `C*` data files (`LEV1A.MAP`, `ALFILS.0A1`, `OBJECTS.001`, `WEAPONS.001`), and the full four-level classic map grids (`128×64`, `146×65`, `136×64`, and `128×64` tiles)*
 
 > **Spoiler levels.** Sections 1–4 are spoiler-light. Sections 5 and 6 contain complete level solutions, lever/door/portal coordinates, secret speed/help bonuses, and schematic maps decoded from the binary map and rule tables.

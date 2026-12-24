@@ -1,5 +1,8 @@
 # Sword of Aragon — Play & Strategy Guide
 
+> **There is a newer guide.** [docs/SwordOfAragon.md](../../docs/SwordOfAragon.md) is this repository's current player's guide for the game.
+> Where the two disagree, trust that one. This older guide is kept for reference.
+
 *Strategic Simulations, Inc. (SSI), 1989 — IBM PC / MS-DOS v1.0.*
 
 You are the heir of the Duke of Aladda, murdered by orcs in **April 871 QJ**. You inherit one small city of

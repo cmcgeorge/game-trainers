@@ -3,6 +3,8 @@
 A Windows WPF live-memory trainer for **Knights of Legend** (Origin Systems, 1989,
 by Todd Porter) running under **DOSBox** or **DOSBox-X**.
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/KnightsOfLegend.md](../docs/KnightsOfLegend.md).
+
 No game binary or memory dumps were available for static analysis, so the trainer
 uses a Cheat-Engine-style value scanner with guided scan recipes instead of an
 automatic locator. Pick a stat from the guided dropdown, follow the instructions

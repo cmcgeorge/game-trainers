@@ -1,5 +1,8 @@
 # Keef the Thief — Strategy Guide
 
+> **There is a newer guide.** [docs/KeefTheThief.md](../../docs/KeefTheThief.md) is this repository's current player's guide for the game.
+> Where the two disagree, trust that one. This older guide is kept for reference.
+
 *A player's guide to **Keef the Thief: A Boy and His Lockpick** (Electronic Arts,
 1989), reconstructed from the game's own data. Companion to the technical write-up
 in `.\.docs\KeefTheThief-ReverseEngineering.md`.*

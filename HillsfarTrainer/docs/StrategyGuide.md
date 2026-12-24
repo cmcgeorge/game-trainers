@@ -1,5 +1,8 @@
 # Hillsfar — Play and Strategy Guide
 
+> **There is a newer guide.** [docs/Hillsfar.md](../../docs/Hillsfar.md) is this repository's current player's guide for the game.
+> Where the two disagree, trust that one. This older guide is kept for reference.
+
 *Hillsfar* (SSI / Westwood Associates, 1989) — a Forgotten Realms AD&D adventure. You play **one**
 character, not a party. The city of Hillsfar is ruled by the merchant-mage **Maalthiir**, self-styled
 First Lord, and policed by his mercenary **Red Plumes**. Inside the walls there are no weapons, no

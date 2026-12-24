@@ -1,5 +1,8 @@
 # BattleTech: The Crescent Hawk's Inception — Strategy Guide
 
+> **There is a newer guide.** [docs/BattleTech1.md](../../docs/BattleTech1.md) is this repository's current player's guide for the game.
+> Where the two disagree, trust that one. This older guide is kept for reference.
+
 A player's guide to the 1988 Westwood/Infocom DOS RPG: the story, the controls, how the two
 gameplay modes work, a full path to victory, the economy (including the classic money exploits),
 and maps. Item/skill/'Mech names and menu wording are taken verbatim from `BTECH.EXE`

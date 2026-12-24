@@ -1,5 +1,8 @@
 # Space: 1889 — strategy guide
 
+> **There is a newer guide.** [docs/Space1889.md](../../docs/Space1889.md) is this repository's current player's guide for the game.
+> Where the two disagree, trust that one. This older guide is kept for reference.
+
 *Space: 1889* (Paragon Software, 1990) is a Victorian science-fiction role-playing game based on Game Designers'
 Workshop's tabletop game. The year is 1889. Ether flyers steered by liftwood and solar boilers carry the British,
 German and Belgian empires to Mars, Venus, Mercury and the Moon. You lead five adventurers from a reception at the

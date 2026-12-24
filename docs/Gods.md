@@ -1,8 +1,8 @@
-# Gods — Strategy Guide & Clue Book
+# Gods — Clue Book & Strategy Guide
 
-*The Bitmap Brothers / Renegade Software, 1991 · Covers: the MS-DOS release (`GODS.EXE` launcher + EXEPACK-compressed `GAME.EXE`, unpacking to 142,064 bytes) under DOSBox / DOSBox-X, cross-checked against the unpacked binary, the LZ77-decompressed `C*` data files (`LEV1A.MAP`, `ALFILS.0A1`, `OBJECTS.001`, `WEAPONS.001`), and the full four-level classic map grids (`128×64`, `146×65`, `136×64`, and `128×64` tiles)*
+*The Bitmap Brothers / Renegade Software, 1991 · Covers: the MS-DOS release (`GODS.EXE` + `GAME.EXE`) under DOSBox or on a real PC. The walkthrough also fits the Amiga and Atari ST originals. Console differences are noted where they matter.*
 
-> **Spoiler levels.** Sections 1–4 are spoiler-light. Sections 5 and 6 contain complete level solutions, lever/door/portal coordinates, secret speed/help bonuses, and schematic maps decoded from the binary map and rule tables.
+> **Spoiler levels.** Sections 1–4 are spoiler-light. Section 5 solves every world, including the hidden bonuses, and Section 6 has full maps.
 
 ## Contents
 
@@ -10,340 +10,727 @@
 2. [Getting started](#2-getting-started)
 3. [Controls](#3-controls)
 4. [How the game works](#4-how-the-game-works)
-5. [Level walkthrough & puzzle solutions](#5-level-walkthrough--puzzle-solutions)
+5. [Walkthrough](#5-walkthrough)
 6. [Maps](#6-maps)
-7. [Reference tables](#7-reference-tables)
+7. [Reference](#7-reference)
 8. [Tips & strategy](#8-tips--strategy)
 9. [Cheats & exploits (no trainer needed)](#9-cheats--exploits-no-trainer-needed)
 10. [Sources](#10-sources)
 
-**Where facts come from.** Every offset, password, object ID, price, lever coordinate, secret wall transformation, teleport destination, and speed/help bonus trigger in this guide was extracted from the EXEPACK-unpacked `GAME.EXE` (`0x22AF0` bytes, `DGROUP` at `load_seg + 0x0DF7`, `SS` at `load_seg + 0x1D34`) and the 35 custom LZ77-compressed data files (`0000:26B3`). Code-derived facts carry their unpacked segment/offset or `DGROUP`/`SS` address in parentheses.
+**Where facts come from.** Four sources carry most of this guide: the game **manual** and PC quick-reference card; the **players' guide** the Bitmap Brothers wrote themselves, reprinted in the disk magazine *ST NEWS*; Thomas Chadzelek's fan **walkthrough**; and the level data and notes of ***gods-deluxe***, a fan remake built to match the Amiga and Mega Drive originals. Rules marked **game code** were read from the program and data files of the DOS **demo**, which contains the full game's engine but only one special level. The retail DOS level files were not available, so nobody has checked the walkthrough against them step by step. The published solutions agree with each other, and DOS Days hosts one of them on its page for the DOS game.
+
+**[Verified]** means two independent sources agree, or the game's own code or data confirms it. **[Reported]** means one source.
 
 ---
 
 ## 1. The game at a glance
 
-When four Guardians seize the citadel of the Gods, the Olympians offer any hero who can reclaim it a seat among them. You play as **Hercules**, fighting through four trap-filled worlds (**The City**, **The Temple**, **The Labyrinth**, and **The Underworld**), solving lever-and-key puzzles with a **3-slot carried inventory**, upgrading weapons at the **Trader's Shop**, and adaptive-difficulty bonuses that reward fast, high-health or low-life runs.
+Four guardians have taken over the citadel of the gods. The gods promise a favour to any hero who can win it back, and you ask for the biggest one: a seat among them as an equal. You then fight through four levels to collect. *(Manual)*
 
-- **Kind of game:** single-player puzzle-platformer with a 3-slot inventory, lever state machines, secret destructible walls, and between-world Trader shops.
-- **Structure:** 4 Worlds × 3 sections each + Guardian Boss arena; password system (`NASHWAN`, `COYOTE`, `FOXX`, `BIT`).
-- **Music:** features *Into the Wonderful* by **Nation 12** (John Foxx & Simonoli), rendered via AdLib/SoundBlaster or Roland MT-32 (`MOD.MUS` / `CMOD.MUS`).
+- **Kind of game:** a side-scrolling platformer with combat, keys, levers and a lot of hidden puzzles. It is slower and more thoughtful than it looks.
+- **Structure:** four levels of three "worlds" each. A guardian waits at the end of every level. The levels are **The City**, **The Temple**, **The Labyrinth** and **The Underworld**.
+- **Goal of every world:** find the **world key** and carry it to the lever beside the exit door.
+- **Guardians:** the Centurion, the Dragon, the Minotaur and the Final Guardian.
+- **Winning:** beating the Final Guardian gives you immortality in the form of a shower of extra lives, and the game starts again at The City. The DOS program's own ending text warns that "this time your task will be harder".
 
-### Running it today
+**Who is the hero?** The manual only says "a classical hero", and the name Hercules does not appear in the DOS demo's program or data. Wikipedia and later press call him Hercules. [Reported]
 
-1. Run `GODS.EXE` in `C:\GAMES\GODS` under DOSBox or DOSBox-X (`cycles=fixed 12000` to `20000`).
-2. At the startup hardware prompt (`GODS.EXE`), select your video mode (**VGA** recommended), sound device (**AdLib / SoundBlaster**), and input method (**Keyboard** or **Joystick**). `GODS.EXE` then chains `GAME.EXE`.
+**Credits.** Programming by Steve Tall, graphics by Mark Coleman, music by Nation 12 (John Foxx), box art by Simon Bisley. *(Wikipedia)*
+
+**Other versions.** Amiga and Atari ST (1991), then DOS, Acorn Archimedes, PC-98, Mega Drive/Genesis and SNES. *Gods Remastered* by Robot Riot Games came out for Windows in December 2018 and for consoles later. *(Wikipedia)*
 
 ---
 
 ## 2. Getting started
 
-### Level Passwords (`DGROUP:0x42FE..0x4320`)
+### Installing and running (DOS)
 
-Select **Password** on the main menu and enter any of the three world passwords stored in `GAME.EXE`:
+1. Run `INSTALL` first. It sets graphics, sound, controls and the install folder (`C:\GODS` by default).
+2. Type `GODS` to play.
+3. The retail game has **manual look-up copy protection**: it asks for a word from a given page and paragraph, so keep the manual to hand. *(DOS Days)*
 
-| World | Password | Unpacked `DGROUP` Offset |
-|---|---|---|
-| **Level 1 — The City** | *(Start New Game)* | — |
-| **Level 2 — The Temple** | **`NASHWAN`** | `DGROUP:0x42FE` |
-| **Level 3 — The Labyrinth** | **`COYOTE`** | `DGROUP:0x430E` |
-| **Level 4 — The Underworld** | **`FOXX`** | `DGROUP:0x4320` |
+| Requirement | Details |
+|---|---|
+| Machine | 80286 or better, 640 KB, DOS 3.0. DOS Days reports the game is not speed-sensitive, so DOSBox's default speed is fine |
+| Graphics | Tandy, EGA or VGA |
+| Sound | PC speaker, AdLib, Tandy, Sound Blaster, Roland MT-32/LAPC-I |
+| Known problem | Some Sound Blaster ViBRA cards give silence *(DOS Days)* |
 
-### First-run essentials
+### Main menu
 
-1. **You can carry only 3 items at a time** (`DGROUP:0x7CE6`, `0x7CE8`, `0x7CEA`, capped by `DGROUP:0x14BC = 3` at `0000:183C`). Press **Down + Fire** to open the inventory bar and drop/swap items.
-2. **Don't hoard keys after unlocking their doors.** Once a Door Key, Treasure Room Key, or Crypt Key has opened its door or triggered its secret alcove, drop it to free a pocket slot for relics, Potions, or the Shopkeeper's Gold Cross (`#106`).
-3. **Watch for twinkling wall tiles and timed bonuses.** Reaching early checkpoints in under 60–90 seconds or surviving with 3 lives unlocks secret **Speed Bonuses** and **Special Bonuses** directly from the level script (`DGROUP:0x7FCA..0x8BF4`).
+**Begin Quest** starts at Level 1. **Enter Password** resumes at a later level ([§4.8](#48-passwords-and-continuing)). **Top Ten Gods** shows the scores. **Exit to DOS** quits.
+
+### Your first five minutes
+
+You start with no weapon. Walk right and pick up the **knife**, then practise three things before you go on:
+
+- **Facing a lever** (press Up in front of it), then pressing Fire.
+- **Jumping onto a ladder:** jump diagonally, then hold Up.
+- **Picking things up:** crouch beside the object and press Fire.
+
+The first two levers, (13,58) and (6,44), each clear a set of spikes. World One is there to teach you the controls, so take your time. *(Players' guide)*
+
+### The screen
+
+The bottom panel shows your lives, energy bar, score, money and a three-slot inventory. When you crouch, the inventory opens so you can take or drop items.
 
 ---
 
 ## 3. Controls
 
-| Key | Action |
+The DOS defaults are the **arrow keys** and **Space** for Fire. `INSTALL` can change them or select a joystick. *(PC quick reference; the demo's settings file has the same defaults.)*
+
+| Action | How |
 |---|---|
-| **Left / Right Arrow** | Walk left / right |
-| **Up Arrow** | Jump (or climb up ladders where `LEV1A.MAP` Plane B = `2`) |
-| **Down Arrow** | Crouch / climb down ladders / pick up item |
-| **Down Arrow + Space / Enter / Ctrl** | Open the 3-slot inventory bar (Left/Right selects which item to drop; Fire confirms) |
-| **Up Arrow + Space (in front of lever)** | Pull wall lever (`Class 3` object) |
-| **Space / Left Ctrl / Enter** | Fire equipped weapons |
-| **P** | Pause / unpause (`DGROUP:0x17CA`) |
-| **Esc** | Instant kill / restart from last checkpoint (`0000:1BB3`) |
+| Walk | Left / Right |
+| Jump | Up-Left / Up-Right |
+| Crouch | Down |
+| Face the wall (levers, doors) | Up |
+| Throw your weapons | Fire |
+| Pull a lever or press a button | Face it with Up, then Fire |
+| Go through a doorway | Stand in front of it and press Up |
+| Climb | Up / Down on a ladder |
+| Leave a ladder | Diagonal: steps off beside a platform, otherwise jumps off |
+| Jump onto a ladder | Jump diagonally, then hold Up |
+| Fire from a ladder | Hold Left or Right, then Fire |
+| Pick up an item | Stand by it, crouch, Fire, choose an empty box, stand up |
+| Drop an item | Crouch, Fire, choose the item, stand up |
+| **P** | Pause (cannot be changed). The program looks for a small "p", so turn **Caps Lock off** if it doesn't work [game code] |
+| **Esc** | Quit to the menu (cannot be changed). This ends your game, so don't use it as a "restart room" key |
+
+The Amiga and Atari ST versions pause with the space bar instead.
 
 ---
 
 ## 4. How the game works
 
-### 4.1 Health, lives, and HUD energy (`DGROUP:0x1498`, `SS:0x1B08`)
+### 4.1 Energy, damage and lives
 
-- **Hero Health (`DGROUP:0x1498`)**: Signed 16-bit integer from `0` to **`24`** (`0x0018`, max constant at `DGROUP:0x149E`, initialized at `0000:1B69`). Each of the 3 hearts on the HUD represents 8 health points.
-- **Extra Lives (`SS:0x1B08`)**: Initialized to `3` (`0000:086C`); decremented on death (`0000:1BD5`) and incremented by Extra Life pickups (`0000:11EB`).
-- **Protective Shields (`DGROUP:0x14B4`)**:
-  - **Half Damage Shield (`#4`, `0x04`)**: Sets `DGROUP:0x14B4 = 1200` ticks (~60 seconds), halving all incoming damage (`sar ax,1` at `0000:2AA9`).
-  - **Starburst Invulnerability (`#5`, `0x05`)**: Sets `DGROUP:0x14B4 = 1200` ticks of complete invulnerability (`0000:2AA0`).
+You start with **three lives** (the display shows two spares) and **24 points** of energy. Each world is divided into zones: when you die you go back to the start of the zone you were in, and you keep your weapons and potions. *(Lives and energy: manual + game code. Restarting: manual.)*
 
-### 4.2 Weapons, Weapon Arc, and the Familiar
+| Healing item | Energy restored |
+|---|---:|
+| Chicken leg | 2 |
+| Apple | 3 |
+| Loaf of bread | 4 |
+| Small health potion | 12 (half) |
+| Large health potion | 24 (all) |
 
-- **Primary Weapons**: Knives, Throwing Axes (`3,500`), Magic Axes (`10,000`), Spears (`5,500`), Fireballs (`20,000`), Returning Boomerangs (`12,500`), Mace (`17,500`), Hunter (`25,000`), and Lightning Bolts (`27,500`). Picking up the **same weapon** upgrades its power tier; picking up a **different weapon** adds it alongside your existing weapon (up to 3 simultaneous projectiles).
-- **Weapon Arc (`DGROUP:0x14A2`, `0000:1278`)**:
-  - `0` = **Normal Arc** (`#42`) — balanced spread.
-  - `1` = **Focused / Intense Arc** (`#43`) — narrow forward beam for maximum single-target DPS against bosses.
-  - `2` = **Wide Arc** (`#44`) — wide diagonal spread that hits ceiling and floor crawlers.
-- **Familiar (`#39` in `OBJECTS.001`, active flag `DGROUP:0x14CE`)**: Robotic companion bird (`30,000` gold in the Trader shop or earned via the 180-second Speed Bonus `Rule 14` at `(12, 35)`). Upgradeable with **Fire Wing** (`#40`, `22,500`) and **Power Claws** (`#41`, `7,500`).
-- **Jump Physics & Giant Jump (`DGROUP:0x0156`, `0x0158`, `0x034A`, `0xD908`)**:
-  - **Normal Jump Curve (`DGROUP:0xD908..0xD935`)**: 23 signed 16-bit velocity steps (`[0, 0, 0, 0, 6, 6, 5, 4, 4, 3, 2, 1, 1, 0, -1, -1, -2, -3, -4, -4, -5, -6, -6]`), indexed by `DGROUP:0x034A` (`0x00..0x2C`), giving a 32-pixel (2-tile) vertical leap.
-  - **Giant Jump Timer (`DGROUP:0x0156`)**: Drinking **Magic Potion — Giant Jump (`#47`)** sets `DGROUP:0x0156 = 0x0154` (340 ticks at `0000:59AF`). While non-zero, all four jump handlers (`0000:4678`, `0000:4877`, `0000:4983`, `0000:4AA0`) subtract the upward velocity step from `PlayerY` (`DGROUP:0x015E`) **twice** per tick, doubling jump height to 64 pixels (4 tiles).
-  - **Fall-Damage Counter (`DGROUP:0x0158`)**: Incremented every falling tick (`0000:42D3`) and checked on landing (`0000:4333`): if `[0x0158] > 20`, Hercules loses `([0x0158] - 20) >> 1` health points.
+[Verified — game code]
+
+- **Most enemy shots** cost 2 points.
+- **Touching a monster** costs 5 points, plus 1 for every 32 hit points it has left. Any monster except a guardian dies when you touch it, so a full energy bar can be spent to clear a dangerous spot. [Verified — game code]
+- **The bar lags behind.** Your energy drops at once when you are hit, but the bar on screen falls one point at a time, and you die only when the *bar* is empty. If you eat or drink something in that moment, you can still survive. [Verified — game code]
+- **Spikes** usually kill outright.
+- **Long falls** hurt in proportion to their length. A drop of about seven map rows is roughly the safe limit (an estimate from the game code, not a measured figure). Use ladders and jump down sideways, platform by platform.
+- **Healing is not wasted when you are full**: if you have a familiar, the surplus goes to its energy. [Verified — game code]
+
+### 4.2 Keys
+
+Keys come in two shapes and three colours. The manual gives the code:
+
+| Key | Gold | Bronze | Iron |
+|---|---|---|---|
+| **Large, oval head** | Teleport door | Room door | Trapdoor or moving block |
+| **The other shape** | World or level exit | Treasure room | Ordinary door |
+
+Small chest keys open chests of the matching metal. Carry the right key to the right lever: the lever uses the key up.
+
+**Teleport gems** move you as soon as you touch them. The **shop token** calls the shopkeeper.
+
+### 4.3 Levers
+
+Nearly every lever does something different the **second** time. Pulling a lever down and then putting it back up is often the solution, as the subtitle of the players' guide admits: "To reset or not to reset". Buttons are different: they are single stones that stick out slightly from the wall, and they are easy to walk past.
+
+### 4.4 Your weapons
+
+You can hold **three weapons at once**, and all of them fire together:
+
+1. **One main weapon:** knife, throwing star, mace, axe, spear or lightning bolt. Picking up a new one replaces the old one, *even if the new one is worse*.
+2. **Fireballs.**
+3. **One of** magic axe, hunter or time bomb.
+
+[Verified — players' guide + walkthrough + gods-deluxe]
+
+Two things decide how good a weapon is, apart from its power:
+
+- **Does it stop on walls?** Weapons that pass through walls can hit things in the next room.
+- **Does it stop on monsters?** Weapons that don't stop can hit a whole line of monsters. The players' guide's example: against three monsters in a row, a throwing star (power 2) beats a mace (power 3).
+
+**Powering up.** A small power potion gives **every** weapon you hold +1 power and a second direction of fire. A large one gives +2 and a third direction. After that, each step adds +1 power. Buying a second copy of a weapon does the same as a small potion, but only for that weapon. Potions are therefore nearly always better value. [Verified — players' guide + game code]
+
+**Arcs** set the spread of your shots: *standard*, *intense* (narrow) or *wide*. Use standard as your default. Wide helps with fliers and ceilings, and intense helps against one tough target.
+
+### 4.5 The adaptive help
+
+Gods became known for "learning" how good you are. It is simpler than that. The game does not make monsters tougher when you do well. It leaves **gifts** at set places when you meet a condition, and shows a message such as "help bonus" or "speed bonus". The conditions it can test are your lives, your energy, the time taken, your score, and which items, weapons and levers you have used. [Verified — game code + gods-deluxe]
+
+| Message | When you get it |
+|---|---|
+| **Help bonus** | You are nearly dead. One early example wants no spare lives, half energy or less, and at least a minute on the clock: it gives an extra life |
+| **Lives / health bonus** | You are doing well: several lives, high energy, or both |
+| **Speed bonus** | You reached a spot in time |
+| **Score bonus** | You passed it with a high enough score |
+| **Special bonus** | You solved a hidden puzzle |
+
+**There is also a hidden boost for weak weapons.** From Level 2 on, if the combined power of your weapons is below a target, every hit does extra damage: about an eighth of the shortfall. The targets are **14** on Level 2, **22** on Level 3 and **34** on Level 4. Level 1 has no boost. [Verified — game code + gods-deluxe] It helps, but it does not replace good weapons.
+
+An old tip says to lose a life on purpose before a new level so the monsters go easy on you. The author of gods-deluxe, who studied the game closely, says this is wrong: the only thing you gain is the chance of a help bonus.
+
+### 4.6 Shops
+
+There are seven shops: two on Level 1, two on Level 2, two on Level 3 and one on Level 4. You reach one by walking over a shop token.
+
+- **Trade-ins:** when you buy a weapon that replaces one you hold, you get **half** the old one's value back. Several copies are worth more.
+- **Potions marked "carryable"** take up an inventory slot. They work when you **drop** them.
+- **Leave room for keys.** You have three slots, and most worlds need two of them.
+
+### 4.7 Potions that change a fight
+
+| Potion | Effect |
+|---|---|
+| **Small shield** (5,000) | About **15 seconds** of invulnerability. Anything you touch dies, so use it as a weapon. [Verified — manual + game code] |
+| **Large shield** (20,000) | The manual says it halves damage for the rest of the world. In the demo's program nothing reads that setting, so it may not work on DOS. Try one before you rely on it |
+| **Giant jump** | **20 seconds** of double-height jumps [game code] |
+| **Freeze aliens** | Monsters stop for **10 seconds** [game code] |
+| **Starburst** | Destroys the monsters on screen |
+| **Attract / distract** | Lures or repels monsters, mostly thieves |
+| **Familiar** | A small bird that fights for you. A second one refills it; *wings* and *power claws* improve it |
+
+Shields and starbursts are taken away when you meet a guardian. *(Manual)*
+
+### 4.8 Passwords and continuing
+
+There is **no saved game**. Instead, a password restarts you at the **beginning of a level**, in the shop. The manual says you are given one when the game is over. The DOS program's own password screen announces the password for the *next* level, and skips the screen if that password was already made. So you may see each one only once: **write it down at once**.
+
+**On DOS there is no universal password.** The game makes up **three random letters** for each of Levels 2, 3 and 4. They differ from one installation to the next, so passwords from a website won't work for you. [Verified — game code; Cyberly also says they depend on your system, and the two published DOS lists disagree completely: OLT / UME / KDY and TQP / UHG / JVQ]
+
+- The words **NASHWAN, COYOTE** and **FOXX**, often listed for "Gods", are the **Mega Drive/Genesis** passwords. They do nothing on DOS.
+- A password start gives you **80,000 gold** and the same shop you would have visited at the end of the previous level. [game code]
+- You miss the score rewards you would have earned on the skipped levels. *(Players' guide)*
+- **On a Level 4 password, buy maces or fireballs.** Without either you can't break the first block and are stuck in the first room. Press Esc and start again. *(gods-deluxe)*
 
 ---
 
-## 5. Level walkthrough & puzzle solutions
+## 5. Walkthrough
 
-Each of the four levels in *Gods* packs **all three Worlds (`World 1`, `World 2`, `World 3`), detached teleport chambers, and the end-of-level Guardian Arena** onto a single unified `32 × 16`-pixel tile grid (`128 × 64` on Levels 1 & 4, `146 × 65` on Level 2, and `136 × 64` on Level 3). Coordinates `(Col, Row)` below match the grid rulers on the four full-level SVG maps in [Section 6](#6-maps).
+**How to read this section.** Each world starts with the short version, then the steps. Numbers in brackets, such as (10,32), are **(column, row)** on the maps in [§6](#6-maps). Those positions come from the gods-deluxe level data, so treat them as a guide on DOS. The steps come from the players' guide and Chadzelek's walkthrough, plus the solution shipped with gods-deluxe.
 
-### 5.1 Level 1 — The City (`128 × 64` Tiles: Worlds 1–3, Stores & Centurion Guardian)
+You never need every bonus. The players' guide says that if a section seems far too hard, it is probably optional.
 
-- **World 1 — Outer Citadel (`Cols 0..18, Rows 25..63`, Start `(1, 59)` -> Exit `(10, 26)`)**:
-  - Climb from **`(1, 59)`** into the western shaft, pick up the **Treasure Key** at **`(1, 43)`**, and use the **Teleport Gem** at **`(1, 53)` -> `(3, 38)`** (or reset the lower spike levers while holding the Treasure Key to slide open the `(5, 52)` shortcut block).
-  - Solve the **Four-Part Bonus Riddle**: pull the iron-chest levers to spawn the **Iron Chest & Key** at **`(11, 37)`**, reset Lever 4 and pull Lever 5 for a Fire Crystal, press the **Secret Wall Button** at **`(1, 26)`**, and unlock the `1×3` Treasure Room gate at `(6, 32)` for **World Key 1** at **`(10, 32)`**.
-  - Pull the exit lever within **120 seconds** (to extend the secret moving platform for World 2) and pass through the gate at `(8, 26)` into **`(10, 26)`**.
-- **World 2 — Upper Towers, Courtyard & The Stores (`Cols 0..44, Rows 0..63` + `Cols 115..127, Rows 51..63`, Exit `(44, 59)`)**:
-  - Grab the **Trapdoor Key** at **`(2, 17)`** and press the **Secret Button** at **`(7, 15)`** (if you also pressed World 1's button `(1, 26)`, a **Giant Jump Potion** spawns at **`(6, 15)`**, letting you reach the upper **Gold Chest Key** at **`(17, 2)`**).
-  - Descend the central courtyard (`Cols 20..44`): collect **Pot #1** at **`(35, 26)`**, pull the right lever before the left lever above `(32, 36)` to release the **Teleport Gem** at **`(32, 34)` -> `(24, 44)`**, and claim **Pot #2** at **`(24, 42)`** (taking the return gem at `(25, 42)` -> `(32, 39)`).
-  - Press all four **Secret Wall Buttons** (`(7, 15)`, `(16, 16)`, `(32, 28)`, `(35, 58)`) to drop the entire World 2 Treasure Room (`(32..35, 55)`) onto the lower floor, enter **The Stores** via Portal Door **`(29, 59)` <-> `(120, 58)`** with both Pots to unlock **World Key 2** at **`(124, 56)`** plus a Special Bonus, and exit at **`(44, 59)`** (**Shopkeeper Token** at **`(45, 58)`**).
-- **World 3 — East Towers, Bridges & Centurion Guardian (`Cols 45..127, Rows 0..63`, Level Exit `(118, 24)`)**:
-  - Close the spike-pit trapdoors `(51, 46)` and drink **Giant Jump** at **`(54, 57)`** (or wait 120s for the fallback Teleport Gem at `(51, 52)` -> `(49, 41)`).
-  - Climb the twin eastern towers (`Cols 66..103`): leap left across the high sky platforms (`Cols 99 -> 70`) for the **W3 Treasure Key** at **`(70, 10)`** and **Shield Trap Key** at **`(77, 8)`**, or use the **Teleport Key** (`(94, 12)`) at Portal Door **`(99, 12)` -> `(70, 9)`**.
-  - Portal Door **`(91, 26)` -> `(99, 6)`** leads to the **W3 Treasure Room** (`(99, 6)` <-> `(36, 18)`), where the **Lightning Bolt** sits at **`(32, 15)`** (skipping the Lightning Bolt and defeating the boss without it awards a secret **Gold Chest & Key** at `(121, 36)`!).
-  - Take **World Key 3** at **`(101, 7)`**, descend to `(101, 28)` for the **Boss Key**, open `boss_door` at **`(106, 38)`**, and defeat **The Centurion** (`(107, 38)`) by standing at the apex of his bouncing fireballs. Claim the **Shopkeeper Token** at **`(121, 25)`** and exit through **`(118, 24)`**.
+### Level 1 — The City
 
----
+#### World One
 
-### 5.2 Level 2 — The Temple (`146 × 65` Tiles: Worlds 1–3, Mosaic Halls & Dragon Guardian)
+**In short:** treasure key → treasure room → world key → exit.
 
-- **World 1 — East Temple & Three-Gem Shaft (`Cols 103..145, Rows 0..61` + Bonus Room `Cols 0..18, Rows 45..64`, Start `(139, 7)` -> Exit `(104, 59)`)**:
-  - Level 2 flows **right-to-left** from **`(139, 7)`**. Press the **Secret Button** at **`(144, 6)`**, lure the helpful Thief on the upper tier to ferry the shield and **W1 Treasure Key** (`(137, 16)`) safely past the spike pit, and take Portal Door **`(142, 18)` -> `(121, 5)`** to collect the **Ice Gem** at **`(116, 4)`**.
-  - Descend the chimney shaft to the **Gem Room** (`(118, 35)` <-> `(124, 47)`): pulling the inner lever twice opens the trapdoor to the **Teleport Gem** at **`(123, 42)` -> `(9, 60)`** (**Secret Bonus Room**, with **Giant Jump** at `(13, 49)` and return gems `(14, 57)`/`(3, 51)`/`(14, 49)` -> `(121, 47)`).
-  - Gather the **Water Gem** (`(110, 40)`) and **Fire Gem** (`(105, 54)`), deliver all three Gems **one at a time** to the **3-Gem Altar** at **`(118, 48)`** to lower the platform holding **World Key 1** (`(117, 43)`), raid the **W1 Treasure Room** (`(118, 57)` <-> `(79, 5)`), and exit via **`(104, 59)` -> `(42, 28)`**.
-- **World 2 — Sunken Halls & Three Chalices (`Cols 40..84, Rows 28..64` + `Cols 122..145, Rows 52..64`, Exit `(45, 60)`)**:
-  - From **`(42, 28)`**, collect the three Chalices across the sunken pits: **Gold Chalice** at **`(56, 29)`**, **Iron Chalice** at **`(59, 53)`** (via the right pit trapdoor), and **Steel Chalice** at **`(82, 37)`**.
-  - Carry all three Chalices through the **Ship / Chalice Room** Portal Door **`(82, 36)` <-> `(130, 60)`**: bringing all three spawns the **W2 Treasure Key** at **`(127, 55)`** (for Treasure Room `(54, 44)` <-> `(143, 56)`), and leaving all three Chalices inside the room spawns a bonus Steel Chest & Key when you exit! Grab **World Key 2** at **`(126, 60)`**, use the **Shopkeeper Token** at **`(43, 61)`** (buy a Shield for World 3's speed run), and exit via **`(42, 56)` -> `(73, 25)`**.
-- **World 3 — Four-Piece Mosaic, Candle Halls, Chapel & Dragon Guardian (`Cols 16..104, Rows 0..64`, Level Exit `(31, 61)`)**:
-  - **Part 1 — The 4-Piece Mosaic (`(68, 24)`)**: Visit the four corridor portal doors (`Cols 79..91, Row 25`) in order — **Armoury** `(83, 25)` <-> `(91, 36)` for the **Skull** `(87, 37)`; **Crypt** `(91, 25)` <-> `(90, 49)` to trade the Skull for **Mosaic Piece #2** `(97, 54)` & **Herb** `(97, 49)`; **Apothecary** `(87, 25)` <-> `(91, 59)` for **Mosaic Piece #1** `(88, 56)` & **Globe** `(83, 61)`; and **Wizard's Study** `(79, 25)` <-> `(103, 12)` to place the Globe on its stand for **Mosaic Piece #4** `(102, 1)` (with **Piece #3** at `(75, 22)`). Completing all 4 tiles at **`(68, 24)`** spawns the **Teleport Gem** at **`(74, 21)` -> `(71, 12)`**.
-  - **Part 2 — Upper Candle Halls, Chapel & Dragon Boss**: Ride the moving platform to **Candle #1** (`(52, 1)`) and **Trap Key** (`(39, 4)`), then **return all levers in this section to the UP position** (`"return levers to get cross"`) to clear the spikes guarding the **Cross** at **`(27, 20)`** (reaching the ladder within 230s while holding the Cross awards a massive Extra-Life & Fire-Crystal speed bonus).
-  - Bring **Candle #1** to **The Study** (`(32..38, 37)`) to illuminate it and spawn the **Boss Door Key** (`(37, 37)`), trade the **Cross** at **The Chapel** (`(29, 28)`) for the **Dragon Gem** (`(29, 28)`) and **Candles #2 & #3** (`(29..30, 32)` -> **W3 Treasure Key** `(26, 31)` for `(23, 25)` <-> `(137, 43)`).
-  - Enter `w3_boss_door` at **`(22, 61)`** and drop the **Dragon Gem** near the right side of the arena (`(28..30, 61)`): the **Dragon Guardian** refuses to walk past the gem, letting you destroy him safely for **World Key 3** (`(29, 56)`), the **Shopkeeper Token** (`(27, 57)`), and Level Exit **`(31, 61)`**.
+1. Take the knife (9,59) and climb to the middle floors. Pull the lever (6,44) to clear the spikes, then collect the **treasure key** on the far left (1,43).
+2. Climb on. Pull the lever by the treasure room door (5,31) and go in for the **world key** (10,32) and a **small power potion**.
+3. Climb to the top. Pull the lever (7,25) to open the exit.
 
----
+**Shortcut:** with the treasure key in hand, put both early levers, (13,58) and (6,44), back in the **up** position. A block at the bottom left slides away and reveals a crystal, a power-up and a **teleport gem** (1,53) that takes you to the floor below the treasure room.
 
-### 5.3 Level 3 — The Labyrinth (`136 × 64` Tiles: Worlds 1–3, Elemental Gems & Minotaur Guardian)
+**Hidden bonus chain.** Three levers stand on the same floor, at (6,37), (7,37) and (13,37).
 
-- **World 1 — Labyrinth, Beehive/Bat/Bowl Warps & Thief's Lair (`Cols 0..45, Rows 0..63`, Start `(1, 3)` -> Exit `(35, 49)`)**:
-  - From **`(1, 3)`**, pull the Starburst lever (and step back left to `(4, 1)` for the **Shortcut Key**, or reach `(26, 3)` under 25s to open the `(26, 0..3)` shortcut).
-  - Enter the **5-Second Beehive Room** (`(30..36, 13..18)`), destroy the hive through the gate with Spears before the 5s spike timer expires, and visit the **Weaponry** (`(38, 16)` <-> `(25, 60)`) for Maces (which shatter `%` **destructible stone blocks**), **Time Bombs**, and **Treasure Key #1** (`(8, 58)`) / **#2** (`(29, 58)`).
-  - At the upper-left warp gallery (`Cols 2..6, Row 10`), three **Teleport Gems** lead to the **Bee Room** (`(2, 10)` -> `(15, 60)`), **Bowl Room** (`(4, 10)` -> `(1, 49)`, holding the **Gold Bowl** at **`(3, 50)`** which unlocks the lower trapdoor for the **Teleport Key** at `(2, 22)`), and **Bat Room** (`(6, 10)` -> `(1, 60)`).
-  - Loot the **Thief's Lair** (`(17..35, 29..35)`), unlock the **Main Treasure Room** (`(24, 49)`), shoot the upper stone block to drop the Sorcery skull, claim **World Key 1** at **`(29, 43)`**, exit at **`(35, 49)`**, and visit the **Trader Shop** at **`(40, 48)`**.
-- **World 2 — Elemental Gem Shafts (`Cols 46..91, Rows 0..63`, Start `(48, 49)` -> Exit `(71, 14)`)**:
-  - Climb the central shaft (`Cols 58..61`) and reach the top at **full health without losing a life** (`"reach the top with max energy for a key"`) to spawn the **Trapdoor Key** at **`(59, 10)`**.
-  - Collect all three Elemental Gems and bring them to the **3-Gem Door** (`(71, 14)`):
-    1. **Fire Gem** at **`(49, 34)`** (warping back via `(66, 25)` <-> `(65, 57)`).
-    2. **Water Gem** at **`(82, 38)`** in the lower-right thief pit.
-    3. **Ice Gem** at **`(83, 6)`** via the three-lever combination puzzle (`L1`, `L2`, `L3` all DOWN slides open the secret block to the **W2 Treasure Room** `(92, 10)` <-> `(73, 28)` — **press Secret Button #1 at `(91, 9)`** inside!).
-  - Delivering all three Gems opens **`(71, 14)` -> `(92, 40)`**.
-- **World 3 — Vessel Pits, Mega-Chest & Minotaur Guardian (`Cols 92..135, Rows 0..63`, Level Exit `(132, 8)`)**:
-  - Collect both Vessels — **Flask (`w3_pot_1`)** in the lower pit at **`(98, 50)`** and **Vase (`w3_pot_2`)** on the upper ledge at **`(106, 35)`** — and press **Secret Button #2** at **`(103, 32)`**.
-  - Trade both Vessels at lever `(122, 38)` for the **Trapdoor Key**, trigger the **15-Second Rising Platform Run** (`"get the key in fifteen seconds"`) to snag the **Boss Key** at **`(120, 29)`** and **W3 Treasure Key** at **`(123, 25)`**.
-  - Before entering the boss door, unlock the **W3 Treasure Room** (`(110, 40)` <-> `(109, 54)`) and press **Secret Button #3** at **`(110, 53)`**: if all three buttons (`(91, 9)`, `(103, 32)`, `(110, 53)`) were pressed, the **Enormous Bonus Chest** erupts at `(106, 50)` with 28 Diamonds, Gold Bags, and Fire Crystals!
-  - Take Boss Door **`(123, 40)` -> `(102, 4)`** into the upper arena, defeat the jumping **Minotaur Guardian** for **World Key 3** (`(112, 6)`), use the **Shopkeeper Token** (`(127, 8)`), and exit at **`(132, 8)`**.
+1. Pull the middle one (7,37) to remove the spikes, then the right one (13,37). An **iron chest and its key** appear.
+2. Put the middle one back up and pull the left one (6,37) for a **fire crystal**.
+3. Pull the exit lever within **two minutes** of starting the game. If you are too late, walk almost to the exit and come back, then use the lever again. *(The second method is from gods-deluxe.)*
+4. A platform moves at the top left. Press the **hidden button** (1,26) for another fire crystal. This also unlocks a bonus in World Two.
 
----
+#### World Two
 
-### 5.4 Level 4 — The Underworld (`128 × 64` Tiles: Worlds 1–3, Alchemist Tools & Final Guardian)
+**In short:** trapdoor key (far left) → trapdoor (far right) → pot → room key → stores → world key → exit.
 
-- **World 1 — West Underworld & Room of Traps (`Cols 0..33, Rows 14..63` + `Cols 93..106, Rows 30..63`, Start `(12, 31)` -> Exit `(14, 11)`)**:
-  - Ignore the misleading clue `"I wouldn't go down there"` (`"don't always believe what you read"`) and drop into the bonus pit at **`(19, 21)`** for a Special Bonus. Collect **Door Key 1** (`(10, 17)`), **Room Key 3** (`(29, 18)`), and **Gold Chest Key** (`(30, 18)`).
-  - Descend the left destructible-block caverns to **`(1, 58)`** for **Trapdoor Key #4**, then enter Portal Door **`(11, 42)` <-> `(99, 59)`** into the **Room of Traps** (`Cols 93..106, Rows 30..63`).
-  - Pick up the **Time Bombs** at **`(94, 44..46)`** to blow up the spike blocking **World Key 1** at **`(101, 55)`**, conserve your **Trapdoor Key** (`"use your trap key wisely"`) when closing the upper trapdoors to earn **Block Key #5** at **`(98, 33)`**, return via `(100, 33)` -> `(11, 42)`, unlock the western secret chamber `(1..4, 28)`, and climb to World 1 Exit **`(14, 11)`** (**Final Shopkeeper Token** of the game at **`(17, 12)`**).
-- **World 2 — Alchemist's Three Tools (`Cols 0..67, Rows 0..63` + Pestle Room `Cols 107..127, Rows 45..63`, Start `(24, 10)` -> Exit `(64, 47)`)**:
-  - Climb to **`(7, 1)`** for **Room Key 1**, enter the **Bonus Room** (`(15, 11)` -> `(11, 51)`, exit `(8, 60)` -> `(15, 11)`) to retrieve the **Familiar Oil Lamp** at **`(19, 59)`**, and pull the corridor lever at **`(37, 11)`** (`"release the birds"`) to trade the Oil Lamp for a **Familiar**!
-  - Collect **W2 Treasure Key** at **`(56, 6)`** (press **Secret Button** `(52, 28)` to open Treasure Room `(49, 29)`), then gather the **Three Alchemist's Tools** (`"bring the alchemist his tools"`):
-    1. **Gold Bowl** at **`(62, 20)`** below the upper breakable-stone bridge.
-    2. **Pestle** at **`(114, 60)`** inside the **Pestle Chamber** (`(62, 30)` <-> `(117, 59)`): either lure the Thief with the Attract Monster potion `(117, 51)` (`"careful, that thief can help"`) or wait 60s after resetting the spike lever to spawn the wall-moving key at `(120, 54)`.
-    3. **Lamp** at **`(24, 49)`** deep in the lower-left destructible-block labyrinth (leave stepping-stone blocks intact until you loot the upper alcove, then clear the right wall to exit).
-  - Carry all three Tools to `(51, 55)` (`"the alchemists room is close but hidden"`) to spawn the **End Trapdoor Key**, climb into the hidden Alchemist's Room `(57..59, 45..47)` to trade all three Tools for **World Key 2** (`(57, 47)`), and exit at **`(64, 47)`**.
-- **World 3 — Spear & Pit Halls & Final Guardian (`Cols 68..127, Rows 0..36`, Start `(69, 34)` -> Final Boss `(98, 14)`)**:
-  - Pick up the **Spear** (`"you need the spear to progress"`), let the Thief fetch the **W3 Treasure Key** (`(72, 36)`), and toggle `w3_spear_lever` twice to take Portal Door **`(69, 34)` -> `(69, 7)`**.
-  - Press the **Axe Secret Button** at **`(72, 6)`** (once you have `w3_trap_door_key`, returning here slides open the ceiling block to powerful **Throwing Axes**!), cross to Portal Door **`(82, 13)` -> `(124, 11)`**, and solve the three-lever **Pit Trap Puzzle** (`Cols 108..116, Rows 7..29`) to drop and claim the **Pit Trap Key** (`(109, 7)`).
-  - Exit the pit at **`(108, 29)`** (warping to **W3 Treasure Room** `(124, 29)` if holding the Treasure Key, then `(124, 11)` -> **`(74, 22)`** Cave) to collect the triple weapon power-up and **World Key 3** at **`(73, 23)`**.
-  - Close the fatal floor trap on the upper corridor, unlock **`w3_boss_door` at `(101, 12)`** (`"behind this door lies immortality"`), and stand on the **far-left edge of the lower-left platform** (`Cols 88..90, Row 11`) to gun down the **Final Guardian** while dodging its lethal instant-kill head serpent — winning **Immortality and 10 Bonus Lives**!
+1. Climb the ladder. Jump up left and press the hidden button (7,15), then take the **trapdoor key** at the far left (2,17).
+2. Go right along the **top** platforms. The lower route is harder but has more crystals. Pick up the starburst (20,17), press the second hidden button (16,16), and use the key at the lever (26,21).
+3. Drop through. Press the third hidden button (32,28) and take the **pot** (35,26).
+4. Go down the ladder and collect the second trapdoor key (38,36).
+5. Pull the **right** lever (36,38) first, **then the left** (31,38). A teleport gem drops, and it leads to a **second pot** (24,42). The wrong order creates spikes and you lose the second pot.
+6. Take the **room key** (33,45). Go to the bottom, open the **stores** (lever at (31,58)) and hand over a pot for the **world key**. The second pot earns a special bonus.
+7. Leave the stores and use the exit lever on the right (42,58).
 
----
+**The treasure room without a key.** There is a **fourth hidden button** at (35,58), under the treasure room. Press all four and the floor opens, dropping everything within reach: an **extra life**, money and a steel chest with its key.
 
-### 5.5 Playable DOS Demo Variant (`CLEV1A.MAP` + `CALFILS.0A1`, `128 × 64` Grid)
+**Giant jump:** if you did the World One bonus chain, press the first hidden button with the trapdoor key in hand and a giant jump potion appears. It gets you to a gold mask and a health potion on the high platforms to the right.
 
-In the standalone 1-level playable DOS demo (`CLEV1A.MAP` + `CALFILS.0A1`), every lever, door, secret passage, teleport portal, trapdoor, and adaptive bonus is driven by the Plane B trigger-zone dispatcher (`0000:5721`, `zone_idx = plane_b_byte - 3`, indexing 0-based into the 100 × 24-byte `Section 4` rule table loaded at `DGROUP:0x6FEE`), the `SS:0x35B0` condition table (17 conditions), and the `SS:0x3592` action table (15 actions). Both **Section A (The Citadel, `Cols 0..42, Rows 6..63`)** and **Section B (The Lower Catacombs, `Cols 68..127, Rows 46..63`)** reside inside `CLEV1A.MAP`, connected by three bidirectional teleport portal pairs:
+**Another small bonus:** take the two *pots* that stand inside the stores to the exit, not the flasks. A half-energy bonus appears.
 
-1. **Section A — The Citadel (`Spawn at (5, 19)`)**:
-   - Drop left from **`(5, 19)`** for **Teleport Key `#127`** at **`(2, 20)`**, cross the Guard House (`(23, 21)`, Door Key `#16` at `(21, 20)`), and pull **Lever `L7` `(27, 21)`** (`Rule 23`) to open **Portal `P23` `(25, 22)` -> `(89, 58)`**.
-   - Descend the western ladder shaft into the **Armoury** (`(2, 43)`) for **Armoury Key `#128`** at **`(1, 44)`** (reaching `(2, 55)` within **50s**, `Rule 5`, spawns **Chest Key `#20`** at `(2, 51)`), grab **Teleport Stone `#54`** at **`(2, 52)`**, and pull **Lever `L5` `(15, 50)`** with `#128` (`Rule 15`) to open **Portal `P15` `(13, 51)` -> `(120, 58)`**.
-   - Return from `(120, 58)` with **Treasure Key `#19`** and **Relic #2 (`#86 The King's Skull`)**, pull **Lever `L20` `(5, 31)`** (`Rule 12`) to carve the **2×3 secret wall** at `Cols 6..7, Rows 32..34` for **Relic #1 (`#91 Gold Cross`)** at `(8, 32)` and **Door Key `#18`** at `(9, 32)`, then pull **Lever `L19` `(7, 25)`** (`Rules 13 & 35`) to carve the second **2×3 wall** at `Cols 8..9, Rows 26..28` for **Shop Potion `#83`** at `(11, 27)`. Carrying **Teleport Stone `#54`** to **`(1, 18)`** warps into the sealed `(3, 38)` chamber (`ALFILS.0A1 + 0x1770` Entry 0).
-2. **Section B — Lower Catacombs & Final Exit (`(109, 57)`–`(110, 60)`)**:
-   - In the **Teleport Room (`(89, 58)`)**, use **Teleport Stone `#54`** across Entries 1–4 (`(88, 54) -> (77, 59)` West Catacombs for **Relic #3 `#74 Funeral Urn`** at `(78, 54)`, `(76, 53) -> (87, 59)`, `(92, 54) -> (98, 59)` Trap Room, `(103, 55) -> (91, 59)`) and return via **Lever `L10` `(91, 58)`** (`Portal P22` `(89, 58) -> (25, 22)`).
-   - Bring all three Quest Relics (`#91`, `#86`, `#74`) to the **Upper Citadel Relic Altar** at **`(13, 18)`** (`Rule 40`) to spawn **Teleport Key `#129`** at **`(13, 14)`**, pull **Lever `L6` `(17, 16)`** (`Rule 19`) for **Portal `P19` `(15, 17)` -> `(111, 58)`**, pull **Lever `L26` `(109, 58)`** for **World Key `#131`** at **`(109, 57)`**, and step onto **`(110, 60)`** (`Rule 79`) to finish the demo!
+**Shop 1 (start of World Three):** buy **throwing stars** and the **standard arc**. Both guides agree on this.
+
+#### World Three
+
+**In short:** giant jump out of the pit → top left key → towers → left to two keys → right to the world key → down to the Centurion.
+
+1. Pull **lever two** (47,46). It closes the trapdoors and clears the spikes from the pit. Drop in for the **giant jump** potion (54,57) and jump up through the shaft. If you miss the jump, wait two minutes and a teleport gem appears (51,52), but you lose the special bonus.
+2. Take the **trapdoor key** at the top left (46,34). Use it at the lever (55,34), then **put that lever back up**. The monsters nearby drop a treasure key.
+3. Use that key at the next lever (64,39). Because you reset the previous lever, a **shield** appears to protect you as you fall into the lower room. Climb out by the ladder and pull the lever by the door (71,39).
+4. Climb the ladders to the towers. From the bridge, **jump left** over the high platforms, even though you can't see where you land. You will find a trapdoor key (77,8), a moving platform, and the **treasure key** (70,10).
+5. Go back right. Use the trapdoor key at the lever (90,10) and drop onto a shield. Pull the lever below (93,25) and go through the door to the **world key** (101,7).
+6. The door beside it (lever (101,5)) is the treasure room with the **lightning bolt**. See below before you take it.
+7. Go down the ladder carrying the world key. A trapdoor key appears at the bottom; use it at (101,27) and drop to the last lever.
+
+If the leap in step 4 worries you, take the **teleport key** (94,12) to the door lever at (101,11) instead. It carries you to the far-left platform, but you miss the gems on the way.
+
+**Hidden passage:** reach the block at the end of the lower floor (75,39) with **more than two lives**, **more than 80,000 points** and within **2 minutes 20 seconds** of entering World Three. The block moves, and the passage behind it holds an extra life.
+
+**Should you take the lightning bolt?** It has power 25 and makes the boss easy, but the shop takes it away afterwards. If you beat the Centurion **without** it, you get a **gold chest and key** instead. The Centurion is easy enough that the chest is the better choice. [Verified — players' guide + walkthrough + gods-deluxe]
+
+#### Guardian: the Centurion
+
+He walks and throws bouncing fireballs. Watch where they bounce **highest** and stand there: they pass over your head. Then step back and forth with him so the distance never changes, and keep firing. [Verified — players' guide + walkthrough]
+
+Afterwards, climb to the temple, touch the shop token, then pull the lever for the exit door.
+
+**Shop 2 (end of Level 1):** buy a **magic axe**, then spend everything else on **small power potions**. This is the **last shop where they cost 6,000**.
+
+### Level 2 — The Temple
+
+#### World One
+
+**In short:** bring the elemental gems to the gem room, one at a time, to lower the world key.
+
+The world key (117,43) sits on a block in the **gem room** that is too high to reach. Each gem lowers it a step.
+
+1. Go right at once and press the hidden button (144,6) to open a trapdoor. Kill the pair of soldiers on the left; if you have more than one life they drop a **gold chest key**.
+2. Go down and to the right until a **thief** appears. Don't kill him: let him jump up and steal the **shield** from behind the traps. Then lure him back with the gold key and kill him for the shield.
+3. Climb past the traps and **wait for the shield to run out**. Then pull the lever (144,17). A treasure key appears and another thief runs to fetch it. Stand at the far right so your shield or shots don't kill him early, and take the key from him when he reaches you.
+4. Go through the door. Collect the chest keys and drop down for the **ice gem** (116,4).
+5. Open the gem room with the lever at (117,34). Deliver the **ice gem**, then the **fire gem** (105,54), then the **water gem** (110,40), one at a time. Monsters on the lower floors drop the last two. The players' guide insists on that order.
+6. Take the world key and use the exit lever (106,58).
+
+**Treasure room:** the lever at (117,56), with the treasure key. You can only go in once. Look for the gold chest key at the bottom.
+
+**Bonus rooms:** keep pulling the gem room's inner lever (126,46) and a teleport gem appears. Go in with at least 60% energy. The far end has an **extra life**, a large health potion and a **giant jump**. With the giant jump you can reach the world key after only one gem.
+
+#### World Two
+
+**In short:** room key from pit one → teleport key above pit four → down pit three → through the door to the ship room → world key.
+
+1. Ignore the **intense arc** on the way down (42,35) if you have the standard one.
+2. Go right and up for the **gold chalice** (56,29), and pull the lever (51,27) to clear the traps below.
+3. Climb down into **pit one**, on the left. Pull the lever (50,45) and take the **room key** (46,40).
+4. Go back to the top. Walk right, drop into **pit two**, climb out on the right, and jump the gap to **pit four**. Take the **teleport key** (74,40).
+5. Drop into **pit three**. Pull the levers at (69,35), (67,39), (65,45) and (67,50) one after another. Each closes the next trapdoor, so you go down one floor at a time.
+6. At the bottom, open the side door (room key) and then the teleport door (teleport key). You come out near the ship room.
+7. Take the **steel chalice** (82,37), open the ship room (81,35) and collect the **world key** (126,60).
+8. Go back to the bottom of pit three. Use the world key on the lever at (64,59) and follow the corridor left to the exit.
+
+**The three chalices:** the **iron chalice** (59,53) is behind trapdoors in pit two. Pull the **right** lever (59,43) first, then the left (57,43). Going down with a shield from the ship room is safest. With all three chalices, walk **under the ship** and a **treasure key** appears. Then leave all three in the room: a **steel chest and key** appear outside. The treasure room is by the lever at (56,43).
+
+**Shop 3:** buy **spears** and, if you can afford them, power potions (they now cost far more). A **small shield** helps with the speed bonus in the second half of World Three.
+
+#### World Three
+
+**Part one: the mosaic.** Four pieces are missing. The first lies in the room (75,22).
+
+1. Go left at once so you aren't trapped in the corner. Pull the left lever (66,25), kill the soldiers for a trapdoor key, then reset the lever. A block rises and takes you to the **door key** (66,22).
+2. At the wall on the right, pull **right** (75,24), **left** (72,24), then **right** again. The wall slides away to reveal a corridor with four rooms.
+3. Visit them in this order:
+
+| Room | Bring | Get |
+|---|---|---|
+| **Armoury** (83,25) | Nothing | Skull. Leave the two spears for now |
+| **Crypt** (91,25) | Skull | Mosaic piece and a jar of herbs. A lever inside drops the door key you need |
+| **Apothecary** (87,25) | Herbs | Mosaic piece and the globe. It also has a lever to reopen the door |
+| **Wizard's Study** (79,25) | Globe | Mosaic piece |
+
+4. Go back for the spears, then finish the mosaic. A **teleport stone** takes you to part two.
+
+**Part two: the candle.** This is the hardest part of the level, and a shield helps a lot.
+
+1. Fight left until a trapdoor key drops. Use it at the far-right lever (70,11) and ride the platform up to a second trapdoor key (71,3).
+2. Use the second key at the lever (55,11) and go down. Jump the trap and pull the lever at (61,19) to close a trapdoor above.
+3. Climb back up and work your way left, closing trapdoors with the levers at (50,9), (52,7) and (46,3). Take the **trapdoor key** (39,4) on the left and the **candle** (52,1) on the right, using the moving platform.
+4. Use that key at (38,11), carrying the candle, and drop through. Pick up the **door key** (41,10) on the way: it opens a small treasure room (60,3) with an **extra life**.
+5. Go down to the **Study** (37,37). The candle lights it up and reveals the **door key** for the boss.
+
+**The gold cross and the Chapel (well worth it):**
+
+1. Before you leave the trapdoor area, put the three levers at (50,9), (52,7) and (46,3) **back up**. The spikes around the **gold cross** (27,20) disappear.
+2. With the cross, climb back up quickly for a very large **speed bonus** that includes extra lives and crystals. gods-deluxe allows 230 seconds from the start of part two; its bundled walkthrough says 300. Either way, don't stop.
+3. In the Study, the cross also reveals a **room key**. Use it at (21,39) to enter the Chapel, and jump onto the altar to swap the cross for the **dragon's gem**.
+4. Take the treasure key, drop the spare candles, and use the treasure room above.
+
+**In short, before the boss:** candle to the Study, cross to the Chapel, gem to the Dragon.
+
+#### Guardian: the Dragon
+
+**With the gem**, drop it near the entrance, as far right as you can. The Dragon will not pass it and wastes his fire on it. Stand between them and duck the small fireballs from his tail. [Verified — walkthrough + gods-deluxe]
+
+**Without it**, duck and fire in turn. Don't drive him too far right, or the world key can fall off the screen when he dies.
+
+**Shop 4 (end of Level 2):** you will pick up maces on Level 3 whether you want them or not, and they replace your spears. So **trade the spears for one throwing star** now and take the refund. Buy **fireballs** and save the rest.
+
+### Level 3 — The Labyrinth
+
+#### World One
+
+**In short:** use the shortcut, then the treasure room at the bottom.
+
+**The shortcut (recommended first time):**
+
+1. Pull the first lever (12,12) for a starburst, walk a little past it, then **go back to the start**. A trapdoor key is waiting (4,1).
+2. Go down, then right until you are under the block at (26,3). It lifts out of the way. You can also open it with no key by getting there in the first **25 seconds** without touching the first lever.
+3. Follow the new passage to two fire crystals, a **wide arc**, **three maces** and the **treasure key**. The door takes you near the end of the world.
+
+**The full route** gives more treasure and better weapons:
+
+1. Go right and pull the lever at (31,9). It moves a block.
+2. Pull the lever at (29,15). It opens the hive below, and you have **five seconds** before spikes appear. Shoot the **beehive** from the ladder with spears or magic axes, then get out. The **time bomb** in the first pit also works, but it replaces your magic axes and hurts you.
+3. Drop down, open the passage (31,15) and the next door (37,15) for **three maces** and the **door key**.
+4. Down on the left, use the door key at the lever (7,41) and climb to the three gems at the top left. The **middle** one leads to the **gold bowl**. The left one leads to bees and the right to bats; skip both.
+5. Carry the bowl down to where the **teleport key** appears (2,22). Its door leads to a **power potion** and a treasure key.
+6. Pull the lever at (21,31) a few times until a room key drops. The room beyond is the **thief's lair**: lure the thief with the attract potion to get his teleport key and open one more treasure room, with an extra life.
+
+**The last treasure room (24,49).** This is where the world key is. Go in slowly, stay by the door and duck. Shoot the **whole ceiling**: it hides treasure, health and a starburst. Then take the **world key** (29,43).
+
+**Shop 5:** buy power potions if you can, or trade the maces for **axes**.
+
+#### World Two
+
+**In short:** three gems, fire, water and ice, to the room with the lamps at the top middle.
+
+1. **Fire gem.** A thief grabs it (49,34) at the start. A freeze potion stops him; so does pulling the first lever (47,29) at once. Otherwise, climb the long ladder, pull the lever on the way (58,15) so the shooters can't reach you, and open the door at (68,24). Pull the lever at (58,47) **twice**, kill the thief and take the gem.
+2. **Water gem.** Go down on the right. Pull the levers at (86,28) and (84,28), then the one at (85,36) **twice**: the first opens the door, the second removes the spikes. The gem is at (82,38).
+3. **Ice gem.** Open the door at (81,9). Three levers work as a combination: (83,9), (84,9) and (86,9). For the gem (83,6), set the first **up** and the other two **down**.
+4. When all three gems are in place, the exit door opens at (71,14).
+
+**Full energy bonus:** reach the top of the long ladder with **full energy and without dying** and a trapdoor key appears (59,10). Take it to the lamp room to open a way down into the treasure room.
+
+**Massive chest, part one:** before taking the gem, pull the ice room levers **left to right**. A block moves on the right. Press the **hidden button** (91,9), then the lever (94,9) for the treasure room and its **gold chest**. The button is the first of three.
+
+#### World Three
+
+**In short:** flask → ceramic pot → trapdoor key → a quick climb → the Minotaur's door.
+
+Leave alone any lever not mentioned here. Several of them only create traps.
+
+1. Go down the first ladder for the **flask** (98,50).
+2. Climb right to the upper platform. Pull the lever at (105,32) quickly so a block shields you, and press the **hidden button** over the trapdoor (103,32): that is part two of the massive chest. Take the **ceramic pot** (106,35).
+3. **Extra life:** below, pull the lever at (98,39), then run right and pull (101,39). Grab the extra life and get out: spikes follow within seconds, and a speed bonus waits.
+4. With both vessels, pull the lever at the far right (122,39). They turn into a **trapdoor key**.
+5. Use it at (116,39). You now have **15 seconds** to jump up to the **teleport key** (120,29). Grab the treasure key and the shield, then drop.
+6. **Treasure room** (112,39): press the third hidden button (110,53). If you pressed all three, a **massive chest** opens in a shower of crystals and masks.
+7. Put the far-right lever (122,39) back up to open the Minotaur's door.
+
+#### Guardian: the Minotaur
+
+He plays like the Centurion, except that he **jumps**. He steps back just before a jump. When you see that, **run under him** to the other side and hit him from behind. *(Players' guide, gods-deluxe.)* Chadzelek's variant is to stand just left of where his shots land and run left when he steps back.
+
+**Shop 6 (end of Level 3):** buy **maces or fireballs** (you need one of them to break blocks), a **hunter** to replace the magic axe, and power potions. The hunter pushes out your *fireballs* if you hold a time bomb.
+
+### Level 4 — The Underworld
+
+#### World One
+
+**In short:** door key → room key → room of traps → world key → up and out.
+
+1. Climb to the top middle and break the block under the **door key** (10,17). Use it at (16,16).
+2. The scroll says "I wouldn't go down there". Ignore it. Drop into the pit (18,28): a block slides under you and you get a **fire crystal**. It works **once**, so don't try it again after you die.
+3. Go through the door at (24,22), climb down the ladder and break the blocks on the left. Pull the lever (24,29) for a starburst. It also opens the way to the **room key** and **gold chest key** (29,18) above.
+4. Go down to the lever at (13,41) and enter the **room of traps**.
+5. **At once**, jump up left and pull the lever at (96,54). If you are slow, a block pushes the world key into the traps. Pull it again to close the trapdoor, then take the **world key** (101,55) and the trapdoor key.
+6. Too late? Use the trapdoor key to reach the **time bombs** (94,45) and blow the traps up.
+7. At the top of the room, take the second trapdoor key and leave.
+
+**Gold chest:** use that key at the lever (4,41). Go down for the **gold chest** and another trapdoor key (1,58), which moves a block further up. On the way to the exit, breakable blocks at the far left hide a hunter and large health potions.
+
+**Extra life:** after using the starburst, climb up and left, get yourself killed, then go to where the room key was. The players' guide says you get a life with full energy. [Reported]
+
+**Shop 7 (last shop, start of World Two):** maces if you don't have them, fireballs, a hunter, **power potions** and **extra lives**. Spend everything.
+
+#### World Two
+
+**In short:** three alchemist's tools: gold bowl, pestle and mortar, lamp. Bring them to his room for the world key.
+
+**First, the free familiar:** climb to the top left for the **room key** (7,1). Use it at (17,10) to enter a bonus room full of blocks and treasure. Take the **oil lamp** (19,59) from the lower right. Then go right and pull the lever at (39,14): the lamp becomes a **familiar**.
+
+1. **Gold bowl.** Go right over the breakable blocks. Shoot as few as possible or you won't be able to climb. The bowl is at the foot of the ladder (62,20). Up the ladder is a treasure key (56,6).
+2. **Pestle and mortar.** Open the door at (61,29). Climb for the attract potion and pull the lever (118,51) to destroy the trap. Pull the next lever (120,55) to call a thief, then **drop the potion** by the door. He brings the pestle to you.
+3. Open the next door (57,28). Press the hidden button (52,28) with the treasure key for a treasure room with an extra life. Then pull (51,28): the floor drops you to the bottom, and there is no way back.
+4. **Lamp.** Go down and left. Break the blocks to find a door key (35,58). Use it at (41,51), climb and break the blocks for the **lamp** (24,49) and a gold chest.
+5. Take all three tools to the lever at (54,53). It gives you a trapdoor key and opens the **alchemist's room**. Take the **world key** (57,47) and leave.
+
+**Warning:** if you rely on fireballs and have a familiar, the familiar throws them, too high to break the blocks round the lamp. Carry maces, or let the familiar die first. *(gods-deluxe; Chadzelek also recommends maces here.)*
+
+Your inventory is emptied before World Three, so don't save potions. *(Chadzelek)*
+
+#### World Three
+
+**In short:** spear → door → pit → cave → world key → last door.
+
+1. Monsters near the first ladder drop a **spear**. You **must be carrying it** at the lever (75,33). Let the thief there bring you the **treasure key**, then kill him. Pull the lever once to cover the spikes and again to open the door.
+2. Go through, then down the ladder on the right. Pull (76,12), then (81,12), and go through the door.
+3. Three levers stand together at (112,12), (113,12) and (114,12). Pull the **left** one to open the pit, then the **middle** one to knock the **trapdoor key** into it.
+4. Drop into the pit. A shield appears as you fall. Take the key. The door at the bottom leads to the **treasure room** if you have the treasure key.
+5. Return to the door by the ladder (lever (126,10)). It now leads to a **cave** with the **world key** (73,23) and a **large power potion** (76,22).
+6. Climb up out of the cave. Press the hidden button at (72,6) with the trapdoor key and shoot the blocks to free the **axes**. They pass through walls and monsters.
+7. On your way back right, close the pit with the left lever. Then use the last lever (106,11).
+
+**Easier axes:** if you have maces, the blocks break much faster. To get some, close the pit again with the left lever, then pull the **right** lever (114,12). The thief above fetches the mace and brings it to you. *(Players' guide)*
+
+#### The Final Guardian
+
+A giant skeleton. A **worm** comes out of its skull and kills you on contact, and it also throws small fireballs.
+
+- Fight from the **first platform by the entrance, at its far left edge**. gods-deluxe's walkthrough calls it the only place the worm can't reach you.
+- Duck the small fireballs and fire between them.
+- Chadzelek's method: when the worm comes out, jump to the middle platform so that it flies past behind you, then drop back to the entrance.
+- Expect to lose lives. This is what you saved them for.
+
+When it falls you get about **nine or ten extra lives** and the game restarts at The City.
 
 ---
 
 ## 6. Maps
 
-**Provenance.** Maps 6.1–6.4 render the complete `32 × 16`-pixel tile grids, `Foreground_Block`/`Background_Block` collision overrides, destructible stone blocks, climbable ladders, doors, trapdoors, teleport portals, levers, secret wall buttons, keys, quest relics, shop tokens, and Guardian arenas for all four retail levels of *Gods* (`128 × 64`, `146 × 65`, `136 × 64`, and `128 × 64` tiles). Maps 6.5–6.6 provide zoomed detail views of the playable DOS demo (`CLEV1A.MAP` + `CALFILS.0A1`, 21,868 + 8,760 bytes).
+**Where the maps come from.** Maps 6.1–6.4 are drawn from the level data of the **gods-deluxe** remake, which follows the Amiga and Mega Drive originals. They are **not** decoded from the retail DOS files, which were not available, so small details may differ. One known difference is a longer first ladder in Level 1, World Two. Area names on the maps are descriptions, not names from the game.
 
-### 6.1 Level 1 — The City: Complete Map (Worlds 1–3, Stores & Centurion Guardian)
+**How to read them.** One square is a tile 32 × 16 pixels. Columns run across the top and rows run down the side. Levers are the small pink squares, and hidden buttons are the pale pink dots.
 
-![Gods — Level 1: The City Complete Map](maps/Gods/03-level1-the-city.svg)
+### 6.1 Level 1 — The City
 
-### 6.2 Level 2 — The Temple: Complete Map (Worlds 1–3, Mosaic Halls & Dragon Guardian)
+![Gods — Level 1: The City](maps/Gods/03-level1-the-city.svg)
 
-![Gods — Level 2: The Temple Complete Map](maps/Gods/04-level2-the-temple.svg)
+### 6.2 Level 2 — The Temple
 
-### 6.3 Level 3 — The Labyrinth: Complete Map (Worlds 1–3, Elemental Gems & Minotaur Guardian)
+![Gods — Level 2: The Temple](maps/Gods/04-level2-the-temple.svg)
 
-![Gods — Level 3: The Labyrinth Complete Map](maps/Gods/05-level3-the-labyrinth.svg)
+### 6.3 Level 3 — The Labyrinth
 
-### 6.4 Level 4 — The Underworld: Complete Map (Worlds 1–3, Alchemist Tools & Final Guardian)
+![Gods — Level 3: The Labyrinth](maps/Gods/05-level3-the-labyrinth.svg)
 
-![Gods — Level 4: The Underworld Complete Map](maps/Gods/06-level4-the-underworld.svg)
+### 6.4 Level 4 — The Underworld
 
-### 6.5 Four-Level World & Guardian Quick-Reference Coordinate Table
+![Gods — Level 4: The Underworld](maps/Gods/06-level4-the-underworld.svg)
 
-| Level & Grid Size | Section / World | Start `(Col, Row)` | World Key / Core Relics `(Col, Row)` | Exit / Portal `(Col, Row)` |
-|---|---|---|---|---|
-| **Level 1 — The City** (`128 × 64`) | **World 1** (Outer Citadel) | `(1, 59)` | Treasure Key `(1, 43)`, Gem `(1, 53)->(3, 38)`, **World Key 1** `(10, 32)` | `(10, 26)` |
-| **Level 1 — The City** (`128 × 64`) | **World 2** (Towers & Stores) | `(10, 26)` | Pot #1 `(35, 26)`, Pot #2 `(24, 42)`, Stores `(29, 59)<->(120, 58)`, **World Key 2** `(124, 56)` | `(44, 59)` + Shop `(45, 58)` |
-| **Level 1 — The City** (`128 × 64`) | **World 3 & Centurion** | `(45, 58)` | Lightning Bolt `(32, 15)`, **World Key 3** `(101, 7)`, Boss Key `(101, 28)`, **Centurion** `(107, 38)` | Shop `(121, 25)` + Exit `(118, 24)` |
-| **Level 2 — The Temple** (`146 × 65`) | **World 1** (East Temple) | `(139, 7)` | Ice Gem `(116, 4)`, Water Gem `(110, 40)`, Fire Gem `(105, 54)`, **World Key 1** `(117, 43)` | `(104, 59)->(42, 28)` |
-| **Level 2 — The Temple** (`146 × 65`) | **World 2** (Sunken Halls) | `(42, 28)` | Gold `(56, 29)`, Iron `(59, 53)` & Steel `(82, 37)` Chalices, Ship `(82, 36)<->(130, 60)`, **World Key 2** `(126, 60)` | Shop `(43, 61)` + `(42, 56)->(73, 25)` |
-| **Level 2 — The Temple** (`146 × 65`) | **World 3 & Dragon** | `(73, 25)` | 4 Mosaic Tiles -> `(68, 24)`, Candle `(52, 1)`, Cross `(27, 20)`, Dragon Gem `(29, 28)`, **Dragon** `(24, 61)` | **World Key 3** `(29, 56)` + Exit `(31, 61)` |
-| **Level 3 — The Labyrinth** (`136 × 64`) | **World 1** (Thief's Lair) | `(1, 3)` | 3 Gems `(2..6, 10)`, Gold Bowl `(3, 50)`, Weaponry `(38, 16)<->(25, 60)`, **World Key 1** `(29, 43)` | `(35, 49)` + Shop `(40, 48)` |
-| **Level 3 — The Labyrinth** (`136 × 64`) | **World 2** (Gem Shafts) | `(48, 49)` | Max-HP Key `(59, 10)`, Fire `(49, 34)`, Water `(82, 38)` & Ice `(83, 6)` Gems, Btn #1 `(91, 9)` | `(71, 14)->(92, 40)` |
-| **Level 3 — The Labyrinth** (`136 × 64`) | **World 3 & Minotaur** | `(92, 40)` | Flask `(98, 50)`, Vase `(106, 35)`, Btns #2 `(103, 32)` & #3 `(110, 53)`, Boss Key `(120, 29)`, **Minotaur** `(102, 4)` | **World Key 3** `(112, 6)` + Exit `(132, 8)` |
-| **Level 4 — The Underworld** (`128 × 64`) | **World 1** (Room of Traps) | `(12, 31)` | Trap Key #4 `(1, 58)`, Traps `(11, 42)<->(99, 59)`, Bombs `(94, 45)`, **World Key 1** `(101, 55)` | `(14, 11)` + Final Shop `(17, 12)` |
-| **Level 4 — The Underworld** (`128 × 64`) | **World 2** (Alchemist Halls) | `(24, 10)` | Oil Lamp `(19, 59)`->Familiar `(37, 11)`, Gold Bowl `(62, 20)`, Pestle `(114, 60)`, Lamp `(24, 49)`, **World Key 2** `(57, 47)` | `(64, 47)` |
-| **Level 4 — The Underworld** (`128 × 64`) | **World 3 & Final Boss** | `(69, 34)` | Axe Btn `(72, 6)`, Pit Key `(109, 7)`, **World Key 3** `(73, 23)`, Boss Door `(101, 12)`, **Final Guardian** `(98, 14)` | Immortality + 10 Bonus Lives |
+### 6.5 The DOS demo level
 
-### 6.6 Playable DOS Demo (`CLEV1A.MAP`) Detail Map — Section A (The Citadel)
+The DOS demo contains one level that is not in the full game. Its data calls it "The 4 A.M. Mix". Its start is on the rooftops, not at the bottom of the citadel. These two maps were decoded from the demo's own files.
 
-![Gods — Playable DOS Demo Section A Map](maps/Gods/01-level1-section-a-citadel.svg)
+![Gods — DOS demo level, main building](maps/Gods/01-level1-section-a-citadel.svg)
 
-### 6.7 Playable DOS Demo (`CLEV1A.MAP`) Detail Map — Section B (Lower Catacombs)
+![Gods — DOS demo level, separate rooms](maps/Gods/02-level1-section-b-catacombs.svg)
 
-![Gods — Playable DOS Demo Section B Map](maps/Gods/02-level1-section-b-catacombs.svg)
+What the demo's data says about its puzzles [Verified — game data]:
 
-### 6.8 Playable DOS Demo (`CLEV1A.MAP`) Portal & Teleport Stone `#54` Coordinate Table
+| Where | What you need | What it does |
+|---|---|---|
+| Door at (13,51), lever 5 | Armoury key (1,44) | Leads to the **Armoury**, with the treasure key and the king's skull |
+| Door at (6,32), lever 20 | Treasure key | Opens the room with the gold cross and the door key |
+| Door at (25,22), lever 7 | Teleport key (2,20) | Leads to the **Teleport Room**. Its stones go on to the **Trap Room** and the **Thief's Lair**, where the funeral urn is |
+| Rooftop at (13,18) | Cross, skull **and** urn | A second teleport key appears |
+| Door at (15,17), lever 6 | Second teleport key | Leads to the **Crypt**, full of crystals |
+| Rooftop at (26–28,16) | Ceramic pot (22,42) | Three extra lives appear |
 
-| Portal / Warp ID | Source Tile `(Col, Row)` | Destination Tile `(Col, Row)` | Activated By / Condition |
-|---|---|---|---|
-| **Portal `P15`** (`Rule 15`) | **`(13, 51)`** (Section A Lower Door) | **`(120, 58)`** (Section B East Chamber) | Carry Armoury Key `#128` (`(1, 44)`) + Pull Lever `L5` `(15, 50)` |
-| **Portal `P16`** (`Rule 16`) | **`(120, 58)`** (Section B East Chamber) | **`(13, 51)`** (Section A Lower Door) | Pull Lever `L8` at `(122, 58)` |
-| **Portal `P23`** (`Rule 23`) | **`(25, 22)`** (Section A Guard House) | **`(89, 58)`** (Section B Teleport Room) | Carry Teleport Key `#127` (`(2, 20)`) + Pull Lever `L7` `(27, 21)` |
-| **Portal `P22`** (`Rule 22`) | **`(89, 58)`** (Section B Teleport Room) | **`(25, 22)`** (Section A Guard House) | Pull Lever `L10` at `(91, 58)` |
-| **Portal `P19`** (`Rule 19`) | **`(15, 17)`** (Section A Upper Citadel) | **`(111, 58)`** (Section B Final Chamber) | Carry Teleport Key `#129` (`Rule 40`, 3 Relics at `(13, 18)`) + Pull Lever `L6` `(17, 16)` |
-| **Portal `P21`** (`Rule 21`) | **`(111, 58)`** (Section B Final Chamber) | **`(15, 17)`** (Section A Upper Citadel) | Pull Lever `L9` at `(113, 58)` |
-| **Stone `#54` Warp #0** | **`(1, 18)`** (`X = 41`, Left Shaft) | **`(3, 38)`** (Sealed Lever `L21`/`L22` Room) | Carry/use Teleport Stone `#54` at `(1, 18)` (`ALFILS.0A1 + 0x1770`) |
-| **Stone `#54` Warp #1** | **`(88, 54)`** (`X = 2825`, Teleport Room) | **`(77, 59)`** (West Catacombs / Urn `#74`) | Pull `L14` `(88, 58)` + Potion `#45` (`Rule 26`), use Stone `#54` at `(88, 54)` |
-| **Stone `#54` Warp #2** | **`(76, 53)`** (`X = 2439`, West Catacombs) | **`(87, 59)`** (Teleport Room) | Pull `L11` `(76, 58)` + Urn `#74` (`Rule 27`), use Stone `#54` at `(76, 53)` |
-| **Stone `#54` Warp #3** | **`(92, 54)`** (`X = 2952`, Teleport Room) | **`(98, 59)`** (Trap Room) | Pull `L13` `(92, 58)` (`Rule 24`), use Stone `#54` at `(92, 54)` |
-| **Stone `#54` Warp #4** | **`(103, 55)`** (`X = 3305`, Trap Room) | **`(91, 59)`** (Teleport Room) | Open `D15` (`L15..L17`, `Rule 28`), use Stone `#54` at `(103, 55)` |
+How the demo ends was not worked out.
 
 ---
 
-## 7. Reference tables
+## 7. Reference
 
-### 7.1 Verified `OBJECTS.001` Catalogue (48-Byte Records, Big-Endian Header)
+### 7.1 Weapons
 
-Every object in `OBJECTS.001` (`6,288` bytes = `131 × 48` bytes, indexed by `index * 48` at `0000:114C` and `0000:3198`) has a 16-byte name, 24-byte effect description, object class, and exact gold/point value:
+Prices and properties are from the Bitmap Brothers' players' guide. The DOS demo's data agrees except where noted.
 
-| ID (Dec / Hex) | Primary Name (`+0x08`) | Secondary Description (`+0x18`) | Class (`+0x04`) | Value / Price (`+0x06`) |
-|---|---|---|---|---:|
-| `0` / `0x00` | `health` | `restores energy` | `0` (Consumable) | `4,000` |
-| `1` / `0x01` | `power potion` | `increases weapon power` | `0` (Upgrade) | `6,000` |
-| `2` / `0x02` | `power potion` | `increases weapon power` | `0` (Upgrade) | `12,000` |
-| `3` / `0x03` | `extra energy` | `increases maximum energy` | `0` (Upgrade) | `15,000` |
-| `4` / `0x04` | `shield` | `reduces damage` | `0` (Buff) | `12,500` |
-| `5` / `0x05` | `starburst` | `invulnerabilty` | `0` (Buff) | `17,500` |
-| `6` / `0x06` | `hourglass` | `slows monsters` | `0` (Buff) | `0` |
-| `7` / `0x07` | `freeze potion` | `freezes aliens` | `0` (Buff) | `0` |
-| `8` / `0x08` | `sorcery` | `destroys monsters` | `0` (Buff) | `0` |
-| `9` / `0x09` | `antidote` | `cures poison` | `0` (Consumable) | `500` |
-| `11` / `0x0B` | `bread` | `restores small energy` | `0` (Food) | `500` |
-| `13` / `0x0D` | `apple` | `restores very small` | `0` (Food) | `250` |
-| `14` / `0x0E` | `steak` | `restores half energy` | `0` (Food) | `3,000` |
-| `18` / `0x12` | `door key` | `gold` | `2` (Key) | `100` |
-| `19` / `0x13` | `treasure key` | `gold` | `2` (Key) | `100` |
-| `20` / `0x14` | `crypt key` | `gold` | `2` (Key) | `100` |
-| `21` / `0x15` | `world key` | `gold` | `2` (Key) | `100` |
-| `22..25` | `chest key` | `gold` / `silver` / `bronze` / `iron` | `2` (Key) | `500` |
-| `29` / `0x1D` | `knife` | *(Starting weapon)* | `0` (Weapon) | `2,500` |
-| `30` / `0x1E` | `throwing axe` | *(Shop / level weapon)* | `0` (Weapon) | `3,500` |
-| `31` / `0x1F` | `magic axe` | *(Piercing axe)* | `0` (Weapon) | `10,000` |
-| `32` / `0x20` | `spear` | *(Long-range weapon)* | `0` (Weapon) | `5,500` |
-| `34` / `0x22` | `fireball` | *(Heavy plasma shot)* | `0` (Weapon) | `20,000` |
-| `35` / `0x23` | `boomerang` | `returns to player` | `0` (Weapon) | `12,500` |
-| `36` / `0x24` | `mace` | *(Heavy lobbed weapon)* | `0` (Weapon) | `17,500` |
-| `37` / `0x25` | `hunter` | *(Homing projectile)* | `0` (Weapon) | `25,000` |
-| `38` / `0x26` | `lightning bolt` | *(Top-tier shop weapon)* | `0` (Weapon) | `27,500` |
-| `39` / `0x27` | `familiar` | *(Companion bird)* | `0` (Companion) | `30,000` |
-| `40` / `0x28` | `fire wing` | *(Familiar upgrade)* | `0` (Companion) | `22,500` |
-| `41` / `0x29` | `power claws` | *(Familiar upgrade)* | `0` (Companion) | `7,500` |
-| `42..44` | `weapon arc` | `standard` / `intense` / `wide` | `0` (Arc) | `1,500` |
-| `45` / `0x2D` | `magic wings` | `giant jump` | `0` (Buff) | `0` |
-| `46` / `0x2E` | `extra life` | *(+1 Life)* | `0` (Bonus) | `15,000` |
-| `72` / `0x48` | `water chrystal` | *(High-value gem)* | `1` (Treasure) | `1,800` |
-| `73` / `0x49` | `fire chrystal` | *(High-value gem)* | `1` (Treasure) | `2,250` |
-| `74..75` | `ceramic pot` | *(Armoury puzzle pots)* | `2` (Relic) | `500` |
-| `76` / `0x4C` | `ceramic pot` | *(3-life bonus pot)* | `2` (Relic) | `30,000` |
-| `91` / `0x5B` | `teleport key` | `steel` | `2` (Key) | `100` |
-| `106` / `0x6A` | `gold cross` | `summons the shopkeeper` | `2` (Relic) | `100` |
-| `128` / `0x80` | `armoury key` | `iron` | `2` (Key) | `100` |
+| Weapon | Price | Power | Stops on walls | Stops on monsters | Notes |
+|---|---:|---:|---|---|---|
+| Knife | 2,500 | 1 | Yes | Yes | Your first weapon |
+| Throwing star | 5,000 | 2 | Yes | No | Good in the early game. The demo's price is 20,000 |
+| Mace | 7,500 | 3 | Yes | Yes | **Breaks blocks.** Forced on you on Level 3 |
+| Axe | 10,000 | 4 | No | No | gods-deluxe lists 12 and rates it twice as strong as the spear. Worth trying |
+| Fireball | 12,500 | 5 | Yes | Yes | Fires as well as your main weapon. Also breaks blocks |
+| Hunter | 15,000 | 5 | No | Yes | Homes in on targets. Shop 6 onward |
+| Magic axe | 15,000 | 3 | Yes | Yes | Fires as well as your main weapon. The demo's price is 10,000 |
+| Spear | 17,500 | 6 | No | No | Best main weapon in the shops by the players' guide's numbers |
+| Time bomb | 20,000 | 20 | No (gods-deluxe: yes) | No | Not sold. Hurts you too. Destroys hives and traps |
+| Lightning bolt | 30,000 | 25 | No | No | Not sold. End of Level 1 only |
+
+### 7.2 Potions, food and other items
+
+| Item | Price | Notes |
+|---|---:|---|
+| Chicken / apple / bread | 650 / 1,000 / 1,300 | |
+| Weapon arc (any) | 1,000 | Standard, intense, wide |
+| Small / large health | 4,000 / 8,000 | |
+| Freeze aliens | 4,000 | The demo's price is 0 |
+| Small shield | 5,000 | Invulnerability |
+| Large shield | 20,000 | Half damage (see [§4.7](#47-potions-that-change-a-fight)) |
+| Small power potion | 6,000 on Level 1, then 17,500 | See the note below |
+| Large power potion | 12,000 on Level 1, then 32,000 | Not sold in the first two shops |
+| Magic wings / power claws | 5,000 / 10,000 | Upgrade the familiar |
+| Starburst | 10,000 | |
+| Extra life | 20,000 | The demo's price is 10,000 |
+| Familiar | 30,000 | |
+
+**Power potion prices jump after Level 1.** The players' guide and gods-deluxe agree on this, give or take 500 on the large one. The author of gods-deluxe adds that the shop at the end of Level 2 charges 20,000 for the small one.
+
+### 7.3 Treasure
+
+| Treasure | Value | Treasure | Value |
+|---|---:|---|---:|
+| Coins | 2 | Diamond | 500 |
+| Crystal | 75 | Gold mask | 800 |
+| Jewel | 150 | Water crystal | 1,000 |
+| Small bag of gold | 200 | Iron chest | 1,000 |
+| Large bag of gold | 400 | Fire crystal | 1,500 |
+| Gold plate | 400 | Steel chest | 2,000 |
+| Necklace | 500 | Gold chest | 3,000 |
+
+These are the players' guide's figures. The DOS demo uses different ones, mostly higher, but lower for steel (800) and gold (1,800) chests. The full DOS game's values were not checked. Gold is capped at **500,000**. [game code]
+
+### 7.4 What each shop sells
+
+Nearly every shop sells health, arcs, food, starbursts, freeze potions, small shields and power potions. The rest changes. [game code; gods-deluxe agrees closely]
+
+| Shop | Where | Weapons and specials |
+|---|---|---|
+| 1 | Level 1, before World Three | Knife, throwing star |
+| 2 | End of Level 1 | Throwing star, fireball, **magic axe**, extra life. Small power potions only |
+| 3 | Level 2, before World Three | Throwing star, magic axe, fireball, **spear**, extra life |
+| 4 | End of Level 2 | Throwing star, fireball, spear, **familiar** with wings and claws, large shield, extra life |
+| 5 | Level 3, after World One | Throwing star, mace, **axe**, fireball, spear, familiar set, large shield |
+| 6 | End of Level 3 | Fireball, spear, axe, **hunter**, mace, familiar set, large shield, extra life |
+| 7 | Level 4, after World One | The same as shop 6, and your **last** shop |
+
+### 7.5 Extra lives and crystals for points
+
+| Reward | Given at |
+|---|---|
+| Extra life | 50,000 · 160,000 · 300,000 · 500,000 · then every 200,000 |
+| Fire crystal | 100,000 · 250,000 · 400,000 · 600,000 · then every 200,000 |
+
+[Verified — players' guide + game code]
+
+**The bonus at the end of each world** is 2,000 points for every spare life, 80 for every point of energy, and 1 for every 8 gold you hold. The gold is counted, not taken. [Verified — game code]
+
+### 7.6 Monster types
+
+| Type | What it does |
+|---|---|
+| **Killer** | Comes for you. Smarter ones follow you around the level |
+| **Flier** | Also attacks, and dodges your shots |
+| **Thief** | Goes for objects. It will carry one towards you or away from you, and only attacks when there is nothing to steal |
+
+*(Manual)* Weak monsters have around ten hit points. The toughest have 250 or more. *(Players' guide)*
 
 ---
 
 ## 8. Tips & strategy
 
-1. **Use the Teleport Stone (`#54`) at `(1, 18)` before descending to Section B.** Carrying the Teleport Stone (`#54`) from `(2, 52)` up to the top-left shaft at `(1, 18)` (`X = 41`) triggers Entry 0 of the `ALFILS.0A1 + 0x1770` warp table (`0000:5929`), teleporting Hercules into the sealed chamber at `(3, 38)` where **World Key Pot #1 (`#17`)** is hidden.
-2. **Hit the 50s, 180s, and 300s clock milestones.** Reaching `(2, 51)` under **50 seconds** (`Rule 6`) awards Chest Key `#33`; pulling Lever `L21` `(12, 36)` under **180 seconds** (`Rule 14`) awards a free **Familiar (`#39`)** and **Fire Ball (`#34`)**; and pulling Lever `L8` `(25, 41)` under **300 seconds** (`Rule 79`) triggers `"special bonus"` (`Starburst #5`, `Spear #32`, `Gold Bag #53`).
-3. **Combine Lightning Bolt (`#38`), Fireball (`#34`), and Hunter (`#37`) with the Intense Weapon Arc (`#43`).** Because `GAME.EXE` lets you fire up to three distinct weapons simultaneously, focusing their spread with `DGROUP:0x14A2 = 1` melts level Guardians in seconds.
+- **Thieves are tools.** If something sits behind spikes, wait for a thief. Lure him with treasure or an attract potion, then kill him.
+- **Don't shoot everything on sight.** Several keys are carried by the monster you were about to kill, or fall into a trap if you kill it in the wrong place.
+- **Reset levers before you give up on a puzzle.** Up, down, and up again is often the solution.
+- **Finish the bonus rooms before you leave a world**, and prepare first: some treasure rooms can only be entered once.
+- **Eat before you leave a world.** Every point of energy is worth 80 points at the exit, and enough points bring extra lives.
+- **Buy power potions at the end of Level 1.** They nearly triple in price afterwards. For most of the game this is your best use of money.
+- **Sell weapons you are about to lose.** Trade the spears before Level 3's maces, and the maces for axes later.
+- **Check every pickup on the floor.** A knife or mace replaces a better main weapon without asking.
+- **Save the small shield for speed runs.** 15 seconds covers most of a dangerous stretch, and you kill whatever you touch.
+- **You can fight from a ladder.** Hold Left or Right and fire.
+- **Go down sideways.** Long straight falls cost energy.
+- **Don't take the time bomb** unless you need it for the hive. It replaces the magic axe or hunter.
+- **Bank lives for the last boss.** Chadzelek reached it with about 15 spare.
+- **On a first playthrough, use the shortcuts** in Levels 1 and 3. Then learn the hidden puzzles from the levels you already know.
 
 ---
 
 ## 9. Cheats & exploits (no trainer needed)
 
-### 9.1 Built-in cheat codes, passwords and developer Easter eggs
+### 9.1 Built-in cheats and passwords, by platform
 
-- **Invincibility Password (`BIT`) — Amiga/Atari ST only; NOT in DOS `GAME.EXE`.** On the Amiga and Atari ST releases, entering **`BIT`** on the password screen grants infinite health/lives. Inspection of the password validator in the unpacked DOS `GAME.EXE` (`DGROUP:0x42FE..0x4320`, checked at `0000:7C94`) shows only the three world passwords (**`NASHWAN`**, **`COYOTE`**, **`FOXX`**) are present in the DOS build. [Verified — unpacked `GAME.EXE` `DGROUP:0x42FE..0x4320`]
-- **Hidden Developer Easter Egg inside `OBJECTS.001` (`Record #39`, `familiar`).** In the unpacked `OBJECTS.001` table at file offset `0x0768..0x077F` (the secondary description bytes of record `#39` `familiar`, immediately after the null terminator at `+0x18`), the developer left a hidden message in the dead padding bytes: **`"s engine for the St."`** (from *"writes engine for the ST"*). [Verified — decompressed `COBJECTS.001` at `0x0768`]
+**On DOS there is no known cheat code.** During play, the DOS demo's program checks for only two keys besides the controls: **P** and **Esc**. [Verified — game code] No source gives a DOS code, and people asking for one on the VOGONS forum were only offered file patches and memory tools. One gap remains: the demo leaves out the password screen, so the retail game's screen could not be checked for a secret word.
 
-### 9.2 Gameplay exploits and adaptive-difficulty secrets
+| Platform | Code | Effect | Status |
+|---|---|---|---|
+| **DOS** | Your own three-letter passwords | Start at Level 2, 3 or 4, in the shop, with **80,000 gold**. Different on every installation ([§4.8](#48-passwords-and-continuing)) | [Verified — game code] |
+| **Mega Drive / Genesis** | Password `MESIENTOTANFELIZ` | Invincibility | [Verified — Almar's Guides + Cheat Happens] |
+| **Mega Drive / Genesis** | Passwords `NASHWAN`, `COYOTE`, `FOXX` | Start at Level 2, 3, 4 | [Verified — Almar's Guides + a 1993 Sega newsgroup list] |
+| **SNES** | Passwords `SD1`, `MGB`, `BMH` | Start at Level 2, 3, 4 | [Reported — Almar's Guides] |
+| **Amiga** | Password `SORCERY` | Unlimited energy, in some early versions only | [Reported — several Amiga cheat lists, which may copy each other] |
+| **Atari ST** | Password `SORCERY` | Unlimited energy, in "a few special versions". The *ST NEWS* writer could not get it to work | [Reported — *ST NEWS*, Atari Wiki] |
+| **Amiga** | Level 2: `JZS`, `CEL`, `APV`, `MAO`, `ANQ` · Level 3: `SFJ`, `HHO`, `AVJ`, `OTX` · Level 4: `USX`, `DRA`, `LHH`, `PBI` | Start at that level. Two of the lists warn that passwords may be unique to each copy, so don't expect these to work | [Reported — Amiga cheat lists] |
+| **Amiga** | The words `MagicPockets` and `Coke` | No known effect. One list says they are in the program and suggests trying them | [Reported — Ami Cheats] |
 
-| Item | Details | Tag |
-|---|---|---|
-| **50-Second Chest Key #33 (`Rule 6` at `(2, 51)`)** | Reach `(2, 51)` with the level clock under **50 seconds** (`Cond 10`, `arg = 10 × 5s` at `0000:323C`) to spawn **Chest Key `#33`**, which unlocks the secret treasure cache (`Rule 9`) at `(1, 45)` | [Verified — `CLEV1A.MAP` Section 4 Rule 6] |
-| **180-Second Free Familiar & Fireball (`Rule 14` at `(12, 35)`)** | Reach `(12, 35)` under **180 seconds** (`arg = 36 × 5s`) and pull **Lever `L21` `(12, 36)`** to spawn a free **Familiar (`#39`)** and **Fire Ball (`#34`)** | [Verified — `CLEV1A.MAP` Section 4 Rule 14] |
-| **300-Second Special Bonus (`Rule 79` at `(23, 39)`)** | Pull **Lever `L8` `(25, 41)`** under **300 seconds** (`arg = 60 × 5s`) to trigger `"special bonus"`, spawning a **Starburst (`#5`)**, **Spear (`#32`)**, and **Gold Bag (`#53`)** at `(23, 39)` | [Verified — `CLEV1A.MAP` Section 4 Rule 79] |
-| **Low-Health Help Bonuses (`Rules 12, 13, 86, 89`)** | Entering trigger zones at `(21, 35)`, `(12, 50)`, `(119, 57)`, or `(87, 57)` with low health (`Cond 13` / `Cond 14`) spawns emergency Apples (`#13`), Bread (`#11`), Steak (`#14`), or Health Potions (`#0`) (`"help bonus"`) | [Verified — `CLEV1A.MAP` Section 4 Rules 12, 13, 86, 89] |
-| **3-Lives Extra Bonus (`Rule 62` at `(26, 26)`)** | Pulling **Lever `L10` `(26, 26)`** while holding **3 or more Lives (`Cond 7`, `SS:0x1B08 >= 3`)** spawns a bonus **Water Chrystal (`#72`)** and **Gold Bag (`#53`)** alongside Door Key `#30` | [Verified — `CLEV1A.MAP` Section 4 Rule 62] |
-| **Teleport Stone `#54` Secret Chamber (`(1, 18)` -> `(3, 38)`)** | Carrying **Teleport Stone `#54`** from `(2, 52)` to `(1, 18)` (`X = 41`) invokes Entry 0 of `ALFILS.0A1 + 0x1770` (`0000:5929`), warping Hercules into the sealed room at `(3, 38)` holding **World Key Pot #1 (`#17`)** | [Verified — `CALFILS.0A1 + 0x1770` & `0000:5929`] |
-| **Upper Citadel Trader (`Rule 24` at `(22, 11)`)** | Pulling **Lever `L3` `(22, 11)`** triggers `Action 11` (`"shopkeeper"`), summoning an extra **Trader** right inside the upper citadel | [Verified — `CLEV1A.MAP` Section 4 Rule 24] |
+**None of the console, Amiga or ST codes is known to work on DOS.** The words of five letters or more were searched for in the demo's files, in plain and simply scrambled form, and are not there. Some websites print the Mega Drive words without naming the platform, which is why they turn up as "PC cheats".
 
-For live memory editing (infinite health, infinite lives, permanent starburst invulnerability, unlimited super jump with adjustable 50%–500% jump strength and zero fall damage, 999,999 wealth, weapon arc switching, 3-slot inventory editing, and instant key/relic delivery), use the [Gods trainer](../GodsTrainer/README.md).
+Codes for cheat cartridges, file patches and hex edits are left out on purpose.
+
+### 9.2 Gameplay exploits and bugs
+
+"Yes" under *On DOS?* means the trick was confirmed in the DOS demo's program, or in the manual, which covers the IBM version. The demo appears to use the same engine as the full game. None of these tricks was played through on DOS for this guide.
+
+| Trick | Where | On DOS? | Status |
+|---|---|---|---|
+| **Die in the doorway for millions of points.** See below | End of a world | Cause is in the DOS program | [Verified — Amiga cheat lists + game code] |
+| **Heal after a fatal hit.** You die when the bar on screen is empty, not when you are hit. Food or a potion taken while it falls can save you. You have 1.4 seconds at most | Everywhere | Yes | [Verified — game code] |
+| **Ram strong monsters.** Contact kills any monster except a guardian. It costs 5 energy, plus 1 for every 32 hit points it has left, so even a 250-point monster costs about half your bar | Everywhere | Yes | [Verified — game code] |
+| **Use the small shield as a weapon.** Contact still kills them and costs you nothing | Everywhere | Yes | [Verified — game code + gods-deluxe] |
+| **Overheal into the familiar.** Spare energy from food and potions goes to the bird | Everywhere | Yes | [Verified — game code] |
+| **Score with unspent gold.** Every exit pays 1 point per 8 gold and leaves you the gold, up to 62,500 points a time | Everywhere | Yes | [Verified — game code] |
+| **Let thieves do the fetching.** They carry things out from behind spikes and from places you can't reach | Everywhere | Yes | [Verified — manual + players' guide] |
+| **Skip the lightning bolt** and beat the Centurion for a gold chest | Level 1 boss | Not checked | [Verified — players' guide + walkthrough] |
+| **Wait two minutes** and a teleport gem saves you the giant jump | Level 1, World Three | Not checked | [Verified — players' guide + gods-deluxe] |
+| **Drop the dragon's gem** by the entrance: he won't walk past it | Level 2 boss | Not checked | [Verified — walkthrough + gods-deluxe] |
+| **Keep the time bomb.** On the Level 3 shortcut the game says your bomb has been removed, but it hasn't. You can take it into World Two and clear most of the spikes, as long as you don't die first | Level 3 | Not checked | [Reported — gods-deluxe; version not stated] |
+| **Score display fault.** After ten or more times round the game, the score starts to show symbols among the digits | Repeat games | Not checked | [Reported — gods-deluxe; version not stated] |
+
+**Die in the doorway, step by step.** The Amiga lists describe it at the exit of Level 2, World One:
+
+1. Finish the world as usual and open the exit door. Two thieves appear as you come down the last ladder. A magic potion released before you climb down helps to bring them to you. *(The lists don't say which potion. Attract is the likely one.)*
+2. Have so little energy that touching one of them would kill you.
+3. Stand in front of the open door. At the moment they touch you, push **Up** to go through.
+4. The bonus counter runs for a long time. You may lose the life, but you start World Two with about **5 million points and 28 extra lives**.
+
+*Why it works:* the exit bonus pays 80 points for each point of energy. The DOS program does not check whether your energy has gone below zero, and it reads a small negative number as about 65,500. That gives about 5.2 million points, which matches the lists' figure. Any exit should do, as long as a touch kills you while the bar still has a little way to fall. The more energy you have before the hit, the more time you get, but it must still be a fatal hit.
+
+**Ways to get stuck, so you can avoid them:**
+
+- Starting Level 4 from a password without maces or fireballs. You can't break the first block. [Reported — gods-deluxe]
+- Level 4, World Two, with only fireballs and a familiar. The familiar's shots pass over the blocks. [Reported — gods-deluxe]
+- Dropping a shield or starburst in a boss room. It only appears after the boss is dead. [Reported — gods-deluxe]
+- Driving the Dragon to the far right before he dies. The world key may fall out of reach. [Reported — players' guide]
+
+### 9.3 Save and file tricks
+
+There is no saved game to edit or copy.
+
+- **Keep your passwords.** The DOS program contains the name of a small file, `PCGODS.DAT`, in the root of the drive, and the message "disk error - password not saved". The full game probably keeps your passwords there. The demo never uses the file, so this is not confirmed. If you move the game to another machine or DOSBox folder, copy the file if you have it, and keep the passwords on paper too.
+- **Don't trust password lists.** They belong to the person who made them.
 
 ---
 
 ## 10. Sources
 
-- Unpacked `GAME.EXE` (decompressed from 65,529-byte EXEPACK image to 142,064 bytes) and all 35 LZ77-decompressed `C*` files (`LEV1A.MAP`, `ALFILS.0A1`, `OBJECTS.001`, `WEAPONS.001`) from the shipped DOS version.
-- Classic 4-level map grids, object associations, and puzzle state machines from Jean-François Fabre's (`jotd666`) open-source `gods-deluxe` classic level preservation (`levels/classic/1.glv`–`4.glv`, `GodsClassicLevel1`–`4`).
-- This repository: [`GodsTrainer/docs/ReverseEngineering.md`](../GodsTrainer/docs/ReverseEngineering.md), [`GodsTrainer/docs/StrategyGuide.md`](../GodsTrainer/docs/StrategyGuide.md), and [`GodsTrainer/README.md`](../GodsTrainer/README.md).
-- Colinossus / Classicgaming *Gods* Shrine & Walkthrough (cross-checked against the `DGROUP:0x7FCA` rule table).
-- Wikipedia, *Gods (video game)*: <https://en.wikipedia.org/wiki/Gods_(video_game)>.
+**Opened and read for this guide**
 
-**Confidence legend:** [Verified] = confirmed in the unpacked `GAME.EXE` binary and decompressed `LEV1A.MAP` / `OBJECTS.001` assets; [Reported] = secondary source.
+- *Gods* manual, scanned: <https://www.dosdays.co.uk/media/games/gods/Gods_Manual.pdf>
+- *Gods* PC quick reference: <https://www.dosdays.co.uk/media/games/gods/Gods_Quick_Reference.pdf>
+- DOS Days, *Gods* page (versions, requirements, copy protection, passwords): <https://www.dosdays.co.uk/topics/Games/game_gods.php>
+- *Player's Guide to Gods*, by the Bitmap Brothers with notes by Richard Karsmakers, *ST NEWS* volume 7 issue 1: <https://st-news.com/issues/st-news-volume-7-issue-1/features/players-guide-to-gods>
+- Thomas Chadzelek's walkthrough: <https://www-hotz.cs.uni-saarland.de/home/chadzele/Gods/gods.html>. DOS Days hosts a copy
+- *gods-deluxe* by jotd666: level data, level code, bundled walkthrough and notes on bugs in the original: <https://github.com/jotd666/gods-deluxe>
+- Cyberly, PC passwords: <https://www.cyberly.org/game-cheats/pc/gods.html>
+- VOGONS forum, request for DOS cheat codes: <https://www.vogons.org/viewtopic.php?p=366377>
+- MyAbandonware, comments listing the Mega Drive words without a platform: <https://www.myabandonware.com/game/gods-15v>
+- Cheat Happens, Genesis: <https://www.cheathappens.com/9565-Genesis-Gods_cheats>
+- rec.games.video.sega, "Secrets of the Sega Sages", November 1993: <https://groups.google.com/g/rec.games.video.sega/c/t8qO6XVWZC4/m/my-groups>
+- *ST NEWS* volume 11, Atari ST cheat list: <https://st-news.com/issues/st-news-volume-11-issues-1-2/features/encyclopaedia-peculatoria-mk-iii/part-1-action-fighter-ivanhoe>
+- Amiga cheat lists on Aminet: Cheat Collection <https://aminet.net/game/hint/CheatCollectE.lha>, CheatsCodes <https://aminet.net/game/hint/CheatsCodes.lha>, Ami Cheats <https://aminet.net/game/hint/amicheats.lha> and Amiga Cheat-Box <https://aminet.net/game/hint/ACheatBox-HTML.lha>
+- Almar's Guides, SNES: <https://almarsguides.com/retro/walkthroughs/snes/games/gods/> and Genesis: <https://almarsguides.com/retro/walkthroughs/genesis/games/gods/>
+- Atari Wiki: <https://atari-wiki.com/index.php?title=Gods>
+- Wikipedia: <https://en.wikipedia.org/wiki/Gods_(video_game)>
+
+**Game files read:** the DOS demo's program, weapon table, object table and level files. This is what "game code" and "game data" mean above. The retail DOS level files were not available.
+
+This repository also has a live-memory trainer for the game: [GodsTrainer](../GodsTrainer/README.md).
+
+**Corrections to the earlier version of this guide**
+
+- NASHWAN, COYOTE and FOXX were given as the DOS level passwords and said to be stored in the program. They are not in it. They are the Mega Drive passwords. DOS passwords are three random letters.
+- The analysed program and files were described as the full DOS release. They are the DOS demo's, and its one level is not Level 1 of the full game.
+- The `BIT` cheat for Amiga and Atari ST was removed. None of the cheat lists read for this guide has it.
+- Esc was described as an instant-death key. It quits to the menu.
+- The old object table had wrong numbers, names and prices. The tables in §7 replace it.
+- The "exploits" in §9.2 were numbered trigger rules from the demo level. They were replaced with tricks for the full game.
+- Maps 6.1–6.4 were captioned as retail DOS maps. They come from gods-deluxe. Several labels on the two demo maps named objects that aren't there, and were corrected.

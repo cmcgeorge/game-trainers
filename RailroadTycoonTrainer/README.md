@@ -6,6 +6,8 @@ the game's data in the DOS guest's RAM, and lets you set and freeze your **cash*
 **year**) while you play — headlined by a **one-click auto-locate** so you never have to hunt for values
 by hand the way you would in Cheat Engine.
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/RailroadTycoon.md](../docs/RailroadTycoon.md).
+
 Unlike the repo's `ImperialismIITrainer` (a native Windows game), Railroad Tycoon is a real-mode DOS
 program, so the trainer attaches to the **DOSBox process** and reads the guest memory mapped inside it.
 

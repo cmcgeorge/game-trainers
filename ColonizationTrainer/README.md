@@ -8,6 +8,8 @@ place. A second tab is a **live value scanner** for tweaking gold/tax/bells whil
 DOSBox, and a **References** tab surfaces the game's own tables (goods, units, terrain, professions,
 buildings, Founding Fathers) and a strategy digest.
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/Colonization.md](../docs/Colonization.md).
+
 > Single-player cheat tool for your own saved games. Nothing here touches other machines or online
 > services.
 

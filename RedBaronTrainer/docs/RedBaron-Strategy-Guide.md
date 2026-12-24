@@ -1,5 +1,8 @@
 # Red Baron — Strategy Guide
 
+> **There is a newer guide.** [docs/RedBaron.md](../../docs/RedBaron.md) is this repository's current player's guide for the game.
+> Where the two disagree, trust that one. This older guide is kept for reference.
+
 Dynamix / Sierra, 1990. Western Front, December 1915 to 11 November 1918.
 
 Red Baron is a flight simulator with a career attached, and the career is the game. Single missions

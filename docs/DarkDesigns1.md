@@ -22,7 +22,8 @@ controls and the spells in words, but gives almost no numbers. Most formulas, ta
 guide were read out of the game's program and data files (the item, monster and map tables, and the
 code that uses them) during the reverse-engineering work behind this repository's trainer and for
 this guide. Those statements are marked *(from the game code)* where it matters; they were not all
-play-tested, and section 10 says what was and was not checked.
+play-tested, and section 10 says what was and was not checked. The town's name is spelled as in the
+manual, **Taprobale**; the game's own screens say *Tabrobale*.
 
 ---
 
@@ -1222,12 +1223,12 @@ the game's program and data files; **[Reported]** = one source only. Almost ever
 from the game's own files or its manual. A second research pass searched the web for cheats and
 walkthroughs and found no published cheat list. The CRPG Addict's play-through and its reader
 comments mention no cheat keys, and **no player report of the `!` and `$` shop keys below was
-found** (see section 10). Entries that were read out of the code but not tried in a running game
-say so.
+found** (see section 10). They are real: both were played in the DOS game under DOSBox for this
+guide, as were the Old Dark Sword sale (9.2) and the respawn trick (9.3).
 
 ### 9.1 Built-in cheat codes, debug modes and launch switches
 
-**Equipment shop "max character" key — `!`** **[Verified — found in the game code; not play-tested]**
+**Equipment shop "max character" key — `!`** **[Verified — game code, and played]**
 Version: the DOS `DARKDES.EXE` covered by this guide (76,112 bytes, LZEXE-packed).
 1. In town press **E** (Equipment shop) and choose any party member.
 2. At *(B)uy or (S)ell equipment?* press **!** (Shift+1 on a US keyboard).
@@ -1235,16 +1236,18 @@ Version: the DOS `DARKDES.EXE` covered by this guide (76,112 bytes, LZEXE-packed
 
 That character's Strength, Dexterity, Constitution, Intelligence and Piety become **99**, level
 **30**, maximum Body and maximum Magic **99**, gold **10,000**, and the next-level threshold
-999,999 (experience itself is untouched). Current Body and Magic are not raised: heal at the temple
+999,999 (experience itself is untouched). Gold is *set to* 10,000, so spend a bigger purse first.
+Current Body and Magic are not raised: heal at the temple
 (cheap — only the missing points) and step into the castle and back out to fill Magic. The code is a
 leftover developer routine; the repository's reverse-engineering notes already identified it as the
 game's "built-in max-character routine", and its trainer uses the same target values.
 
 What it means in play: DEX 99 dodges every blow that is not against a stunned character, INT 99 makes
-you immune to Stun, Death Ray and stone gazes, STR 99 adds 84 damage to every hit. It does not
-protect against damage spells. Fighters get 99 Magic but still cannot cast.
+you immune to Stun, Death Ray and stone gazes, STR 99 adds 84 damage to every hit. Monsters can still
+dodge your blows, and you must ready a weapon first (*No weapon readied!*). It does not protect
+against damage spells. Fighters get 99 Magic but still cannot cast.
 
-**Equipment shop "+1,000 gold" key — `$`** **[Verified — found in the game code; not play-tested]**
+**Equipment shop "+1,000 gold" key — `$`** **[Verified — game code, and played]**
 Same place: **E**, choose a party member, then press **$** (Shift+4) at *(B)uy or (S)ell
 equipment?*. That member gains 1,000 gold and you are returned to the town menu. Repeat as often as
 you like, but **stop below 65,535**: gold is a 16-bit number and wraps round to almost nothing.
@@ -1264,8 +1267,7 @@ Magic is refilled every time the party arrives in town, and the castle gate is e
 town. Cast all your healing, walk out, walk back in with **G**: full Body for no gold. The manual's
 own temple description suggests it.
 
-**Selling the Old Dark Sword wraps your gold round** **[Verified — found in the game code; not
-play-tested]**
+**Selling the Old Dark Sword wraps your gold round** **[Verified — game code, and played]**
 The Old Dark Sword's list price is 32,768, which the game's arithmetic treats as −32,768. Selling it
 "pays" half that, −16,384, added to a 16-bit purse: a seller holding **less than 16,384 gold ends up
 with 49,152 more** (100 gold becomes 49,252); a seller holding more simply loses 16,384. You lose the
@@ -1307,18 +1309,14 @@ Staff Room and any key use. If the whole party falls, the game quits to DOS and 
 last Q.
 
 **Back up all six files** **[Verified — repository file-format analysis]**
-A complete save consists of `DDCHARS.DAT` (exactly 1,224 bytes = 144-byte header + 15 × 72-byte character
-records holding attributes, vitals, gold, status at `+0x3D`, 4 readied items, and 10 carried pack items)
-plus `DDMAP1.DAT`–`DDMAP5.DAT` (each exactly 12,648 bytes, read verbatim into memory: 32×32×4 wall grid at
-`0x0000`, 32×32 event code array at `0x1000` with bit 7 = mapped, text index tables, and 127 forty-byte
-description lines). Copy all six files to a backup folder in DOS or Windows. Restoring only some of them
-mixes two points in time — which can be used on purpose:
+A complete save is `DDCHARS.DAT` (your characters) plus `DDMAP1.DAT`–`DDMAP5.DAT` (the five castle levels);
+copy all six to a spare folder in DOS or Windows. Restoring only some of them mixes two points in time —
+which can be used on purpose:
 
-**Respawning guardians, chests and keys** **[Verified — follows from the repository's file-format
-analysis; not play-tested]**
+**Respawning guardians, chests and keys** **[Verified — file-format analysis, and played: a looted
+chest and four beaten Hellhounds came back, and the gold stayed]**
 Each level's map records which guardian groups are beaten, which chests are open and whether Key 3 /
-the Staff were taken (the game marks looted chests and items by retiring event codes to `0xF7` and `0xF8`
-in the 32×32 contents array); the character file records what your characters carry. Copy the five
+the Staff were taken; the character file records what your characters carry. Copy the five
 `DDMAP` files before a raid, take the loot, press **Q**, quit, and copy the old `DDMAP` files back:
 your characters keep everything, and the guardians, chests and items are back. That is the only way
 to get a second Key 3, a second Electroblade, more Cureall Potions or another round of chest gold

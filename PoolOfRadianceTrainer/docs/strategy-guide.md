@@ -1,5 +1,8 @@
 # Pool of Radiance — Strategy Guide
 
+> **There is a newer guide.** [docs/PoolOfRadiance.md](../../docs/PoolOfRadiance.md) is this repository's current player's guide for the game.
+> Where the two disagree, trust that one. This older guide is kept for reference.
+
 A complete guide to **Pool of Radiance** (SSI, 1988), the first AD&D "Gold Box" CRPG, set in
 the ruined city of **Phlan** on the Moonsea. Covers party creation, mechanics, combat tactics,
 a district-by-district walkthrough with grid maps, the wilderness, and how to win.

@@ -1,5 +1,8 @@
 # Sid Meier's Civilization III: Conquests — strategy guide
 
+> **There is a newer guide.** [docs/Civilization3Conquests.md](../../docs/Civilization3Conquests.md) is this repository's current player's guide for the game.
+> Where the two disagree, trust that one. This older guide is kept for reference.
+
 For the shipped **v1.22** ruleset (Steam "Civilization III Complete"). Everything here applies to the
 epic game unless a section says otherwise; the nine conquests change enough that they get their own
 section at the end.

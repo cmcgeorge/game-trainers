@@ -1,5 +1,8 @@
 # Airborne Ranger — Strategy Guide
 
+> **There is a newer guide.** [docs/AirborneRanger.md](../../docs/AirborneRanger.md) is this repository's current player's guide for the game.
+> Where the two disagree, trust that one. This older guide is kept for reference.
+
 *Airborne Ranger* (MicroProse, 1988, IBM PC version **441.01**) drops one U.S. Army Ranger behind
 enemy lines to complete a single objective and walk back out. There is **no pause**, no saving
 mid-mission, and no second life: three wounds kill you, and death is permanent for that ranger.

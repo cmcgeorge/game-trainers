@@ -2,6 +2,8 @@
 
 A live-memory trainer for **Eye of the Beholder** (Westwood Studios / SSI, 1991), a first-person AD&D dungeon crawl running under DOSBox / DOSBox-X.
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/EyeOfTheBeholder1.md](../docs/EyeOfTheBeholder1.md).
+
 ## Features
 
 - **Automatic party location** — structural scan finds the six-character roster in the emulator's memory without manual searching. No Cheat Engine-style value scanning required.

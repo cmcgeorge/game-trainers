@@ -1,8 +1,8 @@
 # Magic Pockets — Strategy Guide & Clue Book
 
-*The Bitmap Brothers / Renegade Software, 1991 · Covers: the MS-DOS release `POCKETS.EXE` (49,150 bytes, RNC ProPack Method 1 compressed, unpacking to 448,242 bytes) under DOSBox / DOSBox-X, cross-checked against the unpacked binary and decompressed `DATA\*.PIN` / `*.PAK` / `*.PAP` assets*
+*The Bitmap Brothers / Renegade Software, 1991 (Amiga, Atari ST, Acorn Archimedes, MS-DOS) · Covers: the MS-DOS version, checked against the files of the DOS playable demo. World 1 is covered in detail. Worlds 2–4 are not in the demo, so those notes come from the manual, a published hint file and maps of the Atari ST version, and are marked as such.*
 
-> **Spoiler levels.** Sections 1–4 are spoiler-light. Sections 5 and 6 contain complete world walkthroughs, decoded 128×128 maps, warp pad destination tables, and all 6 secret bonus rooms.
+> **Spoiler levels.** Sections 1–4 explain the controls and the rules. Section 5 walks through the levels, section 6 has full maps of World 1, and sections 7–9 give away prize tables, secret rooms, warps and level codes.
 
 ## Contents
 
@@ -10,279 +10,422 @@
 2. [Getting started](#2-getting-started)
 3. [Controls](#3-controls)
 4. [How the game works](#4-how-the-game-works)
-5. [Campaign & world guide](#5-campaign--world-guide)
+5. [Walkthrough](#5-walkthrough)
 6. [Maps](#6-maps)
-7. [Reference tables](#7-reference-tables)
+7. [Reference](#7-reference)
 8. [Tips & strategy](#8-tips--strategy)
 9. [Cheats & exploits (no trainer needed)](#9-cheats--exploits-no-trainer-needed)
 10. [Sources](#10-sources)
 
-**Where facts come from.** Offsets, variable ranges, weapon-charge thresholds, pocket item codes, suit states, tilemaps, warp pad tables, and secret room coordinates come from disassembling the RNC1-unpacked `POCKETS.EXE` (`0x6D6F2` bytes, `DGROUP` at `load_seg + 0x5DCD`) and decoding all 19 RNC1-compressed `DATA\` files (`LEVEL0.PIN`, `NEW1.PIN`, `PCMAP.PAP`, `BLOCKS1.PAK`, `EXTRAS.PAK`, `EXTRA_2.PIN`, `PLAYER.PIN`, `SOUNDBNK.PIN`). Code-derived facts carry their unpacked segment/offset or `DGROUP` address in parentheses.
+**Where facts come from.** "Game code" and "game data" mean the program and level files of the DOS demo, which were read, not played: nothing here was tested by running the game. "Manual" is a typed copy of the original manual. "Hint file" is the walkthrough by dELTA tX and Jeff Fabre (JOTD). Both come with the Amiga hard-disk installer package on whdload.de. "ST maps" are Kroah's published maps of the European Atari ST version. **[Verified]** means two independent sources agree or the DOS code or data shows it. **[Reported]** means one source only.
 
 ---
 
 ## 1. The game at a glance
 
-You play as **Bitmap Kid**, a cap-wearing youngster whose bottomless trousers ("Magic Pockets") hold an endless supply of projectile **Whirlwinds**, **Sugar Clouds**, **Snowballs**, and **Flames** — plus special gadgets ranging from floating **Bubblegum** and **Space Hoppers** to **Smart Bombs** and a **Super Cape**. Across four themed worlds (**Cave**, **Jungle**, **River**, and **Mountain**), you trap enemies inside max-charged projectiles, roll or pop them for cascades of candy and silver/gold stars, and collect Golden Chalices to reach the warp exit.
+You are the **Bitmap Kid**, whose magic trousers have bottomless pockets. His four best toys have sunk into them, so he climbs in after them. Each of the four worlds is a corner of "PocketLand", and in each one the locals are playing with one of his toys.
 
-- **Kind of game:** single-player arcade action-platformer with 4-tier charge-shot trapping, warp-pad networks, and multi-tier power-up chains.
-- **Structure:** 4 Worlds (**Cave**, **Jungle**, **River**, **Mountain**), each comprising main exploration stages (`1..6`) plus secret bonus warp rooms (`7..12`) and end-of-world Super Bonus stages (`DGROUP:0x8B89` = World `1..4`, `DGROUP:0x8B8B` = Stage `1..9`).
-- **Music:** features *Doin' the Do* by **Betty Boo** (Rhythm King Records), rendered via AdLib FM synthesis or PC Speaker (`DATA\SOUNDBNK.PIN`).
+You run, jump and throw things out of your pockets. Small shots kill. The largest shot **traps** an enemy inside it, and bursting the trap gives you a prize. Which prize you get depends on how many enemies you killed since the last one, and learning that count is most of the game.
 
-### Running it today
+| World | Pocket power | Best toy | Sections | Final event |
+| --- | --- | --- | --- | --- |
+| 1. The Cave | Whirlwinds | Bike | 5 | Bike race |
+| 2. The Jungle | Clouds | Boxing gloves | 6 | Fight the gorilla |
+| 3. The Lake | Ice cubes | Diving helmet | 7 | Find the treasure |
+| 4. The Mountain | Snowballs | Space hopper | 8 | Transport to home |
 
-1. Run `SETUP.EXE` in the game folder (`C:\GAMES\POCKETS`) once to write `POCKETS.CFG` (select **VGA 256 Colours**, **AdLib / SoundBlaster**, and **Keyboard** or **Joystick**).
-2. Run `POCKETS.EXE` under DOSBox or DOSBox-X (`cycles=fixed 12000` to `20000` is ideal).
+[Verified — manual + game code]
+
+There are no save games. You get five lives per section and a small number of continues. The title tune is an instrumental of Betty Boo's *Doin' the Do*. [Reported — Wikipedia]
 
 ---
 
 ## 2. Getting started
 
-### Configuration (`SETUP.EXE` / `POCKETS.CFG`)
+### Which version do you have?
 
-`SETUP.EXE` writes a binary configuration file (`POCKETS.CFG`) read by `POCKETS.EXE` on startup (`DGROUP:0x8CA1` = `"pockets.cfg"`). If sound or controls do not respond, re-run `SETUP.EXE` before launching `POCKETS.EXE`.
+The DOS copy found on most download sites is a **playable demo**: its own description file says "Playable demo. Requires VGA". It holds the map of **World 1, section 1 only**. [Verified — game files + DOSGames.com, which lists it as a one-level demo]
 
-### First stage checklist
+- When you leave section 1, by the exit or by the warp, the program looks for files the demo doesn't have and drops back to DOS with a disk error. That isn't a fault in your copy. [Verified — game code; not played]
+- The rest of World 1's enemies and items are still in the demo's data, which is why this guide can cover all of World 1.
+- The demo gives you **one** continue. The Amiga version is reported to give three.
 
-1. Tap **Fire** for rapid small projectiles, or **hold Fire** while standing still to wind up a full-power **Max Shot** (`DGROUP:0x8B91` = `24..31`) that traps monsters inside a giant whirlwind/sphere.
-2. Push or pop trapped enemies into other monsters to spawn **high-tier sweets and cakes** instead of low-value coins.
-3. Every 50 points of sweets/treasures (`DGROUP:0x8B83`, `+0x0032` step at `0000:5D26`) spawns a **Silver Star**; collect 5 Silver Stars to spawn a **Gold Star**. Collecting **6 Gold Stars** (`DGROUP:0x8BFE`) fills the HUD star bar and triggers the stage-end bonus shower (`DGROUP:0x8BA4`).
+| Version | What differs |
+| --- | --- |
+| DOS demo | Section 1 only, no level codes |
+| Full DOS and US Amiga (1992) | Reported to be the same game. Has an easier new section 1 and level codes. The old European section 1 became section 3 |
+| European Amiga and Atari ST (1991) | No level codes. Starts with the harder section 1. Its own section 3 was dropped from the US version |
+
+[Reported — hint file]. **Section numbers in this guide are the DOS/US ones.** The full DOS version may differ in places: the US Amiga version moves the bike, start or exit in sections 4 and 5 compared with the demo's data.
+
+### Running it
+
+1. Run `SETUP.EXE` to pick sound, graphics and controls. It saves them in `POCKETS.INI`, a plain text file.
+2. Run `POCKETS.EXE` in DOSBox or DOSBox-X. DOSGames.com offers the demo ready-packed with DOSBox.
+3. If it stops with a sound card error, choose **AdLib** or the PC beeper in `SETUP.EXE`.
+
+### Your first five minutes
+
+1. Practise the throw: tap fire for a small whirlwind, hold it for a big one.
+2. Kill a few enemies with small shots, then trap one with the largest whirlwind and jump on it. The more you killed first, the better the prize.
+3. Pick up milk, coffee and tea whenever you see them.
+4. Follow the arrow that flies out with your shots. It points to the toy, and the toy is always near the exit.
 
 ---
 
 ## 3. Controls
 
-| Key | Action |
-|---|---|
-| **Left / Right Arrow** | Walk left / right |
-| **Up Arrow** | Jump (tap while moving for a mid-air somersault; tap while falling with Bubblegum `0x0E` to float) |
-| **Down Arrow + Release Fire** | Ground-pound shockwave (when charged to max `24..31`) or activate Pocket Special Item |
-| **Space / Left Ctrl / Enter** | Fire weapon (tap for small shot; hold to charge medium/large/max trapping shot) |
-| **P** | Pause / unpause (`DGROUP:0x8BA5`) |
-| **Esc** | Abandon current game and return to title screen (`0000:0931`) |
+The demo comes set to the arrow keys and Space. `SETUP.EXE` can change the keys or switch to a joystick.
 
-*(At runtime, `POCKETS.EXE` hooks `INT 09h` and translates scan codes through the 88-byte lookup table at `DGROUP:0xED6A`: `"_@1234567890____QWERTYUIOP__|_ASDFGHJKL_____\\ZXCVBNM______________________-_+___________"`.)*
+| Key | Action |
+| --- | --- |
+| Left / Right | Walk, or steer in the air |
+| Up | Jump. You pass up through any platform and land on it if there is room |
+| Down | Pick up, use or drop a special item |
+| Space, tap | Small shot |
+| Space, hold and release | Bigger shot. There are four sizes |
+| Hold Space, then Up / Down / a direction | Throw high / low / long. Stand still to aim |
+| `P` | Pause |
+| `Q` | Give up and go back to the start |
+| `Ctrl`+`C` | Quit to DOS |
+
+[Verified — manual + game code and settings file]. `Esc` does nothing during play.
+
+**Spinning.** Jump on top of your own largest whirlwind or cloud, or fall a long way, and the Kid spins. While spinning he can't be hurt and kills what he touches. In the European version you pull Down on the whirlwind to spin. You can't spin while carrying or wearing a special item. [Verified — manual + hint file] The US and PC versions spin without the pull. [Reported — hint file]
 
 ---
 
 ## 4. How the game works
 
-### 4.1 Weapon charging (`DGROUP:0x8B8F..0x8B93`)
+### Lives, continues and the Bubble
 
-Holding the Fire button increments the weapon charge counter (`DGROUP:0x8B91`) from `0` up to `31` (`0x1F`), governed by two rate parameters:
+- Touching an enemy costs a life, but you are then safe from further hits for a few seconds. [Verified — manual + game code]
+- Every section starts with five fresh lives, so lives saved are worth points but don't carry over. [Verified — manual + game code]
+- A **continue** restarts the section with the score you had when you entered it. [Verified — game code]
+- If you hang about, the **Bubble** drifts after you. If it catches you it takes all your power-ups. It can be killed, for 5,000 points. [Verified — manual + game code]
 
-- **Charge Delay (`DGROUP:0x8B90`)**: ticks between charge increments (`6` default, `4` medium, `2` fastest).
-- **Charge Step (`DGROUP:0x8B93`)**: amount added per step (`1` default, `2` medium, `3` fastest).
+### Killing or trapping
 
-At release (`0000:60B0..6165`), the charge value selects the projectile size (`DGROUP:0x8BF2`):
+Each enemy has hit points: one small shot takes one, bigger shots take more, and a wounded enemy is stunned. The largest shot can trap an enemy, but only for a short time. Burst it before it breaks out:
 
-| Charge (`0x8B91`) | Shot Code (`0x8BF2`) | Effect |
-|---|---|---|
-| `0..7` | `0x0017` | **Small Shot** — stuns or chips small enemies |
-| `8..15` | `0x0018` | **Medium Shot** — destroys minor pests in one hit |
-| `16..23` | `0x0019` | **Large Shot** — traps medium enemies |
-| `24..31` | `0x001A` | **Max / Giant Shot** — launches a full-size tornado/cloud/snowball/flame that engulfs multiple enemies, OR lets Bitmap Kid jump inside his own whirlwind to ride it invulnerably |
+- Walk into it: one sweet.
+- Hit it with a hard spin: five sweets. [Reported — manual]
 
-### 4.2 World weapons (`DGROUP:0x8B97`)
+Tough enemies may need softening up with small shots first.
 
-Bitmap Kid pulls a different primary weapon from his pockets in each world:
+### The kill count decides the prize
 
-| Code (`0x8B97`) | World | Weapon | Max-Charge Behaviour |
-|---:|---|---|---|
-| `0` | World 1 — Cave | **Whirlwind (Tornado)** | Traps enemies inside a spinning tornado; jump into it to ride it up shafts, or kick it across the floor |
-| `1` | World 2 — Jungle | **Sugar Cloud / Toy Hammer** | Traps enemies in a floating cloud that drops lightning |
-| `2` | World 3 — River / Lake | **Snowball / Rolling Stone** | Encases enemies in a giant rolling sphere |
-| `3` | World 4 — Mountain | **Flame / Fireball** | Traps enemies in a bouncing fireball |
+The game counts enemies you kill **without** trapping. When you burst a trapped enemy it pays out by that count, then starts again from zero. The next prize is shown at the bottom of the screen: sweets on the left, power-ups on the right.
 
-### 4.3 Score thresholds, Candy Charge, and Stars
+- Normally you get a **sweet**. The more kills, the better the sweet.
+- Each time you have earned another **5,000 points**, the next burst gives a **power-up** instead.
 
-- **Every 50 Points (`DGROUP:0x8B83` / `0x8B85`)**: Crossing each 50-point threshold (`+0x0032` at `0000:5D26`) spawns a **Silver Star**. Five Silver Stars produce a **Gold Star** (`DGROUP:0x8BFE`, `0..6`).
-- **Every 1,000 Points (`DGROUP:0x8B7F`)**: Crossing each 1,000-point boundary (`+0x03E8` at `0000:0A89`) upgrades your weapon charge rate (`0x8B90` down toward `2`, `0x8B93` up toward `3`) and refills Smart Bomb charges (`DGROUP:0x8C02 = 4`).
-- **Every 10,000 Points (`0x2710` at `0000:09F9`)**: Awards **+1 Extra Life** (`DGROUP:0x8C0A`).
-- **Candy / Sweet Charge (`DGROUP:0x8BF0`, `0..100`)**: Eating sweets dropped by trapped monsters increments `0x8BF0`. Reaching **100** (`0x64` at `0000:4000`) resets the counter to `0`, upgrades **Power-Up Tier (`DGROUP:0x8BB1`, `0..3`)**, and spawns a major bonus item.
+| Kills since the last burst | Sweet | Points | Power-up |
+| --- | --- | --- | --- |
+| 0 | Pod | 100 | Silver star |
+| 1 | Sugar cane | 200 | Small milk |
+| 2 | Ice lolly | 300 | Cocktail |
+| 3 | Sweet | 400 | Pop |
+| 4 | Chocolate bar | 500 | Coffee |
+| 5 | Cup cake | 600 | Tea |
+| 6 | Ice cream | 700 | Magic potion |
+| 7 | Liquorice allsort | 800 | Fruit drink |
+| 8 | Wine gum | 900 | Large milk |
+| 9 | Pile of coins | 4 × 1,000 | Gold star |
 
-### 4.4 Suits, vehicles, and pocket special items
+[Verified — game code + hint file]
 
-Stepping into special pickups equips a temporary vehicle/suit (`DGROUP:0x8B98`) or stores an active gadget in Bitmap Kid's pocket (`DGROUP:0x8C03`):
+After nine kills the sweet stays at coins until you burst something. The power-up list goes round again: ten kills is a silver star, eleven a small milk, and so on.
 
-- **Suits / Vehicles (`DGROUP:0x8B98`)**:
-  - `0x01` **Bicycle**: High-speed horizontal travel and ramming invulnerability across spikes.
-  - `0x15` **Space Hopper**: High vertical bounces across spike pits and vertical shafts.
-  - `0x1A` **Diving Helmet**: Allows underwater walking and breathing in flooded caverns and lakebeds (`0000:5EA0`).
-  - `0x21` **Super Cape**: Full eight-directional flight (`0000:5BE6`) — hold Up to soar to hidden upper ledges and secret chalices.
-- **Pocket Special Items (`DGROUP:0x8C03`)**:
-  - `0x0E` **Bubblegum**: Tap Up while falling to blow a bubble and float gently.
-  - `0x1B` **Teleport** (`DGROUP:0x8C09` charges): Warps Bitmap Kid to the next stage checkpoint and grants `102` ticks (`0x66`) of invulnerability.
-  - `0x1D` **Snowstorm**: Freezes all on-screen enemies (`0000:6064`).
-  - `0x27` **Laser Visor**: Replaces normal shots with high-speed horizontal laser beams (`0000:602F`).
-  - `0x40` **Smart Bomb** (`DGROUP:0x8C02` charges): Destroys every enemy on screen (`0000:5FCE`).
+Enemies that eat sweets lying around leave a power-up when they die, so they are worth a visit. [Reported — manual]
+
+### Silver and gold stars
+
+A **gold star** turns into a special item. Which one depends on how many silver stars you hold, and it uses them all up.
+
+| Silver stars held | Gold star gives |
+| --- | --- |
+| 0 | Face mask |
+| 1 | **Transporter helmet** (secret rooms and warps) |
+| 2 | Bitmap shades |
+| 3 | Bag of nails |
+| 4 | Gasoline |
+| 5 | Laser helmet |
+| 6 (the most you can hold) | Spiky helmet |
+
+[Verified — game code + manual, which lists the same seven items]
+
+### Secret rooms
+
+Every section has at least two secret rooms, and only a Transporter helmet takes you there. Each helmet you use in the section takes you to the next room. When you have seen them all, the next helmet takes you straight to the exit. Rooms are timed; you are sent back when time runs out. [Verified — manual + game code + hint file]
+
+The first section of each world also hides a way to **skip to the next world**: see [§9.2](#92-gameplay-exploits-and-bugs).
+
+### End of a section
+
+You are paid for enemies killed, lives left, spare silver stars, time, a helmet you are wearing, and for leaving **with the best toy**. A warp pays 200,000. [Verified — game code + hint file]
 
 ---
 
-## 5. Campaign & world guide
+## 5. Walkthrough
 
-### World 1 — The Caves (`DATA\PCMAP.PAP`, `DATA\NEW1.PIN`)
+Numbers in brackets match the numbered maps in [section 6](#6-maps).
 
-All 6 main stages and 6 secret bonus rooms in World 1 share one unified **128 × 128 tile cavern grid** (`4,096 × 2,048` pixels; each tile is `32 × 16` pixels):
+### World 1 — The Cave
 
-| Slot / Stage | Start Camera `(px)` | Player Spawn `(Tile)` | Whirlwind Exit `(Tile)` | Key Items & Coordinates `(Tile Col, Row)` |
-|---|---|---|---|---|
-| **Stage 1** (`Slot 1`) | `(-80, -832)` | `(7, 59)` | `(6, 64)` | Toy Box `(2, 62)`, Gold Star `(11, 62)`, Super Weapon `(90, 103)`, Teleport `(99, 69)`, Golden Chalice `(121, 72)`, Secret Trigger #1 at `(115, 64)` |
-| **Stage 2** (`Slot 2`) | `(-2048, -1088)` | `(68, 75)` | `(67, 80)` | Toy Box `(64, 78)`, Gold Star `(73, 78)`, Warp Pad #0 at `(59, 82)` -> `(109, 66)`, Secret Trigger #6 at `(64, 68)` |
-| **Stage 3** (`Slot 3`) | `(-80, -832)` | `(7, 59)` | `(6, 64)` | Toy Box `(2, 62)`, Gold Star `(11, 62)`, Super Weapon `(6, 41)`, Golden Chalice `(7, 13)`, Teleport `(121, 75)`, 8 Warp Pads |
-| **Stage 4** (`Slot 4`) | `(-320, -992)` | `(14, 69)` | `(13, 74)` | Toy Box `(10, 72)`, Gold Star `(19, 72)`, Super Weapon `(70, 96)`, Golden Chalice `(74, 107)`, Teleport `(120, 69)`, 5 Warp Pads |
-| **Stage 5** (`Slot 5`) | `(-2528, -1520)` | `(83, 102)` | `(82, 107)` | Toy Box `(79, 105)`, Gold Star `(88, 105)`, Super Weapons `(104, 96)` & `(84, 88)`, Golden Chalice `(121, 105)`, Teleport `(122, 69)`, 6 Warp Pads |
-| **Stage 6** (`Slot 6`) | `(-176, -1840)` | `(10, 122)` | `(9, 127)` | Toy Box `(5, 125)`, Gold Star `(14, 125)`, Warp Pad #0 at `(10, 120)` -> `(109, 117)`, Golden Chalice `(122, 120)` |
+Whirlwinds bounce off floors and walls. The world's trick is **dissolving blocks**: hit them with whirlwinds to clear them. Big whirlwinds bounce off and shrink one size each time. The bike kills whatever it touches; tap fire quickly to speed up into a wheelie, then hold fire to stay in it. Cavemen will steal the bike if you are slow. [Verified — manual + hint file]
 
-### World 2 (Jungle), World 3 (River), and World 4 (Mountain)
+How many enemies are placed in each section [Verified — game data]:
 
-The engine also includes complete warp-pad destination tables for **World 2** (`DGROUP:0xF6DB`, 6 stages), **World 3** (`DGROUP:0xF78B`, 6 stages), and **World 4** (`DGROUP:0xF835`, 6 stages). In the shipped 1-disk DOS shareware/budget build (`DATA\PCMAP.PAP` + `DATA\NEW1.PIN`), World 1's 128×128 tilemap is the primary installed map package; switching `DGROUP:0x8B97` (`0..3`) and `DGROUP:0x8B98` lets you use all four world weapons and all four world vehicles across every cavern stage.
+| Section | Green blobs | Snails | Cavemen | Frogs | Bats |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 25 | 6 | 9 | 10 | 5 |
+| 2 (all areas) | 91 | 30 | 62 | 41 | 60 |
+| 3 | 31 | 6 | 7 | 12 | 9 |
+| 4 | 17 | 8 | 29 | 9 | 3 |
+| 5 | 15 | 3 | 11 | 8 | 16 |
+| Bike race | – | 6 | 6 | – | – |
+
+Many of them appear in groups as you move forward, so a quiet cave can fill up behind you.
+
+#### Section 1 — [map](#61-section-1)
+
+A gentle run to the right, and the whole of the demo. There is no bike here.
+
+1. From the start (1), go right past blobs and snails to a **silver star** (2). Keep going past a frog and cavemen to the cocktail (3), then the dip with small milk and coffee (4).
+2. The TV (5) shows a map. Cross the blob pit to the sundae (6) and five bats.
+3. Climb the arch for the **gold star** on top (7). If the silver star at (2) is your only one, this gives you a Transporter helmet. If you make extra silver stars on the way you get a different item.
+4. Drop down the shaft beyond. The left wall is made of dissolving blocks (8). Break through and fall to a hidden chamber (9) with a gum machine and a fruit bowl worth 10,000 at each end. The gum floats you back up.
+5. Back in the shaft, take the Laser helmet (10). The tall shaft above it (11) holds two fruit bowls, a 20,000-point cake, a sundae and sweets.
+6. Laser your way through the corridor of frogs to the exit (12).
+
+*Secret room 1 (about 15 seconds):* tea, magic potion, fruit drink, large milk, silver star, coffee. *Secret room 2 (about 22 seconds):* gold star on the left, cake in the middle, silver star on the right.
+
+#### Section 2 — [map](#62-section-2)
+
+The largest section, with three exits: bottom (3), top middle (4) and top right (5).
+
+**Quick way out, with the bike:** break the blocks under the start (1) and drop to the slope of blobs. Go right, break the two blocks and spin down into the long corridor. Hurry right to the bike (2) before a caveman takes it, then ride left to the bottom exit (3). [Verified — hint file + game data]
+
+**Worth a detour:**
+
+- A 20,000-point cake (6) is sealed in a tunnel. From the hall with the gum machine (7), throw high to break the first blocks, then float up and clear the rest. [Verified — hint file + game data]
+- Large milk near the gum machine (8), and more at (19) and (20).
+- A Transporter helmet lying in the open (17).
+
+**Secret rooms:** there are three, shaped like a box, a diamond and a flight of stairs. What is inside depends on which part of the section you came from. From the first area, the diamond holds a **silver chalice** (an extra continue) and a balloon, and the box holds large milk, a silver star and a fruit drink. The stairs can hold one of each of nine power-ups. [Verified — game data]
+
+#### Section 3 — [map](#63-section-3)
+
+This is section 1 in the European versions.
+
+1. Go right along the bottom from the start (1), past the cocktail (2), and climb at the right.
+2. Head left through the middle caves, past the TV (3), to the dissolving wall (4).
+3. Behind it are a gum machine, silver star and small milk (5). Float up the tall chamber to the **gold star** (6).
+4. Go right along the top, past the sweets (7), up to the bike (8), and ride left to the exit (9).
+
+*Secret rooms:* the first has large milk, coins and a mask. The second has a gold star, tea, a bat and a sundae, and is where you warp from. The third has the **golden chalice**.
+
+#### Section 4 — [map](#64-section-4)
+
+1. Start top left (1). Work through two looping tunnels full of cavemen and pick up the coffee (2) and cocktail (4).
+2. Head right through the blob caves. The magic potion (6) and a small milk (8) are on the way.
+3. Drop down the side passage to the room with a gum machine, silver star, large milk and fruit drink (10).
+4. Go back left past the snails to the bike, bottom left (13), then ride right through frogs and cavemen to the exit (14).
+
+Four TVs (3, 7, 9, 12) help if you get lost. In the US Amiga version the bike is on the right and you ride left.
+
+*Secret rooms:* one has a Spiky helmet, large milk and a 1,000-point coin. The other has a sundae, a fruit bowl and Bitmap shades.
+
+#### Section 5 — [map](#65-section-5)
+
+There is no bike here.
+
+1. Take the cocktail beside the start (1), break the blocks (2) and go right to the gum machine (3).
+2. Float up past the gold star (4), then go left through the dissolving wall (6) to the second gum machine (7), which sits among cavemen.
+3. Float up the shaft and go right through more dissolving blocks (8) to a large milk and two silver stars (9).
+4. Go down the long shaft and through the last dissolving wall (11) to the exit (12).
+
+*Secret rooms:* one has large milk and a Laser helmet, the other seven sweets.
+
+#### Bike race
+
+Grab a bike at once, because everyone else wants one. Ride right as fast as you can and finish in the top three for the bonus. Snails slow you down. One player's account says you carry on to World 2 even if you lose. [Verified — manual + game data; carrying on after a loss is Reported — A Slice of Shelf]
+
+### World 2 — The Jungle
+
+- **Clouds** bounce, and the largest lets you spin. It also drops one raindrop, which kills an enemy or makes a **magic plant** grow into a ladder of platforms.
+- **Boxing gloves:** one hit kills anything and leaves a sweet, and you can't be hurt by touch.
+- **Magic potion:** the largest cloud bursts into four small ones after about five seconds.
+
+[Reported — manual]. Layout notes [Reported — ST maps]:
+
+| Section | Start | Exit | Look for |
+| --- | --- | --- | --- |
+| 1 | Low branches, left | Hollow, far right, upper branches | Bonus branch above the start: silver star, drinks, coins. TV in the middle |
+| 2 | Bottom middle | Upper left | Bonus branches, middle left |
+| 3 | Bottom left | Top right | Two wasp swarms; TV in the middle |
+| 4 | Bottom left | Top left | Mostly a climb; sundaes above the exit |
+| 5 | Top | Ground level | A long way down |
+| 6 | Upper left | Bottom right | Go right first, then down |
+| Event | Left of the gorilla | – | Flat branch. The faster you win, the bigger the bonus |
+
+### World 3 — The Lake
+
+- **Ice cubes** don't bounce and you can't spin off them, but they trap enemies as usual. They also **freeze water** into a floor, which breaks if you jump on it.
+- **Diving helmet:** the Kid can't swim. With the helmet on he can dive, so never drop it in the water.
+- **Magic potion:** cubes bounce once for each potion and grow.
+
+[Reported — manual]. Layout notes [Reported — ST maps]:
+
+| Section | Start | Exit | Look for |
+| --- | --- | --- | --- |
+| 1 | Top left | Under water, right-hand pool | Helmet on a ledge near the far right. The first pools hold a cake, a fruit bowl, a sundae, a silver chalice and the way to World 4 |
+| 2 | Left | Back on the left, by water | Run right on the surface for the helmet, then swim back |
+| 3 | – | Foot of the flooded left shaft | Islands above water. Gum machine and helmet on the floor; two TVs |
+| 4 | Top | Foot of the flooded shaft, bottom right | Helmet about halfway down |
+| 5 | Beside the helmet | Under frozen water | Flooded tunnel, then a dark cave |
+| 6 | Top left | Top right | All under water |
+| 7 | Right | Far left | All under water |
+| Event | – | Middle | Chests of gold. Each oxygen bottle adds 15 seconds |
+
+### World 4 — The Mountain
+
+- **Snowballs** don't bounce and you can't spin off them. Push a small one and it grows, and you can roll it over enemies.
+- **Space hopper:** bounce on enemies to kill them.
+- **Magic potion:** you throw twice as many snowballs.
+
+[Reported — manual]. Layout notes [Reported — ST maps]:
+
+| Section | Start | Exit | Space hopper |
+| --- | --- | --- | --- |
+| 1 | Left | Far right | On a platform most of the way along |
+| 2 | Right | Left | About two thirds of the way |
+| 3 | Low, middle | Upper right | Ledge at the far left |
+| 4 | Middle bridge | Bottom left | Bottom right |
+| 5 | Left | Top right | Tower at top left; zigzag climb |
+| 6 | Upper left | Bottom left | Bottom right |
+| 7 | Bottom left | Bottom right | – |
+| 8 | – | Top left | – (a small cave) |
+
+**Final event:** make yourself a Transporter helmet before the Bubble gets you. That means one silver star, then one gold star, from a small number of enemies. Then race past snowmen on hoppers to the last exit. A starting score that is a multiple of 5,000 helps the silver star come early. See also the fruit drink trick in [§9.2](#92-gameplay-exploits-and-bugs). [Reported — manual for the event, hint file for the tactics]
 
 ---
 
 ## 6. Maps
 
-**Provenance.** Every map and coordinate table below was decoded directly from the RNC1-unpacked `DATA\PCMAP.PAP` (16,384 bytes = `128 × 128` tile grid, transposed at `0000:103E` into `DGROUP:0x4200..0x81FF`), the tile collision table at `DGROUP:0xEF5B`, the 13 entity streams in `DATA\NEW1.PIN` (16,662 bytes), and the warp destination tables in `POCKETS.EXE` (`DGROUP:0xF5B9..0xF6C9` and `0000:5553..566C`).
+Every map has a numbered key, enemy positions and the secret rooms. The section 1 map is drawn straight from the DOS demo. For sections 2–5 the enemies, items, starts and exits come from the demo's data, but the cave shapes come from Kroah's Atari ST maps, because the demo doesn't include them. The demo's objects land on open floor in those caves almost without exception, so the two versions match closely.
 
-### 6.1 World 1 Complete 128×128 Cavern Map (SVG)
+### 6.1 Section 1
 
-![Magic Pockets — World 1 Complete 128x128 Map](maps/MagicPockets/01-world1-cave-overview.svg)
+![World 1, section 1: numbered map with start, stars, hidden chamber and exit](maps/MagicPockets/01-world1-cave-overview.svg)
 
-### 6.2 Stage Warp Chains & Secret Bonus Rooms 7–12 (SVG)
+### 6.2 Section 2
 
-![Magic Pockets — World 1 Warp Chains & Secret Bonus Rooms](maps/MagicPockets/02-world1-warp-chains.svg)
+![World 1, section 2: numbered map with three exits, the bike and three secret rooms](maps/MagicPockets/03-world1-section2.svg)
 
-### 6.3 ASCII Overview Grid (128×128 Tile Canvas, 2×2 Tile Cells)
+### 6.3 Section 3
 
-Each character below represents a **2×2 tile block** (`64 × 32` pixels):
-- `#` = Solid cave rock / platform (`DGROUP:0xEF5B` attr `1`)
-- `.` = Passable cavern interior
-- `1`..`6` = Player Spawn for Stages 1..6 (`S1` & `S3` share `(7, 59)`)
-- `E` = Whirlwind Stage Exit (`0x07`)
-- `C` = Golden Chalice / Helmet (`0x1C`)
-- `W` = Stage Warp Pad (`0x06`)
-- `B` = Secret Bonus Room Trigger (`Slots 7..12`)
+![World 1, section 3: numbered map with the gold star, bike and exit](maps/MagicPockets/04-world1-section3.svg)
 
-```text
-Row\Col 00      16      32      48      64      80      96     112     126
-000     ################################################################
-004     ################################################################
-008     ####........................########################............
-012     ###..C.....W.......W....W...W...###################C............
-016     ###.............................##C.............................
-020     ###.....W......W........W.......################################
-024     ###.............................################################
-028     ###.........W.......W...........################################
-032     ###.....W....W..........W.....W.################################
-036     ###.............................########################........
-040     ###...U..W......................########################...W....
-044     ###.............................################################
-048     ###.............................################################
-052     ###.............................################################
-056     ###..1..W.....W.................#######......W...W..............
-060     ###..E..........................#######.................B.......
-064     ###....1........................B...............................
-068     ###....E........................##..2....W.........W.........PC.
-072     ###...E.........................##..E....W......................
-076     ###....B...............W........###..W..B.......................
-080     ###.............................W..W............................
-084     ###...................W.........########..W..W..................
-088     ###.............................########..U.........W...........
-092     ###.............................B.......####........W...........
-096     ###.........W......................U....####........U...WW......
-100     ###..W..................................####..5..........C......
-104     ###............B.....................C..####..E.................
-108     ################################################################
-112     ##..............................C.....................W.........
-116     ##...W..........W....W..........................................
-120     ##...6...............W.....W...W.............................C..
-124     ##...E..........................................................
-```
+### 6.4 Section 4
 
-### 6.4 Complete Warp Pad & Secret Bonus Room Coordinate Tables
+![World 1, section 4: numbered map with four TVs, the bike and exit](maps/MagicPockets/05-world1-section4.svg)
 
-#### Stage Warp Pads (`DGROUP:0xF5B9..0xF662`)
+### 6.5 Section 5
 
-When Bitmap Kid steps onto a Warp Pad (`Entity 0x06`, handler at `0000:6703`), the engine looks up the stage's warp table at `DGROUP:0xF5A9 + stage*2`, sets the camera to `(neg_world_x, neg_world_y)`, and spawns the listed bonus pickup:
+![World 1, section 5: numbered map with gum machines, dissolving walls and exit](maps/MagicPockets/06-world1-section5.svg)
 
-| Stage | Warp Pad # | Pad Tile `(Col, Row)` | Destination Camera `(X, Y)` | Destination Tile `(Col, Row)` | Spawned Bonus Item ID |
-|---|---:|---|---|---|---|
-| **Stage 2** | `#0` | `(59, 82)` | `(-3504, -1056)` | `(109, 66)` | `0x16` (Speed / Charge Upgrade) |
-| **Stage 3** | `#0` | `(31, 55)` | `(-1408, -464)` | `(44, 29)` | `0x1A` (Teleport Item) |
-| **Stage 3** | `#1` | `(48, 33)` | `(-784, -464)` | `(24, 29)` | `0x16` (Speed / Charge Upgrade) |
-| **Stage 3** | `#2` | `(27, 33)` | `(-512, -560)` | `(16, 35)` | `0x1B` (Extra Pickup) |
-| **Stage 3** | `#3` | `(17, 40)` | `(-96, -592)` | `(3, 37)` | `0x1C` (Golden Chalice / Helmet) |
-| **Stage 3** | `#4` | `(17, 21)` | `(-848, -272)` | `(26, 17)` | `0x0E` (Bubblegum) |
-| **Stage 3** | `#5` | `(30, 21)` | `(-1408, -272)` | `(44, 17)` | `0x1D` (Snowstorm) |
-| **Stage 3** | `#6` | `(47, 21)` | `(-1696, -144)` | `(53, 9)` | `0x0E` (Bubblegum) |
-| **Stage 3** | `#7` | `(57, 13)` | `(-128, -848)` | `(4, 53)` | `0x00` (Return to Start Shaft) |
-| **Stage 4** | `#0` | `(46, 77)` | `(-2128, -1248)` | `(66, 78)` | `0x0E` (Bubblegum) |
-| **Stage 4** | `#1` | `(70, 82)` | `(-1424, -1376)` | `(44, 86)` | `0x0E` (Bubblegum) |
-| **Stage 4** | `#2` | `(47, 91)` | `(-704, -1472)` | `(22, 92)` | `0x16` (Speed / Charge Upgrade) |
-| **Stage 4** | `#3` | `(25, 96)` | `(-112, -1552)` | `(3, 97)` | `0x1A` (Teleport Item) |
-| **Stage 4** | `#4` | `(6, 102)` | `(-368, -1024)` | `(11, 64)` | `0x00` (Return to Start) |
-| **Stage 5** | `#0` | `(104, 91)` | `(-2752, -1328)` | `(86, 83)` | `0x0E` (Bubblegum) |
-| **Stage 5** | `#1` | `(89, 87)` | `(-2592, -1184)` | `(81, 74)` | `0x1C` (Golden Chalice / Helmet) |
-| **Stage 5** | `#2` | `(84, 79)` | `(-3040, -1008)` | `(95, 63)` | `0x1C` (Golden Chalice / Helmet) |
-| **Stage 5** | `#3` | `(99, 67)` | `(-3488, -1504)` | `(109, 94)` | `0x16` (Speed / Charge Upgrade) |
-| **Stage 5** | `#4` | `(110, 98)` | `(-3696, -1568)` | `(115, 98)` | `0x1A` (Teleport Item) |
-| **Stage 5** | `#5` | `(112, 98)` | `(-2576, -1552)` | `(80, 97)` | `0x00` (Return to Start) |
-| **Stage 6** | `#0` | `(10, 120)` | `(-3504, -1872)` | `(109, 117)` | `0x1A` (Teleport to Chalice End) |
+### 6.6 Secret rooms and the warp to World 2
 
-#### Secret Bonus Warp Rooms (`Slots 7..12`, `0000:5553..566C` & `DGROUP:0xF663..0xF6C9`)
+![Chart of the World 1 secret rooms and the warp to World 2](maps/MagicPockets/02-world1-warp-chains.svg)
 
-Every frame (`0000:5553`), `POCKETS.EXE` checks if the camera (`DGROUP:0x8BC7`, `0x8BC9`) has reached one of **7 exact secret coordinates** without previously triggering that room's one-shot flag (`DGROUP:0x8BA6..0x8BAB`). Reaching the coordinate warps Bitmap Kid into **Secret Bonus Room `7..12`** (`NEW1.PIN` slots `7..12`):
+### 6.7 Worlds 2–4
 
-| Secret Room | Trigger Camera `(X, Y)` | Trigger Tile `(Col, Row)` | One-Shot Flag | Bonus Room Contents & Return Warp Pads (`DGROUP:0xF663..0xF6C9`) |
-|---|---|---|---|---|
-| **Bonus Room 7** (`Slot 7`) | `(-3696, -1024)` or `(-3696, -1040)` | `(115, 64)` or `(115, 65)` | `DGROUP:0x8BA6` | **2 Golden Chalices** at `(102, 13)` & `(66, 16)`, **2 Teleports** at `(107, 14)` & `(113, 14)`, 3 Warp Pads -> `(99, 57)` (`0x1D`), `(109, 32)` (`0x1C`), `(6, 56)` |
-| **Bonus Room 8** (`Slot 8`) | `(-1840, -1504)` | `(57, 94)` | `DGROUP:0x8BA7` | **Super Weapon** at `(25, 37)`, **Teleport** at `(54, 90)`, 6 Warp Pads -> `(44, 94)` (`0x0E`), `(31, 84)` (`0x0E`), `(29, 50)` (`0x0E`), `(15, 76)` (`0x1C`), `(59, 71)` |
-| **Bonus Room 9** (`Slot 9`) | `(-992, -1680)` | `(31, 105)` | `DGROUP:0x8BA8` | **Golden Chalice** at `(64, 112)`, **Teleport** at `(43, 120)`, 5 Warp Pads -> `(39, 112)` (`0x0E`), `(51, 116)` (`0x16`), `(58, 116)` (`0x1B`), `(104, 106)` (`0x1A`), `(8, 118)` |
-| **Bonus Room 10** (`Slot 10`) | `(-464, -1248)` | `(14, 78)` | `DGROUP:0x8BA9` | **Golden Chalice** at `(66, 16)`, 5 Warp Pads -> `(4, 16)` (`0x0E`), `(25, 4)` (`0x1C`), `(59, 17)` (`0x1C`), `(63, 56)` (`0x00`), `(77, 92)` |
-| **Bonus Room 11** (`Slot 11`) | `(-1744, -1232)` | `(54, 77)` | `DGROUP:0x8BAA` | **3 Teleports** at `(46, 47)`, `(61, 35)`, `(27, 38)`, 3 Warp Pads -> `(57, 27)` (`0x1A`), `(63, 56)` (`0x00`), `(86, 75)` |
-| **Bonus Room 12** (`Slot 12`) | `(-2048, -1088)` | `(64, 68)` | `DGROUP:0x8BAB` | **Golden Chalice** at `(64, 112)`, **Super Weapon** at `(122, 91)`, 9 Warp Pads -> `(90, 77)`, `(108, 78)`, `(115, 86)`, `(81, 84)`, `(104, 106)`, `(59, 94)`, `(115, 64)`, `(6, 56)` |
+No DOS data was available for these. Kroah's site has full maps of the Atari ST version of every section: <http://bringerp.free.fr/RE/MagicPockets/utility.php5>.
 
 ---
 
-## 7. Reference tables
+## 7. Reference
 
-### 7.1 `DGROUP` Live State Table (`load_seg + 0x5DCD`)
+### 7.1 Power-ups
 
-| `DGROUP` Offset | Type | Field | Range / Values |
-|---|---|---|---|
-| `0x8B75` | `uint16` LE | Score | `0..65535` (HUD 6-digit display) |
-| `0x8B79` | `uint16` LE | High Score | `0..65535` (init `1500`) |
-| `0x8B7F` | `uint16` LE | Next 1,000-Pt Bonus Threshold | Advances by `+1000` (`0x03E8`) |
-| `0x8B83` / `0x8B85` | `uint16` LE | Next 50-Pt Star Thresholds | Advance by `+50` (`0x0032`) |
-| `0x8B89` | `uint16` LE | Current World | `1` Cave, `2` Jungle, `3` River, `4` Mountain |
-| `0x8B8B` | `uint16` LE | Current Stage | `1..9` |
-| `0x8B90` | `byte` | Charge Delay | `2` (fastest), `4`, `6` (slowest) |
-| `0x8B91` | `byte` | Weapon Charge | `0..31` (`0x00..0x1F`) |
-| `0x8B93` | `byte` | Charge Step | `1` (slowest), `2`, `3` (fastest) |
-| `0x8B97` | `byte` | Weapon Type | `0` Whirlwind, `1` Cloud, `2` Snowball, `3` Flame |
-| `0x8B98` | `byte` | Suit / Vehicle State | `0x00` Foot, `0x01` Bike, `0x15` Hopper, `0x1A` Helmet, `0x21` Cape |
-| `0x8BA1` | `byte` | Invulnerability Timer | `0..255` (`0x66` = 102 ticks on pickup) |
-| `0x8BA6..0x8BAB` | 6 × `byte` | Secret Bonus Room Flags | `0` = not yet visited, `1` = visited (Slots `7..12`) |
-| `0x8BAC..0x8BAE` | 3 × `byte` | Stage Timer | Sub-ticks (`0..29`), Seconds (`0..59`), Minutes (`0..9`) |
-| `0x8BB1` | `byte` | Power-Up Tier | `0..3` |
-| `0x8BB3` | `byte` | Damage Taken | `0` = unharmed |
-| `0x8BC7` / `0x8BC9` | 2 × `int16` LE | Camera X / Y (`neg_world_px`) | Negative world pixel coordinates |
-| `0x8BF0` | `uint16` LE | Candy Charge | `0..100` |
-| `0x8BFE` | `uint16` LE | Gold Stars Collected | `0..6` |
-| `0x8C02` | `byte` | Smart Bomb Charges | `0..99` |
-| `0x8C03` | `byte` | Pocket Special Item | `0x00` Empty, `0x0E` Gum, `0x1B` Teleport, `0x1D` Snow, `0x27` Laser, `0x40` Bomb |
-| `0x8C09` | `byte` | Teleport Charges | `0..99` |
-| `0x8C0A` | `byte` | Lives | `0..99` (init `3`) |
-| `0x8C0D` | `byte` | Golden Chalices | `0..99` |
+| Item | Effect |
+| --- | --- |
+| Silver star | Decides what the next gold star gives. You can hold six |
+| Gold star | Becomes a special item (see [§4](#4-how-the-game-works)) |
+| Small milk | One life back, up to five |
+| Large milk | All lives back |
+| Cocktail | Your next shot also throws four of the last sweet you picked up. Needs empty hands |
+| Pop | A shower of whichever sweet is due next |
+| Coffee | Shots repeat faster, for this section |
+| Tea | Shots charge faster, for this section. In the DOS demo one cup is already the maximum |
+| Magic potion | Improves the pocket power, by world (see [§5](#5-walkthrough)), for this section |
+| Fruit drink | Puts a big sweet at the start of the next section: one drink a sundae (5,000), two a fruit bowl (10,000), three a cake (20,000) |
+
+[Verified — manual + game code]. If you are already full of something, picking it up pays 100–900 points instead. [Verified — game code]
+
+### 7.2 Special items
+
+| Item | Effect |
+| --- | --- |
+| Face mask | Enemies can't hurt you, for about a minute. No gum while wearing it |
+| Transporter helmet | Takes you to a secret room |
+| Bitmap shades | Enemies on screen turn into coins |
+| Bag of nails | Drop it to scatter five nails. Three uses. Nails stay until something hits them |
+| Gasoline | Shots become one to four bouncing fireballs, for about a minute |
+| Laser helmet | Fires a beam that goes through several enemies, for about a minute |
+| Spiky helmet | Anything that touches you dies, for about a minute |
+| Gum machine | Blow a bubble and float. You can't shoot and can still be hurt |
+| TV | A small map of the area, with enemies and items. Fire to close it |
+| Road drill | Nearby enemies turn into power-ups while you stand still |
+| Sweet machine | Five sweets. Secret rooms only |
+| Cherry drink | A random bonus, 100–800 points |
+| Silver chalice | One extra continue |
+| Golden chalice | Start every section fully powered up, but the game gets harder |
+
+[Verified — manual + game code; the chalices are from game code + hint file]
+
+### 7.3 Food
+
+Sundae 5,000 · Fruit bowl 10,000 · Cake 20,000 · Large coin 1,000. The ten sweets are in the table in [§4](#4-how-the-game-works). [Verified — game code + hint file]
+
+### 7.4 Milestones
+
+| Score | Reward | Evidence |
+| --- | --- | --- |
+| Every 5,000 | The next burst gives a power-up | [Verified — manual + game code] |
+| Every 100,000 | Full power and all lives back | [Verified — game code + hint file] |
+| 1,000,000 | One extra continue | [Verified — game code] |
+
+Points alone never give you an extra life before 100,000.
+
+### 7.5 Who lives where
+
+| World | Enemies |
+| --- | --- |
+| Cave | Green blobs, snails, cavemen (the manual's "Rocky People"), frogs, bats |
+| Jungle | Wasps, chimps, snakes and others |
+| Lake | Crabs, birds, fish, jellyfish, oysters that spit pearls |
+| Mountain | Snowmen, eagles and others |
+
+World 1 is [Verified — game data]. The rest is [Reported — ST maps]; the manual says each world has five kinds, and those that couldn't be named with confidence are left out.
 
 ---
 
 ## 8. Tips & strategy
 
-1. **Ride your own max-charged Whirlwind (`0x8B91 >= 24`) to reach upper ledges and secret warps.** Release a full Whirlwind and immediately jump into it: Bitmap Kid is pulled inside the funnel, becomes invulnerable to contact damage, and can steer the tornado vertically up shafts (such as the climb to `(7, 13)` in Stage 3 or `(115, 64)` in Stage 1).
-2. **Always roll trapped enemies into groups.** Killing a single enemy with rapid small shots drops low-point coins; rolling a max-charged tornado through three or four enemies spawns high-value sweets and cakes that rapidly cross the 50-point Silver Star thresholds (`DGROUP:0x8B83`).
-3. **Hit every 1,000-point boundary (`DGROUP:0x8B7F`) for free Smart Bombs and faster charging.** Every 1,000 points, `0000:0A89` automatically improves your charge speed (`0x8B90` down to `2`, `0x8B93` up to `3`) and tops up Smart Bomb charges (`0x8C02 = 4`).
-4. **Never waste a Super Cape (`0x21`) on flat ground.** Fly straight to the ceiling of the current cavern shaft to collect every Gold Star, Teleport item, and Golden Chalice before the suit expires.
+- **Count your kills.** Decide which prize you want, kill that many with small shots, then trap the next one. The picture at the bottom of the screen shows what is due.
+- **Don't trap everything.** Trapping the first enemy you see pays 100 points. Nine kills first pays 4,000.
+- **Watch for the 5,000 marks.** When a power-up is due, eight kills gives all your lives back, nine a gold star.
+- **One silver star for a room, more for a weapon.** Leave silver stars on the ground if you need a Transporter. Collect five or six for a Laser or Spiky helmet.
+- **Tea plus coffee** is the best pair, and both run out at the end of the section, so pick them up early.
+- **Fall on purpose.** Falling never hurts, and a long fall starts a spin, which kills and protects you.
+- **Throw big whirlwinds at dissolving blocks.** They bounce off one size smaller instead of vanishing, so they can hit again.
+- **Reach the toy first.** Follow the arrows. If a thief gets to it before you, kill it or spin into it.
+- **Don't linger at the exit** unless you want the Bubble. If you do, 5,000 points is a whole power-up's worth.
+- **Look around the start of a section** if you had a fruit drink in the last one: a big sweet is waiting there.
+- **The continue screen gives real advice.** Its "REMEMBER" line is picked by how you played. If it says silver stars make mega power-ups, you have been wasting them. [Verified — game code]
 
 ---
 
@@ -290,33 +433,107 @@ Every frame (`0000:5553`), `POCKETS.EXE` checks if the camera (`DGROUP:0x8BC7`, 
 
 ### 9.1 Built-in cheat codes, debug modes and launch switches
 
-- **Amiga / Atari ST keyboard cheat (`SDD`) — NOT present in the DOS executable.** On the Amiga and Atari ST releases, typing **`SDD`** during play enables a built-in cheat mode where **F1–F5** select power-ups and **1–4** on the numeric keypad warp to Worlds 1–4. A full scan of the unpacked DOS `POCKETS.EXE` (`448,242` bytes) and its `INT 09h` scancode table (`DGROUP:0xED6A`) confirms that the `SDD` cheat handler was **not included in the DOS conversion**. [Verified — unpacked `POCKETS.EXE` disassembly]
-- **Demo / Record control byte (`DGROUP:0x8BAA`).** The engine uses `DGROUP:0x8BAA` (`0xFF` = live player input, `0x01` = attract-mode demo playback from `DGROUP:0x8C0F`, `0x00` = demo recording) at `0000:5BB5`, which is an internal state variable rather than a user-accessible launch switch. [Verified — unpacked `POCKETS.EXE` code]
+**In short:** the DOS demo has no cheat code. The full DOS version has level codes. DOS also has a hidden graphics mode.
+
+| Item | How | Applies to | Evidence |
+| --- | --- | --- | --- |
+| **Level codes** | Press `F2` and type the four digits from the table below | Full DOS and US Amiga versions. **Not** the DOS demo, nor the European Amiga and ST versions | [Verified — Cyberly's PC cheat page + hint file] |
+| **Hidden fast CGA mode** | Change the first letter of the second line of `POCKETS.INI` to `0` (zero). The game shows a message calling it an "undocumented CGA mode" for very slow machines, then runs with flickering sprites but faster | DOS | [Verified — game code; message seen in the DOS demo] |
+| **Other graphics modes** | Same line, first letter: `C` VGA, `M` VGA in greys, `E` EGA, `i` EGA with another palette, `T` Tandy, `4` ordinary CGA | DOS | [Verified — game code] |
+| **Typed or command-line cheats** | None. The game reads a command-line letter but nothing uses it, and no key sequence is checked | DOS demo | [Verified — game code] |
+
+**Level codes**
+
+| Section | Cave | Jungle | Lake | Mountain |
+| --- | --- | --- | --- | --- |
+| 1 | `1053` | `6245` † | `3505` | `8498` |
+| 2 | `3425` | `5284` | `0692` | `4370` |
+| 3 | `8282` | `4757` | `1786` | `3541` |
+| 4 | `4476` | `2818` | `9877` | `2823` |
+| 5 | `7766` | `1960` | `7962` | `1286` |
+| 6 | – | `6331` | `4125` | `6067` |
+| 7 | – | – | `2219` | `5139` |
+| 8 | – | – | – | `4400` |
+| Final event | `1467` † | `8712` † | `3123` † | `2456` † |
+
+† Only the hint file gives these, so they are [Reported]. Both sources agree on all the others. None could be tried here, because the demo has no code screen (only a leftover "ENTER CODE" text).
+
+Two warnings, both [Reported]:
+
+- A code starts you with **no points**. The last event can hardly be won that way; use `4400` and play into it.
+- Don't type a **wrong** code in an underwater Lake section: the diving helmet vanishes and you drown.
+
+**Amiga and Atari ST**
+
+| Item | Works on DOS? | Evidence |
+| --- | --- | --- |
+| Hold fire as you lose your last life, and the next game is said to start with your old score | **No.** The DOS program clears the score | [Reported — Aminet cheat list and hint file, for the Amiga]; the DOS result is [Verified — game code] |
+| Level codes on the European Amiga and ST | – | There are none. The codes above are for the US Amiga version |
+| Codes `0011`, `0012`… and the `T`, `S`, `F` and `HELP` keys | **No.** They belong to the modern WHDLoad installer for the Amiga, not to the game | [Verified — WHDLoad notes; absent from the DOS program] |
+
+No other codes for the Amiga, ST or Archimedes were found.
 
 ### 9.2 Gameplay exploits and bugs
 
-| Item | Details | Tag |
-|---|---|---|
-| **Whirlwind self-riding flight & invulnerability** | Releasing a max-charged Whirlwind (`0x8B91 >= 24`) and jumping into the tornado pulls Bitmap Kid inside it (`0000:60B0`), allowing you to fly up vertical shafts and cross spike floors without taking damage | [Verified — manual + game code `0000:60B0`] |
-| **7 Secret Camera-Coordinate Bonus Warps (`0000:5553..566C`)** | Walking or riding a whirlwind into any of the 7 hidden camera coordinates — `(-3696, -1024)` [Tile `115, 64`], `(-3696, -1040)` [Tile `115, 65`], `(-1840, -1504)` [Tile `57, 94`], `(-992, -1680)` [Tile `31, 105`], `(-464, -1248)` [Tile `14, 78`], `(-1744, -1232)` [Tile `54, 77`], or `(-2048, -1088)` [Tile `64, 68`] — immediately warps you to Secret Bonus Rooms `7..12` packed with Golden Chalices, Teleports, and Super Weapons | [Verified — `0000:5553..566C` + `NEW1.PIN` slots `7..12`] |
-| **1,000-Point automatic Smart Bomb refill (`0000:0A89`)** | Every time your Score (`DGROUP:0x8B75`) crosses the next 1,000-point threshold (`DGROUP:0x8B7F`), the engine resets `DGROUP:0x8C02 = 4` (giving 4 fresh Smart Bomb charges) and upgrades your weapon charge speed (`0x8B90` -> `2`, `0x8B93` -> `3`). If you hold the Smart Bomb item (`0x40`), you can spend all 4 bombs just before crossing each 1,000-point mark and get them refilled immediately | [Verified — game code `0000:0A89`] |
-| **100-Sweet guaranteed power-up drop (`0000:4000`)** | Eating sweets dropped by trapped enemies increments `DGROUP:0x8BF0`. Every 100 sweets (`0x64`), `0000:4000` resets the counter to `0` and spawns a top-tier bonus pickup | [Verified — game code `0000:4000`] |
-| **Multi-kill 50-point Silver Star chain (`0000:5D26`)** | Because Silver Stars spawn every time your score crosses the 50-point threshold (`DGROUP:0x8B83`, `+0x0032` at `0000:5D26`), trapping an enemy at the top of a slope and kicking the whirlwind through a dense pack spawns multiple Silver Stars back-to-back, quickly assembling the 6 Gold Stars needed for the stage bonus shower | [Verified — game code `0000:5D18..5D60`] |
-| **Diving Helmet dry-land speed boost (`0x1A`)** | Wearing the Diving Helmet (`DGROUP:0x8B98 = 0x1A`) alters horizontal step velocity (`0000:5EA0`) even on dry land and grants `102` ticks (`0x66`) of pickup invulnerability | [Verified — game code `0000:5EA0`] |
+"Demo" means it can be done in section 1 of the DOS demo.
+
+| Trick | Details | Where | Evidence |
+| --- | --- | --- | --- |
+| **Pick your prize** | Kill exactly the number in the [§4](#4-how-the-game-works) table, then burst a trapped enemy. When a power-up is due, eight kills refills your lives and nine gives a gold star | All, demo | [Verified — game code + hint file] |
+| **Hoard silver stars** | Six silver stars and a gold star give the Spiky helmet; five give the Laser helmet | All, demo | [Verified — game code + manual] |
+| **Bubble hunting** | Wait for the Bubble and shoot it: 5,000 points, which is enough to make the next prize a power-up. Fireballs or nails are safest | All, demo | [Verified — game code + hint file] |
+| **100,000-point refill** | Hold back an easy bonus until you are low on lives, then cross a 100,000 mark for full power and all lives | All | [Verified — game code + hint file] |
+| **Every 100th throw** | Drops a free sweet, and a better one each time. It counts throws, not hits, so tapping fire in a safe place earns it | All, demo | [Verified — game code] |
+| **World 1 warp, section 1** | One silver star, then the gold star on the arch, gives a Transporter. In secret room 1 take the silver star. Back in the section, earn a gold star from a trapped enemy for a second Transporter. In room 2 take the **silver star on the right first**, then the gold star on the left. Use that helmet in the room to reach World 2, with a 200,000 bonus | Full DOS and US. In the demo the rooms work, but the warp ends the demo | [Verified — game code and data + hint file] |
+| **World 1 warp, section 3** | The same, but bring one silver star into room 2, or trap the bat there to get one | Full DOS and US; section 1 on European versions | [Verified — game data + hint file] |
+| **Golden chalice** | In section 3 use a third Transporter in the section itself, **not** inside room 2. Every section then starts fully powered up, but gets harder | As above | [Verified — game code and data + hint file] |
+| **Extra continue, Cave** | The silver chalice in section 2's diamond room, reached from the first area | Full DOS | [Verified — game code and data] |
+| **World 2 warp** | In section 1, get a second Transporter but don't use it yet. Kill enemies until a gold star is due, then use it without killing any more. In the room take the silver star, trap the snake for the gold star, and transport | Full versions | [Verified — hint file + ST maps] |
+| **World 3 warp and extra continue** | In section 1, take the diving helmet back to the **first pools**. Under the start is an air pocket with a silver chalice and a Transporter helmet | Full versions | [Verified — hint file + ST maps] |
+| **Two continues and a loop** | In World 4 section 8, one Transporter leads to a room with two silver chalices and another helmet. That one sends you back to World 1 on a harder setting, so the game can be played round again | Full versions | [Verified — game code + hint file + ST maps] |
+| **Skip to the exit** | Once you have visited every secret room in a section, the next Transporter takes you to the exit | All | [Verified — manual + hint file] |
+| **Four balloons** | Keep a balloon from a secret room. Throw it, then use a cocktail before picking up any sweet, and you get four balloons | Full versions | [Verified — game code + hint file]. That they turn into 5,000 points each is [Reported] |
+| **Overfull power-ups** | Keep collecting power-ups you are full of; each pays 100–900 points | All, demo | [Verified — game code] |
+| **Helpless gorilla** | Lead it to the far edge of the screen, the left if you can. It is said to be unable to hit you there. Another player just traded blows, hitting while briefly safe after each hit, and won in about nine | World 2 event | [Reported — hint file; A Slice of Shelf] |
+| **Fruit drink before the finale** | Drink one in World 4 section 8. The final event then starts with a 5,000-point sundae, so the silver star comes early | World 4 | [Reported — hint file]; the sundae rule itself is [Verified — game code] |
+| **Sundae again** | If the finale goes wrong, pick up the fruit drink there, lose your last life and continue: the sundae is said to be back | World 4 | [Reported — hint file]. Not checked on DOS |
+| **Masked cloud jump** | With a face mask on you can jump off a cloud without spinning, which reaches a bonus branch in World 2 section 2 | US and PC | [Reported — hint file] |
+| **Bug: stuck in the stairs** | In World 1 section 2 a spin through broken blocks can put you in the stairs room without a Transporter. You can't get out and must quit. **Avoid it** | US and PC | [Reported — hint file] |
 
 ### 9.3 Save and file tricks
 
-- **`POCKETS.CFG` backup:** Copy `POCKETS.CFG` after running `SETUP.EXE` if you switch between AdLib and PC Speaker or between Keyboard and Joystick setups. [Verified — `POCKETS.EXE` `DGROUP:0x8CA1`]
+- **There are no save games**, on any version covered here. In the full DOS version, write down level codes instead. [Verified — game code + hint file]
+- **`POCKETS.INI` is plain text.** The first letter of line 1 picks the sound: `A` AdLib, `R` Roland, `S` Sound Blaster, `B` beeper, `T` Tandy. Line 2 is graphics (above). A third line starting with a capital `J` selects the joystick. Keep a copy of the working file before changing it, or run `SETUP.EXE` to make a new one. [Verified — game code]
+- **Emulator save states** are a way to practise one spot. DOSBox-X has them; plain DOSBox does not.
 
-For live memory editing (infinite lives, permanent invulnerability, instant max weapon charge, suit/vehicle selection, pocket item selection, and world/stage warping), use the [Magic Pockets trainer](../MagicPocketsTrainer/README.md).
+For live memory editing, see the [Magic Pockets trainer](../MagicPocketsTrainer/README.md).
 
 ---
 
 ## 10. Sources
 
-- Unpacked `POCKETS.EXE` (decompressed from 49,150-byte RNC ProPack Method 1 image to 448,242 bytes, CRC-16 `0xD287`) and decompressed `DATA\PCMAP.PAP` (16,384 bytes), `DATA\NEW1.PIN` (16,662 bytes), and `DATA\*.PAK` files from the shipped DOS version.
-- This repository: [`MagicPocketsTrainer/docs/ReverseEngineering.md`](../MagicPocketsTrainer/docs/ReverseEngineering.md), [`MagicPocketsTrainer/docs/StrategyGuide.md`](../MagicPocketsTrainer/docs/StrategyGuide.md), and [`MagicPocketsTrainer/README.md`](../MagicPocketsTrainer/README.md).
-- Wikipedia, *Magic Pockets*: <https://en.wikipedia.org/wiki/Magic_Pockets> (release history, platforms, *Doin' the Do* theme music).
-- Hall of Light / Lemon Amiga entries for *Magic Pockets* (confirming the Amiga `SDD` cheat code that was omitted from the DOS build).
+**Game files read:** the DOS playable demo (`POCKETS.EXE`, 49,150 bytes, unpacked; `POCKETS.INI`; `FILE_ID.DIZ`; `FILE.TXT`; the level and object files in `DATA`).
 
-**Confidence legend:** [Verified] = confirmed in the unpacked `POCKETS.EXE` binary and `DATA\` files; [Reported] = secondary source.
+**Web pages opened:**
+
+- WHDLoad, *Magic Pockets*, and its installer archive, which holds the typed manual, the hint file by dELTA tX and JOTD, and the version notes: <https://www.whdload.de/games/MagicPockets.html>
+- Kroah's Game Reverse Engineering Page, *Magic Pockets* level viewer and Atari ST maps: <http://bringerp.free.fr/RE/MagicPockets/utility.php5>
+- Cyberly, *Magic Pockets Cheats & Codes for PC*: <https://www.cyberly.org/game-cheats/pc/magic-pockets.html>
+- Aminet, `acheats` (1994 Amiga cheat list): <https://aminet.net/package/game/hint/acheats>
+- DOSGames.com, *Magic Pockets* (demo listing): <https://www.dosgames.com/game/magic-pockets/>
+- Wikipedia, *Magic Pockets*: <https://en.wikipedia.org/wiki/Magic_Pockets>
+- A Slice of Shelf, *Magic Pockets* (a 2025 account of finishing the Amiga version): <https://asliceofshelf.blogspot.com/2025/07/magic-pockets.html>
+- Atarimania, *Magic Pockets* (Atari ST entry): <https://www.atarimania.com/game-atari-st-magic-pockets_9890.html>
+
+**Not established:** how the full DOS version's levels differ from the demo's data; the layouts of Worlds 2–4 on DOS; whether the level codes work in a full DOS copy as listed; the hit points of each enemy.
+
+**Corrections to the earlier version of this guide:**
+
+- It called the DOS copy a "1-disk shareware/budget build". It is the playable demo.
+- It said 50 points give a star and 10,000 an extra life. Kills decide the prizes, 5,000 points brings a power-up, and lives come back at 100,000.
+- Several items were misnamed. There is no Smart Bomb, Super Cape, Teleport Token, Toy Box or Warp Pad. The items it gave those names are the ones in section 7.
+- World 3 is The Lake, not "The River", and its power is ice cubes. The World 2 toy is the boxing gloves; the diving helmet belongs to World 3.
+- No helmet makes you faster, and `Esc` is not a key in this game.
+- The "secret rooms" it listed by map position were mostly the areas of section 2, and the "golden chalices" at stage ends were the exit doors.
+- The Amiga "SDD" cheat was removed. No source for it could be found, and it is not in the DOS program.
+- The old map and the text grid were wrong or unreadable. Six new maps replace them.

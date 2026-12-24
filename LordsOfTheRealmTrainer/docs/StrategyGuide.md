@@ -1,5 +1,8 @@
 # Lords of the Realm — Strategy Guide
 
+> **There is a newer guide.** [docs/LordsOfTheRealm.md](../../docs/LordsOfTheRealm.md) is this repository's current player's guide for the game.
+> Where the two disagree, trust that one. This older guide is kept for reference.
+
 A practical guide to conquering England & Wales. Grounded in the game's own mechanics as recovered in `ReverseEngineering.md`; the terminology below matches the in-game labels exactly.
 
 **The victory condition:** control the whole map, or become the last lord standing. Everything else — grain, sheep, stone, swords — is a means to fielding armies that take castles and counties faster than your rivals take yours.

@@ -3,6 +3,8 @@
 A Windows/WPF live-memory trainer and save editor for **Space: 1889** (Paragon Software, 1990), running under
 DOSBox or DOSBox-X.
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/Space1889.md](../docs/Space1889.md).
+
 You never search for values. The trainer finds the game's 20,198-byte state block by signature, typically in under
 50 ms, and reads and writes the party, the ether flyer and the world directly. There is no Cheat-Engine-style scan
 step and no address to type in. A saved game is a byte-for-byte copy of the same block, so the Save Editor edits

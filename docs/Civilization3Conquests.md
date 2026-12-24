@@ -546,13 +546,6 @@ and the 8 January "Elvis" easter egg is documented for *Play the World* regicide
 
 ### 9.3 Save and file tricks
 
-- **Treasury memory obfuscation:** If searching for treasury with an external memory scanner (like Cheat Engine)
-  rather than a dedicated trainer, direct value searches will fail. Civ3 stores treasury split across two 32-bit
-  integers (`Gold_Decrement` and `Gold_Encoded`) whose sum equals displayed gold; the decrement is initialized
-  with a session-specific negative salt. To locate it with a generic scanner, start with an *unknown initial value*
-  scan and narrow by *increased* / *decreased* across turns after buying or selling. Memory writes must update
-  only `Gold_Encoded` (`target_gold - Gold_Decrement`) to avoid corruption. **[Verified]** — confirmed by executable
-  disassembly and memory layout in this repository's trainer.
 - **Saves** go to `Conquests\Saves`; the game also autosaves. Reloading to change an outcome works
   (competitions ban it). **[Verified]** — standard behaviour; `conquests.ini` records the latest save.
 - **Replay a map:** note the world **seed** or use **Play Last World** to retry the same start with the

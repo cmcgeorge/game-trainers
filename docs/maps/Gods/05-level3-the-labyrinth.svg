@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1702 802" width="1702" height="802">
 <rect width="1702" height="802" fill="#11131a"/>
-<text x="851.0" y="27" fill="#f5e0dc" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="bold" text-anchor="middle">Gods — Level 3: The Labyrinth (Complete 136×64 Tile Map: Worlds 1–3, Elemental Gems &amp; Minotaur Guardian)</text>
-<text x="851.0" y="47" fill="#a6adc8" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" text-anchor="middle">32×16 px tile grid (4,352×1,024 px). Subterranean caverns with destructible stone walls, Beehive/Bat/Bowl warps, 3 Elemental Gems, 2 Vessels &amp; Minotaur Boss.</text>
+<text x="851.0" y="27" fill="#f5e0dc" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="bold" text-anchor="middle">Gods — Level 3: The Labyrinth</text>
+<text x="851.0" y="47" fill="#a6adc8" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" text-anchor="middle">Drawn from the level data of the gods-deluxe remake, which follows the Amiga and Mega Drive originals, not from the DOS files. Area names are descriptive, not from the game. Labels give (column, row).</text>
 <rect x="46" y="74" width="1632" height="640" fill="#131622" stroke="#313244" stroke-width="1"/>
 <rect x="46" y="74" width="36" height="10" fill="#202437"/>
 <rect x="82" y="74" width="60" height="10" fill="#161926"/>
@@ -2734,7 +2734,7 @@
 <rect x="1435.4" y="486.8" width="97.2" height="12.5" rx="2.5" fill="#11131a" fill-opacity="0.9" stroke="#cba6f7" stroke-width="0.75"/>
 <text x="1484.0" y="495.9" fill="#cba6f7" font-family="Consolas, monospace" font-size="8" font-weight="bold" text-anchor="middle">Boss Door-&gt;(102,4)</text>
 <rect x="1274.0" y="126.8" width="111.9" height="12.5" rx="2.5" fill="#11131a" fill-opacity="0.9" stroke="#f38ba8" stroke-width="0.75"/>
-<text x="1330.0" y="135.9" fill="#f38ba8" font-family="Consolas, monospace" font-size="8" font-weight="bold" text-anchor="middle">MINOTAUR BOSS (102,4)</text>
+<text x="1330.0" y="135.9" fill="#f38ba8" font-family="Consolas, monospace" font-size="8" font-weight="bold" text-anchor="middle">Minotaur: arrive here</text>
 <rect x="1389.0" y="120.8" width="102.1" height="12.5" rx="2.5" fill="#11131a" fill-opacity="0.9" stroke="#f9e2af" stroke-width="0.75"/>
 <text x="1440.0" y="129.9" fill="#f9e2af" font-family="Consolas, monospace" font-size="8" font-weight="bold" text-anchor="middle">World Key 3 (112,6)</text>
 <rect x="1514.2" y="168.8" width="131.5" height="12.5" rx="2.5" fill="#11131a" fill-opacity="0.9" stroke="#a6e3a1" stroke-width="0.75"/>

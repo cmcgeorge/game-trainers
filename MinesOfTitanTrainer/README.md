@@ -5,6 +5,8 @@ A Windows-only C#/WPF **live-memory trainer** for the 1989 Westwood/Infocom sci-
 the running emulator, signature-scans the emulated guest RAM to find the party at runtime
 (addresses are discovered live, never hard-coded), and reads/writes character state while you play.
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/MinesOfTitan.md](../docs/MinesOfTitan.md).
+
 ## Features
 
 - **Attach** to a DOSBox/DOSBox-X process and **scan** for the loaded party.

@@ -128,6 +128,8 @@ guard, `ScanRecipe` ranges) are regression-tested by the headless `FormatCheck` 
 dotnet run --project test/FormatCheck
 ```
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/Moria.md](../docs/Moria.md).
+
 It exits 0 (pass) or 1 (fail). The live attach/scan/teleport path needs the game running to
 exercise — it can't be smoke-tested headlessly.
 

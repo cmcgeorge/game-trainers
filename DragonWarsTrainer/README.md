@@ -6,6 +6,8 @@ lets you edit every character live — the four attributes, all 27 skills, Healt
 level, experience, gold, combat values (AV/DV/AC), name and gender — with per-vital **freeze**
 toggles and one-click **max** actions, both per-character and party-wide.
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/DragonWars.md](../docs/DragonWars.md).
+
 > Single-player cheat tool for your own game. Nothing here touches other machines or online services.
 
 The record layout it edits was recovered by reverse-engineering two DOSBox-X memory dumps of a

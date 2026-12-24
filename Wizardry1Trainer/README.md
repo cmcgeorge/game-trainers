@@ -2,6 +2,8 @@
 
 A WPF (.NET 8, `net8.0-windows`) live-memory trainer for the 1981 dungeon crawler *Wizardry: Proving Grounds of the Mad Overlord* (Sir-Tech, by Andrew C. Greenberg and Robert Woodhead), running under DOSBox / DOSBox-X via WIZDOS.COM (a UCSD p-system emulator). Windows-only (WPF + Win32 memory APIs); the app manifest requests administrator rights so it can `Read/WriteProcessMemory` on the emulator.
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/Wizardry1.md](../docs/Wizardry1.md).
+
 ## Quick Start
 
 1. Launch Wizardry 1 in DOSBox (run `WIZ1.BAT`, which invokes `wizdos wiz1.dsk`).

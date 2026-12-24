@@ -1,5 +1,8 @@
 # Dark Designs I: Grelminar's Staff — Strategy Guide
 
+> **There is a newer guide.** [docs/DarkDesigns1.md](../../docs/DarkDesigns1.md) is this repository's current player's guide for the game.
+> Where the two disagree, trust that one. This older guide is kept for reference.
+
 ## Overview
 
 **Dark Designs I: Grelminar's Staff** is a 1990 DOS role-playing game by **John Carmack**, published by Softdisk / Big Blue Disk. You lead a party of up to four adventurers through a ruined castle to retrieve the eponymous Staff of Grelminar, which holds the power to close rifts in the continuum. The game uses a first-person 3D view with a party status panel, auto-map, and message window.

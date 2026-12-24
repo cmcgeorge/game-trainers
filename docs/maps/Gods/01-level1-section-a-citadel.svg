@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 977" width="980" height="977">
 <rect width="980" height="977" fill="#11131a"/>
-<text x="490" y="28" fill="#f5e0dc" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="bold" text-anchor="middle">Gods — Level 1 Section A: The Citadel, Ramparts, Guard House, Armoury, Treasure Room &amp; Crypt (Cols 0..42, Rows 6..63)</text>
-<text x="490" y="48" fill="#a6adc8" font-family="Segoe UI, Arial, sans-serif" font-size="12" text-anchor="middle">Decoded from CLEV1A.MAP &amp; CALFILS.0A1 (0-Based Trigger Rules, Portals (13,51)/(25,22)/(15,17), 2x3 Secret Walls &amp; Relic Altar)</text>
+<text x="490" y="28" fill="#f5e0dc" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="bold" text-anchor="middle">Gods — DOS demo level (&quot;The 4 A.M. Mix&quot;), main building</text>
+<text x="490" y="48" fill="#a6adc8" font-family="Segoe UI, Arial, sans-serif" font-size="12" text-anchor="middle">Decoded from the DOS demo's own level files. This is not a level of the full game. Labels give (column, row).</text>
 <text x="70.0" y="67" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="middle">0</text>
 <line x1="60" y1="75" x2="60" y2="887" stroke="#1e1e2e" stroke-width="0.5"/>
 <text x="110.0" y="67" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="middle">2</text>
@@ -2170,42 +2170,41 @@
 <text x="370.0" y="227.0" fill="#cba6f7" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">T-&gt;(111,58)</text>
 <circle cx="570.0" cy="306.0" r="6.5" fill="#cba6f7" stroke="#ffffff" stroke-width="1.2"><title>Rule #23: Teleport Portal at Tile (25, 22) -&gt; Teleports to Tile (89, 58)</title></circle>
 <text x="570.0" y="297.0" fill="#cba6f7" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">T-&gt;(89,58)</text>
-<circle cx="170.0" cy="264.0" r="7" fill="#a6e3a1" stroke="#11111b" stroke-width="1.5"><title>Hercules Start Spawn at Tile (5, 19) [px: 160, 304]</title></circle>
+<circle cx="170.0" cy="264.0" r="7" fill="#a6e3a1" stroke="#11111b" stroke-width="1.5"><title>Player start at Tile (5, 19) [px: 160, 304]</title></circle>
 <text x="170.0" y="267.0" fill="#11111b" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="bold" text-anchor="middle">S</text>
 <text x="170.0" y="254.0" fill="#a6e3a1" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">START (5,19)</text>
-<text x="122.0" y="246.0" fill="#74c7ec" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Stone-&gt;(3,38)</text>
-<text x="148.0" y="288.0" fill="#f9e2af" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Teleport Key #127</text>
-<text x="330.0" y="240.0" fill="#f38ba8" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Relic Altar (3 Relics-&gt;#129)</text>
-<text x="330.0" y="185.0" fill="#f9e2af" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Teleport Key #129 (R40)</text>
-<text x="646.0" y="284.0" fill="#cba6f7" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">L7+#127-&gt;T(89,58)</text>
-<text x="268.0" y="358.0" fill="#89dceb" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">2x3 Wall (L19+#18)</text>
-<text x="324.0" y="384.0" fill="#94e2d5" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Shop Potion #83</text>
-<text x="228.0" y="440.0" fill="#89dceb" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">2x3 Wall (L20+#19)</text>
-<text x="284.0" y="458.0" fill="#f38ba8" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Gold Cross #91 (Relic 1) + Key #18</text>
-<text x="126.0" y="606.0" fill="#f9e2af" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Armoury Key #128</text>
-<text x="630.0" y="507.0" fill="#f9e2af" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Treasure Key #19 (R9&lt;=90s)</text>
-<text x="510.0" y="591.0" fill="#f9e2af" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Door Key #17</text>
-<text x="156.0" y="704.0" fill="#f9e2af" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Chest Key #20 (R5&lt;=50s)</text>
-<text x="312.0" y="725.0" fill="#cba6f7" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Portal-&gt;(120,58) (L5+#128)</text>
-<text x="750.0" y="759.0" fill="#f38ba8" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Crypt Trapdoor (L24+#17)</text>
+<text x="148.0" y="288.0" fill="#f9e2af" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Teleport key (2,20)</text>
+<text x="330.0" y="240.0" fill="#f38ba8" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Bring all three relics here</text>
+<text x="330.0" y="185.0" fill="#f9e2af" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">2nd teleport key appears</text>
+<text x="646.0" y="284.0" fill="#cba6f7" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Lever 7 + teleport key</text>
+<text x="268.0" y="358.0" fill="#89dceb" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Lever 19 + door key</text>
+<text x="324.0" y="384.0" fill="#94e2d5" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Shop potion</text>
+<text x="228.0" y="440.0" fill="#89dceb" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Lever 20 + treasure key</text>
+<text x="284.0" y="458.0" fill="#f38ba8" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Gold cross + door key</text>
+<text x="126.0" y="606.0" fill="#f9e2af" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Armoury key</text>
+<text x="510.0" y="591.0" fill="#f9e2af" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Ceramic pot</text>
+<text x="312.0" y="725.0" fill="#cba6f7" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Lever 5 + armoury key</text>
+<text x="750.0" y="759.0" fill="#f38ba8" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Trapdoor</text>
 <rect x="60" y="913" width="10" height="10" fill="#45475a" stroke="#11111b" stroke-width="0.6"/>
-<text x="74" y="922" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Solid Wall (Plane B=1)</text>
+<text x="74" y="922" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Wall / platform</text>
 <rect x="213.6" y="913" width="10" height="10" fill="#fab387" stroke="#11111b" stroke-width="0.6"/>
-<text x="227.6" y="922" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Climbable Ladder (Plane B=2)</text>
+<text x="227.6" y="922" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Ladder</text>
 <rect x="402.0" y="913" width="10" height="10" fill="#313244" stroke="#11111b" stroke-width="0.6"/>
-<text x="416.0" y="922" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Trigger Zone (Plane B&gt;=3)</text>
+<text x="416.0" y="922" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Trigger area</text>
 <rect x="573.0" y="913" width="10" height="10" fill="#a6e3a1" stroke="#11111b" stroke-width="0.6"/>
-<text x="587.0" y="922" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Start (5,19) / World Key #131 (109,57)</text>
+<text x="587.0" y="922" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Start</text>
 <rect x="60" y="931" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="0.6"/>
-<text x="74" y="940" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Wall Lever (L0..L27)</text>
+<text x="74" y="940" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Lever (L + number)</text>
 <rect x="202.0" y="931" width="10" height="10" fill="#cba6f7" stroke="#11111b" stroke-width="0.6"/>
-<text x="216.0" y="940" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Teleport Portal T-&gt;(Col,Row)</text>
+<text x="216.0" y="940" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Door to another room</text>
 <rect x="390.4" y="931" width="10" height="10" fill="#74c7ec" stroke="#11111b" stroke-width="0.6"/>
-<text x="404.4" y="940" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Teleport Stone (#54) Warp</text>
+<text x="404.4" y="940" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Teleport stone</text>
 <rect x="561.4" y="931" width="10" height="10" fill="#f38ba8" stroke="#11111b" stroke-width="0.6"/>
-<text x="575.4" y="940" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Trapdoor / Quest Relic (#74/#86/#91)</text>
+<text x="575.4" y="940" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Trapdoor / relic</text>
 <rect x="796.1999999999999" y="931" width="10" height="10" fill="#89dceb" stroke="#11111b" stroke-width="0.6"/>
-<text x="810.1999999999999" y="940" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Secret 2x3 Wall Passage</text>
+<text x="810.1999999999999" y="940" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Door in a wall</text>
 <rect x="60" y="949" width="10" height="10" fill="#f9e2af" stroke="#11111b" stroke-width="0.6"/>
-<text x="74" y="958" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Key / Bonus / Locked Chest</text>
+<text x="74" y="958" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Key / bonus / chest</text>
+<text x="134.0" y="728.0" fill="#74c7ec" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Teleport stone to (3,38)</text>
+<text x="172.0" y="743.0" fill="#f9e2af" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Power potion</text>
 </svg>

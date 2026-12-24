@@ -7,6 +7,8 @@ HP/SP/SLP, level, experience, gold, food, race, class, spells, and ailments — 
 per-vital **freeze** toggles and one-click **max** actions, both per-character and
 party-wide.
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/Amberstar.md](../docs/Amberstar.md).
+
 > Single-player cheat tool for your own game. Nothing here touches other machines or online services.
 
 The record layout it edits is derived from the open-source

@@ -1,50 +1,51 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 760" width="1100" height="760">
-<rect width="1100" height="760" fill="#12131a"/>
-<text x="550" y="28" fill="#f0e6d2" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="bold" text-anchor="middle">Magic Pockets — World 1 Stage Warp Chains &amp; Secret Bonus Rooms (7–12)</text>
-<text x="550" y="48" fill="#9aa5b1" font-family="Segoe UI, Arial, sans-serif" font-size="12" text-anchor="middle">Decoded from POCKETS.EXE Warp Destination Tables (DGROUP:0xF5B9..0xF6C9) and NEW1.PIN Entity Streams</text>
-<rect x="40" y="70" width="490" height="200" rx="6" fill="#1b1e28" stroke="#98c379" stroke-width="2"/>
-<text x="54" y="94" fill="#98c379" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold">Stage 1: Cave Entrance & East Shafts</text>
-<text x="54" y="118" fill="#d8dee9" font-family="Consolas, monospace" font-size="11">Spawn: Tile (7, 59) [px: 224, 947] | Toy Box: (2, 62) | Gold Star: (11, 62)</text>
-<text x="54" y="142" fill="#d8dee9" font-family="Consolas, monospace" font-size="11">Whirlwind Exit: Tile (6, 64) [px: 192, 1032] | Stage Goal: (7, 57)</text>
-<text x="54" y="166" fill="#d8dee9" font-family="Consolas, monospace" font-size="11">Super Weapon Power-Up: Tile (90, 103) [px: 2896, 1648]</text>
-<text x="54" y="190" fill="#d8dee9" font-family="Consolas, monospace" font-size="11">Teleport Item: Tile (99, 69) [px: 3176, 1104]</text>
-<text x="54" y="214" fill="#d8dee9" font-family="Consolas, monospace" font-size="11">Golden Chalice / Helmet: Tile (121, 72) [px: 3872, 1152]</text>
-<text x="54" y="238" fill="#d8dee9" font-family="Consolas, monospace" font-size="11">Secret Trigger #1: Reach Camera (-3696, -1024) [Tile 115, 64] -> Warps to Bonus Room 7!</text>
-<rect x="570" y="70" width="490" height="200" rx="6" fill="#1b1e28" stroke="#e5c07b" stroke-width="2"/>
-<text x="584" y="94" fill="#e5c07b" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold">Stage 2: Central Vault & Bonus Room 12 Trigger</text>
-<text x="584" y="118" fill="#d8dee9" font-family="Consolas, monospace" font-size="11">Spawn: Tile (68, 75) [px: 2192, 1203] | Toy Box: (64, 78) | Gold Star: (73, 78)</text>
-<text x="584" y="142" fill="#d8dee9" font-family="Consolas, monospace" font-size="11">Whirlwind Exit: Tile (67, 80) [px: 2160, 1288] | Stage Goal: (68, 73)</text>
-<text x="584" y="166" fill="#d8dee9" font-family="Consolas, monospace" font-size="11">Warp Pad #0 at (59, 82) -> Teleports to (-3504, -1056) [Tile 109, 66] + Spawns Item 0x16</text>
-<text x="584" y="190" fill="#d8dee9" font-family="Consolas, monospace" font-size="11">Secret Trigger #6: Camera (-2048, -1088) [Tile 64, 68] -> Warps to Bonus Room 12!</text>
-<rect x="40" y="290" width="490" height="200" rx="6" fill="#1b1e28" stroke="#61afef" stroke-width="2"/>
-<text x="54" y="314" fill="#61afef" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold">Stage 3: Upper Caverns (8 Warp Pads)</text>
-<text x="54" y="338" fill="#d8dee9" font-family="Consolas, monospace" font-size="11">Spawn: Tile (7, 59) | Toy Box: (2, 62) | Gold Star: (11, 62) | Super Weapon: (6, 41)</text>
-<text x="54" y="362" fill="#d8dee9" font-family="Consolas, monospace" font-size="11">Golden Chalice / Helmet: Tile (7, 13) [px: 224, 208] | Teleport Item: (121, 75)</text>
-<text x="54" y="386" fill="#d8dee9" font-family="Consolas, monospace" font-size="11">Warp Pad #0 (31,55) -> Tile (44,29) [Item 0x1A] | Pad #1 (48,33) -> Tile (24,29)</text>
-<text x="54" y="410" fill="#d8dee9" font-family="Consolas, monospace" font-size="11">Warp Pad #2 (27,33) -> Tile (16,35) | Pad #3 (17,40) -> Tile (3,37)</text>
-<text x="54" y="434" fill="#d8dee9" font-family="Consolas, monospace" font-size="11">Warp Pad #4 (17,21) -> Tile (26,17) | Pad #5 (30,21) -> Tile (44,17)</text>
-<text x="54" y="458" fill="#d8dee9" font-family="Consolas, monospace" font-size="11">Warp Pad #6 (47,21) -> Tile (53,9)  | Pad #7 (57,13) -> Tile (4,53)</text>
-<rect x="570" y="290" width="490" height="200" rx="6" fill="#1b1e28" stroke="#c678dd" stroke-width="2"/>
-<text x="584" y="314" fill="#c678dd" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold">Stage 4: Mid-West Chasms (5 Warp Pads)</text>
-<text x="584" y="338" fill="#d8dee9" font-family="Consolas, monospace" font-size="11">Spawn: Tile (14, 69) [px: 464, 1107] | Toy Box: (10, 72) | Gold Star: (19, 72)</text>
-<text x="584" y="362" fill="#d8dee9" font-family="Consolas, monospace" font-size="11">Super Weapon: Tile (70, 96) | Golden Chalice: Tile (74, 107) | Teleport: (120, 69)</text>
-<text x="584" y="386" fill="#d8dee9" font-family="Consolas, monospace" font-size="11">Warp Pad #0 (46,77) -> Tile (66,78) [Item 0x0E Bubblegum]</text>
-<text x="584" y="410" fill="#d8dee9" font-family="Consolas, monospace" font-size="11">Warp Pad #1 (70,82) -> Tile (44,86) | Pad #2 (47,91) -> Tile (22,92)</text>
-<text x="584" y="434" fill="#d8dee9" font-family="Consolas, monospace" font-size="11">Warp Pad #3 (25,96) -> Tile (3,97)  | Pad #4 (6,102) -> Tile (11,64)</text>
-<text x="584" y="458" fill="#d8dee9" font-family="Consolas, monospace" font-size="11">Secret Triggers #3 (31,105 -> Room 9), #4 (14,78 -> Room 10), #5 (54,77 -> Room 11)</text>
-<rect x="40" y="510" width="490" height="200" rx="6" fill="#1b1e28" stroke="#d19a66" stroke-width="2"/>
-<text x="54" y="534" fill="#d19a66" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold">Stage 5: Deep East Undervaults (6 Warp Pads)</text>
-<text x="54" y="558" fill="#d8dee9" font-family="Consolas, monospace" font-size="11">Spawn: Tile (83, 102) [px: 2672, 1635] | Toy Box: (79, 105) | Gold Star: (88, 105)</text>
-<text x="54" y="582" fill="#d8dee9" font-family="Consolas, monospace" font-size="11">Super Weapons: Tiles (104, 96) & (84, 88) | Golden Chalice: (121, 105) | Teleport: (122, 69)</text>
-<text x="54" y="606" fill="#d8dee9" font-family="Consolas, monospace" font-size="11">Warp Pad #0 (104,91) -> Tile (86,83) | Pad #1 (89,87) -> Tile (81,74)</text>
-<text x="54" y="630" fill="#d8dee9" font-family="Consolas, monospace" font-size="11">Warp Pad #2 (84,79)  -> Tile (95,63) | Pad #3 (99,67) -> Tile (109,94)</text>
-<text x="54" y="654" fill="#d8dee9" font-family="Consolas, monospace" font-size="11">Warp Pad #4 (110,98) -> Tile (115,98) | Pad #5 (112,98) -> Tile (80,97)</text>
-<rect x="570" y="510" width="490" height="200" rx="6" fill="#1b1e28" stroke="#56b6c2" stroke-width="2"/>
-<text x="584" y="534" fill="#56b6c2" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold">Stage 6: Abyssal Floor & Secret Rooms 7–12</text>
-<text x="584" y="558" fill="#d8dee9" font-family="Consolas, monospace" font-size="11">Stage 6 Spawn: Tile (10, 122) | Toy Box: (5, 125) | Gold Star: (14, 125) | Chalice: (122, 120)</text>
-<text x="584" y="582" fill="#d8dee9" font-family="Consolas, monospace" font-size="11">Stage 6 Warp Pad #0 (10,120) -> Teleports to Tile (109, 117) [px: -3504, -1872]</text>
-<text x="584" y="606" fill="#d8dee9" font-family="Consolas, monospace" font-size="11">Bonus Room 7 (from 115,64): 2 Chalices (102,13 & 66,16), 2 Teleports (107,14 & 113,14)</text>
-<text x="584" y="630" fill="#d8dee9" font-family="Consolas, monospace" font-size="11">Bonus Room 8 (from 57,94): Super Weapon (25,37), Teleport (54,90), 6 Warp Pads</text>
-<text x="584" y="654" fill="#d8dee9" font-family="Consolas, monospace" font-size="11">Bonus Room 9 (from 31,105): Chalice (64,112), Teleport (43,120), 5 Warp Pads</text>
-<text x="584" y="678" fill="#d8dee9" font-family="Consolas, monospace" font-size="11">Bonus Rooms 10–12: Chalices at (66,16) & (64,112), Super Weapon at (122,91)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 560" width="1100" height="560" role="img" aria-label="World 1 secret-room chains">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16" y="28" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#1f2328">Magic Pockets - World 1 secret rooms and the warp to World 2</text>
+<text x="16" y="48" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#57606a">Every arrow is one Transporter Helmet: a gold star taken while you hold exactly one silver star. Section numbers are for the DOS and US versions.</text>
+<text x="16" y="86" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#1f2328">Section 1</text>
+<rect x="16" y="98" width="250" height="130" rx="8" fill="#f8f9fa" stroke="#495057" stroke-width="2"/><text x="28" y="121" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#495057">In the section</text>
+<text x="28" y="141" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#1f2328">Silver star near the start, then</text>
+<text x="28" y="158" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#1f2328">the gold star at the top of the arch.</text>
+<text x="28" y="175" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#1f2328">No other silver star in between.</text>
+<path d="M266 163L298 163" stroke="#1c7ed6" stroke-width="2.5"/><path d="M306 163l-10 -5v10z" fill="#1c7ed6"/>
+<text x="283.0" y="155" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1c7ed6" text-anchor="middle">1st</text>
+<rect x="306" y="98" width="230" height="130" rx="8" fill="#f8f9fa" stroke="#7048e8" stroke-width="2"/><text x="318" y="121" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#7048e8">Secret room 1</text>
+<text x="318" y="141" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#1f2328">Tea, magic potion, fruit drink,</text>
+<text x="318" y="158" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#1f2328">large milk, silver star, coffee.</text>
+<text x="318" y="175" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#1f2328">About 15 seconds, then back.</text>
+<path d="M536 163L568 163" stroke="#1c7ed6" stroke-width="2.5"/><path d="M576 163l-10 -5v10z" fill="#1c7ed6"/>
+<text x="553.0" y="155" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1c7ed6" text-anchor="middle">2nd</text>
+<rect x="576" y="98" width="230" height="130" rx="8" fill="#f8f9fa" stroke="#7048e8" stroke-width="2"/><text x="588" y="121" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#7048e8">Secret room 2</text>
+<text x="588" y="141" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#1f2328">Gold star left, cake (20,000) middle,</text>
+<text x="588" y="158" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#1f2328">silver star right. About 22 seconds.</text>
+<text x="588" y="175" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#1f2328">Silver star first, then gold star.</text>
+<path d="M806 163L838 163" stroke="#1c7ed6" stroke-width="2.5"/><path d="M846 163l-10 -5v10z" fill="#1c7ed6"/>
+<text x="823.0" y="155" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1c7ed6" text-anchor="middle">3rd</text>
+<rect x="846" y="98" width="238" height="130" rx="8" fill="#f8f9fa" stroke="#2b8a3e" stroke-width="2"/><text x="858" y="121" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#2b8a3e">World 2</text>
+<text x="858" y="141" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#1f2328">Use the helmet inside the room.</text>
+<text x="858" y="158" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#1f2328">200,000-point warp bonus.</text>
+<text x="858" y="175" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#1f2328">(Demo: the World 2 files are missing.)</text>
+<text x="16" y="276" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#1f2328">Section 3</text>
+<rect x="16" y="288" width="250" height="130" rx="8" fill="#f8f9fa" stroke="#495057" stroke-width="2"/><text x="28" y="311" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#495057">In the section</text>
+<text x="28" y="331" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#1f2328">One silver star, one gold star.</text>
+<path d="M266 353L298 353" stroke="#1c7ed6" stroke-width="2.5"/><path d="M306 353l-10 -5v10z" fill="#1c7ed6"/>
+<text x="283.0" y="345" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1c7ed6" text-anchor="middle">1st</text>
+<rect x="306" y="288" width="230" height="130" rx="8" fill="#f8f9fa" stroke="#7048e8" stroke-width="2"/><text x="318" y="311" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#7048e8">Secret room 1</text>
+<text x="318" y="331" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#1f2328">Large milk, coins, Face Mask.</text>
+<path d="M536 353L568 353" stroke="#1c7ed6" stroke-width="2.5"/><path d="M576 353l-10 -5v10z" fill="#1c7ed6"/>
+<text x="553.0" y="345" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1c7ed6" text-anchor="middle">2nd</text>
+<rect x="576" y="288" width="230" height="130" rx="8" fill="#f8f9fa" stroke="#7048e8" stroke-width="2"/><text x="588" y="311" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#7048e8">Secret room 2</text>
+<text x="588" y="331" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#1f2328">Gold star, tea, a bat,</text>
+<text x="588" y="348" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#1f2328">sundae (5,000).</text>
+<text x="588" y="365" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#1f2328">Bring a silver star, or catch the bat</text>
+<text x="588" y="382" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#1f2328">for one.</text>
+<path d="M806 353L838 353" stroke="#1c7ed6" stroke-width="2.5"/><path d="M846 353l-10 -5v10z" fill="#1c7ed6"/>
+<text x="823.0" y="345" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1c7ed6" text-anchor="middle">3rd</text>
+<rect x="846" y="288" width="238" height="130" rx="8" fill="#f8f9fa" stroke="#2b8a3e" stroke-width="2"/><text x="858" y="311" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#2b8a3e">World 2</text>
+<text x="858" y="331" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#1f2328">Use the helmet inside the room.</text>
+<rect x="576" y="446" width="230" height="96" rx="8" fill="#f8f9fa" stroke="#b08900" stroke-width="2"/><text x="588" y="469" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#b08900">Secret room 3</text>
+<text x="588" y="489" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#1f2328">Golden chalice. Reach it with a 3rd</text>
+<text x="588" y="506" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#1f2328">helmet used in the section itself,</text>
+<text x="588" y="523" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#1f2328">not in secret room 2.</text>
+<path d="M691 418V438" stroke="#1c7ed6" stroke-width="2.5"/><path d="M691 446l-5 -10h10z" fill="#1c7ed6"/>
 </svg>

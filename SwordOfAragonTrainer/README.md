@@ -3,6 +3,8 @@
 A Windows-only C#/WPF trainer and save editor for **Sword of Aragon** (Strategic Simulations, Inc., 1989 —
 MS-DOS, v1.0), the fantasy strategy game where you inherit the barony of Aladda and set out to reunite Aragon.
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/SwordOfAragon.md](../docs/SwordOfAragon.md).
+
 The game is a compiled **QuickBASIC 3.0** program that runs under DOSBox. Its machine code does not usefully
 disassemble — it is a stream of far calls into the BRUN30 run-time module, which is not part of the executable
 image — but its *data* is almost entirely legible. That shapes the trainer:

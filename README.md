@@ -4,6 +4,8 @@ A collection of independent, Windows-only **live-memory trainers** for classic g
 
 Each game lives in its own self-contained folder with its own solution/project, `README.md`, run script, and (for most) an `AGENTS.md` contributor guide.
 
+**Playing one of these games?** [`docs/`](docs/README.md) has a player's guide for every game here: walkthrough, maps, reference tables, tips, and the cheats and exploits built into the game itself (no trainer needed).
+
 ## Trainers
 
 | Folder | Game | Target |

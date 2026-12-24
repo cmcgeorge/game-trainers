@@ -1,5 +1,8 @@
 # Darklands — Strategy Guide
 
+> **There is a newer guide.** [docs/Darklands.md](../../docs/Darklands.md) is this repository's current player's guide for the game.
+> Where the two disagree, trust that one. This older guide is kept for reference.
+
 A player's guide to **Darklands** (MicroProse, 1992): how it plays, the controls, how to build a
 party that survives, and how to reach the game's climactic quest. Darklands is an open-ended
 party RPG set in a superstitious, "as-people-believed-it" **Holy Roman Empire around 1400** —

@@ -1,5 +1,8 @@
 # Wizardry: Proving Grounds of the Mad Overlord -- Play and Strategy Guide
 
+> **There is a newer guide.** [docs/Wizardry1.md](../../docs/Wizardry1.md) is this repository's current player's guide for the game.
+> Where the two disagree, trust that one. This older guide is kept for reference.
+
 *Wizardry: Proving Grounds of the Mad Overlord* (Sir-Tech, 1981) -- designed by
 **Andrew C. Greenberg** and **Robert Woodhead**. One of the first party-based
 computer role-playing games and the game that defined the first-person

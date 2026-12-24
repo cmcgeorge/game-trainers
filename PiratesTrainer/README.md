@@ -5,6 +5,8 @@ version 432.02) running under DOSBox. It attaches to the emulator process, locat
 segment by three static strings, and reads/writes the player's state live — gold, crew, personal
 wealth, land and the game clock — with a Cheat-Engine-style value scanner as the fallback.
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/Pirates.md](../docs/Pirates.md).
+
 It also ships the game's own tables, decoded out of the disk images: every settlement in all six eras
 with its garrison, population, treasury and map position, and the Treasure Fleet / Silver Train
 itineraries — which are simultaneously the answer key to the 1987 manual's copy-protection question.

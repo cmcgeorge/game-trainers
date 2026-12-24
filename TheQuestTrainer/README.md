@@ -2,6 +2,8 @@
 
 A Windows/WPF live-memory trainer for **The Quest** (Redshift Ltd., 2006; v1.9.10 GOG re-release).
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/TheQuest.md](../docs/TheQuest.md).
+
 It attaches to the running game, finds your character by itself, and edits it in place. There is no
 value searching, no address to paste in, and nothing to configure — press **Attach** and the
 character sheet fills in.

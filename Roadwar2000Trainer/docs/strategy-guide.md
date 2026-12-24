@@ -1,5 +1,8 @@
 # Roadwar 2000 — strategy guide
 
+> **There is a newer guide.** [docs/Roadwar2000.md](../../docs/Roadwar2000.md) is this repository's current player's guide for the game.
+> Where the two disagree, trust that one. This older guide is kept for reference.
+
 America, 1999. A engineered plague has emptied the cities, the bombs that did go off have left
 the rest glowing, and an invader who inoculated their own troops first is coming ashore. You are
 a road gang leader. The Government Underground Biolab has eight scientists scattered across the

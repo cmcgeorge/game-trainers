@@ -55,7 +55,7 @@ Some secondary sources name Electronic Arts as publisher; the game's own title t
 1. Mount the game folder in DOSBox (or DOSBox-X) and run `DARKSPYR`. With no options it auto-detects hardware. To force a mode, add letters after the command — e.g. `DARKSPYR VS` for VGA graphics and Sound Blaster/AdLib music. The full list is in [§9.1](#91-built-in-cheat-codes-debug-modes-and-launch-switches).
 2. Hold **Space** while the three opening text messages are on screen to skip the title sequence (M).
 3. Default DOSBox `cycles=auto` works. The game runs in real time and never pauses by itself; **P** pauses. The IBM reference card notes that CGA is the fastest graphics mode on a slow machine.
-4. The game ships with an installer (`INSTALL.COM`). Saves are written as `SAVE.DIR` plus `DS1.DAT`–`DS9.DAT`; floppy set-ups prompt "Place your Save Disk into Drive …" (BIN, file names and message text).
+4. The game ships with an installer (`INSTALL.COM`). Saves are written as `SAVE.DIR` plus `DS0.DAT`–`DS8.DAT`. **If the game keeps asking you to "Place your Save Disk into Drive …" and never moves on, the folder has no `SAVE.DIR`:** quit, run `INSTALL` once inside the game folder and answer its questions. That creates the file, and saving then works (tried in DOSBox).
 
 #### The copy-protection question
 
@@ -629,27 +629,29 @@ Tags: **[Verified]** = confirmed by two independent sources or by this repositor
 
 ### 9.1 Built-in cheat codes, debug modes and launch switches
 
-**Developer debug mode, unlocked from the copy-protection screen — [Verified] (BIN).** The rune-question code contains a back door. On the start-up question ([§1](#the-copy-protection-question)):
+**Developer debug mode, unlocked from the copy-protection screen — [Verified] (BIN; played in DOS v1.01 under DOSBox).** The rune-question code contains a back door. On the start-up question ([§1](#the-copy-protection-question)):
 
 1. Type **O A M K**. The game treats it as a wrong answer and asks again.
 2. Then type **H V G O**. The game accepts it, *without* checking the real answer, and passes a debug flag to the game program.
 
-The game then accepts these extra keys during play (BIN, from the game's key handler; each does nothing when the flag is off):
+The game then accepts these extra keys during play (BIN, from the game's key handler; each does nothing when the flag is off). *Tried* marks the ones pressed in a running game; the others were only read in the code.
 
-| Key | Effect |
-|---|---|
-| **H** | +100 hit points (up to maximum) |
-| **C** | +100 spell points (up to maximum) |
-| **B** | Adds practice to **all six magic schools** at once (and lifts the one-level-per-floor limit for that press) — repeated presses raise every school |
-| **X** | Jump to the next level immediately (works on every level, unlike the Thurisaz rune) |
-| **M** | Show the whole level map (the Magic Map display) |
-| **O** | Acts on the door or gate you are facing — the same routine the Chime of Opening uses |
-| **F11** | Message: "number of used objects: *n* objects out of 100" |
-| **F12** | Toggles a developer status line (fatigue and confusion counters, weapon and magic practice counters, memory use, creature and door counts, timer) |
+| Key | Effect | Tried |
+|---|---|---|
+| **H** | +100 hit points (up to maximum) | — |
+| **C** | +100 spell points (up to maximum) | — |
+| **B** | Adds practice to **all six magic schools** at once (and lifts the one-level-per-floor limit for that press) — repeated presses raise every school | Yes — "…has gained experience in Enchanter magery" |
+| **X** | Jump to the next level immediately (works on every level, unlike the Thurisaz rune) | Yes |
+| **M** | Show the whole level map (the Magic Map display) | Yes |
+| **O** | Acts on the door or gate you are facing — the same routine the Chime of Opening uses | — |
+| **F11** | Message: "number of used objects: *n* objects out of 100" | — |
+| **F12** | Toggles a developer status line (fatigue and confusion counters, weapon and magic practice counters, memory use, creature and door counts, timer) | Yes |
 
-Caveats: this sequence was read out of the DOS v1.01 code and has not been tried live — the copy examined for this guide does not display the rune question at all, so the back door could not be exercised. It is untested whether the flag survives saving and restoring, and whether other versions (the Amiga one in particular) have it. A second research pass found **no published mention of this debug mode anywhere**: a web search for DarkSpyre cheats and debug modes (DOS and Amiga) turned up nothing about the game, and neither the IBM reference card, the CRPG Addict nor Cheatbook mentions it. Both questions stay open.
+**If your copy does not wait for an answer to the rune question, you cannot use this.** Some copies in circulation, including the one examined for this guide, have been altered to skip the question (it may flash past), and the back door goes with it. It was tested on a copy with the original question put back: O A M K was refused, H V G O was then accepted without the right answer, and the keys marked above worked. In the altered copy, without the back door, `H`, `B`, `X`, `M` and `F12` did nothing.
 
-**Alt+S — save anywhere, no Raido rune needed — [Verified]** (BIN: holding Alt while pressing S opens the same save screen a Raido rune does, with slots 1–9; CA: "ALT-S saves at any time"). CA suspected it had been added by whoever cracked his copy, and a reader claimed it was not in the original; but in v1.01 it is part of the game's own compiled key handler (the same code path that, without Alt, shows magic proficiencies), not a patch. It is a hidden key: the boxed IBM reference card leaves it out and states that "You CANNOT save your game in DarkSpyre at any arbitrary time". Whether purists use it is up to you — the design intent is one Raido rune per save.
+Still open: whether the flag survives saving and restoring, and whether other versions (the Amiga one in particular) have it. **No published mention of this debug mode was found anywhere**: a web search for DarkSpyre cheats and debug modes (DOS and Amiga) turned up nothing about the game, and neither the IBM reference card, the CRPG Addict nor Cheatbook mentions it.
+
+**Alt+S — save anywhere, no Raido rune needed — [Verified]** (BIN: holding Alt while pressing S opens the same save screen a Raido rune does, with slots 1–9; CA: "ALT-S saves at any time"; tried for this guide, it opened the nine-slot screen and saved with "Game saved."). If it only repeats "Place your Save Disk…", see [§1](#1-the-game-at-a-glance) for the fix. CA suspected it had been added by whoever cracked his copy, and a reader claimed it was not in the original; but in v1.01 it is part of the game's own compiled key handler (the same code path that, without Alt, shows magic proficiencies), not a patch. It is a hidden key: the boxed IBM reference card leaves it out and states that "You CANNOT save your game in DarkSpyre at any arbitrary time". Whether purists use it is up to you — the design intent is one Raido rune per save.
 
 **Launch switches — [Verified]** (BIN, the loader's own usage text). Type them after `DARKSPYR`, run together:
 
@@ -693,13 +695,12 @@ No typed cheat codes are known for this game beyond the above; none are listed b
 
 ### 9.3 Save and file tricks
 
-- **Save files.** The game keeps up to **nine** saves: slot *n* is `DS`*n*`.DAT`, and `SAVE.DIR` is the directory listing their names (BIN). Copy all of them to a backup folder before risky levels — in particular before level 38 ([§5.6](#56-level-38--intellect)). Restore by copying them back. **[Verified]** (BIN)
+- **Save files.** The game keeps up to **nine** saves. They are numbered from zero on disk, so slot 1 is `DS0.DAT` and slot 9 is `DS8.DAT`; `SAVE.DIR` is the directory listing their names (BIN). Copy all of them to a backup folder before risky levels — in particular before level 38 ([§5.6](#56-level-38--intellect)). Restore by copying them back. **[Verified]** (BIN)
 - **Rotate slots.** With Alt+S or Raido, never overwrite your only save; keep one slot per stretch of the tower. **[Verified]** (BIN, manual)
 - **Emulator snapshots.** DOSBox-X (and virtual-machine snapshots) can save the whole emulator state, which sidesteps the Intellect-level save bug. Vanilla DOSBox 0.74 has no save states. **[Reported]** (CA readers suggested this; it is not a game feature).
 - **Re-roll at creation.** With the Assign method the pool is 28d5 (average 84). Restart the generator until you get 84 or more; the Cheatbook says 83+. **[Verified]** (BIN + CB)
 - **Fish for a 21 or 22.** Only the Quick method can roll an attribute above 20. **[Verified]** (BIN + M)
-- **Pause rather than slow down.** P stops the game completely. Lowering DOSBox cycles has not been shown to slow the monsters and mainly makes the screen choppier — untested here. **[Verified]** (BIN, M)
-- **Memory scanning hints:** If searching memory with a tool like Cheat Engine, always press **P** to pause the action first so values do not fluctuate mid-scan. Hit Points and Dungeon Floor level are stored as signed 16-bit integers (`int16`), while Spell Points (0–100), the six attributes (0–20, up to 22), and Encumbrance are stored as single bytes (`uint8`). Score is a 32-bit integer (`int32`). **[Verified]** (BIN, trainer scan guide)
+- **Pause rather than slow down.** P stops the game completely. **[Verified]** (BIN, M) Lowering DOSBox cycles has not been shown to slow the monsters and mainly makes the screen choppier — untested here.
 - **No difficulty settings** exist in the game. **[Verified]** (BIN, M)
 - **Copy protection:** answer it from the chart in [§1](#the-copy-protection-question); wrong answers cost nothing. **[Verified]** (BIN)
 

@@ -3,6 +3,8 @@
 A Windows WPF live-memory trainer for **Quest for Glory I: So You Want to Be a Hero** (Sierra
 On-Line, 1989 / 1992 VGA remake) running under **DOSBox** or **DOSBox-X**.
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/QuestForGlory1.md](../docs/QuestForGlory1.md).
+
 ## Features
 
 | Tab | What it does |

@@ -1,5 +1,8 @@
 # Legend of Grimrock — strategy guide
 
+> **There is a newer guide.** [docs/LegendOfGrimrock1.md](../../docs/LegendOfGrimrock1.md) is this repository's current player's guide for the game.
+> Where the two disagree, trust that one. This older guide is kept for reference.
+
 Every number in this guide was read out of the game's own tables while it was running, not
 transcribed from a wiki. Where a mechanic is described rather than tabulated, it is because the
 mechanic lives in Lua code rather than in a data table, and the reading is flagged as such.

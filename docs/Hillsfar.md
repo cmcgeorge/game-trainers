@@ -432,9 +432,8 @@ that what they gain here carries on into *Curse*.
   **mouse** is worth 2,500 points when it is standing up, and is never required. Tanna herself
   cannot be hit.
 * There are **ten target levels** described in the clue book; targets stand still on the first few.
-  (In the game engine at `0x13AF0`, the character's archery-range level at offset `+0x9F` is actually
-  capped at **15**). The score list changes completely when you go up a level. Practise each new level
-  once to learn what the targets are worth there.
+  (The game's own code stops counting at level **15**, not 10.) The score list changes completely
+  when you go up a level. Practise each new level once to learn what the targets are worth there.
 * Range levels are what quests check: Fighter 1 (gain 2 levels), Magic-User 2 (reach level 3),
   Magic-User 3 (reach level 4), Thief 3 (gain about 4 levels) and Fighter 3 (reach level 5).
 
@@ -1115,7 +1114,7 @@ not Hillsfar's knock rings or potions in any useful way — has not been checked
 
 **Known trap: archery levels.** **[Reported]** Several quest steps require you to *gain* a number of
 range levels from wherever you are, and the clue book says there are only ten target levels (though
-static analysis reveals the engine at `0x13AF0` actually caps the level counter at `+0x9F` to **15**).
+the game's own code stops counting at **15**).
 A reader on CRPG Addict suspected that levelling the range early for its prizes left too few levels to
 satisfy a later step. If you are planning a Fighter or Thief line, leave the range alone until a
 master sends you there.

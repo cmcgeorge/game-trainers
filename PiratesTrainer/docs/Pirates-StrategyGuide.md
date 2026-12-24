@@ -1,5 +1,8 @@
 # Sid Meier's *Pirates!* — Play &amp; Strategy Guide
 
+> **There is a newer guide.** [docs/Pirates.md](../../docs/Pirates.md) is this repository's current player's guide for the game.
+> Where the two disagree, trust that one. This older guide is kept for reference.
+
 *MicroProse, 1987 — IBM version 432.02.* This guide covers how to start, how to play, how the game
 decides whether you won, and where the money is. Every table, coordinate and schedule in it was decoded
 from the game's own data files (see `Pirates-ReverseEngineering.md`), so the numbers are the game's, not

@@ -4,6 +4,8 @@ A Windows-only C#/WPF live-memory trainer for **Legend of Grimrock** (Almost Hum
 is the Steam release, version **1.3.7**). It attaches to the running `grimrock.exe`, finds the game's
 LuaJIT virtual machine, and reads and writes the party straight out of it.
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/LegendOfGrimrock1.md](../docs/LegendOfGrimrock1.md).
+
 **There is no value searching.** Not "a scan that runs quickly" — no scan at all in the Cheat Engine
 sense. Grimrock keeps its entire gameplay model in ordinary Lua tables, so a champion's health is a
 `value` key in a `health` table in a `stats` table on `party.champions[1]`. The trainer walks that

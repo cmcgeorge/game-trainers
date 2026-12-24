@@ -7,6 +7,8 @@ the character and party screens — attributes, skill levels, party Fame, the co
 **freeze table** to hold them, and read-only **Attribute / Skill / Currency & Fame** references
 transcribed from `DARKLAND.EXE` and the shipped `SAVES\DEFAULT` template.
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/Darklands.md](../docs/Darklands.md).
+
 > Single-player cheat tool for your own game. Nothing here touches other machines or online services.
 
 Darklands ships as a **PKLITE-compressed** Microsoft-C binary that a DOS extender relocates into

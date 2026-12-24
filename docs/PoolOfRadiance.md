@@ -1524,21 +1524,17 @@ Several items below are bugs. Use them knowingly and save first.
 
 ### 9.1 Built-in cheat codes, debug modes and launch switches
 
-- **Cheat mode: the `STING` launch switch. [Verified]** Start the game as `start STING`. The word must be in capitals. The following keys then work:
+- **Cheat mode: the `STING` launch switch. [Verified — played in v1.3 under DOSBox]** Start the game as `start STING`. The word must be in capitals. The game skips the title screen and the code-wheel question, the Area map works everywhere it was tried (the Slums and New Phlan), and the following keys work:
 
   | Key | Effect |
   |---|---|
-  | **Alt+X** (in combat) | Wins the battle immediately. In this install's `GAME.OVR` the string `STING` sits right next to the message *"The Gods intervene!"*. |
-  | **J** (in a Training Hall) | Training costs nothing |
+  | **Alt+X** (in combat) | *"The Gods intervene!"* — every enemy dies. Answer **No** to *"Continue battle?"* and you get the **full experience and treasure** (six orcs paid the normal 16 XP each, followed by the usual loot screen). |
+  | **J** (in a Training Hall), then **Train** | Training is free **and ignores the experience requirement**. A fighter with 65 XP and 2 platinum went straight to level 2; nothing was charged and his XP did not change. Without **J**, Train did nothing for him. |
   | **Ctrl+C** | Quits straight to DOS |
 
-  Sources: Lee's FAQ §2.9.3. The GOG v1.3 install corroborates it: `START.EXE` and `GAME.OVR` both contain the string `STING`. The same switch exists in *Curse of the Azure Bonds* (Simeon Pilgrim's notes).
+  Sources: Lee's FAQ §2.9.3 for the switch and keys; the experience, treasure and training details come from playing the game for this guide. The same switch exists in *Curse of the Azure Bonds* (Simeon Pilgrim's notes).
 
-  Whether a battle won with Alt+X still pays XP and treasure is **not confirmed**. Lee's section on cheat mode says only "immediately win a combat", and a second round of web searches found no one who has checked. Test it on a backed-up save if it matters to you.
-
-  Lee also notes that cheat mode **bypasses the code-wheel prompt**, "though that turns on a number of other cheats as well, which you may not want" **[Reported]**.
-
-  The Cutting Room Floor's page on the DOS game adds three things, seen through a search summary only because the page could not be fetched cleanly. Cheat mode skips the title screen. It gives you area maps everywhere. And the **–** (minus) key kills all enemies just as Alt+X does. **[Reported]** The same minus-key alternative is documented for *Curse*'s debug mode by Simeon Pilgrim.
+  **The minus key does not work here.** The Cutting Room Floor says the **–** key also kills all enemies. In v1.3 neither the main minus key nor the keypad one did anything in combat. Use Alt+X.
 
   **On GOG:** back up `dosbox_por_single.conf` in the game folder. In its `[autoexec]` section, change the last line from `start` to `start STING`. Undo the edit to turn cheat mode off.
 
@@ -1687,8 +1683,8 @@ Facts in the walkthrough come mainly from the official clue book and Lee's FAQ. 
 - GameBanshee, *Pool of Radiance* walkthrough: <https://www.gamebanshee.com/poolofradiance/>, in particular [gameplay tips](https://www.gamebanshee.com/poolofradiance/walkthrough/gameplaytips.php), [character creation](https://www.gamebanshee.com/poolofradiance/walkthrough/charactercreation.php), [the pyramid](https://www.gamebanshee.com/poolofradiance/walkthrough/pyramid.php) and [the inner tower](https://www.gamebanshee.com/poolofradiance/walkthrough/upperandlowerlevels.php).
 - GOG forum, *Gold Box bugs* thread (Garryl, ssjlee, Frank_440, 01kipper and others, 2016–17): <https://www.gog.com/forum/forgotten_realms_collection/gold_box_bugs/page1>. Stack selling, coin overflow, high-Constitution quirks and the Valjevo stair bug.
 - Simeon Pilgrim, *Curse of the Azure Bonds Cheats* (2006, with reader comments): <https://simeonpilgrim.com/blog/2006/03/07/curse-of-the-azure-bonds-cheats>. Used only to cross-check that `STING` is the same engine's cheat switch, and for the matching duplication report in the sequel.
-- The Cutting Room Floor, *Pool of Radiance (DOS)*: <https://tcrf.net/Pool_of_Radiance_(DOS)>. Seen only through a search summary: cheat mode skips the title screen, gives area maps, and the minus key also kills all enemies.
-- Simeon Pilgrim, *Gold Box games Cheat Codes* (2010): <https://simeonpilgrim.com/blog/2010/07/21/gold-box-games-cheat-codes>. Lists `start.exe STING` for this game; says nothing about XP from Alt+X.
+- The Cutting Room Floor, *Pool of Radiance (DOS)*: <https://tcrf.net/Pool_of_Radiance_(DOS)>. Seen only through a search summary: cheat mode skips the title screen and gives area maps (both confirmed by playing), and the minus key also kills all enemies (it does not in v1.3).
+- Simeon Pilgrim, *Gold Box games Cheat Codes* (2010): <https://simeonpilgrim.com/blog/2010/07/21/gold-box-games-cheat-codes>. Lists `start.exe STING` for this game.
 - Lee's FAQ was re-read for this revision: §2.4 (GOG accepts any code-wheel answer; cheat mode skips the prompt), §2.9.3 (cheat mode), §6.12.2 (the Temple of Bane map and its three caches).
 - GOG forum, *Copy protection* (August 2015, page 2: IoriBranford, Rixasha and others): <https://gog.com/forum/forgotten_realms_collection/copy_protection>. Two players confirming that the GOG build takes any answer.
 - GOG forum, *Note: copy protection in these games* (2016–17): <https://www.gog.com/forum/forgotten_realms_collection/note_copy_protection_in_these_games>. The reports of *Curse*'s prompt rejecting answers.

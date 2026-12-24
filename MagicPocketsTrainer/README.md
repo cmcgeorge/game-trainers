@@ -2,6 +2,8 @@
 
 A WPF (.NET 8) live-memory trainer for the 1991 Bitmap Brothers / Renegade Software DOS action-platformer **Magic Pockets**. It attaches to the running emulator (DOSBox / DOSBox-X), locates `POCKETS.EXE`'s single data segment (`DGROUP`) via static string anchors and corroborating validators, and reads/writes all player state live — Lives, Damage Taken, Invulnerability Timer, Score, High Score, Gold Stars, Golden Chalices, Candy Charge, Whirlwind Weapon Charge, Charge Rate/Step, Power-Up Tier, Pocket Special Item, Smart Bomb and Teleport Charges, Suit/Vehicle State, World/Stage, and the Stage Countdown Timer — with per-field **freeze** toggles and one-click **max** actions.
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/MagicPockets.md](../docs/MagicPockets.md).
+
 > Single-player cheat tool for your own game. Nothing here touches other machines or online services.
 
 All offsets were reverse-engineered directly from the unpacked `POCKETS.EXE` 16-bit x86 disassembly (after decompressing the Rob Northern Computing ProPack `RNC\x01` container). Every constant is pinned to its exact `CS:IP` instruction operand and carries a **[Static]** confidence marker. See [docs/ReverseEngineering.md](docs/ReverseEngineering.md) and [docs/StrategyGuide.md](docs/StrategyGuide.md).

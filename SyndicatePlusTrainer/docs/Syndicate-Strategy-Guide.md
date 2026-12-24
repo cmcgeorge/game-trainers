@@ -1,5 +1,8 @@
 # Syndicate Plus — Strategy Guide
 
+> **There is a newer guide.** [docs/SyndicatePlus.md](../../docs/SyndicatePlus.md) is this repository's current player's guide for the game.
+> Where the two disagree, trust that one. This older guide is kept for reference.
+
 *A practical, systems-driven guide to conquering the world in **Syndicate** and the **American
 Revolt** data disk. Every recommendation here is grounded in the mechanics recovered in
 `Syndicate-Reverse-Engineering.md` — the persuasion-point math, the mod/version gating, the tax/mood

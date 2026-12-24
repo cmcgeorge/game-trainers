@@ -1,5 +1,8 @@
 # Sid Meier's Colonization — Strategy Guide
 
+> **There is a newer guide.** [docs/Colonization.md](../../docs/Colonization.md) is this repository's current player's guide for the game.
+> Where the two disagree, trust that one. This older guide is kept for reference.
+
 A play guide for **Sid Meier's Colonization** (MicroProse, 1994 — the original DOS game,
 `VICEROY.EXE`). Covers the goal, controls, the economy, combat, and the road to independence. Figures
 are drawn from the game manual, the in-game Colonizopedia (`.games/PEDIA.TXT`), StrategyWiki, and the

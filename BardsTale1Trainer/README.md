@@ -7,6 +7,8 @@ and lets you edit every member live — HP, SP, attributes, class, race, level,
 experience, gold, equipment, and any raw byte — with freeze ("god mode") toggles and
 one-click "max everything" buttons.
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/BardsTale1.md](../docs/BardsTale1.md).
+
 > Single-player cheat tool for your own save. Nothing here touches other machines or
 > online services.
 

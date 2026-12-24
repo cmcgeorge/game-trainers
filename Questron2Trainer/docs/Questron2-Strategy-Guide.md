@@ -1,5 +1,8 @@
 # Questron II — Play and Strategy Guide
 
+> **There is a newer guide.** [docs/Questron2.md](../../docs/Questron2.md) is this repository's current player's guide for the game.
+> Where the two disagree, trust that one. This older guide is kept for reference.
+
 *Questron II* (SSI, 1988) — a single-character RPG developed by **Westwood Associates**
 (Quest Software / SSI), running on an EXEPACK-compressed Microsoft C 1987 engine
 (`START.EXE`, version 1.2). You create **one** character and adventure across the

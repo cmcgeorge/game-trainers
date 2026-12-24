@@ -1,5 +1,8 @@
 # Fountain of Dreams (1990) Strategy Guide
 
+> **There is a newer guide.** [docs/FountainOfDreams.md](../../docs/FountainOfDreams.md) is this repository's current player's guide for the game.
+> Where the two disagree, trust that one. This older guide is kept for reference.
+
 ## Scope and spoiler policy
 
 This guide covers the Electronic Arts 1990 RPG **Fountain of Dreams**, the spiritual (though not official) successor to *Wasteland*. It is intended for new players exploring post-apocalyptic Florida after "The Change." This guide contains mechanical information and location spoilers.

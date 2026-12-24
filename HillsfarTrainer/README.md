@@ -3,6 +3,8 @@
 A Windows/WPF live-memory trainer and character-file editor for **Hillsfar** (SSI / Westwood
 Associates, 1989 — the build reports itself as `v1.2`), running under DOSBox or DOSBox-X.
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/Hillsfar.md](../docs/Hillsfar.md).
+
 **No value searching.** You do not hunt for addresses the way you would in Cheat Engine. Pick the
 emulator process, press **Attach**, and the trainer finds the game's data segment by itself — under
 100 ms in a live 16 MB DOSBox guest, with all four corroborating literals matched.

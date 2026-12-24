@@ -7,6 +7,8 @@ money, status, and any raw byte — with a **god-mode** freeze, one-click **max*
 **combat panel** for zapping enemy HP, a **Cheat-Engine-style memory scanner** for everything else,
 and reference tabs (monsters, spells, rules, strategy) built from the reverse-engineering work.
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/PoolOfRadiance.md](../docs/PoolOfRadiance.md).
+
 > Single-player cheat tool for your own game. Nothing here touches other machines or online services.
 
 The layout it edits was recovered by reverse-engineering DOSBox-X memory dumps of a live party and

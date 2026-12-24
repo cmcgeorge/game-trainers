@@ -6,6 +6,8 @@ finds the game's live state inside the emulated guest RAM, and lets you edit it 
 cash, health, following, personality, the fail timer, even the become‑Shōgun
 endgame — while you play.
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/Shogun.md](../docs/Shogun.md).
+
 It is the sibling of [`MemoryDumper`](../MemoryDumper): that tool *snapshots* a
 process's memory for analysis; this one *writes* to a specific game it understands.
 The mechanics it relies on are documented in

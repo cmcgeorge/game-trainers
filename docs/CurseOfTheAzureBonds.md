@@ -1362,14 +1362,14 @@ Everything here applies to the **DOS v1.3** build unless noted; other versions a
   - In debug mode, **Ctrl+Z** dumps each party member's active effects and **Ctrl+C** quits immediately.
   - Both `STING` and `debug.txt` are present as strings in this install's `START.EXE`.
 
-- **`START STING Wooden` — developer test switches** [Verified]. "Wooden" must be the **second** parameter. A reader of Pilgrim's post found it needed a capital W.
+- **`START STING Wooden` — developer test switches** [Verified — played in v1.3 under DOSBox]. "Wooden" must be the **second** parameter. A reader of Pilgrim's post found it needed a capital W. Started this way, the game went straight to its menus without showing the code-wheel question; with `STING` alone the question still appeared.
   - **The area map works everywhere**, including places that normally refuse the Area command.
-  - **Free training**: press **J** in a training hall. The string "Free training on/off" is in `GAME.OVR`. With it on, training:
+  - **Free training**: press **J** at the training hall's menu, then choose *Train Character*. In the test, a level 5 paladin with 25,063 XP was refused before J. After it he became level 6, his XP rose to 45,001 and his 300 platinum was untouched. With it on, training:
     - costs nothing;
     - ignores the XP requirement, and grants the XP for the new level;
-    - works on unconscious characters;
-    - trains every class.
-  - **"The Gods intervene!"**: press **Alt+X** or **–** (minus) in combat and every enemy dies. The message string is in `GAME.OVR`. Pilgrim lists this under the Wooden switch, so start with both words. None of the sources says whether a fight ended this way pays XP and treasure as normal.
+    - works on unconscious characters (Pilgrim; not tried here);
+    - trains every class (Pilgrim; not tried here).
+  - **"The Gods intervene!"**: press **Alt+X** in combat and every enemy dies. Answer **No** to *"Continue battle?"* and you get the **normal XP and treasure** (the opening tavern brawl paid 58 XP each). It needs both words: with `STING` alone, Alt+X did nothing. Pilgrim also lists the **–** (minus) key, but it did nothing in v1.3.
 
 - **Modify Character at creation** [Verified]. This is a documented feature, not a hidden one. The rule book (p. 7) says it "can change the character's ability scores and hit points" so a new character can match "a favorite AD&D character".
   - It's refused once a character has adventured; `GAME.OVR` contains the message "… can't be modified."
@@ -1429,11 +1429,11 @@ All five come from the same GOG thread. The CRPG Addict also confirms that Feebl
 - **Save often, in several slots** [Verified]. There are ten slots, A–J. The *Pool of Radiance* data card documents the slots, and Curse saves are lettered the same way (`SAVGAMA.DAT`). Keep a spare slot from before each one-way area: the Pit, the Dark Shrine and the final temple.
 
 - **Back up the `SAVE` folder** [Verified, from this install]. It holds everything:
-  - the saved games (`SAVGAMx.DAT`, the ~13 KB game-state block with coordinates, clock, and quest flags);
+  - the saved games (`SAVGAMx.DAT`: where you are, the time and your quest progress);
   - each party member's record and effects (`CHRDATAn.SAV`, `.FX`, `.ITM`);
   - characters stored on disk (`.GUY`).
 
-  Each `CHRDATAn.SAV` and `.GUY` file is a flat 422-byte (`0x1A6`) character record that directly mirrors the in-memory party representation: Pascal-length name at `0x00`, seven (current, maximum) ability-score pairs at `0x10`–`0x1D` (STR, INT, WIS, DEX, CON, CHA, and exceptional STR %), HP max at `0x78`, seven 16-bit currency fields at `0xFB`–`0x108` (copper, silver, electrum, gold, platinum, gems, jewelry), and class levels at `0x109`–`0x110`. The `.FX` files store 9-byte active-effect records. Copying the folder is a complete backup.
+  Copying the folder is a complete backup.
 
 - **Copying characters and gear by file** [Reported]. Pilgrim says he duplicated equipment by copying a character's files and overwriting the originals, rather than by the in-game Remove/Load trick. This is plain file copying; no editing is involved.
 

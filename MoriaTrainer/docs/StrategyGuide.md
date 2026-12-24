@@ -1,5 +1,8 @@
 # UMoria 5.5.2 — Strategy Guide
 
+> **There is a newer guide.** [docs/Moria.md](../../docs/Moria.md) is this repository's current player's guide for the game.
+> Where the two disagree, trust that one. This older guide is kept for reference.
+
 A practical guide to playing **The Dungeons of Moria (UMoria 5.5.2)**, the single-character roguelike
 by Robert Alan Koeneke and James E. Wilson. Covers controls, character creation, the town, the dungeon,
 combat, items, magic, and the endgame. Compiled from the shipped manual (`.game/doc/moria1.txt` and

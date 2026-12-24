@@ -1,5 +1,8 @@
 # Amberstar Strategy Guide
 
+> **There is a newer guide.** [docs/Amberstar.md](../../docs/Amberstar.md) is this repository's current player's guide for the game.
+> Where the two disagree, trust that one. This older guide is kept for reference.
+
 ## Game Overview
 
 **Amberstar** is a 1992 role-playing game by **Thalion Software**, originally released for the Atari ST and later ported to DOS as the **IBM AT version 1.34**. You lead a party of up to six adventurers across Lyramion, seeking the thirteen fragments of the Amberstar and the means to defeat the sorcerer **Marmion**.

@@ -13,6 +13,8 @@ offline** — including the one thing live memory can't do, **teleporting** the 
 [Save editor & teleport](#save-editor--teleport)). A **References** tab explains what each **attribute**
 does, and lists skills, item ids, the game's own **paragraph** book, and a condensed **strategy** guide.
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/Wasteland.md](../docs/Wasteland.md).
+
 > Single-player cheat tool for your own game. Nothing here touches other machines or online services.
 
 The record layout it edits was recovered by reverse-engineering four live DOSBox-X memory dumps

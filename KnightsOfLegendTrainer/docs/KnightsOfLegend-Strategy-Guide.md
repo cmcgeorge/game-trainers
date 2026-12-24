@@ -1,5 +1,8 @@
 # Knights of Legend (1989) Strategy Guide
 
+> **There is a newer guide.** [docs/KnightsOfLegend.md](../../docs/KnightsOfLegend.md) is this repository's current player's guide for the game.
+> Where the two disagree, trust that one. This older guide is kept for reference.
+
 ## Scope and spoiler policy
 
 This guide covers the original Origin Systems DOS version of **Knights of Legend**, by Todd Porter.

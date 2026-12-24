@@ -7,6 +7,8 @@ emulated memory, and lets you edit it live — HP, Food, Gold, five attributes
 worn armour, spell charges, and name — with per-vital **freeze** toggles and one-click
 **max** actions.
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/Questron2.md](../docs/Questron2.md).
+
 > Single-player cheat tool for your own game. Nothing here touches other machines or online services.
 
 The record layout was reverse-engineered from static analysis of the shipped

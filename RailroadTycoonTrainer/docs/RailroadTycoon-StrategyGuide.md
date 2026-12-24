@@ -1,5 +1,8 @@
 # Railroad Tycoon — how to play & how to win
 
+> **There is a newer guide.** [docs/RailroadTycoon.md](../../docs/RailroadTycoon.md) is this repository's current player's guide for the game.
+> Where the two disagree, trust that one. This older guide is kept for reference.
+
 A player's guide to Sid Meier's Railroad Tycoon (MicroProse, 1990): the controls, the mechanics that
 actually move money, and the strategy that takes you from a clerk with one bond to President of the
 United States. Sourced from the game manual and Technical Supplement, a clean-room remake of the

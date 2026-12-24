@@ -1,5 +1,8 @@
 # Realms of Arkania: Blade of Destiny — Strategy & Reference Guide
 
+> **There is a newer guide.** [docs/RealmsOfArkaniaBladeOfDestiny.md](../../docs/RealmsOfArkaniaBladeOfDestiny.md) is this repository's current player's guide for the game.
+> Where the two disagree, trust that one. This older guide is kept for reference.
+
 A reference and playthrough guide for **Realms of Arkania: Blade of Destiny** (*Das Schwarze Auge: Die Schicksalsklinge*), based on the game tables extracted directly from `BLADE.DAT` (`TEXT.LTX`, `ITEMNAME`, `ITEMS.DAT`, and `MONNAMES`) and `BLADEM.EXE`.
 
 ---

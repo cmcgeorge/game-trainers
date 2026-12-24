@@ -7,6 +7,8 @@ levels, XP, money, status, and any raw byte — with a **god-mode** freeze, one-
 a **combat panel** for zapping enemy HP, a **Cheat-Engine-style memory scanner**, and reference tabs
 built from the game's own data files.
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/CurseOfTheAzureBonds.md](../docs/CurseOfTheAzureBonds.md).
+
 > Single-player cheat tool for your own game. Nothing here touches other machines or online services.
 
 The 422-byte character record it edits was recovered from the game's own files and cross-checked

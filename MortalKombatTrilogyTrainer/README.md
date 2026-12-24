@@ -2,6 +2,8 @@
 
 Live-memory trainer and reference companion for **Mortal Kombat Trilogy** (Midway Games / Point of View / Avalanche Software, 1996–1997; GOG Windows release).
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/MortalKombatTrilogy.md](../docs/MortalKombatTrilogy.md).
+
 ## Quick Start
 
 ```powershell

@@ -1,5 +1,8 @@
 # James Clavell's *Shōgun* — Strategy Guide
 
+> **There is a newer guide.** [docs/Shogun.md](../../docs/Shogun.md) is this repository's current player's guide for the game.
+> Where the two disagree, trust that one. This older guide is kept for reference.
+
 *A player's guide to rising from a lone wanderer to Shōgun of all Japan.*
 Mechanics here are drawn from the reverse-engineering in
 [Shogun-Reverse-Engineering.md](Shogun-Reverse-Engineering.md) — so the advice

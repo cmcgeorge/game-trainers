@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1606 802" width="1606" height="802">
 <rect width="1606" height="802" fill="#11131a"/>
-<text x="803.0" y="27" fill="#f5e0dc" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="bold" text-anchor="middle">Gods — Level 1: The City (Complete 128×64 Tile Map: Worlds 1–3, Stores &amp; Centurion Guardian)</text>
-<text x="803.0" y="47" fill="#a6adc8" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" text-anchor="middle">32×16 px tile grid (4,096×1,024 px). Full retail layout covering World 1 (West Citadel), World 2 (Upper Towers &amp; Stores), World 3 (East Towers) &amp; Centurion Boss.</text>
+<text x="803.0" y="27" fill="#f5e0dc" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="bold" text-anchor="middle">Gods — Level 1: The City</text>
+<text x="803.0" y="47" fill="#a6adc8" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" text-anchor="middle">Drawn from the level data of the gods-deluxe remake, which follows the Amiga and Mega Drive originals, not from the DOS files. Area names are descriptive, not from the game. Labels give (column, row).</text>
 <rect x="46" y="74" width="1536" height="640" fill="#131622" stroke="#313244" stroke-width="1"/>
 <rect x="46" y="74" width="180" height="10" fill="#161926"/>
 <rect x="226" y="74" width="48" height="10" fill="#202437"/>
@@ -2748,7 +2748,7 @@
 <rect x="1169.8" y="352.8" width="92.3" height="12.5" rx="2.5" fill="#11131a" fill-opacity="0.9" stroke="#f9e2af" stroke-width="0.75"/>
 <text x="1216.0" y="361.9" fill="#f9e2af" font-family="Consolas, monospace" font-size="8" font-weight="bold" text-anchor="middle">Boss Key (101,28)</text>
 <rect x="1343.2" y="468.8" width="121.7" height="12.5" rx="2.5" fill="#11131a" fill-opacity="0.9" stroke="#f38ba8" stroke-width="0.75"/>
-<text x="1404.0" y="477.9" fill="#f38ba8" font-family="Consolas, monospace" font-size="8" font-weight="bold" text-anchor="middle">CENTURION BOSS (107,38)</text>
+<text x="1404.0" y="477.9" fill="#f38ba8" font-family="Consolas, monospace" font-size="8" font-weight="bold" text-anchor="middle">Centurion: you enter here</text>
 <rect x="1426.5" y="304.8" width="107.0" height="12.5" rx="2.5" fill="#11131a" fill-opacity="0.9" stroke="#a6e3a1" stroke-width="0.75"/>
 <text x="1480.0" y="313.9" fill="#a6e3a1" font-family="Consolas, monospace" font-size="8" font-weight="bold" text-anchor="middle">Shop + Exit (118,24)</text>
 <rect x="46.0" y="734.0" width="10" height="10" rx="1.5" fill="#45475a" stroke="#11111b" stroke-width="0.6"/>

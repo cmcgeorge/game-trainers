@@ -1,5 +1,8 @@
 # Magic Pockets — Strategy Guide & Clue Book
 
+> **There is a newer guide.** [docs/MagicPockets.md](../../docs/MagicPockets.md) is this repository's current player's guide for the game.
+> Where the two disagree, trust that one. This older guide is kept for reference.
+
 *The Bitmap Brothers / Renegade Software, 1991 · Covers: the MS-DOS release `POCKETS.EXE` (49,150 bytes, RNC ProPack Method 1 compressed, unpacking to 448,242 bytes) under DOSBox / DOSBox-X, cross-checked against the unpacked binary and decompressed `DATA\*.PIN` / `*.PAK` / `*.PAP` assets*
 
 > **Spoiler levels.** Sections 1–4 are spoiler-light. Sections 5 and 6 contain complete world walkthroughs, decoded 128×128 maps, warp pad destination tables, and all 6 secret bonus rooms.

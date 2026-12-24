@@ -5,6 +5,8 @@ AD&D title). It attaches to the running game (inside DOSBox / DOSBox-X), locates
 current-strength table in the emulated memory, and lets you edit each unit's live strength — with a
 per-unit **freeze** toggle and one-click **Max all** / **Restore base** actions.
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/WarOfTheLance.md](../docs/WarOfTheLance.md).
+
 > Single-player cheat tool for your own game. Nothing here touches other machines or online services.
 
 The formats it reads were recovered by static reverse-engineering of the shipped data files in

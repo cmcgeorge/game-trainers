@@ -1,5 +1,8 @@
 # Legend of Faerghail — strategy guide
 
+> **There is a newer guide.** [docs/LegendOfFaerghail.md](../../docs/LegendOfFaerghail.md) is this repository's current player's guide for the game.
+> Where the two disagree, trust that one. This older guide is kept for reference.
+
 For the PC/DOS conversion (Electronic Design Hannover / reLINE Software GmbH, 1990). Written from
 the game's own manual (`lof.txt`, shipped in the game directory), from its executable's data tables,
 and from playing the DOS build under DOSBox. Where a number came out of the binary rather than a

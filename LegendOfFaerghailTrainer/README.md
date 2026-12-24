@@ -4,6 +4,8 @@ A Windows/WPF **live-memory trainer** for the DOS conversion of *Legend of Faerg
 (Electronic Design Hannover / reLINE Software GmbH, build stamped `19.06.1990`), running under
 **DOSBox** or **DOSBox-X**.
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/LegendOfFaerghail.md](../docs/LegendOfFaerghail.md).
+
 There is **nothing to search for**. Attach once and the trainer resolves the game's data group by
 an anchored sweep, then follows the game's own far pointers to the six party slots and the
 thirty-two saved-character slots. Measured against the running game: **about 40 ms, 4 of 4

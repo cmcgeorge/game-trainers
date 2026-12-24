@@ -2,6 +2,8 @@
 
 A Windows WPF live-memory trainer and offline save-game / character editor for **Realms of Arkania: Blade of Destiny** (*Das Schwarze Auge: Die Schicksalsklinge*, Attic Entertainment Software / Sir-Tech, 1992–1993, English DOS CD release v3.09) running under **DOSBox / DOSBox-X**.
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/RealmsOfArkaniaBladeOfDestiny.md](../docs/RealmsOfArkaniaBladeOfDestiny.md).
+
 It automatically locates the party roster and world state in DOSBox guest RAM with a single click—no manual Cheat Engine value scanning is required.
 
 ---

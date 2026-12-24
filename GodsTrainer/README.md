@@ -2,6 +2,8 @@
 
 Live-memory trainer and reference companion for **Gods** (The Bitmap Brothers / Renegade Software, 1991, DOS conversion by SteveSnake / Mindscape).
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/Gods.md](../docs/Gods.md).
+
 ## Quick Start
 
 ```powershell

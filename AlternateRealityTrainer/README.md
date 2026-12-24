@@ -6,6 +6,8 @@ searching, no Cheat Engine — and lets you edit it live: all seven attributes, 
 hit points, every coin and valuables field, and your supplies, with freeze toggles and one-click
 "max" actions.
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/AlternateReality.md](../docs/AlternateReality.md).
+
 > Single-player cheat tool for your own game. Nothing here touches other machines or online services.
 
 The layout it edits was not guessed. `CITY.EXE` stores every message as a byte-coded template whose

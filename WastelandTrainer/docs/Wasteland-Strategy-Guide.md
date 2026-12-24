@@ -1,5 +1,8 @@
 # Wasteland (1988) Strategy Guide
 
+> **There is a newer guide.** [docs/Wasteland.md](../../docs/Wasteland.md) is this repository's current player's guide for the game.
+> Where the two disagree, trust that one. This older guide is kept for reference.
+
 ## Scope and spoiler policy
 
 This guide covers the original Interplay DOS version of **Wasteland**.

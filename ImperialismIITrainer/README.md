@@ -5,6 +5,8 @@ A Windows (WPF / .NET 8) live-memory trainer for **Imperialism II: The Age of Ex
 **native 32-bit Windows** program, so the trainer attaches straight to `Imperialism II.exe` and edits
 its memory directly; no emulator, no guest-address translation.
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/ImperialismII.md](../docs/ImperialismII.md).
+
 The primary path is **one-click auto-locate**: because Imperialism II is a native exe with a fixed image
 base and no ASLR, a static global always points to your nation object, so the trainer follows that
 pointer and pins your **treasury** and **warehouse resources** straight to the freeze table — no

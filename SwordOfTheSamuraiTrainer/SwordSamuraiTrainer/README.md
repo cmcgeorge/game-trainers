@@ -1,5 +1,7 @@
 # Sword of the Samurai — WPF Trainer
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/SwordOfTheSamurai.md](../../docs/SwordOfTheSamurai.md).
+
 A Windows (WPF) trainer that edits the **live DOSBox process**, doing everything
 [../SAVE_GAME_EDITING.md](../SAVE_GAME_EDITING.md) / `save_edit.py` do — but in the running game:
 

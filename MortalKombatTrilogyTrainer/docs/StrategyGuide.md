@@ -1,5 +1,8 @@
 # Mortal Kombat Trilogy — Strategy & Reference Guide
 
+> **There is a newer guide.** [docs/MortalKombatTrilogy.md](../../docs/MortalKombatTrilogy.md) is this repository's current player's guide for the game.
+> Where the two disagree, trust that one. This older guide is kept for reference.
+
 *Midway Games / Point of View / Avalanche Software, 1996–1997 (GOG Windows release `MKTRILW.EXE`)*
 
 ## 1. Combat Fundamentals & Meters

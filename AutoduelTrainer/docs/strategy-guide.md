@@ -1,5 +1,8 @@
 # Autoduel — Strategy Guide & Walkthrough
 
+> **There is a newer guide.** [docs/Autoduel.md](../../docs/Autoduel.md) is this repository's current player's guide for the game.
+> Where the two disagree, trust that one. This older guide is kept for reference.
+
 *Origin Systems, 1985. Set in the Northeastern United States, Fall 2030.*
 
 This guide combines classic play knowledge with the concrete numbers recovered

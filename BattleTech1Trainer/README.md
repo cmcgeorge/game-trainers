@@ -7,6 +7,8 @@ character's Health/Armor, skill levels — plus a **freeze table** to hold them,
 that confirms the right process, and read-only **'Mech / Weapon / Skill** references transcribed from
 `BTECH.EXE`.
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/BattleTech1.md](../docs/BattleTech1.md).
+
 > Single-player cheat tool for your own game. Nothing here touches other machines or online services.
 
 The game is a real-mode DOS binary whose mutable state (C-Bills, health, skills) lives in guest RAM at

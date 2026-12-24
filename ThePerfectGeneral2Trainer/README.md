@@ -7,6 +7,8 @@ game loads into its DPMI heap. A Cheat-Engine-style **value scanner** remains av
 scalars (a unit's hit points during battle, turn counters), plus a **freeze table** to hold any pinned
 value and a read-only **Unit Reference** transcribed from the shipped `UNITINFO.DOC`.
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/ThePerfectGeneral2.md](../docs/ThePerfectGeneral2.md).
+
 > Single-player cheat tool for your own game. Nothing here touches other machines or online services.
 
 TPG2 is a 16-bit DOS *protected-mode* (DPMI) program whose state lives in a run-time heap whose address

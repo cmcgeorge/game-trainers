@@ -6,6 +6,8 @@ finds the character roster in the emulated memory, and lets you edit every
 character live — HP, SP, attributes, level, class, and any raw byte — with
 freeze ("god mode") toggles and one-click "max everything" buttons.
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/MightAndMagic1.md](../docs/MightAndMagic1.md).
+
 Around that core it adds tools built from reverse-engineering `Mm.exe`: a vector
 **auto-map** drawn from the game's own maze data with exact teleport, an **auto-fight**
 loop, a **roll predictor** that reads the game's RNG and forecasts upcoming rolls, plus

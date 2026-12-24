@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 489" width="1080" height="489">
 <rect width="1080" height="489" fill="#11131a"/>
-<text x="540" y="28" fill="#f5e0dc" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="bold" text-anchor="middle">Gods — Level 1 Section B: Lower Catacombs, Teleport Room, Trap Room &amp; Final Chamber (Cols 68..127, Rows 46..63)</text>
-<text x="540" y="48" fill="#a6adc8" font-family="Segoe UI, Arial, sans-serif" font-size="12" text-anchor="middle">Reached via Portals (13,51)-&gt;(120,58), (25,22)-&gt;(89,58) &amp; (15,17)-&gt;(111,58); Return via (120,58)-&gt;(13,51), (89,58)-&gt;(25,22) &amp; (111,58)-&gt;(15,17)</text>
+<text x="540" y="28" fill="#f5e0dc" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="bold" text-anchor="middle">Gods — DOS demo level (&quot;The 4 A.M. Mix&quot;), separate rooms</text>
+<text x="540" y="48" fill="#a6adc8" font-family="Segoe UI, Arial, sans-serif" font-size="12" text-anchor="middle">Decoded from the DOS demo's own level files. Doors: (13,51) to the Armoury, (25,22) to the Teleport Room, (15,17) to the Crypt.</text>
 <text x="68.0" y="67" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="middle">68</text>
 <line x1="60" y1="75" x2="60" y2="399" stroke="#1e1e2e" stroke-width="0.5"/>
 <text x="100.0" y="67" fill="#7f849c" font-family="Consolas, monospace" font-size="9" text-anchor="middle">70</text>
@@ -1061,37 +1061,36 @@
 <text x="756.0" y="291.0" fill="#cba6f7" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">T-&gt;(15,17)</text>
 <circle cx="404.0" cy="300.0" r="6.5" fill="#cba6f7" stroke="#ffffff" stroke-width="1.2"><title>Rule #22: Teleport Portal at Tile (89, 58) -&gt; Teleports to Tile (25, 22)</title></circle>
 <text x="404.0" y="291.0" fill="#cba6f7" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">T-&gt;(25,22)</text>
-<text x="882.0" y="314.0" fill="#cba6f7" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Arr. from (13,51) / L8</text>
-<text x="940.0" y="273.0" fill="#f9e2af" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Treasure Key #19</text>
-<text x="938.0" y="331.0" fill="#f38ba8" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">King's Skull #86 (Relic 2)</text>
-<text x="770.0" y="314.0" fill="#cba6f7" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Arr. from (15,17) / L9</text>
-<text x="700.0" y="272.0" fill="#a6e3a1" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">EXIT: World Key #131 (L26)</text>
+<text x="882.0" y="314.0" fill="#cba6f7" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">THE ARMOURY</text>
+<text x="940.0" y="273.0" fill="#f9e2af" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Treasure key</text>
+<text x="938.0" y="331.0" fill="#f38ba8" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">King's skull</text>
+<text x="770.0" y="314.0" fill="#cba6f7" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">THE CRYPT</text>
 <text x="628.0" y="236.0" fill="#74c7ec" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Stone-&gt;(91,59)</text>
 <text x="452.0" y="218.0" fill="#74c7ec" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Stone-&gt;(98,59)</text>
 <text x="388.0" y="218.0" fill="#74c7ec" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Stone-&gt;(77,59)</text>
 <text x="196.0" y="200.0" fill="#74c7ec" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Stone-&gt;(87,59)</text>
-<text x="404.0" y="314.0" fill="#cba6f7" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Arr. from (25,22) / L10</text>
-<text x="246.0" y="218.0" fill="#f38ba8" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Funeral Urn #74 (Relic 3)</text>
-<text x="148.0" y="313.0" fill="#94e2d5" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Shop Potion #84 (L12)</text>
-<text x="324.0" y="314.0" fill="#f9e2af" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Trap Room Key #16</text>
+<text x="404.0" y="314.0" fill="#cba6f7" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">TELEPORT ROOM</text>
+<text x="246.0" y="218.0" fill="#f38ba8" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">Funeral urn</text>
 <rect x="60" y="425" width="10" height="10" fill="#45475a" stroke="#11111b" stroke-width="0.6"/>
-<text x="74" y="434" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Solid Wall (Plane B=1)</text>
+<text x="74" y="434" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Wall / platform</text>
 <rect x="213.6" y="425" width="10" height="10" fill="#fab387" stroke="#11111b" stroke-width="0.6"/>
-<text x="227.6" y="434" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Climbable Ladder (Plane B=2)</text>
+<text x="227.6" y="434" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Ladder</text>
 <rect x="402.0" y="425" width="10" height="10" fill="#313244" stroke="#11111b" stroke-width="0.6"/>
-<text x="416.0" y="434" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Trigger Zone (Plane B&gt;=3)</text>
+<text x="416.0" y="434" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Trigger area</text>
 <rect x="573.0" y="425" width="10" height="10" fill="#a6e3a1" stroke="#11111b" stroke-width="0.6"/>
-<text x="587.0" y="434" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Start (5,19) / World Key #131 (109,57)</text>
+<text x="587.0" y="434" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Start</text>
 <rect x="819.4" y="425" width="10" height="10" fill="#eba0ac" stroke="#11111b" stroke-width="0.6"/>
-<text x="833.4" y="434" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Wall Lever (L0..L27)</text>
+<text x="833.4" y="434" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Lever (L + number)</text>
 <rect x="60" y="443" width="10" height="10" fill="#cba6f7" stroke="#11111b" stroke-width="0.6"/>
-<text x="74" y="452" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Teleport Portal T-&gt;(Col,Row)</text>
+<text x="74" y="452" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Door to another room</text>
 <rect x="248.4" y="443" width="10" height="10" fill="#74c7ec" stroke="#11111b" stroke-width="0.6"/>
-<text x="262.4" y="452" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Teleport Stone (#54) Warp</text>
+<text x="262.4" y="452" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Teleport stone</text>
 <rect x="419.4" y="443" width="10" height="10" fill="#f38ba8" stroke="#11111b" stroke-width="0.6"/>
-<text x="433.4" y="452" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Trapdoor / Quest Relic (#74/#86/#91)</text>
+<text x="433.4" y="452" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Trapdoor / relic</text>
 <rect x="654.1999999999999" y="443" width="10" height="10" fill="#89dceb" stroke="#11111b" stroke-width="0.6"/>
-<text x="668.1999999999999" y="452" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Secret 2x3 Wall Passage</text>
+<text x="668.1999999999999" y="452" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Door in a wall</text>
 <rect x="813.5999999999999" y="443" width="10" height="10" fill="#f9e2af" stroke="#11111b" stroke-width="0.6"/>
-<text x="827.5999999999999" y="452" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Key / Bonus / Locked Chest</text>
+<text x="827.5999999999999" y="452" fill="#cdd6f4" font-family="Segoe UI, Arial, sans-serif" font-size="10">Key / bonus / chest</text>
+<text x="212.0" y="327.8" fill="#cba6f7" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">THIEF'S LAIR</text>
+<text x="580.0" y="327.8" fill="#cba6f7" font-family="Consolas, monospace" font-size="8.5" font-weight="bold" text-anchor="middle">TRAP ROOM</text>
 </svg>

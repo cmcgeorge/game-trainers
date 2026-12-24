@@ -1,5 +1,8 @@
 # The Quest — strategy guide
 
+> **There is a newer guide.** [docs/TheQuest.md](../../docs/TheQuest.md) is this repository's current player's guide for the game.
+> Where the two disagree, trust that one. This older guide is kept for reference.
+
 The Quest (Redshift, 2006) is a first-person, grid-and-turn RPG: you move one square at a time, you
 turn in ninety-degree steps, and when something hostile is in front of you the world waits for you to
 act. It is generous with systems and stingy with explanations. This guide is about the systems.

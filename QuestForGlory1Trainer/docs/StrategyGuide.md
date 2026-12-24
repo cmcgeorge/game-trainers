@@ -1,5 +1,8 @@
 # Quest for Glory I: So You Want to Be a Hero — Strategy Guide
 
+> **There is a newer guide.** [docs/QuestForGlory1.md](../../docs/QuestForGlory1.md) is this repository's current player's guide for the game.
+> Where the two disagree, trust that one. This older guide is kept for reference.
+
 > Covers the **VGA remake** (1992, Sierra On-Line) which is mechanically identical to the
 > original 1989 EGA *Hero's Quest*. All room names, quest steps, and timings apply to both
 > versions unless noted.

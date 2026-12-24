@@ -6,6 +6,8 @@ searching, no Cheat Engine — and edits the mission live: wounds, every ammunit
 first-aid kits, the countdown clock and the merit-point tally, with freeze toggles and one-click
 "max" actions. It also edits the career file `ROSTER.DAT` offline.
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/AirborneRanger.md](../docs/AirborneRanger.md).
+
 > Single-player cheat tool for your own game. Nothing here touches other machines or online services.
 
 The layout it edits was not guessed. `AR.EXE` is EXEPACK-compressed; unpacked, its status panel

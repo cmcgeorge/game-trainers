@@ -1399,17 +1399,6 @@ The junk items are the "of Adornment" jewellery, the Luck Stone Medallion, the S
 ### 9.3 Save and file tricks
 
 - **Make your own save slots.** The game has exactly one save file, `EOBDATA.SAV` in the game folder, and you can save anywhere. Copy that file elsewhere (`EOBDATA.SAV` → `L05-before-greed.SAV`, and so on) to keep several restore points. Copy a backup back in before choosing *Load Game in Progress*. The CRPG Addict backed up his save for the same reason, worried about corrupting his only slot. **[Verified]** (one save filename in `EOB.EXE`; CRPG Addict)
-- **Save file architecture (`EOBDATA.SAV`).** `EOBDATA.SAV` has no container or compression header. Slot 0 starts immediately at offset `0x0000`. The party block consists of exactly six contiguous 243-byte (`0x00F3`) character records (totaling 1,458 bytes / `0x05B2`), followed by the current dungeon level ID and active item state. The game loads this party block verbatim into its data segment in live memory and writes it back on save without checksums. **[Verified]** (`EOB.EXE` party loader; `EyeOfTheBeholder1Trainer` `CharacterFormat`):
-  - `+0x00`: Slot index (`0..5`).
-  - `+0x01`: Active flag (`1` = occupied/active, `0` = empty).
-  - `+0x02`: Name (10-byte null-terminated ASCII string).
-  - `+0x0D`–`+0x1A`: Six ability scores stored as `[modified, base]` byte pairs: Strength (`+0x0D`), exceptional Strength % (`+0x0F`), Intelligence (`+0x11`), Wisdom (`+0x13`), Dexterity (`+0x15`), Constitution (`+0x17`), and Charisma (`+0x19`).
-  - `+0x1B` / `+0x1D`: Current and maximum HP (single bytes; 0 or less = unconscious/dead).
-  - `+0x24`: Food saturation meter (0–100; decreases with steps and resting).
-  - `+0x27` / `+0x29` / `+0x2A`: Class, race, and alignment enum bytes.
-  - `+0x32`–`+0x3A`: Experience points stored as three 32-bit LE integers for multi-class progression.
-  - `+0x42`–`+0x44`: Class levels (three single bytes).
-  - `+0x48`–`+0xF2`: Carried inventory (27 packed 6-byte item records covering hand slots, quiver, pouch, and backpack).
 - **Save-scumming.** **[Verified]** (standard save-reload mechanics; GameBanshee). Save before:
   - pressure-plate gauntlets (Levels 7, 8 and 9);
   - rust monsters;

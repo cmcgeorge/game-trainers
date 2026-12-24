@@ -2,6 +2,8 @@
 
 A live-memory trainer for **Jumpman Lives!** (Apogee Software, 1991) — a DOS platformer by Dave Sharpless, written in Borland Turbo Pascal 6.0.
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/JumpmanLives.md](../docs/JumpmanLives.md).
+
 The trainer attaches to the DOSBox emulator process, auto-locates the game's data segment by scanning for a static byte pattern (the `jp1` jump-trajectory table), and reads/writes the player's lives, score, time bonus, level, speed, and position — with freeze toggles and "max" buttons. **No manual value searching required.**
 
 ## Quick Start

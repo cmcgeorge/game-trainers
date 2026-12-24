@@ -5,6 +5,8 @@ A Windows-only C#/WPF live-memory trainer for **Sid Meier's Civilization III: Co
 v1.22). It attaches straight to `Civ3Conquests.exe` — no emulator — and **finds everything by itself**:
 one click resolves the player, city and unit data with no value searching.
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/Civilization3Conquests.md](../docs/Civilization3Conquests.md).
+
 It edits treasury, the tax/science/luxury rates, culture, era and research points per civilization;
 heals, refreshes, promotes and **retypes** units; turns one into a **great leader** so the game will
 build you an army; finishes workers' terrain jobs; and fills city food and shield stores — with freeze

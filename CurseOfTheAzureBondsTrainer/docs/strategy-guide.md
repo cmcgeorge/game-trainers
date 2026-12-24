@@ -1,5 +1,8 @@
 # Curse of the Azure Bonds — Field Guide
 
+> **There is a newer guide.** [docs/CurseOfTheAzureBonds.md](../../docs/CurseOfTheAzureBonds.md) is this repository's current player's guide for the game.
+> Where the two disagree, trust that one. This older guide is kept for reference.
+
 A condensed reference for the game the trainer edits. Everything here is drawn from material that
 ships with this install — the Rule Book and Adventure Journal bundled as `curseazure.pdf`, and the
 game's own data files — rather than from a walkthrough. Where something is general Gold Box tactics

@@ -2,6 +2,8 @@
 
 A live-memory trainer for **The Bard's Tale Trilogy** (Krome Studios / inXile, 2018 Steam remaster). Written in C# / WPF (.NET 8, x64).
 
+**Playing the game?** The player's guide (walkthrough, reference tables, tips and any built-in cheats) is [docs/BardsTaleTrilogy.md](../docs/BardsTaleTrilogy.md).
+
 ## Features
 
 ### Maps, location and teleport

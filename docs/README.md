@@ -20,11 +20,11 @@ Section 9 covers what you can do **inside the game, without a trainer**:
 Hex-editing and executable patches are deliberately left out. Each entry carries a confidence tag:
 
 - **[Verified]** means two independent sources agree, or the behaviour was confirmed in the game's own
-  code or data. Many guides name the evidence in the tag, e.g. `[Verified — manual + game code]`.
+  code or data, or by playing it. Many guides name the evidence in the tag, e.g. `[Verified — manual + game code]`.
 - **[Reported]** means a single source.
 
-Several cheats were found by reading the game's code and have **not been play-tested**; the guides say so
-where that applies. Version matters: many cheat lists online mix up platforms, remakes and patch levels,
+Cheats marked *played* were tried in the real game under DOSBox. Others were found by reading the game's
+code and have not been play-tested; the guides say so where that applies. Version matters: many cheat lists online mix up platforms, remakes and patch levels,
 and each guide states which build it covers.
 
 ## Maps
@@ -38,7 +38,7 @@ real game, those maps were left out rather than reproduced.
 
 | Game | Year | Built-in cheats / debug features (details in §9) | Maps in guide |
 |---|---|---|---|
-| [Airborne Ranger](AirborneRanger.md) | 1988 | [None known](AirborneRanger.md#9-cheats--exploits-no-trainer-needed) | Schematic (maps are generated per mission) |
+| [Airborne Ranger](AirborneRanger.md) | 1988 | [None that work (the leftover `?` resupply key was tried and does nothing)](AirborneRanger.md#9-cheats--exploits-no-trainer-needed) | Schematic (maps are generated per mission) |
 | [Alternate Reality: The City](AlternateReality.md) | 1987 (PC) | [None known](AlternateReality.md#9-cheats--exploits-no-trainer-needed) | City map (1) |
 | [Amberstar](Amberstar.md) | 1992 | [None on PC](Amberstar.md#9-cheats--exploits-no-trainer-needed) | Coordinate table |
 | [Autoduel](Autoduel.md) | 1985 | [None known](Autoduel.md#9-cheats--exploits-no-trainer-needed) | Road and town tables |
@@ -48,31 +48,31 @@ real game, those maps were left out rather than reproduced.
 | [BeachHead 2000](BeachHead2000.md) | 2000 | [No confirmed codes; two reported, untested ammo tricks; official level editor](BeachHead2000.md#9-cheats--exploits-no-trainer-needed) | — (single battlefield) |
 | [Civilization II Multiplayer Gold Edition](Civilization2MultiplayerGold.md) | 1998 | [Built-in Cheat menu (Ctrl+K): create units, reveal the map, grant advances, force a government, change money, edit units, cities and kings; `CITYPREF.TXT`; `RULES.TXT`](Civilization2MultiplayerGold.md#9-cheats--exploits-no-trainer-needed) | — (random maps; seven premade worlds ship with the game) |
 | [Civilization III: Conquests](Civilization3Conquests.md) | 2003 | [Editor Debug Mode; `conquests.ini` options](Civilization3Conquests.md#9-cheats--exploits-no-trainer-needed) | — (random maps) |
-| [Colonization](Colonization.md) | 1994 | [Cheat menu Alt+W, I, N (present in v2.25 too); `VICEROY -K` starts in cheat mode (from code)](Colonization.md#9-cheats--exploits-no-trainer-needed) | — (random maps) |
-| [Curse of the Azure Bonds](CurseOfTheAzureBonds.md) | 1989 | [`STING` cheat mode: Alt+X wins fights, J trains free](CurseOfTheAzureBonds.md#9-cheats--exploits-no-trainer-needed) | 16 |
-| [Dark Designs I: Grelminar's Staff](DarkDesigns1.md) | 1990 | [`!` / `$` at the equipment shop (from code, not play-tested)](DarkDesigns1.md#9-cheats--exploits-no-trainer-needed) | 5 levels (text) |
+| [Colonization](Colonization.md) | 1994 | [Cheat menu Alt+W, I, N (also in v2.25); `VICEROY -K` starts in cheat mode](Colonization.md#9-cheats--exploits-no-trainer-needed) | — (random maps) |
+| [Curse of the Azure Bonds](CurseOfTheAzureBonds.md) | 1989 | [`START STING Wooden`: Alt+X wins fights with full XP, J trains free](CurseOfTheAzureBonds.md#9-cheats--exploits-no-trainer-needed) | 16 |
+| [Dark Designs I: Grelminar's Staff](DarkDesigns1.md) | 1990 | [`!` (maximum character) and `$` (+1,000 gold) at the equipment shop](DarkDesigns1.md#9-cheats--exploits-no-trainer-needed) | 5 levels (text) |
 | [Darklands](Darklands.md) | 1992 | [None; Basic level shows exact odds](Darklands.md#9-cheats--exploits-no-trainer-needed) | Tables |
-| [DarkSpyre](DarkSpyre.md) | 1990 | [Developer debug mode typed at the copy-protection screen (from code, not play-tested)](DarkSpyre.md#9-cheats--exploits-no-trainer-needed) | — (random levels) |
+| [DarkSpyre](DarkSpyre.md) | 1990 | [Developer debug mode typed at the copy-protection question; Alt+S saves anywhere](DarkSpyre.md#9-cheats--exploits-no-trainer-needed) | — (random levels) |
 | [Dragon Wars](DragonWars.md) | 1989 | [None; Bard's Tale I/II character import](DragonWars.md#9-cheats--exploits-no-trainer-needed) | Coordinate tables |
 | [Eye of the Beholder](EyeOfTheBeholder1.md) | 1991 | [None known](EyeOfTheBeholder1.md#9-cheats--exploits-no-trainer-needed) | 12 levels (text) |
 | [Fountain of Dreams](FountainOfDreams.md) | 1990 | [None known](FountainOfDreams.md#9-cheats--exploits-no-trainer-needed) | Tables |
-| [Gods](Gods.md) | 1991 | [None on DOS (passwords in `\PCGODS.DAT` are randomly generated per level)](Gods.md#9-cheats--exploits-no-trainer-needed) | — |
+| [Gods](Gods.md) | 1991 | [None known on DOS (level passwords are three random letters, different on every installation); Amiga, Atari ST, Mega Drive and SNES codes listed](Gods.md#9-cheats--exploits-no-trainer-needed) | 4 full level maps (from the gods-deluxe remake's data) + 2 maps of the DOS demo level |
 | [Hillsfar](Hillsfar.md) | 1989 | [None known](Hillsfar.md#9-cheats--exploits-no-trainer-needed) | Route table |
 | [Imperialism II](ImperialismII.md) | 1999 | [Developer hooks in the exe; no known way to enable](ImperialismII.md#9-cheats--exploits-no-trainer-needed) | — (random worlds) |
-| [Jumpman Lives!](JumpmanLives.md) | 1991 | [Tab ×4 trainer mode (21 lives); level-skip and save keys](JumpmanLives.md#9-cheats--exploits-no-trainer-needed) | — |
+| [Jumpman Lives!](JumpmanLives.md) | 1991 | [Ctrl+Backspace skips a screen, even in a normal game; Tab ×4 for 21 lives](JumpmanLives.md#9-cheats--exploits-no-trainer-needed) | — |
 | [Keef the Thief](KeefTheThief.md) | 1989 | [None known; Fewer/Easier toggles](KeefTheThief.md#9-cheats--exploits-no-trainer-needed) | Gazetteer |
 | [Knights of Legend](KnightsOfLegend.md) | 1989 | [Launch switches only](KnightsOfLegend.md#9-cheats--exploits-no-trainer-needed) | Descriptions |
 | [Legacy of the Ancients](LegacyOfTheAncients.md) | 1987 | [None known](LegacyOfTheAncients.md#9-cheats--exploits-no-trainer-needed) | Links to C64 atlas |
-| [Legend of Faerghail](LegendOfFaerghail.md) | 1990 | [Leftover debug keys with Scroll Lock + Insert on; `HOLLI` answers every riddle (both from code, not play-tested)](LegendOfFaerghail.md#9-cheats--exploits-no-trainer-needed) | Descriptions |
+| [Legend of Faerghail](LegendOfFaerghail.md) | 1990 | [Leftover debug keys with Scroll Lock + Insert on (heal, experience, warps); `HOLLI` answers riddles](LegendOfFaerghail.md#9-cheats--exploits-no-trainer-needed) | Descriptions |
 | [Legend of Grimrock](LegendOfGrimrock1.md) | 2012 | [Developer console (`console = true` in `grimrock.cfg`)](LegendOfGrimrock1.md#9-cheats--exploits-no-trainer-needed) | Rune board; level notes |
 | [Lords of the Realm](LordsOfTheRealm.md) | 1994 | [None confirmed](LordsOfTheRealm.md#9-cheats--exploits-no-trainer-needed) | — |
-| [Magic Pockets](MagicPockets.md) | 1991 | [None on DOS (Amiga `SDD` cheat is absent from `POCKETS.EXE`)](MagicPockets.md#9-cheats--exploits-no-trainer-needed) | — |
+| [Magic Pockets](MagicPockets.md) | 1991 | [Hidden CGA mode via `POCKETS.INI`; F2 level codes (full DOS/US version only, not the demo)](MagicPockets.md#9-cheats--exploits-no-trainer-needed) | 6 (World 1 sections 1–5, secret-room chart) |
 | [Might and Magic I](MightAndMagic1.md) | 1986 | [None](MightAndMagic1.md#9-cheats--exploits-no-trainer-needed) | 55 (every town, dungeon and outdoor area) |
 | [Mines of Titan](MinesOfTitan.md) | 1989 | [None known](MinesOfTitan.md#9-cheats--exploits-no-trainer-needed) | — (use the auto-map) |
 | [The Dungeons of Moria](Moria.md) | 1983 / 5.5.2 | [Wizard mode (Ctrl-W, `-w`); bars the character from the scoreboard](Moria.md#9-cheats--exploits-no-trainer-needed) | Town schematic (levels are random) |
-| [Mortal Kombat Trilogy](MortalKombatTrilogy.md) | 1996 | [Secret `?` Konfigure menu (1-Button Fatalities, Instant Aggressor, Normal Boss Damage); Chameleon & Classic fighter select; 6-digit Versus Kombat Kodes](MortalKombatTrilogy.md#9-cheats--exploits-no-trainer-needed) | 30 Kombat Zones table |
+| [Mortal Kombat Trilogy](MortalKombatTrilogy.md) | 1996 | [Secret `?` menu (Up + Block + Run in Options); `/treasure`, `/instykill` and `/f_1butt` switches; 22 PC Kombat Kodes; Chameleon, classic fighters, stage and random select](MortalKombatTrilogy.md#9-cheats--exploits-no-trainer-needed) | Arena list with stage fatalities and uppercut links; all 24 tower layouts |
 | [Pirates!](Pirates.md) | 1987 | [None for this version (listed codes are for the 2004 remake)](Pirates.md#9-cheats--exploits-no-trainer-needed) | Caribbean 1560 & 1660 (text) |
-| [Pool of Radiance](PoolOfRadiance.md) | 1988 | [`STING` cheat mode: Alt+X wins fights, J trains free](PoolOfRadiance.md#9-cheats--exploits-no-trainer-needed) | 27 + text maps |
+| [Pool of Radiance](PoolOfRadiance.md) | 1988 | [`START STING`: Alt+X wins fights with full XP, J trains free at any XP](PoolOfRadiance.md#9-cheats--exploits-no-trainer-needed) | 27 + text maps |
 | [Quest for Glory I](QuestForGlory1.md) | 1989 | [Debug mode: "razzle dazzle root beer" (EGA only)](QuestForGlory1.md#9-cheats--exploits-no-trainer-needed) | Room gazetteer |
 | [Questron II](Questron2.md) | 1988 | [None known](Questron2.md#9-cheats--exploits-no-trainer-needed) | Descriptions |
 | [Railroad Tycoon](RailroadTycoon.md) | 1990 | [`$` (Shift+4) on the F1 Regional display: +$500,000](RailroadTycoon.md#9-cheats--exploits-no-trainer-needed) | — (random maps) |
@@ -90,8 +90,8 @@ real game, those maps were left out rather than reproduced.
 | [Wasteland](Wasteland.md) | 1988 | [None](Wasteland.md#9-cheats--exploits-no-trainer-needed) | Direction table |
 | [Wasteland Remastered](WastelandRemastered.md) | 2020 | [None](WastelandRemastered.md#9-cheats--exploits-no-trainer-needed) | — (in-game maps) |
 | [Wizardry I](Wizardry1.md) | 1981 | [None](Wizardry1.md#9-cheats--exploits-no-trainer-needed) | 10 levels (text) |
-| [X-Wing (Collector's CD-ROM)](XWing.md) | 1994 | [Built-in In-Flight Options cheats (Invulnerability, Unlimited Weapons, Collisions off — sets disqualification flag `0x0C94` without trainer); shipped `TOPACE5` General pilot; New vs. Classic mission toggle](XWing.md#9-cheats--exploits-no-trainer-needed) | — (3D space sectors; in-flight `M` tactical map) |
-| [Yu-Gi-Oh! Early Days Collection](YuGiOhEarlyDaysCollection.md) | 2025 (games of 1998–2004) | [Built-in Enhancements menu for all 14 games (unlock all cards/dice, max deck capacity, max duelist level, max money, Dark Stage opponents); rewind; save states](YuGiOhEarlyDaysCollection.md#9-cheats--exploits-no-trainer-needed) | None (card and board games; board data not decoded) |
+| [X-Wing (Collector's CD-ROM)](XWing.md) | 1994 | [In-flight options: unlimited weapons, invulnerability, collisions off (mission not recorded); ready-made General `TOPACE5`; New/Classic missions; built-in hint pages](XWing.md#9-cheats--exploits-no-trainer-needed) | — (open space; in-flight `M` map) |
+| [Yu-Gi-Oh! Early Days Collection](YuGiOhEarlyDaysCollection.md) | 2025 (games of 1998–2005) | [Enhancements menu for all 14 games; card-number passwords in nine; special codes in DM1, Dark Duel Stories, DM4, Sacred Cards, Reshef, Destiny Board Traveler and 7 Trials; hold L/R for faster duels; 7 Trials shop glitch; rewind and save states](YuGiOhEarlyDaysCollection.md#9-cheats--exploits-no-trainer-needed) | None (map data not decoded; route, floor and board tables instead) |
 
 "None" refers to built-in cheats only: nearly every guide still documents exploits and save tricks in
 §9.2–9.3.
